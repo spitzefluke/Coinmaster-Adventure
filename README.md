@@ -1285,6 +1285,7 @@ Dann <http://localhost:8000> öffnen.
 - `js/nav.js` – gemeinsame Navigation (klebende Leiste mit gleitender Messing-Markierung und Münz-Klang, auf dem Handy ausklappbares Menü) und „Nach oben“-Knopf für alle Seiten
 - `roblox/` – Export nach Roblox Studio: `js/luau.js` (Luau-Code), `js/auraLuau.js` (Auras), `js/zip.js` (ZIP), `js/main.js` (Sperre, Downloads)
 - `eventzentrale/` – Spawn-Event-Zentrale: `js/katalog.js` (Angebot des Admin-Panels aus den Spieldaten, Befehle, Vorgaben), `js/main.js` (Spawn in 3D, Ansagen, Abfragen, Geschenke, Shop, Münze, Admin-Panel), `supabase.sql`
+- `galerie/` – Roblox Vorschau-Galerie: `js/galerie.js` (Zäune, Tore, Bäume, Früchte, Pet-Labor, Spieler-Hand, Ernte-Simulator als 3D-Kacheln auf einem gemeinsamen Canvas; Früchte mit echten Formen in `FR`, Effekte in `FX2`)
 - `js/bereiche.js` – Liste der Bereiche auf der Startseite
 - `css/theme.css` – gemeinsame Farben, Schriften und Grundlayout
 - `eier/` – Eierhalle: `js/eggs.js` (Daten, Preise), `js/eggRoblox.js` (Eier und Schlüpfen über Luau), `js/hatch.js` (Schlüpf-Ansicht); Luau in `roblox/js/eggLuau.js`
