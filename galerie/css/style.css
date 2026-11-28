@@ -1,0 +1,43 @@
+/* Vorschau-Galerie: Kacheln mit 3D-Vorschau. Ein fester WebGL-Canvas liegt hinter der Seite
+   und zeichnet in die Fläche jeder Kachel (.view), deshalb bleiben die Kachel-Flächen durchsichtig. */
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px));
+}
+.masthead { max-width: 64ch; }
+.eyebrow { margin: 0 0 4px; font: 600 var(--step--1)/1.2 var(--font-data); letter-spacing: 0.14em; text-transform: uppercase; color: var(--brass); }
+.back { color: inherit; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+h1 { margin: 0; font: 700 var(--step-4)/0.95 var(--font-display); text-wrap: balance; }
+.lede { margin: 12px 0 0; color: var(--muted); }
+
+.gal h2 { margin: 32px 0 12px; font: 700 var(--step-2)/1 var(--font-display); scroll-margin-top: 80px; }
+
+#ctl, #nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 0; }
+#nav { margin-top: 10px; }
+.chip {
+  background: var(--velvet-2);
+  color: var(--ink);
+  border: 1px solid var(--seam);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: 500 var(--step--1)/1 var(--font-body);
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.chip:hover { border-color: var(--brass); }
+.chip.on { border-color: var(--brass); background: color-mix(in srgb, var(--brass) 18%, var(--velvet-2)); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.card { border-radius: 14px; cursor: pointer; background: transparent; border: 1px solid var(--seam); overflow: hidden; }
+.view { aspect-ratio: 1 / 1; }
+.nm { background: var(--velvet); padding: 9px 10px 10px; font-size: var(--step--1); font-weight: 600; text-align: center; }
+.rar { display: inline-block; margin-top: 5px; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #0009; }
+.xp { font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 3px; }
+.bar { height: 10px; background: #0006; border-radius: 6px; margin: 6px 8px 0; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #4cd964, #ffd23f); }
+
+#galCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
