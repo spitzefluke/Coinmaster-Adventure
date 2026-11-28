@@ -9,64 +9,102 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Grenze+Gotisch:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Marcellus+SC&display=swap">
 <link rel="stylesheet" href="../css/theme.css">
 <link rel="stylesheet" href="css/style.css">
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-  }
-}
-</script>
 </head>
 <body>
+
 <div class="page">
-  <header class="masthead">
-    <p class="eyebrow">Aura-Galerie</p>
-    <h1>Auras</h1>
-    <p class="lede">50 Auras, die um deine Figur leuchten. Du kaufst sie im Shop mit Moneten und legst eine davon an. Die angelegte Aura gibt einen kleinen Bonus, und je seltener sie ist, desto mehr. Jede Seltenheit bringt außerdem ein eigenes Grundpaket an Effekten mit, so erkennt man die Stufe sofort.</p>
+  <header>
+    <p class="eyebrow">Coinmaster Adventure · Shop</p>
+    <h1>Aura-Shop</h1>
+    <p class="lede">Alle 100 Auras an einer Roblox-Figur. Jede hat einen Preis in Moneten, einen bis drei Boosts und drei Verbesserungen mit je fünf Stufen. Klick auf eine Aura, um den Preis festzulegen, die Verbesserungen durchzuspielen und im Feinschliff einzustellen, wie und wie stark sie besser werden soll.</p>
   </header>
 
-  <section class="tiers" aria-labelledby="tiers-title">
-    <h2 id="tiers-title" class="tiers-title">Grundpaket je Seltenheit (gilt auch für alle höheren)</h2>
-    <ol id="tiers" class="tier-list"></ol>
-  </section>
-
-  <div class="filter-bar">
-    <nav id="themes" class="filters" aria-label="Nach Thema filtern"></nav>
-    <nav id="rarities" class="filters" aria-label="Nach Seltenheit filtern"></nav>
+  <div class="toolbar">
+    <div class="filters" id="f-theme" aria-label="Nach Thema filtern"></div>
+    <div class="filters" id="f-rar" aria-label="Nach Seltenheit filtern"></div>
+    <div class="filters" id="f-batch" aria-label="Nach Sammlung filtern"></div>
+    <div class="actions">
+      <button class="btn primary" type="button" id="b-export">Preise exportieren</button>
+      <button class="btn" type="button" id="b-reset">Vorschläge wiederherstellen</button>
+    </div>
   </div>
-  <p id="count" class="count" aria-live="polite"></p>
-
-  <main id="grid" class="grid"></main>
-
-  <footer class="foot">Preise und Boni sind Vorschläge und stehen in <code>auren/js/auras.js</code>. Im Spiel gibt es sie im Shop unter „Auras“.</footer>
+  <div class="export" id="export" hidden>
+    <p id="export-msg">Deine Preise als JSON (Aura-ID → Moneten). In <code>auren/js/auras.js</code> einsetzen oder mir schicken.</p>
+    <textarea id="export-text" readonly></textarea>
+  </div>
+  <div class="progress">
+    <span>Abfrage: <b id="p-count">0 von 100</b> Auras beantwortet</span>
+    <div class="bar" aria-hidden="true"><i id="p-bar"></i></div>
+    <button class="btn primary" type="button" id="b-ask">Abfrage starten</button>
+    <p class="store-note" id="store-note">Antworten werden in diesem Browser gespeichert.</p>
+  </div>
+  <p class="count" id="count"></p>
+  <main class="grid" id="grid"></main>
+  <p class="foot">Preise und Boosts stehen in <code>auren/js/auras.js</code> und steigen mit der Seltenheit (Preise ×1,5 bis ×3, Boosts ×1 bis ×2). Eigene Preise, Antworten und Feinschliff merkt sich dieser Browser; „Preise exportieren“ gibt sie als JSON aus. Upgrade-Kosten richten sich nach dem Preis der Aura. Im Spiel gibt es die Auras im <a href="../spiel/#shop-auras">Shop unter „Auras“</a>.</p>
 </div>
 
-<canvas id="stage" class="stage" aria-hidden="true"></canvas>
+<canvas id="stage" aria-hidden="true"></canvas>
 
-<div id="detail" class="detail" hidden>
-  <div class="detail-backdrop" data-close></div>
-  <div class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-name">
-    <button class="detail-close" type="button" data-close aria-label="Schließen">×</button>
-    <div class="detail-view"><canvas id="detail-canvas"></canvas></div>
-    <div class="detail-info">
-      <p id="detail-rarity" class="pill"></p>
-      <h2 id="detail-name"></h2>
-      <p id="detail-text" class="detail-text"></p>
-      <dl class="facts">
-        <div><dt>Preis</dt><dd id="detail-price"></dd></div>
-        <div><dt>Bonus</dt><dd id="detail-bonus"></dd></div>
-        <div><dt>Thema</dt><dd id="detail-theme"></dd></div>
-        <div><dt>Effekte</dt><dd id="detail-parts"></dd></div>
-      </dl>
-      <p class="list-title">Stufen-Effekte</p>
-      <ul id="detail-tiers" class="detail-tiers"></ul>
-      <p class="detail-hint">Ziehen zum Drehen, Mausrad zum Zoomen.</p>
-      <a class="shop-link" href="../spiel/#shop-auras">Im Spiel-Shop ansehen</a>
+<div class="detail" id="detail" hidden>
+  <div class="backdrop" data-close></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="d-name">
+    <button class="close" type="button" data-close aria-label="Schließen">×</button>
+    <div class="dview"><canvas id="d-canvas"></canvas><p class="hint">Ziehen zum Drehen, Mausrad zum Zoomen</p></div>
+    <div class="info">
+      <div class="sect">
+        <p class="pill" id="d-rar"></p>
+        <h2 id="d-name"></h2>
+        <p class="text" id="d-text"></p>
+      </div>
+      <div class="sect">
+        <p class="sect-title">Neu verbessert</p>
+        <ul class="news" id="d-news"></ul>
+      </div>
+      <div class="ask" id="d-ask">
+        <p class="ask-q">Wie gefällt dir die Aura?</p>
+        <div class="choice" id="d-verdict"></div>
+        <p class="ask-q">Was soll noch besser werden?</p>
+        <div class="choice" id="d-wishes"></div>
+        <p class="ask-q">Wie stark verbessern?</p>
+        <div class="choice" id="d-preset"></div>
+        <p class="ask-q">Wie genau? Feinschliff</p>
+        <p class="ask-hint">Die Vorschau links zeigt jede Änderung sofort.</p>
+        <div class="tune" id="d-tune"></div>
+        <p class="ask-q">Effekte an- und abschalten</p>
+        <div class="choice" id="d-fx"></div>
+        <div><button class="btn" type="button" id="d-tune-reset">Feinschliff zurücksetzen</button></div>
+        <label class="ask-q" for="d-note">Was genau? (optional)</label>
+        <textarea id="d-note" placeholder="z. B. mehr Flammen am Rücken, Farbe eher blau, Preis 3 Mio."></textarea>
+        <div class="ask-nav">
+          <span class="save-state" id="d-save" aria-live="polite"></span>
+          <div class="btns">
+            <button class="btn" type="button" id="d-prev">← Vorherige</button>
+            <button class="btn primary" type="button" id="d-next">Speichern & nächste →</button>
+          </div>
+        </div>
+      </div>
+      <div class="sect">
+        <p class="sect-title">Dein Preis</p>
+        <div class="price-edit">
+          <label for="d-price"><span class="coin"></span><input id="d-price" inputmode="numeric" autocomplete="off" aria-label="Preis in Moneten"></label>
+          <small id="d-price-note"></small>
+        </div>
+      </div>
+      <div class="sect">
+        <p class="sect-title">Boosts (mit aktueller Stärke)</p>
+        <ul class="dboosts" id="d-boosts"></ul>
+      </div>
+      <div class="sect">
+        <p class="sect-title">Verbesserungen</p>
+        <div id="d-tracks" class="sect"></div>
+      </div>
+      <div class="total"><span>Kaufpreis + gewählte Stufen</span><b id="d-total"></b></div>
     </div>
   </div>
 </div>
 
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script type="module" src="js/main.js"></script>
 <script type="module" src="../js/nav.js"></script>
 </body>

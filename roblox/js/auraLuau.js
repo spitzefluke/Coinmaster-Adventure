@@ -30,12 +30,14 @@ export function auraDataSource({ AURAS, RARITIES, THEMES, BONUSES }) {
   const auras = AURAS.map((a) => `{
 		Id = ${str(a.id)}, Name = ${str(a.name)}, Theme = ${str(a.theme)}, Rarity = ${str(a.rarity)},
 		Price = ${num(a.price)}, Bonus = { Type = ${str(a.bonus.type)}, Value = ${num(a.bonus.value)} },
+		Boosts = { ${a.boosts.map((b) => `{ Type = ${str(b.type)}, Value = ${num(b.value)} }`).join(', ')} },
 		Text = ${str(a.text)},
 		Look = ${lookTable(a.look)},
 	}`);
   return `${HEADER('Auras')}
--- ${AURAS.length} Auras. Man kauft sie mit Moneten und legt eine an. Die angelegte Aura gibt einen
--- kleinen Bonus in Prozent: glueck (wie „Glückspilz“), wert (Münzwert), ep (Erfahrung), tempo (Laufen).
+-- ${AURAS.length} Auras. Man kauft sie mit Moneten und legt eine an. Die angelegte Aura gibt ein bis drei
+-- Boosts in Prozent: glueck (wie „Glückspilz“), wert (Münzwert), ep (Erfahrung), tempo (Laufen),
+-- ei (Ei-Glück), edel (Edelstein-Chance). Bonus ist der Haupt-Boost, Boosts alle zusammen.
 -- Look beschreibt die Effekte, AuraFx baut sie daraus.
 
 local AuraData = {}
@@ -67,13 +69,18 @@ for _, r in ipairs(AuraData.Rarities) do
 	AuraData.RarityById[r.Id] = r
 end
 
--- Bonus der Aura für eine Art („glueck“, „wert“, „ep“, „tempo“) in Prozent, sonst 0
+-- Summe der Boosts der Aura für eine Art („glueck“, „wert“, „ep“, „tempo“, „ei“, „edel“) in Prozent, sonst 0
 function AuraData.Bonus(auraId, bonusType)
 	local aura = auraId and AuraData.ById[auraId]
-	if aura and aura.Bonus.Type == bonusType then
-		return aura.Bonus.Value
+	local sum = 0
+	if aura then
+		for _, b in ipairs(aura.Boosts or { aura.Bonus }) do
+			if b.Type == bonusType then
+				sum = sum + b.Value
+			end
+		end
 	end
-	return 0
+	return sum
 end
 
 -- Gekaufte Auras stehen als Text am Spieler („funken,krone“), damit sie ohne Extra-Objekte replizieren

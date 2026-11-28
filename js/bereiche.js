@@ -31,7 +31,7 @@ export const BEREICHE = [
   { gruppe: 'Ausrüstung', titel: 'Taschen', href: 'taschen/', status: 'vorschau', alias: 'rucksack kapazitaet',
     kurz: '99 Rücken-Items in 3D, vom Kupferbeutel bis zum Unendlichen Münzthron.', eckdaten: ['99 Taschen', '9 Stufen', '3D-Vorschau'] },
   { gruppe: 'Ausrüstung', titel: 'Auras', href: 'auren/', status: 'vorschau', alias: 'auren bonus',
-    kurz: '50 Auras um den Spieler, jede mit kleinem Bonus.', eckdaten: ['50 Auras', '6 Seltenheiten'] },
+    kurz: '100 Auras an einer Roblox-Figur, mit Boosts, Verbesserungen und Feinschliff.', eckdaten: ['100 Auras', '7 Themen', '6 Seltenheiten'] },
   { gruppe: 'Spiel', titel: 'Event-Läden', href: 'eventlaeden/', status: 'vorschau', alias: 'events shop laden silvester ostern halloween weihnachten advent adventskalender feste kaufen',
     kurz: 'Ein eigener Laden für jedes Fest im Jahr: 3D-Stand, Shopbesitzer, wechselndes Angebot und Adventskalender.', eckdaten: ['14 Events', 'Zeiträume für Admins'] },
   { gruppe: 'Spiel', titel: 'Spawn-Event-Zentrale', href: 'eventzentrale/', status: 'admin', alias: 'events admin ansage umfrage abfrage wetter boost geschenk shop restock muenze countdown feuerwerk befehle live spawn',
