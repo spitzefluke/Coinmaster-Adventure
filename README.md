@@ -42,6 +42,7 @@ eigene 3D-Vorschau mit Three.js (noch nicht mit der Roblox-Engine).
 | Wetter | `wetter/` | Vorschau |
 | Spiel-Oberfläche | `spiel/` | Vorschau |
 | Event-Läden | `eventlaeden/` | Vorschau, Zeiträume in Supabase (`eventlaeden/supabase.sql`) |
+| Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
 | Nach Roblox Studio übertragen | `roblox/` | nur mit Code |
 
 ## Online stellen (GitHub Pages)
@@ -1152,6 +1153,43 @@ Neugierige ab, ist aber kein echter Zugriffsschutz, weil die Seite komplett im B
 
 Ändern sich Münzen, Mutationen, Eier oder Welten auf der Webseite, einfach neu exportieren.
 
+## Spawn-Event-Zentrale
+
+`eventzentrale/` zeigt den Spawn 1:1 wie in Roblox (`welten/js/robloxWorld.js`, Wetter aus `WeatherFx`) und darin, was
+gerade im Spawn läuft. Alle sehen dasselbe: Die Seite lädt den Stand alle 4 Sekunden aus Supabase. Steuern dürfen nur
+Admins; sie melden sich mit ihrem Code aus der Checkliste an (Knopf **Admin-Anmeldung**, danach **Admin-Panel** oder **F2**).
+
+**Für Spieler:** Ansagen als Spiel-Benachrichtigung (Bereich mit Icon, Stil, Admin, Zeit, Knopf „Hinfliegen“, Ton je
+Stil), Abfragen mit Laufzeit, Live-Ergebnis und Gewinner, Geschenk-Fenster mit „Abholen“, Event-Shop mit Bestand,
+seltene Münze im Spawn (wer sie zuerst anklickt, bekommt sie), Countdown, Feuerwerk, Hinweise auf Wetter und
+Server-Boosts. Rucksack und Name liegen nur im Browser (wie in der Spiel-Vorschau).
+
+| Reiter | Was geht |
+|---|---|
+| Ansagen | Bereich des Spawns mit Vorlagen, Stil (Info, Event, Gold, Warnung), Dauer, Abfrage mit 2 bis 4 Antworten und Laufzeit; laufende Ansagen entfernen, Abfragen früher beenden |
+| Server | jedes Wetter aus `muenzen/js/mutations.js` erzwingen (danach Zeitplan), Uhrzeit für alle (aus `spiel/js/admin.js`), Server-Boosts aus `spiel/js/state.js` starten, verlängern, beenden |
+| Geschenke & Shop | Items an alle verschenken (Moneten, Boosts, Eier, Auras, Edelsteine, Münzen, eigene Items), Event-Shop einzeln oder ganz auffüllen |
+| Spektakel | seltene Münze (echte Münzen ab Legendär) zufällig oder bei einem Bereich verstecken, Countdown, Feuerwerk, alle Events beenden (zweimal tippen) |
+| Befehle | Befehlszeile, z. B. `/ansage gold Text`, `/umfrage Frage \| A \| B`, `/wetter goldregen 10`, `/uhrzeit nacht`, `/boost glueck 30`, `/geschenk ei:admin 1 Danke!`, `/restock`, `/muenze marktplatz`, `/countdown 5 Text`, `/feuerwerk`, `/reset`, `/hilfe` |
+| Einstellungen | welche Geschenke im Menü stehen, eigene Items, Waren und Höchstbestand des Event-Shops, angebotene Zeiten, welche Befehle gelten; „Zurücksetzen“ holt die Vorgaben aus dem Spiel zurück |
+| Protokoll | die letzten 40 Aktionen aller Admins |
+
+- **Daten:** Was das Panel anbietet, kommt aus `eventzentrale/js/katalog.js`, und das liest die Daten des Spiels. Neue
+  Eier, Auras, Wetter oder Boosts erscheinen also von selbst. Die Einstellungen der Admins liegen in Supabase und gelten
+  für alle Admins.
+- **Einrichten (einmalig):** In Supabase → SQL Editor → `eventzentrale/supabase.sql` einfügen → Run (nach
+  `checkliste/supabase.sql`). Mehrfach ausführen ist ungefährlich. Ohne diesen Schritt läuft die Seite als Vorschau nur im
+  eigenen Browser („Vorschau ohne Server als Admin öffnen“ im Anmeldefenster).
+- **Sicherheit:** Die Tabellen haben Row Level Security ohne Regeln. `eventzentrale_setzen` prüft den Admin-Code
+  (`checkliste_admin`, mit Sperre nach zu vielen falschen Codes) und nimmt nur die Bereiche `live` und `einstellungen` mit
+  begrenzter Größe an; es ersetzt nur die geschickten Felder. Spieler können nur abstimmen (eine Stimme je Gerät und
+  Abfrage, nur solange sie läuft, nur gültige Antworten), die Münze finden (nur der Erste, Name bereinigt, höchstens
+  20 Zeichen) und im Event-Shop holen (nur solange Bestand da ist).
+- **Roblox:** Die Zentrale ist eine Vorschau auf der Webseite. Im Spiel laufen Ansagen, Wetter, Uhrzeit und Boosts über
+  das Admin Panel (`CoinmasterAdmin`); die Werte und Namen sind dieselben.
+- Getestet ist das SQL in Postgres 16 mit nachgebauten Supabase-Rollen, die Seite mit einem Admin- und einem
+  Spieler-Browser gegen diese Datenbank.
+
 ## Checkliste (für Admins)
 
 `checkliste/` ist eine gemeinsame Arbeitsliste für die beiden Admins (spitzefluke und Axseleins): was schon
@@ -1229,6 +1267,7 @@ Dann <http://localhost:8000> öffnen.
 - `spiel/` – Spiel-Oberfläche: `js/skills.js` (Skilltree-Daten), `js/state.js` (Spielstand, Level, Effekte), `js/rewards.js` (Belohnungen, Codes, Ranglisten), `js/admin.js` (Admins und Zeiten fürs Admin Panel), `js/robloxUi.js` (Roblox-Oberfläche GameUI); Luau des Admin Panels in `roblox/js/adminLuau.js`
 - `js/nav.js` – gemeinsame Navigation (klebende Leiste mit gleitender Messing-Markierung und Münz-Klang, auf dem Handy ausklappbares Menü) und „Nach oben“-Knopf für alle Seiten
 - `roblox/` – Export nach Roblox Studio: `js/luau.js` (Luau-Code), `js/auraLuau.js` (Auras), `js/zip.js` (ZIP), `js/main.js` (Sperre, Downloads)
+- `eventzentrale/` – Spawn-Event-Zentrale: `js/katalog.js` (Angebot des Admin-Panels aus den Spieldaten, Befehle, Vorgaben), `js/main.js` (Spawn in 3D, Ansagen, Abfragen, Geschenke, Shop, Münze, Admin-Panel), `supabase.sql`
 - `js/bereiche.js` – Liste der Bereiche auf der Startseite
 - `css/theme.css` – gemeinsame Farben, Schriften und Grundlayout
 - `eier/` – Eierhalle: `js/eggs.js` (Daten, Preise), `js/eggRoblox.js` (Eier und Schlüpfen über Luau), `js/hatch.js` (Schlüpf-Ansicht); Luau in `roblox/js/eggLuau.js`

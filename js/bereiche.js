@@ -34,6 +34,8 @@ export const BEREICHE = [
     kurz: '50 Auras um den Spieler, jede mit kleinem Bonus.', eckdaten: ['50 Auras', '6 Seltenheiten'] },
   { gruppe: 'Spiel', titel: 'Event-Läden', href: 'eventlaeden/', status: 'vorschau', alias: 'events shop laden silvester ostern halloween weihnachten advent adventskalender feste kaufen',
     kurz: 'Ein eigener Laden für jedes Fest im Jahr: 3D-Stand, Shopbesitzer, wechselndes Angebot und Adventskalender.', eckdaten: ['14 Events', 'Zeiträume für Admins'] },
+  { gruppe: 'Spiel', titel: 'Spawn-Event-Zentrale', href: 'eventzentrale/', status: 'admin', alias: 'events admin ansage umfrage abfrage wetter boost geschenk shop restock muenze countdown feuerwerk befehle live spawn',
+    kurz: 'Live-Events im Spawn: Ansagen mit Abfrage, Wetter, Boosts, Geschenke, Event-Shop, seltene Münze. Steuern nur für Admins.', eckdaten: ['11 Befehle', 'Live für alle'] },
   { gruppe: 'Export', titel: 'Roblox Studio', href: 'roblox/', status: 'code', alias: 'export luau installer',
     kurz: 'Alles als Paket für Roblox Studio: Daten, Logik, Modelle und Motive.', eckdaten: ['Installer-Skript', 'ModuleScripts'] },
   { gruppe: 'Admins', titel: 'Checkliste', href: 'checkliste/', status: 'admin', alias: 'aufgaben todo ueberarbeiten zustaendig axseleins',
