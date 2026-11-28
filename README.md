@@ -21,10 +21,11 @@ Roblox-Engine (`js/rbx/`):
 - Grenzen: Die Teilchenbilder (`rbxasset://…`) sind nachgezeichnet, weil die Originale nur in Studio
   liegen. Neon leuchtet ohne Bloom. Die Vorschau rechnet mit 8 Punktlichtern gleichzeitig.
 
-Umgestellt sind bisher Auras, Welten, das Wetter in den Welten, der Spiel-Hintergrund, Münzrollen, der Münzbaumgarten und alle Münzen
+Umgestellt sind bisher Welten, das Wetter in den Welten, der Spiel-Hintergrund, Münzrollen, der Münzbaumgarten und alle Münzen
 (Münzindex mit Entdeckungs-Animation, Wetter-Seite), Eier mit Schlüpfen
 und die ganze Spiel-Oberfläche: HUD, Menü und alle Fenster. Haustiere sind vorerst eine reine Liste. Die Taschen haben eine
-eigene 3D-Vorschau mit Three.js (noch nicht mit der Roblox-Engine).
+eigene 3D-Vorschau mit Three.js (noch nicht mit der Roblox-Engine), ebenso der Aura-Shop. Die Auras selbst zeigt
+das Spiel weiter mit der Roblox-Engine.
 
 | Bereich | Ordner | Status |
 |---|---|---|
@@ -919,14 +920,27 @@ alle Spieler gleich), mit derselben Ganzzahl-Rechnung in JS (`weatherAt`, `nextW
 
 ## Auras
 
-`auren/` zeigt 50 Auras, die um die Spielerfigur leuchten, als Galerie mit Filtern nach Thema und
-Seltenheit und einer drehbaren Detailansicht (`auren/js/auras.js` für die Daten). Jede Vorschau führt die
-Roblox-Module `AuraData` und `AuraFx` aus und zeigt die Aura an einer Roblox-Figur auf einer Baseplate,
-genau wie nach `/aura <id>` in Studio (`auren/js/auraRoblox.js`).
+`auren/` ist der Aura-Shop: 100 Auras an einer Roblox-Figur in 3D, mit Filtern nach Thema, Seltenheit und
+Sammlung (erste 50, neue 50) und einer drehbaren Detailansicht (`auren/js/auras.js` für die Daten,
+`auren/js/main.js` für Galerie und 3D-Vorschau mit three.js). Die Vorschau zeigt die Auras mit allen
+Verbesserungen; in Roblox baut `AuraFx` sie aus demselben `look`, aber ohne die Zusatzeffekte (siehe unten).
 
-- **Themen:** Elemente, Münzen & Schätze, Weltraum & Magie, Lustig & Glitch (je 12 bis 13 Auras).
-- **Seltenheit, Preis und Bonus:** Gewöhnlich (ab 1.000 Moneten, +1 bis 3 %) bis Göttlich (bis 1 Mrd. Moneten,
-  +18 bis 25 %). Jede Aura verbessert genau eine Sache: Glück, Münzwert, Erfahrung oder Tempo.
+- **Themen:** Elemente, Münzen & Schätze, Weltraum & Magie, Lustig & Glitch, Natur & Tiere, Schatten & Spuk,
+  Technik & Zukunft.
+- **Seltenheit, Preis und Boosts:** Gewöhnlich (ab 1.500 Moneten, ein Boost) bis Göttlich (bis 3 Mrd. Moneten,
+  drei Boosts bis +50 %). Preise steigen mit der Seltenheit um ×1,5 bis ×3, Boosts um ×1 bis ×2 (`priceMult`,
+  `boostMult` in `RARITIES`). Ab Episch gibt es einen Zusatz-Boost je Thema, ab Mythisch zwei. Boostarten:
+  Glück, Münzwert, Erfahrung, Tempo, Ei-Glück, Edelstein-Chance.
+- **Verbesserungen (Vorschau):** drei Pfade mit je fünf Stufen: Stärke (+20 % Boosts je Stufe), Glanz (mehr
+  Teilchen, Stufe 5 goldener Umriss) und eine Fähigkeit je Thema (`PERK`, z. B. Münzmagnet, Brutnest,
+  Auto-Sammler). Kosten richten sich nach dem Preis. Im Spiel sind sie noch nicht eingebaut.
+- **Zusatzeffekte (nur Vorschau):** jede Aura hat drei (`sig`), z. B. Komet mit Schweif, Lichtband über dem
+  Kopf, leuchtende Augen, Rauch, Wellenringe; ab Legendär kommen Teile nach Seltenheit dazu (`extras`:
+  Heiligenschein, Lichtsäule, Flügel, Krone). Die Optik ist nach Seltenheit gestaffelt (mehr Teilchen, mehr
+  Leuchtkraft, größere Begleiter).
+- **Abfrage und Feinschliff:** in jeder Detailansicht Bewertung, Wünsche, Notiz, eigener Preis und Regler für
+  Teilchenmenge, Leuchtkraft, Größe, Tempo und Farbton sowie Effekte zum An- und Abschalten. Gespeichert im
+  Browser; „Preise exportieren“ gibt die Preise als JSON aus.
 - **Grundpaket je Seltenheit** (addiert sich nach oben, so erkennt man die Stufe sofort): Gewöhnlich
   Bodenleuchten und Licht · Selten leuchtender Umriss · Episch Pulswellen und Glimmer · Legendär
   Lichtstrahlen und Funkelsterne · Mythisch zwei Energieringe mit Lichtläufern · Göttlich Strahlenkranz,
@@ -936,13 +950,16 @@ genau wie nach `/aura <id>` in Studio (`auren/js/auraRoblox.js`).
   Lichtbänder, Blitze und Glitch-Flackern. Was eine Aura zeigt, steht in ihrem `look`; gebaut wird sie von
   `AuraFx` in `roblox/js/auraLuau.js`.
 - **Spiel:** Shop-Reiter „Auras“ mit 3D-Vorschau. Kaufen legt die Aura gleich an; man trägt immer eine.
-  Glück, Münzwert und Erfahrung wirken schon beim simulierten Fund, Tempo erst im Roblox-Spiel.
-- **Roblox:** Module `AuraData` und `AuraFx`, das Skript `CoinmasterAuras` (Server, prüft Kaufen und
+  Glück, Münzwert und Erfahrung wirken schon beim simulierten Fund (alle Boosts einer Art zusammen), Tempo
+  erst im Roblox-Spiel; Ei-Glück und Edelstein-Chance sind noch ohne Wirkung.
+- **Roblox:** Module `AuraData` (mit `Boosts` je Aura; `AuraData.Bonus` zählt alle Boosts einer Art
+  zusammen) und `AuraFx`. Neue Begleiter (Schmetterling, Fledermaus, Fisch, Geist, Drohne, Zahnrad,
+  Goldbarren, Ente) zeichnet `AuraFx` noch als einfache Kugel. Dazu das Skript `CoinmasterAuras` (Server, prüft Kaufen und
   Anlegen über die RemoteFunction `AuraRemote`, Moneten aus `leaderstats.Moneten`) und `CoinmasterAuraClient`
   (zeichnet die Aura jedes Spielers aus ParticleEmittern, Beams, Trails, Neon-Teilen, Highlight und Licht,
   samt Grundpaket je Seltenheit). Roblox zeigt höchstens 31 Highlights gleichzeitig; im Showcase fehlen
   Umriss und Glitch-Flackern deshalb. Dazu
-  `Workspace › CoinmasterAuraShowcase` mit allen 50 Auras an Figuren. Zum Testen in Studio Play drücken
+  `Workspace › CoinmasterAuraShowcase` mit allen 100 Auras an Figuren. Zum Testen in Studio Play drücken
   und im Chat `/aura krone` schreiben. Gekaufte Auras werden noch nicht gespeichert (DataStore fehlt).
   Eigene Teilchenbilder (Münze, Herz, Note …) als Decal-IDs in `AuraData.Textures` eintragen.
 
@@ -1223,7 +1240,7 @@ Dann <http://localhost:8000> öffnen.
   `js/vitrine3d.js` (Schleiftisch, Vitrine, Mutationen), `js/main.js` (Edelstein-Taschen), `css/kristalle.css`
 - `schleiferei/` – Edelstein-Schleiferei: ?-Steine aufbrechen und polieren, `js/main.js`
 - `css/liste.css` – gemeinsame Gestaltung der Listen-Seiten (Haustiere, Taschen)
-- `auren/` – Auras: `js/auras.js` (Daten, Preise, Boni, Grundpaket), `js/auraRoblox.js` (Vorschau mit AuraFx), `js/main.js` (Galerie)
+- `auren/` – Auras: `js/auras.js` (Daten, Preise, Boosts, Zusatzeffekte, Grundpaket), `js/main.js` (Aura-Shop mit 3D-Vorschau, Abfrage und Feinschliff)
 - `js/rbx/` – Roblox-Engine und Luau im Browser für die 1:1-Vorschau
 - `welten/` – Weltkarte: `js/worlds.js` (Galaxien, Planeten, Welten, Wiedergeburt, Supernova), `js/worldFactory.js` (3D-Inseln), `js/galaxie2.js` (Welten des Juwelnebels), `js/thumbs.js` (Vorschaubilder)
 - `spiel/` – Spiel-Oberfläche: `js/skills.js` (Skilltree-Daten), `js/state.js` (Spielstand, Level, Effekte), `js/rewards.js` (Belohnungen, Codes, Ranglisten), `js/admin.js` (Admins und Zeiten fürs Admin Panel), `js/robloxUi.js` (Roblox-Oberfläche GameUI); Luau des Admin Panels in `roblox/js/adminLuau.js`

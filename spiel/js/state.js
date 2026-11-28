@@ -5,7 +5,7 @@
 import { COINS, TIERS, tierById, nextTier, coinWeight, coinBaseValue, rollCoin, glitchValue } from '../../muenzen/js/coins.js';
 import { rollMutations, mutationsMultiplier, weathersAt } from '../../muenzen/js/mutations.js';
 import { SKILLS, skillById } from './skills.js';
-import { auraById } from '../../auren/js/auras.js';
+import { auraById, auraBoost } from '../../auren/js/auras.js';
 import { PLANETS, planetById, worldById, playable, REBIRTH, rebirthMultiplier, SUPERNOVA, supernovaMultiplier, galaxyById, galaxyOfWorld, currencyOfWorld } from '../../welten/js/worlds.js';
 import { GEMS, gemById, gemBaseValue, GEM_BAGS, gemBagByNr, TIERS as GEM_TIERS, tierById as gemTierById } from '../../edelsteine/js/gems.js';
 
@@ -189,12 +189,11 @@ export const serverBoosts = {};
 export const boostActive = (s, id) => (s.boosts[id] || 0) > Date.now() || (serverBoosts[id] || 0) > Date.now();
 
 // ── Auras ────────────────────────────────────────────────────────────────────
-// Die angelegte Aura gibt einen kleinen Bonus (Prozent) auf genau eine Sache.
+// Die angelegte Aura gibt ein bis drei Boosts (Prozent), je seltener, desto mehr.
 
 export const equippedAura = (s) => (s.aura && s.auras.includes(s.aura) ? auraById[s.aura] : null);
 export function auraBonus(s, type) {
-  const a = equippedAura(s);
-  return a && a.bonus.type === type ? a.bonus.value : 0;
+  return auraBoost(equippedAura(s), type);
 }
 
 // ── Münze finden ─────────────────────────────────────────────────────────────
