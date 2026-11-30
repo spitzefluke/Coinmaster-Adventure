@@ -350,7 +350,7 @@ local WorldData = require(root:WaitForChild("WorldData"))
 local player = Players.LocalPlayer
 
 local PROMPTS = {
-	eier = "Eier ansehen", boosts = "Boosts ansehen", robux = "Robux-Shop", taschen = "Taschen ansehen",
+	eier = "Eier ansehen", boosts = "Boosts ansehen", robux = "Robux-Shop", taschen = "Taschen ansehen", auras = "Auras ansehen",
 	verkaufen = "Mit dem Händler sprechen", quests = "Mit dem Quest-Geber sprechen",
 }
 
@@ -455,6 +455,7 @@ local ACT = {
 	boosts = function() GameUI.Open("shop", "boosts") end,
 	robux = function() GameUI.Open("shop", "robux") end,
 	taschen = function() GameUI.Open("shop", "taschen") end,
+	auras = function() GameUI.Open("shop", "auras") end,
 	verkaufen = trader,
 	quests = questGiver,
 }

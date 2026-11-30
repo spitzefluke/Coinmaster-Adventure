@@ -1241,13 +1241,23 @@ Unterwasser-Kuppel mit Wolkentreppe, der Brunnen ist ausgebaut (Mosaik, Löwenk�
 **Spawn-Systeme** (`roblox/js/spawnLuau.js`: ModuleScript `SpawnData`, Script `CoinmasterSpawn`, LocalScript
 `CoinmasterSpawnClient`):
 
-- **Eier-Laden**: jede Stunde eine neue Auswahl von 4 Eiern (aus der Uhrzeit, auf allen Servern gleich). Das Fenster
-  zeigt nur diese Eier mit Lichtkranz und einem Timer; der Server verkauft nur Eier aus der Auswahl. Beim Benutzen hebt
-  sich die obere Schale („EiDeckel“ um „EiScharnier“) langsam.
+- **Jeder Laden ist ein eigenes Fenster** ohne Reiter zu anderen Läden, mit eigenem Titel, Symbol, Farben und Schmuck
+  am Rand (`SHOP_LOOK` und `shopDeco` in `roblox/js/uiLuau.js`). Geöffnet wird er am Gebäude; der Menü-Knopf „Shop“
+  öffnet den Robux-Shop.
+- **Eier-Laden**: jede Stunde eine neue Auswahl von 4 Eiern (aus der Uhrzeit, auf allen Servern gleich). Karussell mit
+  drehendem 3D-Ei auf Lichtkranz, rechts die Chancen aller Haustiere des Eis, Kaufen 1×/3×/10× und der Schalter „Sofort
+  schlüpfen“ (nach dem Kauf schlüpft gleich alles, das seltenste Tier wird gezeigt). Rahmen wie eine aufgebrochene
+  Eierschale. Der Server verkauft nur Eier aus der Auswahl. Beim Benutzen hebt sich die obere Schale („EiDeckel“ um
+  „EiScharnier“) langsam.
 - **Boost-Labor**: alle 10 Minuten 3 Boosts im Angebot, von jedem höchstens 3 Stück pro Spieler (Attribut `BoostStock`
-  = `"<fenster>|id:n,…"`); Karten mit Trank-Vorschau, Vorrat als Punkte und Timer.
-- **Robux-Shop**: Angebote als Karten mit Banner (Verlauf, Bild, Glanz). **Taschen-Laden**: Karussell mit 3D-Tasche vor dem
-  Ladeninneren, Pfeile links/rechts, die nächste Tasche gleitet herein.
+  = `"<fenster>|id:n,…"`). Labor-Look: Kolben mit aufsteigenden Blasen, Wirkung vorher → nachher (`effect` in
+  `spiel/js/state.js`), Vorrat als Punkte, Labortisch am Rand.
+- **Aura-Tempel** (eigenes Gebäude, eigener Laden): Aura-Kugeln mit drehendem Farbverlauf, Seltenheit, Bonus,
+  kaufen/anlegen/ablegen.
+- **Robux-Shop**: großes Top-Angebot (`top` in `ROBUX`), Bereiche Alle/Moneten/Eier/Pässe (`kind`), Karten mit Banner;
+  Antippen zeigt, was man genau bekommt (`content`, beim Ei das 3D-Ei). Goldener Doppelrahmen mit Glitzer.
+- **Taschen-Laden**: größeres Fenster, großes Karussell mit eigenem 3D-Modell je Stufe (Leinensäckchen, Rucksack,
+  Umhängetasche, Schatzkoffer, Sternenbeutel) vor dem Ladeninneren und Vergleich mit der eigenen Tasche (Plätze).
 - **Verkaufen**: Dialog mit dem Händler (`GameUI.Dialog`): alle normalen Münzen verkaufen, bestimmte Münzen auswählen
   (Inventar) oder den Wert erfahren (`GameUI.InventoryWorth`). Beim Verkaufen fliegen Münzen in die Truhe („TruhenZiel“).
 - **Quests**: Quest-Geberin mit Dialog, dann das Quest-Fenster (`GameUI.Quests`): eine Story-Reihe (10 Quests) und 3

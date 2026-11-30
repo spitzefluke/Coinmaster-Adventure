@@ -196,6 +196,58 @@ export function potionShop(k) {
   return g;
 }
 
+// ── Aura-Tempel: runder Tempel mit Säulen, schwebendem Lichtring und leuchtender Kugel (eigener Aura-Shop) ──
+export function auraShop(k) {
+  const { M, E, box, cyl, sph, tor, grp, half, anim, glass, sign, gold } = k;
+  const g = new THREE.Group();
+  const stone = M('#e8e0f4', { roughness: 0.7 }), violet = M('#5a3a9a', { roughness: 0.6 });
+  const R = 2.0;
+  // Stufen und Boden mit Sternmosaik
+  cyl(g, R + 0.5, R + 0.6, 0.18, violet, 0, 0.09, 0, 28);
+  cyl(g, R + 0.25, R + 0.35, 0.18, stone, 0, 0.27, 0, 28);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TAU;
+    box(g, 0.12, 0.02, R * 0.9, E(['#b07bff', '#5ad1ff', '#ff8ad8', '#ffd76a'][i % 4], 0.6), Math.cos(a) * R * 0.45, 0.37, Math.sin(a) * R * 0.45, 0, -a + Math.PI / 2, 0);
+  }
+  // sechs Säulen mit Goldkapitell, offener Eingang vorne
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * TAU + Math.PI / 6;
+    const x = Math.cos(a) * R, z = Math.sin(a) * R;
+    cyl(g, 0.16, 0.2, 2.6, stone, x, 1.66, z, 12);
+    cyl(g, 0.26, 0.26, 0.14, gold(), x, 3.0, z, 12);
+    cyl(g, 0.26, 0.26, 0.14, gold(), x, 0.43, z, 12);
+  }
+  // Gebälk und Kuppel aus violettem Glas mit Goldspitze
+  tor(g, R, 0.18, gold(), 0, 3.12, 0, TAU, 24, Math.PI / 2, 0, 0);
+  cyl(g, R + 0.15, R + 0.15, 0.22, stone, 0, 3.3, 0, 24);
+  half(g, R + 0.05, glass('#c8a8ff', 0.45, 0.4), 0, 3.4, 0, true, 0.8);
+  cyl(g, 0.05, 0.1, 0.8, gold(), 0, 5.2, 0, 8);
+  const tip = sph(g, 0.16, E('#ffe7a8', 1.6), 0, 5.65, 0, 10);
+  anim(tip, 'pulse', { speed: 2, amp: 0.4 });
+  // innen: Sockel mit leuchtender Aura-Kugel und zwei Lichtringen, die sich drehen
+  cyl(g, 0.45, 0.6, 0.8, stone, 0, 0.76, 0, 16);
+  tor(g, 0.5, 0.05, gold(), 0, 1.17, 0, TAU, 16, Math.PI / 2, 0, 0);
+  const orb = sph(g, 0.5, E('#d6a8ff', 1.4, { transparent: true, opacity: 0.85 }), 0, 1.9, 0, 16);
+  anim(orb, 'bob', { speed: 1.2, amp: 0.12 });
+  const r1 = grp(g, 0, 1.9, 0);
+  tor(r1, 0.85, 0.04, E('#5ad1ff', 1.2), 0, 0, 0, TAU, 20, Math.PI / 2, 0, 0);
+  r1.rotation.x = 0.5;
+  anim(r1, 'spin', { speed: 0.9, axis: [0, 1, 0] });
+  const r2 = grp(g, 0, 1.9, 0);
+  tor(r2, 1.1, 0.04, E('#ff8ad8', 1.2), 0, 0, 0, TAU, 22, Math.PI / 2, 0, 0);
+  r2.rotation.z = 0.6;
+  anim(r2, 'spin', { speed: -0.6, axis: [0, 1, 0] });
+  // schwebende Funken um den Tempel
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * TAU;
+    const sp = sph(g, 0.07, E(['#b07bff', '#5ad1ff', '#ff8ad8'][i % 3], 2), Math.cos(a) * (R + 0.7), 1.2 + (i % 3) * 0.6, Math.sin(a) * (R + 0.7), 6);
+    anim(sp, 'bob', { speed: 1.3 + i * 0.2, amp: 0.25 });
+  }
+  sign(g, 'Aura-Tempel', 'Auras kaufen und anlegen', { bg: '#4a2a8a', fg: '#ffe7a8', y: 0.62, z: R + 0.85 });
+  g.userData.shop = 'auras';
+  return g;
+}
+
 // ── Robux-Shop ──
 export function robuxShop(k) {
   const { M, E, box, cyl, tor, grp, anim, sign, gold, glass } = k;

@@ -17,6 +17,7 @@ export const AREA_UI = {
   boosts: ['shop', 'boosts'],
   robux: ['shop', 'robux'],
   taschen: ['shop', 'taschen'],
+  auras: ['shop', 'auras'],
 };
 // Spawn-Punkte mit NPC: Dialog wie im Spiel (roblox/js/spawnLuau.js), Käufe sind in der Vorschau aus
 const DEMO_QUESTS = `{ Story = { Nr = 2, Of = 10, Text = "Finde 100 Münzen", Progress = 64, Goal = 100, Reward = 2500 },

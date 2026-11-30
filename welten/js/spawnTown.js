@@ -14,7 +14,7 @@
 // userData.area (siehe AREA_ACTIONS in spiel/js/main.js).
 
 import { portalDesign } from './portalDesigns.js';
-import { shopKit, eggShop, potionShop, robuxShop, bagShop, chestShop, questSpot, boardsSpot, eventSpot } from './spawnShops.js';
+import { shopKit, eggShop, potionShop, robuxShop, bagShop, chestShop, auraShop, questSpot, boardsSpot, eventSpot } from './spawnShops.js';
 import * as THREE from 'three';
 
 const TAU = Math.PI * 2;
@@ -552,7 +552,7 @@ export function buildSpawnTown(ctx, K) {
   // eigenständige Läden (Werkstatt-Wünsche): Ei, Zaubertrank, Robux-Pavillon, Tasche, Schatztruhe; der Haustier-Hof
   // und die Markthalle sind entfernt
   const SK = shopKit(K, anims, rand, { npc, gemBag, eggIcon, potionIcon });
-  const SHOPS = [[eggShop, 30, 'eier', 'Eier-Laden'], [potionShop, 60, 'boosts', 'Boost-Labor'], [robuxShop, 120, 'robux', 'Robux-Shop'], [bagShop, 150, 'taschen', 'Taschen-Laden'], [chestShop, 210, 'verkaufen', 'Verkaufen']];
+  const SHOPS = [[eggShop, 30, 'eier', 'Eier-Laden'], [potionShop, 60, 'boosts', 'Boost-Labor'], [robuxShop, 120, 'robux', 'Robux-Shop'], [bagShop, 150, 'taschen', 'Taschen-Laden'], [chestShop, 210, 'verkaufen', 'Verkaufen'], [auraShop, 257, 'auras', 'Aura-Tempel']];
   for (const [make, d, id, name] of SHOPS) {
     const house = make(SK);
     house.scale.setScalar(1.15);
@@ -686,9 +686,9 @@ export function buildSpawnTown(ctx, K) {
   // ── Quests: Quest-Tafel mit Quest-Geber (Belohnungs-Haus entfernt; tägliche Belohnung, Codes und Gruppen-Belohnung
   // gibt es nur noch über die Menü-Knöpfe) ──
   {
-    const o = placeAt(questSpot(SK), deg(240), SHOP_R, 3.0);
+    const o = placeAt(questSpot(SK), deg(234), SHOP_R, 3.0);
     o.userData.area = 'quests';
-    addArea('quests', 'Quests', ...polar(deg(240), SHOP_R - 2.4));
+    addArea('quests', 'Quests', ...polar(deg(234), SHOP_R - 2.4));
   }
 
   // ── Portal-Hallen je Planet (äußerer Ring, am Ende der Boulevards) ──
