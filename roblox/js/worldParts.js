@@ -1015,6 +1015,12 @@ export function worldToParts(world) {
     if (NO_PARTICLES.has(world.id)) emitters.splice(i, 1);
     else if (CALM.has(world.id)) emitters[i] = calm(emitters[i]);
   }
+  // unsichtbare Anker „Bereich_<id>“ für die Läden des Spawns (ProximityPrompt im Spiel, roblox/js/spawnLuau.js)
+  for (const a of built.areas || [])
+    parts.push({
+      shape: 'Block', name: 'Bereich_' + a.id, pos: [a.pos.x * STUDS, a.pos.y * STUDS + 3, a.pos.z * STUDS], rot: [1, 0, 0, 0, 1, 0, 0, 0, 1],
+      size: [4, 6, 4], color: '#ffffff', material: 'SmoothPlastic', transparency: 1, canCollide: false, castShadow: false, noShadow: true,
+    });
   // Daten für die Vorschau in Studs: Inselradius, Bereiche des Spawns, Platz für die Vergleichsfigur
   const spot = compareSpot(built).multiplyScalar(STUDS);
   const meta = {

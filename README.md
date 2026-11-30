@@ -1238,8 +1238,32 @@ Entfernt: Markthalle, Haustier-Hof, Belohnungs-Haus, Münzindex-Bibliothek, Ei-S
 Tore der Portal-Hallen. Das Sternentor steht am Ende des vierten Boulevards, in der Tiefsee-Halle steht eine
 Unterwasser-Kuppel mit Wolkentreppe, der Brunnen ist ausgebaut (Mosaik, Löwenköpfe, Lichtringe, Laternen).
 
-Der Ablauf **Spawn** hat einen Punkt je Gebäude oder Platz im Spawn (Ids `spawn-<bereich>`: Shops mit Taschen-Laden und
-Event-Podest, Plätze und Anzeigen, Aktivitäten, Portal-Hallen). Die Kamera fliegt zum Gebäude, darunter läuft die echte
+**Spawn-Systeme** (`roblox/js/spawnLuau.js`: ModuleScript `SpawnData`, Script `CoinmasterSpawn`, LocalScript
+`CoinmasterSpawnClient`):
+
+- **Eier-Laden**: jede Stunde eine neue Auswahl von 4 Eiern (aus der Uhrzeit, auf allen Servern gleich). Das Fenster
+  zeigt nur diese Eier mit Lichtkranz und einem Timer; der Server verkauft nur Eier aus der Auswahl. Beim Benutzen hebt
+  sich die obere Schale („EiDeckel“ um „EiScharnier“) langsam.
+- **Boost-Labor**: alle 10 Minuten 3 Boosts im Angebot, von jedem höchstens 3 Stück pro Spieler (Attribut `BoostStock`
+  = `"<fenster>|id:n,…"`); Karten mit Trank-Vorschau, Vorrat als Punkte und Timer.
+- **Robux-Shop**: Angebote als Karten mit Banner (Verlauf, Bild, Glanz). **Taschen-Laden**: Karussell mit 3D-Tasche vor dem
+  Ladeninneren, Pfeile links/rechts, die nächste Tasche gleitet herein.
+- **Verkaufen**: Dialog mit dem Händler (`GameUI.Dialog`): alle normalen Münzen verkaufen, bestimmte Münzen auswählen
+  (Inventar) oder den Wert erfahren (`GameUI.InventoryWorth`). Beim Verkaufen fliegen Münzen in die Truhe („TruhenZiel“).
+- **Quests**: Quest-Geberin mit Dialog, dann das Quest-Fenster (`GameUI.Quests`): eine Story-Reihe (10 Quests) und 3
+  Tagesquests (jeden Tag neu, Fortschritt ab Tagesbeginn). Offene Quests stehen rechts im Bild (`GameUI.QuestTracker`).
+  Fortschritt aus `CoinsFound`, `EggsOpened`, `SoldTaler`, `Playtime`, `Level`, `Worlds`, `Portals`, `Rebirths`,
+  `Supernovas`; Spielstand im Attribut `Quests` (JSON).
+- **Ranglisten**: vier Tafeln (Spielzeit, Moneten, Robux ausgegeben, Wiedergeburten + Supernovas) ohne Fenster; der Server
+  schreibt alle 30 Minuten die Top 10 aus OrderedDataStores als SurfaceGui auf die Teile „Rangliste_<art>“. „Robux
+  ausgegeben“ zählt `ProcessReceipt` mit (`RobuxSpent`).
+- **Portale**: Portalscheibe berühren – eigene Welt teleportiert, sonst fragt `GameUI.Confirm`, ob man sie kaufen will.
+- Läden öffnen sich über einen ProximityPrompt an den unsichtbaren Ankern „Bereich_<id>“. Belohnung, Codes, Gruppe und
+  Münzindex gibt es nur noch über die Menü-Knöpfe. Neue gespeicherte Attribute: `Quests`, `Playtime`, `RobuxSpent`,
+  `BoostStock`, `EggsOpened`, `SoldTaler`.
+
+Der Ablauf **Spawn** hat einen Punkt je Gebäude oder Platz im Spawn (Ids `spawn-<bereich>`: Shops, Plätze und Anzeigen,
+Portal-Hallen). Beim Händler und bei der Quest-Geberin läuft in der Vorschau ihr Dialog. Die Kamera fliegt zum Gebäude, darunter läuft die echte
 Spiel-UI (`spiel/js/uiDemo.js`: dieselbe Roblox-ScreenGui wie auf der Seite „Spiel“, mit Beispiel-Spielstand) und öffnet
 das Fenster, das im Spiel an diesem Gebäude aufgeht; Käufe sind dort aus.
 

@@ -251,34 +251,26 @@ const ALL = WORLDS.filter((w) => !w.soon);
 // Reihenfolge je Ablauf: die Portale gibt es für jede Welt außer dem Spawn selbst
 // Ablauf „Spawn“: jedes Gebäude und jeder Platz im Spawn einzeln (area = Bereich-Id aus spawnTown.js)
 const SPAWN_ITEMS = [
+  // Belohnung, Codes, Gruppe und Münzindex gibt es nur noch über die Menü-Knöpfe; Haustier-Hof, Schlüpfplatz,
+  // VIP-Lounge und Obby sind abgerissen (Werkstatt-Wünsche)
   ['Shops', '#f2c14e', [
-    ['eier', 'Eier-Laden', 'Theke in der Markthalle: Eier für Haustiere kaufen.'],
-    ['boosts', 'Boost-Labor', 'Theke in der Markthalle: Glück, EP und Wetter verstärken.'],
-    ['robux', 'Robux-Palast', 'Theke in der Markthalle: Angebote und VIP-Pass.'],
-    ['haustiere', 'Haustier-Hof (Pet-Shop)', 'Theke in der Markthalle: Haustiere ausrüsten und pflegen.'],
-    ['taschen', 'Taschen-Laden', 'Neu: Edelstein-Taschen der Reihe nach mit Diamantstaub kaufen.'],
-    ['verkaufen', 'Verkaufs-Kontor', 'Münzen gegen Moneten verkaufen.'],
-    ['event', 'Event-Podest', 'Neu: leerer Platz für den Shop des nächsten Events.'],
+    ['eier', 'Eier-Laden', 'Ei mit aufgebrochener Schale, öffnet sich langsam; 4 Eier im Angebot, jede Stunde neu.'],
+    ['boosts', 'Boost-Labor', 'Trank-Flasche mit Labor und Dampf; 3 Boosts, je 3 Stück, alle 10 Minuten neu.'],
+    ['robux', 'Robux-Shop', 'Eigener Laden mit drehendem Robux; Angebote mit Banner.'],
+    ['taschen', 'Taschen-Laden', 'Große Tasche mit Rucksäcken im Fenster; 3D-Vorschau zum Durchblättern.'],
+    ['verkaufen', 'Verkaufen', 'Schatztruhe mit Händler: verkaufen im Dialog, Münzen fliegen in die Truhe.'],
+    ['event', 'Event-Baufläche', 'Leere Fläche mit Schild für das nächste Event.'],
   ]],
   ['Plätze und Anzeigen', '#5ad1ff', [
     ['marktplatz', 'Marktplatz mit Brunnen', 'Hier starten alle Spieler.', 'spawn'],
     ['wege', 'Wege', 'Boulevards, Ringstraße und Wege zwischen den Gebäuden.'],
-    ['ranglisten', 'Ranglisten (Ruhmeshalle)', 'Die Besten des Servers.'],
-    ['index', 'Münzindex', 'Das Sammelbuch aller Münzen.'],
-    ['belohnung', 'Tägliche Belohnung', 'Im Belohnungs-Haus: jeden Tag ein Geschenk.'],
-    ['codes', 'Codes', 'Im Belohnungs-Haus: Codes einlösen.'],
-    ['gruppe', 'Gruppen-Belohnung', 'Im Belohnungs-Haus: Bonus für Gruppenmitglieder.'],
-    ['quests', 'Quest-Brett', 'Im Belohnungs-Haus: Tagesaufgaben.'],
-  ]],
-  ['Aktivitäten', '#8cff7a', [
-    ['schluepfen', 'Ei-Schlüpfplatz', 'Eier ausbrüten.'],
-    ['vip', 'VIP-Lounge', 'Nur für VIPs.'],
-    ['obby', 'Obby-Turm', 'Hochspringen bis zur Truhe.'],
+    ['ranglisten', 'Ranglisten-Tafeln', 'Vier Tafeln: Spielzeit, Moneten, Robux ausgegeben, Wiedergeburten + Supernovas.'],
+    ['quests', 'Quest-Geberin', 'NPC am Quest-Brett: Story-Quests und 3 Tagesquests.'],
   ]],
   ['Portal-Hallen', '#c48bff', [
-    ['portale-p1', 'Heimat-Tor (Planet 1)', 'Portale zu den Welten des Heimatplaneten.'],
-    ['portale-p2', 'Raketenstartplatz (Planet 2)', 'Portale zu den Welten im Weltraum.'],
-    ['portale-p3', 'Tiefsee-Strudel und Himmelsleiter', 'Portale zu Tiefsee, Himmel und Milchstraße.'],
+    ['portale-p1', 'Halle Planet 1', 'Portale zu den Welten des Heimatplaneten.'],
+    ['portale-p2', 'Halle Planet 2', 'Portale zu den Welten im Weltraum.'],
+    ['portale-p3', 'Unterwasser-Kuppel mit Goldtreppe', 'Portale zu Tiefsee, Himmel und Milchstraße.'],
     ['portale-p5', 'Sternentor (Juwelnebel)', 'Portale zu den neun Edelstein-Welten der zweiten Galaxie.'],
   ]],
 ].flatMap(([group, color, items]) => items.map(([id, name, text, area]) => ({ id, name, text, area: area || id, group, color, spawnItem: true })));

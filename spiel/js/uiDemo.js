@@ -16,27 +16,34 @@ export const AREA_UI = {
   eier: ['shop', 'eier'],
   boosts: ['shop', 'boosts'],
   robux: ['shop', 'robux'],
-  vip: ['shop', 'robux'],
   taschen: ['shop', 'taschen'],
-  haustiere: ['inventar', 'tiere'],
-  schluepfen: ['inventar', 'eier'],
-  verkaufen: ['inventar', 'muenzen'],
-  ranglisten: ['ranglisten'],
-  belohnung: ['belohnung', 'taeglich'],
-  gruppe: ['belohnung', 'gruppe'],
-  codes: ['codes'],
-  'portale-p1': ['welten', 'p1'],
-  'portale-p2': ['welten', 'p2'],
-  'portale-p3': ['welten', 'p3'],
-  'portale-p5': ['welten', 'p5'],
+};
+// Spawn-Punkte mit NPC: Dialog wie im Spiel (roblox/js/spawnLuau.js), Käufe sind in der Vorschau aus
+const DEMO_QUESTS = `{ Story = { Nr = 2, Of = 10, Text = "Finde 100 Münzen", Progress = 64, Goal = 100, Reward = 2500 },
+  Daily = { { Text = "Finde 250 Münzen", Progress = 250, Goal = 250, Reward = 1500, Done = false },
+            { Text = "Öffne 3 Eier", Progress = 1, Goal = 3, Reward = 2000, Done = false },
+            { Text = "Spiele 15 Minuten", Progress = 15, Goal = 15, Reward = 1000, Done = true } }, ResetIn = 30000 }`;
+export const AREA_LUA = {
+  verkaufen: `__GameUI.Dialog("Händler", "Willkommen, Abenteurer! Was darf es sein?", {
+    { "Alle normalen Münzen verkaufen", function() __GameUI.Toast("In der Werkstatt-Vorschau sind Verkäufe aus") end },
+    { "Bestimmte Münzen auswählen", function() __GameUI.Open("inventar", "muenzen") end },
+    { "Was sind meine Münzen wert?", function() __GameUI.Dialog("Händler", __GameUI.InventoryWorth(), { { "Danke!" } }) end },
+    { "Tschüss" } })`,
+  quests: `__GameUI.Dialog("Quest-Meisterin", "Hallo! Ich habe Aufgaben für dich. Für jede gibt es Moneten!", {
+    { "Zeig mir die Quests", function() local st = ${DEMO_QUESTS}
+      __GameUI.Quests(st, function() __GameUI.Toast("In der Werkstatt-Vorschau sind Belohnungen aus") end)
+      __GameUI.QuestTracker(st) end },
+    { "Später" } })`,
 };
 export const AREA_TOAST = {
   spawn: ['Marktplatz: Hier startest du. Oben siehst du Moneten, Level und die Menü-Knöpfe.', '#ffe7a8'],
   wege: ['Wege: Boulevards und Ringstraße verbinden den Marktplatz mit allen Gebäuden und Portal-Hallen.', '#ffe7a8'],
-  index: ['Münzindex: Im Spiel öffnet sich hier das Sammelbuch aller Münzen (eigene Seite „Münzindex“).', '#ffe7a8'],
-  quests: ['Quest-Brett: Tagesaufgaben kommen mit einem späteren Update.', '#ffe7a8'],
-  obby: ['Obby-Turm: Im Roblox-Spiel springst du bis zur Spitze, oben wartet eine Truhe.', '#8cff7a'],
-  event: ['Event-Podest: Hier steht während eines Events der Event-Shop. Gerade ist kein Event.', '#ffb0d8'],
+  ranglisten: ['Ranglisten: Die vier Tafeln zeigen die Besten – im Spiel alle 30 Minuten neu, ohne Fenster.', '#ffe7a8'],
+  event: ['Event-Baufläche: Hier entsteht zum nächsten Event etwas Neues.', '#ffb0d8'],
+  'portale-p1': ['Portal-Halle: Portal berühren – eigene Welt = Teleport, sonst Kauf-Abfrage.', '#9ad8ff'],
+  'portale-p2': ['Portal-Halle: Portal berühren – eigene Welt = Teleport, sonst Kauf-Abfrage.', '#9ad8ff'],
+  'portale-p3': ['Unterwasser-Kuppel: Portal berühren – eigene Welt = Teleport, sonst Kauf-Abfrage.', '#9ad8ff'],
+  'portale-p5': ['Portal-Halle: Portal berühren – eigene Welt = Teleport, sonst Kauf-Abfrage.', '#9ad8ff'],
 };
 
 export async function createUiDemo(host) {
@@ -113,8 +120,11 @@ export async function createUiDemo(host) {
       if (rui.isOpen()) rui.close();
       const w = AREA_UI[areaId];
       if (w) rui.open(w[0], w[1]);
+      else if (AREA_LUA[areaId]) rui.run(AREA_LUA[areaId], 'NPC');
       else if (AREA_TOAST[areaId]) rui.toast(...AREA_TOAST[areaId]);
     },
+    // Lua direkt in der UI (für Tests der Dialoge)
+    run: (code) => rui.run(code, 'Test'),
     stop() {
       alive = false;
     },

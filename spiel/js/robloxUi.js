@@ -25,6 +25,7 @@ import { rollDataSource } from '../../roblox/js/rollLuau.js';
 import { RARITIES as GARDEN_RARITIES, TREES, TOOLS, FENCES, GARDEN } from '../../garten/js/garden.js';
 import { ROLLS } from '../../rollen/js/rolls.js';
 import { adminDataSource } from '../../roblox/js/adminLuau.js';
+import { SPAWN_DATA } from '../../roblox/js/spawnLuau.js';
 import { ADMIN } from './admin.js';
 
 
@@ -55,6 +56,7 @@ export async function createRobloxUi(host, { onAction, onInvoke, onQuery, onSoun
   lua.call('__addModule', 'GardenData', gardenDataSource({ GARDEN_RARITIES, TREES, TOOLS, FENCES, GARDEN }));
   lua.call('__addModule', 'RollData', rollDataSource({ ROLLS }));
   lua.call('__addModule', 'AdminData', adminDataSource({ ADMIN }));
+  lua.call('__addModule', 'SpawnData', SPAWN_DATA);
   lua.call('__addModule', 'GameUI', GAME_UI);
   lua.registerFn('__uiInvoke', (action, a, b) => onInvoke(action, a, b) ?? [false, 'Unbekannt']);
   lua.register('__uiAction', (name, arg) => onAction(name, arg));
@@ -177,6 +179,10 @@ export async function createRobloxUi(host, { onAction, onInvoke, onQuery, onSoun
     // Edelstein-Fund im Juwelnebel (GameUI.FoundGem)
     foundGem({ gemId, count, value, xp, upgraded }) {
       lua.run(`__GameUI.FoundGem({ GemId = ${q(gemId)}, Count = ${count}, Value = ${value}, Xp = ${xp}, Upgraded = ${upgraded ? 'true' : 'false'} })`, 'Edelsteinfund');
+    },
+    // beliebigen Lua-Code in der UI ausführen (Werkstatt-Vorschau: Dialoge der NPCs)
+    run(code, name = 'Vorschau') {
+      lua.run(code, name);
     },
     toast(text, color = '#d9b26a') {
       lua.run(`__GameUI.Toast(${q(text)}, Color3.fromHex(${q(color)}))`, 'Hinweis');

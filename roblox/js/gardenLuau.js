@@ -2382,6 +2382,8 @@ if next(ROLL_PRODUCTS) then
 			end
 			local id = openRoll(player, entry, RollData.ById[rollId])
 			rollEvent:FireClient(player, rollId, id)
+			-- Rangliste „Robux ausgegeben“
+			player:SetAttribute("RobuxSpent", (player:GetAttribute("RobuxSpent") or 0) + (receipt.CurrencySpent or 0))
 		end
 		-- erst bestätigen, wenn der Spielstand mit dem Kauf gespeichert ist
 		if not PlayerData.Save(player) then

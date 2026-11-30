@@ -79,6 +79,16 @@ export function shopKit(K, anims, rand, extra = {}) {
 }
 
 // ── Eier-Laden: großes Ei ──
+// unsichtbarer Hilfspunkt mit Namen (für Skripte im Spiel)
+const HIDDEN = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+function marker(parent, name, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), HIDDEN);
+  m.position.set(x, y, z);
+  m.userData.rbx = { name, transparency: 1, noCollide: true };
+  parent.add(m);
+  return m;
+}
+
 export function eggShop(k) {
   const { M, E, box, cyl, sph, grp, half, anim, sign, gold, rand, eggIcon } = k;
   const g = new THREE.Group();
@@ -108,15 +118,16 @@ export function eggShop(k) {
   // obere Schale: Deckel mit Scharnier hinten; im Spiel hebt ihn ein Skript beim Benutzen langsam an
   const lid = grp(g, 0, Y + 0.12, -R);
   lid.name = 'EiDeckel';
-  lid.userData.rbx = { name: 'EiDeckel' };
-  const top = half(lid, R, shell, 0, 0, R, true, SY);
-  void top;
+  half(lid, R, shell, 0, 0, R, true, SY);
   for (const [a, h, s] of [[0.6, 1.4, 0.32], [2.2, 1.9, 0.26], [3.7, 1.2, 0.36], [5.1, 2.1, 0.22], [1.4, 2.4, 0.2]]) {
     const r = R * Math.sqrt(1 - (h / (R * SY)) ** 2);
     const d = sph(lid, s, spot, Math.cos(a) * r * 0.98, h, R + Math.sin(a) * r * 0.98, 10);
     d.scale.set(1, 1, 0.35);
     d.lookAt(lid.localToWorld(new THREE.Vector3(Math.cos(a) * r * 3, h, R + Math.sin(a) * r * 3)));
   }
+  // alle Teile der Schale heißen „EiDeckel“, der unsichtbare Drehpunkt „EiScharnier“ sitzt hinten am Riss
+  lid.traverse((o) => o.isMesh && (o.userData.rbx = { ...(o.userData.rbx || {}), name: 'EiDeckel' }));
+  marker(lid, 'EiScharnier', 0, 0, 0);
   // Innen: Podest mit vier Eiern (die aktuelle Auswahl) und die Timer-Tafel
   cyl(g, 1.1, 1.2, 0.3, gold(), 0, Y + 0.15, -0.2, 20);
   ['#ffd89a', '#9ff0ff', '#b49cff', '#ff4058'].forEach((c, i) => {
@@ -311,6 +322,8 @@ export function chestShop(k) {
   n.name = 'HaendlerNPC';
   n.traverse((o) => o.isMesh && (o.userData.rbx = { ...(o.userData.rbx || {}), name: 'HaendlerNPC' }));
   g.add(n);
+  // Ziel der fliegenden Münzen beim Verkaufen (unsichtbar, über dem Münzberg)
+  marker(g, 'TruhenZiel', 0, H + 0.6, 0);
   sign(g, 'Verkaufen', 'Sprich mit dem Händler', { w: 2.4, bg: '#6a4220', fg: '#ffcf4a', y: H + 2.9, z: -D / 2 - 0.5 });
   for (const sx of [-1, 1]) cyl(g, 0.05, 0.05, 2.9, M('#5a3a20'), sx * 1.0, H + 1.45, -D / 2 - 0.55, 8);
   g.userData.shop = 'verkaufen';

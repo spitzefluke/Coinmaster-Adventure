@@ -10,6 +10,7 @@ import { worldFxSource, WORLD_FX_CLIENT } from './worldFxLuau.js';
 import { JUICE_CLIENT } from './juiceLuau.js';
 import { TELEPORT_FX } from './teleportLuau.js';
 import { PORTAL_FX, PORTAL_FX_CLIENT } from './portalFxLuau.js';
+import { SPAWN_DATA, SPAWN_SERVER, SPAWN_CLIENT } from './spawnLuau.js';
 import { MUTATION_FX } from './mutationLuau.js';
 import { shopDataSource, GAME_UI, SHOP_SERVER, UI_CLIENT, UI_THEME } from './uiLuau.js';
 import { skillDataSource, rewardDataSource, playerServerSource } from './uiMoreLuau.js';
@@ -1957,6 +1958,7 @@ export function moduleSources(data) {
     { name: 'WorldFx', source: worldFxSource(data) },
     { name: 'TeleportFx', source: TELEPORT_FX },
     { name: 'PortalFx', source: PORTAL_FX },
+    { name: 'SpawnData', source: SPAWN_DATA },
     { name: 'EggBuilder', source: EGG_BUILDER },
     ...(data.AURAS ? [{ name: 'AuraData', source: auraDataSource(data) }, { name: 'AuraFx', source: AURA_FX }] : []),
     ...(data.PETS ? [{ name: 'PetData', source: petDataSource(data) }, { name: 'PetBuilder', source: PET_BUILDER }, { name: 'HatchFx', source: HATCH_FX }] : []),
@@ -2184,6 +2186,8 @@ playerData.Source = ${longString(PLAYER_DATA)}
 playerData.Parent = serverFolder
 addScript("Script", game:GetService("ServerScriptService"), "CoinmasterData", ${longString(PLAYER_DATA_START)})
 addScript("Script", game:GetService("ServerScriptService"), "CoinmasterShop", ${longString(SHOP_SERVER)})
+addScript("Script", game:GetService("ServerScriptService"), "CoinmasterSpawn", ${longString(SPAWN_SERVER)})
+addScript("LocalScript", game:GetService("StarterPlayer"):WaitForChild("StarterPlayerScripts"), "CoinmasterSpawnClient", ${longString(SPAWN_CLIENT)})
 addScript("Script", game:GetService("ServerScriptService"), "CoinmasterPlayer", ${longString(playerServerSource(data))})
 addScript("Script", game:GetService("ServerScriptService"), "CoinmasterAdmin", ${longString(adminServerSource({ ADMIN_IDS: data.ADMIN_IDS ?? ADMIN_IDS }))})
 addScript("LocalScript", game:GetService("StarterPlayer"):WaitForChild("StarterPlayerScripts"), "CoinmasterUI", ${longString(UI_CLIENT)})
