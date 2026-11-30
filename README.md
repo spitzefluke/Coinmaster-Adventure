@@ -1230,6 +1230,14 @@ Umgebungslicht, Nebelfarbe und -weite, Atmosphäre). Die Höhle hat den Maler `c
 (`LOCKED` in `tools/werkstatt/index.html`). Man kann sie weiter ansehen, aber keine Wünsche mehr schicken oder absegnen.
 Die Werkstatt startet im Ablauf Spawn, nur dort wird noch überarbeitet.
 
+**Spawn-Umbau** (Werkstatt-Wünsche im Ablauf Spawn): eigenständige Läden in `welten/js/spawnShops.js` – Eier-Laden als
+großes Ei (obere Schale „EiDeckel“ hebt sich im Spiel), Boost-Labor als Zaubertrank mit Dampf, Robux-Shop mit drehendem
+Robux-Sechseck, Taschen-Laden als große Tasche mit Rucksäcken im Schaufenster, Verkaufen als Schatztruhe mit Händler
+(„HaendlerNPC“), Quest-Tafel mit Quest-Geber („QuestNPC“), vier Ranglisten-Tafeln („Rangliste_<art>“), Event-Baufläche.
+Entfernt: Markthalle, Haustier-Hof, Belohnungs-Haus, Münzindex-Bibliothek, Ei-Schlüpfplatz, VIP-Lounge, Obby-Turm und die
+Tore der Portal-Hallen. Das Sternentor steht am Ende des vierten Boulevards, in der Tiefsee-Halle steht eine
+Unterwasser-Kuppel mit Wolkentreppe, der Brunnen ist ausgebaut (Mosaik, Löwenköpfe, Lichtringe, Laternen).
+
 Der Ablauf **Spawn** hat einen Punkt je Gebäude oder Platz im Spawn (Ids `spawn-<bereich>`: Shops mit Taschen-Laden und
 Event-Podest, Plätze und Anzeigen, Aktivitäten, Portal-Hallen). Die Kamera fliegt zum Gebäude, darunter läuft die echte
 Spiel-UI (`spiel/js/uiDemo.js`: dieselbe Roblox-ScreenGui wie auf der Seite „Spiel“, mit Beispiel-Spielstand) und öffnet

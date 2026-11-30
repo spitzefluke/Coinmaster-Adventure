@@ -14,6 +14,7 @@
 // userData.area (siehe AREA_ACTIONS in spiel/js/main.js).
 
 import { portalDesign } from './portalDesigns.js';
+import { shopKit, eggShop, potionShop, robuxShop, bagShop, chestShop, questSpot, boardsSpot, eventSpot } from './spawnShops.js';
 import * as THREE from 'three';
 
 const TAU = Math.PI * 2;
@@ -85,7 +86,7 @@ export function buildSpawnTown(ctx, K) {
   const planetColor = {};
   for (const p of ctx.portals || []) planetColor[p.world.planet] ??= p.color;
   const BLVD = [
-    { name: 'Obby-Turm', sub: 'Sprungstrecke', glow: null },
+    { name: 'Sternentor', sub: 'Juwelnebel', glow: planetColor.p5 || '#c98bff' },
     { name: 'Heimat-Tor', sub: 'Planet 1', glow: planetColor.p1 || '#5fd38d' },
     { name: 'Raketenstart', sub: 'Planet 2', glow: planetColor.p2 || '#8a9cff' },
     { name: 'Tiefsee & Himmel', sub: 'Planet 3 und 4', glow: planetColor.p3 || '#5ad1ff' },
@@ -127,7 +128,7 @@ export function buildSpawnTown(ctx, K) {
     reserve(px, pz, 0.4);
   }
 
-  // vier Boulevards: zu den drei Portal-Hallen und zum Obby-Turm
+  // vier Boulevards: zu den vier Portal-Hallen (Sternentor statt Obby-Turm)
   const roadEnd = HALL_R - 2.2;
   for (let k = 0; k < 4; k++) {
     const a = (k / 4) * TAU, r0 = PLAZA - 0.3, len = roadEnd - r0, mid = r0 + len / 2;
@@ -246,6 +247,45 @@ export function buildSpawnTown(ctx, K) {
       const a = (k / 8) * TAU + Math.PI / 8;
       g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), M('#c8a040', { metalness: 0.6 })), Math.cos(a) * 3.38, 0.5, Math.sin(a) * 3.38));
     }
+    // Brunnen deutlich verbessert (Werkstatt-Wunsch): Mosaik aus blauen und goldenen Fliesen im Becken, Münzen im
+    // Wasser, acht Löwenköpfe als Wasserspeier am Rand, Reliefband mit Goldrauten am Becken, Lichtringe auf dem
+    // Wasser, vier Laternen auf Sockeln, kleine obere Schale mit Wasserkrone und Goldkugel
+    const SKf = shopKit(K, anims, rand);
+    for (let k = 0; k < 24; k++) {
+      const a = (k / 24) * TAU;
+      SKf.box(g, 0.5, 0.02, 0.22, M(k % 2 ? '#2a7ac8' : '#e8c060', k % 2 ? {} : { metalness: 0.5 }), Math.cos(a) * 1.75, 0.6, Math.sin(a) * 1.75, 0, -a, 0);
+    }
+    for (let k = 0; k < 16; k++) {
+      const a = k * 2.4, r = 0.9 + ((k * 37) % 10) / 10 * 1.2;
+      SKf.cyl(g, 0.08, 0.08, 0.02, M('#ffcf4a', { metalness: 0.7, roughness: 0.3 }), Math.cos(a) * r, 0.62, Math.sin(a) * r, 10, 0.2 * ((k % 3) - 1), 0, 0.15);
+    }
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * TAU, x = Math.cos(a) * 2.55, z = Math.sin(a) * 2.55;
+      const lion = SKf.grp(g, x, 0.62, z);
+      lion.lookAt(0, 0.62, 0);
+      SKf.sph(lion, 0.16, M('#e8c060', { metalness: 0.6, roughness: 0.35 }), 0, 0.05, 0, 10);
+      SKf.sph(lion, 0.1, M('#d8b050', { metalness: 0.6 }), 0, 0.02, 0.12, 8);
+      SKf.cyl(lion, 0.03, 0.03, 0.08, M('#1a1410'), 0, 0.0, 0.2, 6, Math.PI / 2, 0, 0);
+    }
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * TAU;
+      SKf.box(g, 0.18, 0.18, 0.04, M(k % 2 ? '#c8a040' : '#3a8ac8', { metalness: k % 2 ? 0.6 : 0 }), Math.cos(a) * 2.62, 0.3, Math.sin(a) * 2.62, 0, -a + Math.PI / 2, Math.PI / 4);
+    }
+    for (const r of [1.0, 1.7]) {
+      const ring = SKf.tor(g, r, 0.025, E('#bff6ff', 0.9, { transparent: true, opacity: 0.6 }), 0, 0.62, 0, TAU, 20, Math.PI / 2, 0, 0);
+      SKf.anim(ring, 'pulse', { speed: 1.2 + r * 0.3, amp: 0.6 });
+    }
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * TAU, x = Math.cos(a) * 3.95, z = Math.sin(a) * 3.95;
+      SKf.box(g, 0.32, 0.5, 0.32, M('#c8bfa8'), x, 0.25, z);
+      SKf.cyl(g, 0.04, 0.05, 1.1, M('#3a3440'), x, 1.05, z, 8);
+      SKf.box(g, 0.26, 0.32, 0.26, E('#ffe7a8', 1.4), x, 1.7, z);
+      SKf.cyl(g, 0.02, 0.2, 0.14, M('#3a3440'), x, 1.93, z, 4, 0, Math.PI / 4, 0);
+    }
+    SKf.cyl(g, 0.5, 0.25, 0.18, stone, 0, 2.95, 0, 16);
+    SKf.tor(g, 0.5, 0.04, trim, 0, 3.04, 0, TAU, 16, Math.PI / 2, 0, 0);
+    const crownW = SKf.cyl(g, 0.45, 0.48, 0.05, M('#bfeaff', { transparent: true, opacity: 0.7, emissive: '#7ad0ff', emissiveIntensity: 0.4 }), 0, 3.04, 0, 16);
+    SKf.anim(crownW, 'pulse', { speed: 2, amp: 0.3 });
     put(g, 0, 0, { rot: false, sink: -0.08 });
     for (let k = 0; k < 8; k++) {
       const a = (k / 8) * TAU + Math.PI / 8, x = Math.cos(a) * 3.3, z = Math.sin(a) * 3.3;
@@ -509,69 +549,28 @@ export function buildSpawnTown(ctx, K) {
   }
   // Markthalle (Werkstatt-Wunsch „weniger Gebäude“): Eier-Laden, Boost-Labor, Robux-Palast und Haustier-Hof
   // als vier Theken unter einem Dach; die Bereiche (userData.area) bleiben je Theke erhalten
-  const MARKET = new Set(['eier', 'boosts', 'robux', 'haustiere']);
-  marketHall(shops.filter((s) => MARKET.has(s.id)));
-  for (const s of shops.filter((x) => !MARKET.has(x.id))) {
-    const house = shopHouse(s);
-    if (s.palace) {
-      // Robux-Palast: goldene Kuppel und zwei Türmchen
-      const d = K.dome(1.3, '#ffe7a0', '#c8a040');
-      d.position.set(0, 3.4, -0.2);
-      house.add(d);
-      for (const x of [-1.7, 1.7]) {
-        house.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.35, 3.6, 10), M('#f2fff6')), x, 1.8, -1.2));
-        house.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.9, 10), M('#e8c060', { metalness: 0.6 })), x, 4.05, -1.2));
-      }
+  // eigenständige Läden (Werkstatt-Wünsche): Ei, Zaubertrank, Robux-Pavillon, Tasche, Schatztruhe; der Haustier-Hof
+  // und die Markthalle sind entfernt
+  const SK = shopKit(K, anims, rand, { npc, gemBag, eggIcon, potionIcon });
+  const SHOPS = [[eggShop, 30, 'eier', 'Eier-Laden'], [potionShop, 60, 'boosts', 'Boost-Labor'], [robuxShop, 120, 'robux', 'Robux-Shop'], [bagShop, 150, 'taschen', 'Taschen-Laden'], [chestShop, 210, 'verkaufen', 'Verkaufen']];
+  for (const [make, d, id, name] of SHOPS) {
+    const house = make(SK);
+    house.scale.setScalar(1.15);
+    const o = placeAt(house, deg(d), SHOP_R, 2.9);
+    o.userData.area = id;
+    addArea(id, name, ...polar(deg(d), SHOP_R - 2.8));
+    // Dampf aus dem Zaubertrank
+    if (house.userData.steam) {
+      o.updateMatrixWorld(true);
+      const w = o.localToWorld(new THREE.Vector3(...house.userData.steam));
+      (shared.emitters ||= []).push({ name: 'Trankdampf', keep: true, texture: 'smoke', pos: [w.x, w.y, w.z], size: [0.5, 0.1, 0.5], colors: ['#e8d8ff', '#b07bff'], particleSize: 0.5, sizeEnd: 1.6, rate: 4, speed: [0.5, 0.9], lifetime: [2.5, 4], spread: [12, 12], direction: 'Top', lightEmission: 0.4, transparency: [[0, 1], [0.15, 0.35], [1, 1]] });
     }
-    if (s.id === 'taschen') {
-      // große Tasche mit Diamant vor der Tür, zwei Laternen
-      const big = gemBag('#3a6ad8', 0.55);
-      big.position.set(-1.6, 0, 2.0);
-      house.add(big);
-      const d = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), E('#9ff0ff', 1.2));
-      d.position.set(1.6, 0.95, 2.0);
-      d.userData.spin = 0.8;
-      house.add(d, at(new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.32, 0.55, 10), M('#e8dfcc')), 1.6, 0.28, 2.0));
-    }
-    if (s.id === 'haustiere') {
-      // Gehege mit Haustieren vor dem Hof
-      for (let i = 0; i < 3; i++) {
-        const p = pet(['#c98a4b', '#a3a3ad', '#ffd23f'][i]);
-        p.position.set(-1 + i, 0, 2.2);
-        house.add(p);
-      }
-    }
-    house.scale.setScalar(1.15); // größere Läden: drinnen ist Platz für mehrere Spieler
-    placeAt(house, deg(s.a), SHOP_R, 2.7);
-    house.userData.area = s.id;
-    addArea(s.id, s.name, ...polar(deg(s.a), SHOP_R - 2.6));
   }
-  // Event-Podest (Werkstatt-Wunsch „Platz für Event-Shops“): ein leeres rundes Podest mit drei Stufen,
-  // Goldkanten, vier Fahnenmasten mit leeren Bannern und einem Schild – hier kommt der Shop des nächsten Events hin
+  // Event-Baufläche (Werkstatt-Wunsch „einfach nur ein leerer Baubereich mit dem Schild“)
   {
-    const g = new THREE.Group();
-    const gold = M('#e8c060', { metalness: 0.6, roughness: 0.35 });
-    [[2.6, 0.16, '#d8cfbc'], [2.15, 0.32, '#e8dfcc'], [1.7, 0.48, '#f2ece0']].forEach(([r, y, c]) => {
-      g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.05, 0.16, 32), M(c)), 0, y - 0.08, 0));
-      g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(r + 0.06, r + 0.06, 0.04, 32), gold), 0, y, 0));
-    });
-    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 0.02, 32), E('#ffe7a8', 0.35)), 0, 0.5, 0));
-    for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * Math.PI * 2 + Math.PI / 4, x = Math.cos(a) * 2.35, z = Math.sin(a) * 2.35;
-      g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.6, 8), gold), x, 1.4, z));
-      g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), gold), x, 2.75, z));
-      const banner = at(new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.9, 0.5), M(['#d84a8a', '#3a8ae8', '#2aa860', '#e0a030'][i])), x, 2.1, z);
-      banner.rotation.y = -a;
-      banner.position.x += Math.cos(a + Math.PI / 2) * 0.27;
-      banner.position.z += Math.sin(a + Math.PI / 2) * 0.27;
-      g.add(banner);
-    }
-    const sign = signBoard('Event-Shop', { w: 2.2, h: 0.55, bg: '#2a2232', fg: '#ffe7a8', sub: 'Bald hier: das nächste Event' });
-    sign.position.set(0, 0.85, 2.75);
-    g.add(sign);
-    placeAt(g, deg(120), SHOP_R, 2.8);
-    g.userData.area = 'event';
-    addArea('event', 'Event-Podest', ...polar(deg(120), SHOP_R - 2.8));
+    const o = placeAt(eventSpot(SK), deg(300), SHOP_R, 2.8);
+    o.userData.area = 'event';
+    addArea('event', 'Event-Baufläche', ...polar(deg(300), SHOP_R - 2.8));
   }
   function marketHall(list) {
     const g = new THREE.Group();
@@ -677,163 +676,19 @@ export function buildSpawnTown(ctx, K) {
     return g;
   }
 
-  // ── Ranglisten, Münzindex ──
+  // ── Ranglisten: vier Tafeln (Münzindex-Bibliothek entfernt, der Index geht über den Menü-Knopf) ──
   {
-    // Ruhmeshalle (Werkstatt-Wunsch „epischer“): Podest mit Stufen, drei Steinstelen mit Goldrahmen, die mittlere
-    // höher und mit Krone, leuchtende Plaketten für Platz 1 bis 3, Feuerschalen an den Seiten
-    const boards = [['Münzen gesammelt', '#7ad0ff', 'coins'], ['Meiste Moneten', '#ffd76a', 'taler'], ['Wiedergeburten', '#ff8ac8', 'rebirths']];
-    const mon = new THREE.Group();
-    const stone = M('#d8d0c0'), stoneD = M('#a89e8c'), gold = M('#ffcf4a', { metalness: 0.75, roughness: 0.3, emissive: '#b8860b', emissiveIntensity: 0.25 });
-    for (let i = 0; i < 3; i++) mon.add(at(new THREE.Mesh(new THREE.BoxGeometry(12 - i * 1.0, 0.25, 3.4 - i * 0.5), i % 2 ? stoneD : stone), 0, 0.125 + i * 0.25, -i * 0.15));
-    boards.forEach(([t, c, k], i) => {
-      const x = (i - 1) * 3.75, lift = i === 1 ? 0.7 : 0, base = 0.75;
-      const stele = at(new THREE.Mesh(new THREE.BoxGeometry(3.6, 3.9 + lift, 0.45), stoneD), x, base + (3.9 + lift) / 2, -0.75);
-      mon.add(stele);
-      for (const [w, h, dx, dy] of [[3.75, 0.14, 0, 3.9 + lift], [3.75, 0.14, 0, 0.05], [0.14, 3.9 + lift, -1.84, (3.9 + lift) / 2], [0.14, 3.9 + lift, 1.84, (3.9 + lift) / 2]]) mon.add(at(new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.12), gold), x + dx, base + dy, -0.48));
-      const lb = leaderboard(t, c, rankRows(k, rand));
-      lb.position.set(x, base + lift - 0.25, -0.35);
-      mon.add(lb);
-      // Plakette mit der Platzfarbe unter jeder Tafel
-      mon.add(at(new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.28, 0.08), E(['#cfd8e8', '#ffd24a', '#e0975a'][i], 0.9)), x, base + 0.2, -0.28));
-    });
-    // Krone auf der mittleren Stele
-    const crown = new THREE.Group();
-    crown.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.55, 0.36, 16, 1, true), gold), 0, 0.18, 0));
-    for (let k = 0; k < 5; k++) {
-      const a = (k / 5) * TAU;
-      crown.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.42, 6), gold), Math.cos(a) * 0.56, 0.55, Math.sin(a) * 0.56));
-      crown.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), E(['#ff3a5a', '#3ad8ff', '#7aff5a', '#ffd23f', '#c88aff'][k], 1.2)), Math.cos(a) * 0.6, 0.2, Math.sin(a) * 0.6));
-    }
-    crown.position.set(0, 0.75 + 4.6 + 0.08, -0.75);
-    mon.add(crown);
-    anims.push((tt) => (crown.rotation.y = tt * 0.4));
-    // Feuerschalen links und rechts
-    for (const sx of [-1, 1]) {
-      const fx = sx * 5.6;
-      mon.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 1.6, 10), stone), fx, 0.75 + 0.8, 0.6));
-      mon.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.24, 0.3, 12), gold), fx, 0.75 + 1.75, 0.6));
-      const fl = at(new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.7, 8), E('#ffb02e', 1.8)), fx, 0.75 + 2.25, 0.6);
-      mon.add(fl);
-      anims.push((tt) => fl.scale.set(1, 0.85 + Math.sin(tt * 9 + sx) * 0.15, 1));
-    }
-    const sgn = signBoard('Ruhmeshalle', { w: 3.2, h: 0.6, bg: '#3a2a12', fg: '#ffd76a', sub: 'Die Besten des Servers' });
-    sgn.position.set(0, 0.62, 1.55);
-    sgn.rotation.x = -0.25;
-    mon.add(sgn);
-    const mo = placeAt(mon, deg(315), SHOP_R + 0.4, 5.6);
-    mo.userData.area = 'ranglisten';
-    addArea('ranglisten', 'Ranglisten', ...polar(deg(315), SHOP_R - 2.4));
-    const lib = new THREE.Group();
-    // Rotunde um das Index-Buch
-    for (let i = 0; i < 8; i++) {
-      const [x, z] = polar((i / 8) * TAU, 1.6);
-      if (i === 2) continue; // Eingang zur Stadtmitte
-      lib.add(at(column(2.2, '#efe8db'), x, 0, z));
-    }
-    const rd = K.dome(1.9, '#d8c8a0', '#c8a040');
-    rd.position.y = 2.4;
-    lib.add(rd);
-    const book = indexBook();
-    lib.add(book);
-    lib.add(at(new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.2, 0.16, 24), M('#b8ae9c')), 0, 0.08, 0));
-    // Bücherregale zwischen den Säulen, Bodenmosaik, Stufen zum Eingang
-    for (let i = 0; i < 8; i++) {
-      if (i === 2) continue;
-      const a = ((i + 0.5) / 8) * TAU, sh = new THREE.Group();
-      sh.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 0.25), M('#6b4a2e')), 0, 0.76, 0));
-      for (let r = 0; r < 3; r++) for (let b = 0; b < 5; b++) sh.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.28, 0.2), M(['#c8302a', '#2a6ac8', '#2aa860', '#e0a030', '#7a3ab0'][(b + r) % 5])), -0.32 + b * 0.16, 0.4 + r * 0.38, 0.04));
-      sh.position.set(Math.cos(a) * 1.55, 0, Math.sin(a) * 1.55);
-      sh.rotation.y = -a - Math.PI / 2;
-      lib.add(sh);
-    }
-    for (let k = 0; k < 12; k++) { const a = (k / 12) * TAU; const m = at(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.02, 0.1), M(k % 2 ? '#c8a040' : '#5aa8b8')), Math.cos(a) * 0.75, 0.17, Math.sin(a) * 0.75); m.rotation.y = -a; lib.add(m); }
-    for (let k = 0; k < 3; k++) lib.add(at(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 0.3), M('#c8bca4')), 0, 0.04 + k * 0.05, 2.35 - k * 0.15));
-    dress(lib, 3.4, 3.4, { planters: true });
-    lib.scale.setScalar(1.15);
-    const o = placeAt(lib, deg(240), SHOP_R, 2.4);
-    o.userData.area = 'index';
-    addArea('index', 'Münzindex', ...polar(deg(240), SHOP_R - 2.4));
+    const o = placeAt(boardsSpot(SK, leaderboard, rankRows), deg(330), SHOP_R + 0.6, 5.6);
+    o.userData.area = 'ranglisten';
+    addArea('ranglisten', 'Ranglisten', ...polar(deg(330), SHOP_R - 2.4));
   }
 
-  // ── Belohnungs-Haus (Werkstatt-Wunsch „weniger Gebäude“): tägliche Belohnung, Codes, Gruppen-Belohnung und
-  // Quest-Brett unter einem Dach; jede Station behält ihren Bereich (userData.area) ──
+  // ── Quests: Quest-Tafel mit Quest-Geber (Belohnungs-Haus entfernt; tägliche Belohnung, Codes und Gruppen-Belohnung
+  // gibt es nur noch über die Menü-Knöpfe) ──
   {
-    const g = new THREE.Group();
-    const HW = 8.6, HD = 3.8, HH = 3.0;
-    const wall = M('#fff4e0'), trim = M('#e0a030', { metalness: 0.4, roughness: 0.4 }), roofM = M('#3a7be0');
-    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(HW, 0.18, HD), M('#d8cfbc')), 0, 0.09, 0));
-    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(HW, HH, 0.25), wall), 0, HH / 2, -HD / 2));
-    for (const sx of [-1, 1]) g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.25, HH, HD), wall), (sx * HW) / 2, HH / 2, 0));
-    for (let i = 0; i <= 4; i++) g.add(at(column(HH - 0.3, '#fff8ea'), -HW / 2 + 0.25 + (i * (HW - 0.5)) / 4, 0.18, HD / 2 - 0.1));
-    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(HW + 0.3, 0.32, HD + 0.3), roofM), 0, HH + 0.1, 0));
-    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(HW + 0.36, 0.1, HD + 0.36), trim), 0, HH - 0.08, 0));
-    // Brüstung mit Goldkugeln auf dem Dach, Wimpelkette vorne, Bodenmuster, Seitenfenster
-    for (let k = 0; k <= 8; k++) g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), M('#ffcf4a', { metalness: 0.7 })), -HW / 2 + (k * HW) / 8, HH + 0.38, HD / 2 + 0.1));
-    for (let k = 0; k < 14; k++) {
-      const x = -HW / 2 + 0.3 + (k * (HW - 0.6)) / 13, sag = Math.sin((k / 13) * Math.PI) * 0.35;
-      const fl = at(new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.26, 3), M(['#ff5aa5', '#ffd76a', '#5ad1ff', '#8cff7a'][k % 4])), x, HH - 0.45 - sag, HD / 2 + 0.05);
-      fl.rotation.x = Math.PI;
-      g.add(fl);
-    }
-    for (let k = 0; k < 6; k++) g.add(at(new THREE.Mesh(new THREE.BoxGeometry(HW / 6 - 0.05, 0.02, HD - 0.4), M(k % 2 ? '#e8dcc0' : '#d0c4a8')), -HW / 2 + ((k + 0.5) * HW) / 6, 0.19, 0));
-    sideWindows(g, HW, HD, HH);
-    const big = signBoard('Belohnungen', { w: 3.6, h: 0.75, bg: '#e0a030', fg: '#ffffff', sub: 'Täglich · Codes · Gruppe · Quests' });
-    big.position.set(0, HH + 0.75, HD / 2 + 0.05);
-    g.add(big);
-    for (const sx of [-1, 1]) {
-      const gift = new THREE.Group();
-      gift.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), M(sx > 0 ? '#ff5aa5' : '#5ad1ff')), 0, 0.25, 0));
-      gift.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.1, 0.12), trim), 0, 0.5, 0));
-      gift.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.54), trim), 0, 0.5, 0));
-      gift.position.set(sx * (HW / 2 - 0.5), HH + 0.26, HD / 2 - 0.3);
-      g.add(gift);
-    }
-    const stations = [];
-    const station = (id, name, x, build) => {
-      const st = new THREE.Group();
-      st.position.set(x, 0.18, -0.4);
-      build(st);
-      st.userData.area = id;
-      g.add(st);
-      stations.push([st, id, name]);
-    };
-    station('belohnung', 'Tägliche Belohnung', -3.15, (st) => {
-      st.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.85, 0.3, 8), M('#4a4458')), 0, 0.15, 0));
-      const c = chest(anims);
-      c.position.y = 0.3;
-      c.scale.setScalar(1.15);
-      st.add(c);
-      const sg = signBoard('Täglich', { w: 1.6, h: 0.45, bg: '#e0a030', fg: '#ffffff', sub: 'Jeden Tag ein Geschenk' });
-      sg.position.set(0, 2.15, -0.6);
-      st.add(sg);
-    });
-    station('codes', 'Codes', -1.05, (st) => {
-      const t = codesTerminal(anims);
-      t.scale.setScalar(0.85);
-      st.add(t);
-    });
-    station('gruppe', 'Gruppen-Belohnung', 1.05, (st) => {
-      st.add(at(new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.85, 0.85), M('#3a7be0')), 0, 0.42, 0));
-      st.add(at(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 0.95), M('#ffd76a', { metalness: 0.6 })), 0, 0.9, 0));
-      const sg = signBoard('Gruppe', { w: 1.5, h: 0.45, bg: '#3a7be0', fg: '#ffffff', sub: 'Beitreten = Bonus' });
-      sg.position.set(0, 2.15, -0.6);
-      st.add(sg);
-    });
-    station('quests', 'Quest-Brett', 3.15, (st) => {
-      for (const sx of [-1, 1]) st.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.0, 0.12), M('#6b4a2e')), sx * 0.9, 1.0, -0.3));
-      st.add(at(new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.2, 0.1), M('#8a5a3a')), 0, 1.35, -0.3));
-      ['#fff6d0', '#d0f0ff', '#ffd0e0', '#e0ffd0'].forEach((c, k) => st.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.45, 0.02), M(c)), -0.6 + k * 0.4, 1.35 + (k % 2 ? 0.18 : -0.12), -0.24)));
-      const sg = signBoard('Quests', { w: 1.5, h: 0.45, bg: '#6b4a2e', fg: '#ffe7a8', sub: 'Tagesaufgaben' });
-      sg.position.set(0, 2.25, -0.25);
-      st.add(sg);
-    });
-    dress(g, HW, HD, { plinth: true });
-    const o = placeAt(g, deg(125), OUTER_R, 4.6);
-    o.updateMatrixWorld(true);
-    for (const [st, id, name] of stations) {
-      const w = st.localToWorld(new THREE.Vector3(0, 0, 2.0));
-      addArea(id, name, w.x, w.z);
-    }
+    const o = placeAt(questSpot(SK), deg(240), SHOP_R, 3.0);
+    o.userData.area = 'quests';
+    addArea('quests', 'Quests', ...polar(deg(240), SHOP_R - 2.4));
   }
 
   // ── Portal-Hallen je Planet (äußerer Ring, am Ende der Boulevards) ──
@@ -870,19 +725,12 @@ export function buildSpawnTown(ctx, K) {
     g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(podR - 0.2, podR, 0.22, 40), M('#d8d0c0')), 0, 0.11, 0.2));
     g.add(at(new THREE.Mesh(new THREE.TorusGeometry(podR - 0.45, 0.06, 6, 60), glowM), 0, 0.23, 0.2)).children.at(-1).rotation.x = Math.PI / 2;
     for (const sx of [-1, 1]) {
-      const ox = sx * (many ? 6.0 : 5.5), oz = many ? 4.0 : 3.6;
-      g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.4, 0.9), M('#a89e8c')), ox, 0.2, oz));
-      const ob = at(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.42, 5.4, 4), M('#e8e0d0')), ox, 3.1, oz);
-      ob.rotation.y = Math.PI / 4;
-      g.add(ob);
-      g.add(at(new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), glowM), ox, 6.25, oz));
+      // (Obelisken-Tor entfernt: Werkstatt-Wunsch „Tor entfernen“)
       g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.24, 0.32, 12), M('#c8a040', { metalness: 0.6 })), sx * 1.7, 0.95, 4.5));
       g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.8, 8), M('#4a4458')), sx * 1.7, 0.4, 4.5));
       const fl = at(new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.65, 8), E('#ffb02e', 1.8)), sx * 1.7, 1.42, 4.5);
       g.add(fl);
       anims.push((tt) => fl.scale.set(1, 0.85 + Math.sin(tt * 8 + sx * 2) * 0.15, 1));
-      const ban = at(new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.6, 0.7), M(pc)), ox + sx * 0.25, 4.0, oz);
-      g.add(ban);
     }
     g.scale.setScalar(many ? 1.2 : 1.3);
     reserve(cx, cz, many ? 6.6 : 6.0);
@@ -902,15 +750,11 @@ export function buildSpawnTown(ctx, K) {
   };
   const portalsOut = [];  // Heimat-Tor (Planet 1)
   hall('p1', 90, (g) => {
-    const stone = M('#c8bea8');
-    for (const s of [-1, 1]) {
-      g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.8, 4.8, 0.8), stone), s * 5.4, 2.4, 4.6));
-      g.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.6, 0.9, 4), M('#3f8a46')), s * 5.4, 5.25, 4.6));
-    }
-    // breiter und höher als früher: die größeren Portale stehen frei dahinter
-    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.6, 0.8), stone), 0, 4.9, 4.6));
+    // (Steintor entfernt: Werkstatt-Wunsch „Tor entfernen“); das Schild steht flach am Eingang
     const sg = signBoard('Heimatplanet', { w: 3.4, h: 0.7, bg: '#2f6a3a', fg: '#ffffff', sub: '7 Welten · mit Moneten kaufen' });
-    sg.position.set(0, 4.25, 5.05);
+    sg.position.set(0, 0.9, 4.4);
+    sg.rotation.x = -0.3;
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.1), M('#4a4458')), 0, 0.45, 4.35));
     g.add(sg);
     for (const s of [-1, 1]) {
       const b = flag('#5fd38d', 3.6);
@@ -947,9 +791,7 @@ export function buildSpawnTown(ctx, K) {
       flame.scale.set(1, 0.7 + Math.random() * 0.5, 1);
       rocket.position.y = 0.3 + Math.max(0, Math.sin(t * 0.3)) * 0.05;
     });
-    // Startturm
-    for (const [x, z] of [[1.2, -1.4], [1.9, -1.4], [1.2, -0.7], [1.9, -0.7]]) g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.4, 0.12), M('#c8402e')), x, 2.2, z));
-    for (let y = 0.6; y < 4.4; y += 0.8) g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.08, 0.85), M('#c8402e')), 1.55, y, -1.05));
+    // (Startturm mit Leiter entfernt: Werkstatt-Wunsch)
     const sg = signBoard('Raketenstartplatz', { w: 3.4, h: 0.7, bg: '#3a2a7a', fg: '#ffffff', sub: 'Planet 2 · ab 1 Wiedergeburt' });
     sg.position.set(0, 0.9, 2.0);
     sg.rotation.x = -0.3;
@@ -962,27 +804,37 @@ export function buildSpawnTown(ctx, K) {
   addArea('portale-p2', 'Raketenstartplatz (Planet 2)', ...polar(deg(180), HALL_R - 3.4));
   // Tiefsee-Strudel (Planet 3)
   hall('p3', 270, (g) => {
-    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.0, 0.4, 32), M('#8aa4b0')), 0, 0.2, -0.3));
-    const water = at(new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 0.05, 32), M('#1a7ab8', { roughness: 0.05, emissive: '#0a4a7a', emissiveIntensity: 0.6 })), 0, 0.4, -0.3);
-    g.add(water);
-    const swirl = [];
-    for (let i = 0; i < 4; i++) {
-      const r = at(new THREE.Mesh(new THREE.TorusGeometry(0.4 + i * 0.35, 0.05, 6, 32), E('#9ff3f0', 1.1, { transparent: true, opacity: 0.7 })), 0, 0.45 + i * 0.02, -0.3);
-      r.rotation.x = Math.PI / 2;
-      g.add(r);
-      swirl.push(r);
-    }
-    anims.push((t) => swirl.forEach((r, i) => (r.rotation.z = t * (1.6 - i * 0.3))));
-    // Kristalle seitlich am Hallenrand (vorher standen sie vor den äußeren Portalen)
-    for (const [x, z, c] of [[-5.9, 3.4, '#ff7a8a'], [5.9, 3.4, '#ffb05a']]) g.add(at(crystal(1.2, c, rand, 0.8), x, 0, z));
-    // Planet 4 teilt sich die Halle: goldene Himmelsleiter hinter dem Strudel
+    // Mitte neu (Werkstatt-Wunsch „Bereich in der Mitte neu bauen“): gläserne Unterwasser-Kuppel mit Korallen und
+    // kreisenden Fischen, obendrauf eine goldene Wolkentreppe (Tiefsee und Himmel)
+    SK.cyl(g, 2.05, 2.2, 0.3, M('#8aa4b0'), 0, 0.15, -0.3, 28);
+    SK.tor(g, 2.0, 0.07, M('#ffcf4a', { metalness: 0.7, roughness: 0.3 }), 0, 0.32, -0.3, TAU, 24, Math.PI / 2, 0, 0);
+    SK.cyl(g, 1.85, 1.85, 0.04, M('#e8d4a0'), 0, 0.32, -0.3, 24);
+    ['#ff7a8a', '#ffb05a', '#c87aff', '#5ad8a0', '#ffd84a'].forEach((c, i) => {
+      const a = (i / 5) * TAU, x = Math.cos(a) * 1.0, z = -0.3 + Math.sin(a) * 1.0;
+      SK.sph(g, 0.28, M(c), x, 0.5, z, 10);
+      for (let k = 0; k < 3; k++) SK.cyl(g, 0.04, 0.07, 0.45, M(c), x + (k - 1) * 0.12, 0.8, z, 6, 0, 0, (k - 1) * 0.4);
+    });
+    const kelp = SK.grp(g, 0, 0.34, -0.3);
+    for (let k = 0; k < 3; k++) SK.cyl(kelp, 0.03, 0.06, 1.4, M('#3a9a6a'), (k - 1) * 0.25, 0.7, 0, 6, 0, 0, (k - 1) * 0.12);
+    SK.anim(kelp, 'sway', { speed: 1.1, amp: 0.12, axis: [0, 0, 1] });
+    const fish = SK.grp(g, 0, 1.2, -0.3);
+    ['#ffd76a', '#ff8a3d', '#5fd3ff', '#ff7ae0'].forEach((c, i) => {
+      const a = (i / 4) * TAU, f = SK.grp(fish, Math.cos(a) * 1.25, (i % 2) * 0.4 - 0.2, Math.sin(a) * 1.25);
+      f.rotation.y = -a;
+      SK.sph(f, 0.12, M(c), 0, 0, 0, 10).scale.set(0.6, 0.8, 1.6);
+    });
+    SK.anim(fish, 'spin', { speed: 0.7, axis: [0, 1, 0] });
+    SK.half(g, 2.0, E('#bff6ff', 0.2, { transparent: true, opacity: 0.3, roughness: 0.05 }), 0, 0.32, -0.3, true, 1.0, 14);
+    // Planet 4 teilt sich die Halle: goldene Wolkentreppe auf der Kuppel
     const sky = (byPlanet.p4 || []).length > 0;
     if (sky) {
       const goldM = M('#ffcf4a', { metalness: 0.7, roughness: 0.3, emissive: '#b8860b', emissiveIntensity: 0.35 });
-      // steigt jetzt mitten aus dem Strudel auf (dahinter stehen die Portale)
-      for (const sx of [-0.45, 0.45]) g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.1, 6, 0.1), goldM), sx, 3.4, -0.3));
-      for (let y = 0.9; y < 6.4; y += 0.55) g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.08), goldM), 0, y, -0.3));
-      g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.9, 12, 8), M('#ffffff', { roughness: 1 })), 0, 6.6, -0.3));
+      for (let k = 0; k < 9; k++) {
+        const a = k * 0.6, r = 0.75;
+        SK.box(g, 0.55, 0.08, 0.28, goldM, Math.cos(a) * r, 2.45 + k * 0.32, -0.3 + Math.sin(a) * r, 0, -a, 0);
+      }
+      SK.cyl(g, 0.06, 0.06, 3.2, goldM, 0, 3.7, -0.3, 8);
+      for (const [x, y, r] of [[0, 5.5, 0.6], [0.5, 5.4, 0.45], [-0.5, 5.4, 0.45]]) SK.sph(g, r, M('#ffffff', { roughness: 1 }), x, y, -0.3, 12);
     }
     const sg = signBoard(sky ? 'Tiefsee & Himmel' : 'Tiefsee-Portal', { w: 3.0, h: 0.7, bg: '#0a4a6a', fg: '#9ff3f0', sub: sky ? 'Planet 3 ab 3 · Planet 4 ab 6 Wiedergeburten' : 'Planet 3 · ab 3 Wiedergeburten' });
     sg.position.set(0, 0.9, 2.0);
@@ -994,7 +846,7 @@ export function buildSpawnTown(ctx, K) {
   // Sternentor (Juwelnebel, Planeten 5 bis 7; Werkstatt-Wunsch „eigene Halle für die Edelstein-Portale“): neun Portale im
   // weiten Halbkreis, dahinter ein schwebender Sternenring aus Kristallen, der sich dreht
   if ((byPlanet.p5 || []).length) {
-    hall('p5', 335, (g) => {
+    hall('p5', 0, (g) => {
       const ringG = new THREE.Group();
       ringG.position.set(0, 7.0, 0);
       const cols = ['#c98bff', '#3ee08a', '#8af0ff', '#ff5fd2'];
@@ -1019,102 +871,10 @@ export function buildSpawnTown(ctx, K) {
       g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.1), M('#4a4458')), 0, 0.45, 4.35));
       g.add(sg);
     });
-    addArea('portale-p5', 'Sternentor (Juwelnebel)', ...polar(deg(335), HALL_R - 3.4));
+    addArea('portale-p5', 'Sternentor (Juwelnebel)', ...polar(deg(0), HALL_R - 3.4));
   }
 
-  // ── Spielbereiche im äußeren Ring ──
-  // Ei-Schlüpfplatz: alle elf Eier auf Podesten im Halbkreis
-  {
-    const g = new THREE.Group();
-    const eggs = ['#ffd89a', '#b6ff6a', '#9ff0ff', '#fff4cf', '#b49cff', '#ff8fc8', '#ff4058', '#ffe07a', '#4ff0e0', '#ff8a3d', '#ffe14a'];
-    eggs.forEach((c, i) => {
-      const t = (i - 5) * 0.29, x = Math.sin(t) * 2.6, z = -Math.cos(t) * 2.6 + 1.9;
-      g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.5, 8), M('#4a4458')), x, 0.25, z));
-      const e = eggIcon(c);
-      e.scale.setScalar(0.68);
-      e.position.set(x, 0.5, z);
-      g.add(e);
-      g.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.035, 6, 24), E(c, 1.2)), x, 0.52, z)).children.at(-1).rotation.x = Math.PI / 2;
-      const ph = i;
-      anims.push((tt) => (e.rotation.y = tt * 0.5 + ph));
-    });
-    const sg = signBoard('Ei-Schlüpfplatz', { w: 2.8, h: 0.65, bg: '#c8801a', fg: '#ffffff', sub: 'Ei antippen & schlüpfen' });
-    sg.position.set(0, 2.6, -0.4);
-    g.add(sg);
-    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.4, 0.14, 32, 1, false, Math.PI * 0.5, Math.PI), M('#b8ae9c')), 0, 0.07, 1.9));
-    // Mitte: Nest aus Zweigen mit großem goldenem Ei, darüber ein Bogen mit Lichtern
-    for (let k = 0; k < 10; k++) { const a = (k / 10) * TAU, tw = at(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.9, 5), M('#8a6440')), Math.cos(a) * 0.55, 0.25, Math.sin(a) * 0.55 + 1.6); tw.rotation.set(Math.PI / 2, 0, a); g.add(tw); }
-    const bigEgg = eggIcon('#ffe14a');
-    bigEgg.scale.setScalar(1.1);
-    bigEgg.position.set(0, 0.3, 1.6);
-    g.add(bigEgg);
-    anims.push((tt) => (bigEgg.rotation.z = Math.sin(tt * 3) * 0.08));
-    g.add(at(new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.08, 6, 24, Math.PI), M('#c8801a')), 0, 0.2, 1.6));
-    for (let k = 0; k <= 8; k++) { const b = (k / 8) * Math.PI; const l = E(['#ffd89a', '#b49cff', '#4ff0e0'][k % 3], 1.4); lampMats.push(l); g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 4), l), Math.cos(b) * 2.0, 0.2 + Math.sin(b) * 2.0, 1.65)); }
-    dress(g, 5.2, 3.6, { planters: false });
-    placeAt(g, deg(30), OUTER_R, 2.8).userData.area = 'schluepfen';
-    addArea('schluepfen', 'Ei-Schlüpfplatz', ...polar(deg(30), OUTER_R - 1.6));
-  }
-  // (Glücksrad entfernt, Werkstatt-Wunsch; gedreht wird es weiter im Belohnungs-Fenster)
-  // VIP-Lounge
-  {
-    const g = new THREE.Group();
-    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.12, 3.2), M('#d9b26a', { metalness: 0.5, roughness: 0.35 })), 0, 0.06, 0));
-    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.05, 3.0), M('#b0102a')), 0, 0.14, 0.3)); // roter Teppich
-    for (const s of [-1, 1]) {
-      g.add(at(new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.45, 0.6), M('#5a1a3a')), s * 1.4, 0.35, -0.9));
-      g.add(at(new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.5, 0.15), M('#5a1a3a')), s * 1.4, 0.65, -1.15));
-      for (const z of [0.6, 1.5]) g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.8, 8), M('#ffd76a', { metalness: 0.7 })), s * 0.65, 0.4, z));
-      g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 6), M('#b0102a')), s * 0.65, 0.7, 1.05)).children.at(-1).rotation.x = Math.PI / 2;
-    }
-    const sg = signBoard('VIP-Lounge', { w: 2.4, h: 0.6, bg: '#1a1408', fg: '#ffd76a', sub: 'Nur mit VIP-Pass' });
-    sg.position.set(0, 2.0, -1.4);
-    g.add(sg);
-    g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 12), E('#ffd76a', 0.9)), 0, 1.1, -1.0));
-    // Baldachin auf vier goldenen Pfosten, Palmen in Kübeln, goldene Scheinwerfer, Leuchtkante
-    for (const [x, z] of [[-1.9, -1.4], [1.9, -1.4], [-1.9, 1.4], [1.9, 1.4]]) g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 2.6, 8), M('#ffd76a', { metalness: 0.7 })), x, 1.3, z));
-    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.08, 3.1), M('#5a1a3a')), 0, 2.62, 0));
-    for (let k = 0; k < 12; k++) g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.25, 0.04), M(k % 2 ? '#5a1a3a' : '#ffd76a')), -1.9 + ((k + 0.5) * 3.8) / 12, 2.45, 1.57));
-    const vipGlow = E('#ffd76a', 1.3);
-    lampMats.push(vipGlow);
-    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.04, 0.06), vipGlow), 0, 0.14, 1.62));
-    for (const sx of [-1, 1]) {
-      g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.2, 0.4, 10), M('#3a2a1a')), sx * 2.4, 0.2, 1.2));
-      g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.4, 6), M('#8a6440')), sx * 2.4, 1.1, 1.2));
-      for (let k = 0; k < 5; k++) { const lf = at(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.03, 0.18), M('#3f9a44')), sx * 2.4 + Math.cos(k * 1.25) * 0.3, 1.8, 1.2 + Math.sin(k * 1.25) * 0.3); lf.rotation.set(0, -k * 1.25, -0.4); g.add(lf); }
-      g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.08, 0.3, 10), M('#ffd76a', { metalness: 0.7 })), sx * 1.7, 2.4, -1.2));
-    }
-    dress(g, 4.2, 3.2);
-    placeAt(g, deg(210), OUTER_R, 2.6).userData.area = 'vip';
-    addArea('vip', 'VIP-Lounge', ...polar(deg(210), OUTER_R - 1.8));
-  }
-  // Obby-Turm mit Sprungstrecke
-  {
-    const g = new THREE.Group();
-    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 7, 12), M('#9a907e')), 0, 3.5, -0.5));
-    const cols = ['#ff5aa5', '#ffe07a', '#5ad1ff', '#8cff7a', '#c48bff', '#ff8a3d'];
-    for (let i = 0; i < 12; i++) {
-      const a = i * 0.75, r = 1.7, y = 0.4 + i * 0.55;
-      const p = at(new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.18, 0.8), M(cols[i % cols.length])), Math.cos(a) * r, y, Math.sin(a) * r - 0.5);
-      g.add(p);
-      if (i % 4 === 3) g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.7, 6), M('#ffffff')), Math.cos(a) * r, y + 0.4, Math.sin(a) * r - 0.5));
-    }
-    const top = chest(anims);
-    top.position.set(0, 7.0, -0.5);
-    g.add(top);
-    // Startbogen unten, leuchtende Checkpoint-Platten, Plattform mit Geländer oben
-    for (const sx of [-0.7, 0.7]) g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.6, 0.16), M('#2a2232')), sx + 1.7, 0.8, -0.5));
-    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.3, 0.2), M('#8cff7a')), 1.7, 1.65, -0.5));
-    for (let i = 3; i < 12; i += 4) { const a = i * 0.75; const cp = E('#8cff7a', 1.2); lampMats.push(cp); g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.04, 0.82), cp), Math.cos(a) * 1.7, 0.4 + i * 0.55 + 0.11, Math.sin(a) * 1.7 - 0.5)); }
-    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.12, 16), M('#9a907e')), 0, 6.95, -0.5));
-    for (let k = 0; k < 12; k++) { const a = (k / 12) * TAU; g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 5), M('#ffd76a', { metalness: 0.7 })), Math.cos(a) * 1.05, 7.25, Math.sin(a) * 1.05 - 0.5)); }
-    const sg = signBoard('Obby', { w: 1.6, h: 0.5, bg: '#2a2232', fg: '#8cff7a', sub: 'Oben wartet eine Truhe' });
-    sg.position.set(0, 1.1, 1.6);
-    g.add(sg);
-    g.scale.setScalar(1.25); // höher als früher: vom ganzen Platz aus zu sehen
-    placeAt(g, 0, OUTER_R + 0.6, 3.0).userData.area = 'obby';
-    addArea('obby', 'Obby-Turm', ...polar(0, OUTER_R - 2.4));
-  }
+  // (Ei-Schlüpfplatz, VIP-Lounge und Obby-Turm entfernt: Werkstatt-Wünsche im Ablauf „Spawn“)
   // (Pavillon entfernt, Werkstatt-Wunsch „weniger Gebäude“)
   // ── Leben: Spaziergänger mit Haustieren, Münzregen, Feuerwerk ──
   const walkers = [];

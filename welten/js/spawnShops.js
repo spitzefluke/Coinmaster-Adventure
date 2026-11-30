@@ -1,0 +1,392 @@
+// Läden im Spawn als eigenständige Gebäude (Werkstatt-Wünsche im Ablauf „Spawn“):
+//   Eier-Laden      großes Ei mit Riss; die obere Schale („EiDeckel“) hebt sich im Spiel langsam, wenn man den Laden
+//                   benutzt, innen stehen die aktuellen Eier und eine Timer-Tafel
+//   Boost-Labor     riesiger Zaubertrank: Glaskolben mit Flüssigkeit, Korken, innen ein Labor, oben steigt Dampf auf
+//   Robux-Shop      Pavillon mit Schaufenstern und Bannern, darüber dreht sich ein großes Robux-Sechseck
+//   Taschen-Laden   große, detaillierte Tasche (Rucksack) mit Schaufenster, darin hängen Rucksäcke
+//   Verkaufen       Schatztruhe mit offenem Deckel voller Münzen, davor der Händler („HaendlerNPC“)
+//   Quests          Quest-Tafel mit dem Quest-Geber daneben („QuestNPC“), über ihm schwebt ein Ausrufezeichen
+//   Ranglisten      vier Tafeln (Spielzeit, Moneten, Robux ausgegeben, Wiedergeburten + Supernovas); die Zeilen
+//                   schreibt im Spiel ein Server-Skript alle 30 Minuten auf die Tafeln (Teile „Rangliste_<art>“)
+//   Event-Baufläche leere Fläche mit Schild
+// Jede Funktion gibt eine Gruppe zurück, Vorderseite +z (zur Platzmitte). Bewegte Teile werden wie bei den Portalen
+// gekennzeichnet (userData.pfx, Luau-Modul PortalFx bewegt sie in Roblox und in der Werkstatt).
+
+import * as THREE from 'three';
+
+const TAU = Math.PI * 2;
+
+export function shopKit(K, anims, rand, extra = {}) {
+  const { M, E, at, signBoard } = K;
+  const add = (parent, mesh, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+    mesh.position.set(x, y, z);
+    mesh.rotation.set(rx, ry, rz);
+    parent.add(mesh);
+    return mesh;
+  };
+  const box = (p, w, h, d, m, x, y, z, rx, ry, rz) => add(p, new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), x, y, z, rx, ry, rz);
+  const cyl = (p, rt, rb, h, m, x, y, z, seg = 16, rx, ry, rz) => add(p, new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m), x, y, z, rx, ry, rz);
+  const sph = (p, r, m, x, y, z, seg = 14) => add(p, new THREE.Mesh(new THREE.SphereGeometry(r, seg, Math.max(6, (seg * 0.6) | 0)), m), x, y, z);
+  const tor = (p, R, r, m, x, y, z, arc = TAU, seg = 18, rx = 0, ry = 0, rz = 0) => {
+    const t = add(p, new THREE.Mesh(new THREE.TorusGeometry(R, r, 6, seg, arc), m), x, y, z, rx, ry, rz);
+    t.userData.rbx = { segs: Math.min(24, seg) };
+    return t;
+  };
+  const grp = (p, x = 0, y = 0, z = 0) => {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    p.add(g);
+    return g;
+  };
+  // Halbkugel aus Dreiecken (in Roblox Fläche für Fläche aus Keilen, echte Kuppelform); up: obere oder untere Hälfte
+  const half = (p, r, m, x, y, z, up = true, sy = 1, seg = 12) => {
+    const geo = new THREE.SphereGeometry(r, seg, 6, 0, TAU, up ? 0 : Math.PI / 2, Math.PI / 2);
+    const h = add(p, new THREE.Mesh(geo, m), x, y, z);
+    h.scale.y = sy;
+    h.userData.rbx = { facets: true, facetsAll: true };
+    return h;
+  };
+  const anim = (obj, type, { speed = 1, amp = 0, axis = [0, 1, 0] } = {}) => {
+    obj.userData.pfx = { id: 'spawn', type, speed, amp, axis };
+    const q0 = obj.quaternion.clone(), p0 = obj.position.clone(), ax = new THREE.Vector3(...axis).normalize(), q = new THREE.Quaternion();
+    const mats = [];
+    if (type === 'pulse')
+      obj.traverse((o) => {
+        if (!o.isMesh) return;
+        o.material = o.material.clone();
+        o.material.transparent = true;
+        mats.push([o.material, o.material.opacity]);
+      });
+    const ph = rand() * TAU;
+    anims.push((t) => {
+      if (type === 'spin') obj.quaternion.copy(q0).multiply(q.setFromAxisAngle(ax, t * speed));
+      else if (type === 'sway') obj.quaternion.copy(q0).multiply(q.setFromAxisAngle(ax, Math.sin(t * speed + ph) * amp));
+      else if (type === 'bob') obj.position.y = p0.y + Math.sin(t * speed + ph) * amp;
+      else if (type === 'pulse') for (const [m, o0] of mats) m.opacity = o0 * (1 - amp * (0.5 + 0.5 * Math.sin(t * speed + ph)));
+    });
+    return obj;
+  };
+  const glass = (c, op = 0.45, glow = 0.25) => E(c, glow, { transparent: true, opacity: op, roughness: 0.05 });
+  const gold = () => M('#ffcf4a', { metalness: 0.75, roughness: 0.28, emissive: '#b8860b', emissiveIntensity: 0.25 });
+  const wood = (c = '#8a5a32') => M(c, { roughness: 0.9 });
+  const sign = (p, text, sub, { w = 2.6, h = 0.62, bg, fg, y, z }) => {
+    const s = signBoard(text, { w, h, bg, fg, sub });
+    s.position.set(0, y, z);
+    p.add(s);
+    return s;
+  };
+  return { M, E, at, add, box, cyl, sph, tor, grp, half, anim, glass, gold, wood, sign, rand, ...extra };
+}
+
+// ── Eier-Laden: großes Ei ──
+export function eggShop(k) {
+  const { M, E, box, cyl, sph, grp, half, anim, sign, gold, rand, eggIcon } = k;
+  const g = new THREE.Group();
+  const shell = M('#ffe6bc', { roughness: 0.55 }), spot = M('#f4c88a', { roughness: 0.6 }), straw = M('#d8b05a', { roughness: 1 });
+  const R = 2.0, SY = 1.3, Y = 0.5; // Ei: Radius, Streckung nach oben, Höhe der Mitte über dem Nest
+  // Nest aus Stroh
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * TAU;
+    cyl(g, 0.07, 0.07, 1.4, straw, Math.cos(a) * 2.15, 0.28, Math.sin(a) * 2.15, 6, Math.PI / 2, 0, -a + (i % 2 ? 0.35 : -0.35)).rotation.order = 'YXZ';
+  }
+  cyl(g, 2.3, 2.45, 0.32, M('#c89a4a', { roughness: 1 }), 0, 0.16, 0, 24);
+  // untere Schale (bleibt stehen), Rand mit Zacken wie aufgebrochen
+  half(g, R, shell, 0, Y + 0.02, 0, false, 0.6);
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * TAU, tip = i % 2 ? 0.32 : 0.18;
+    const c = new THREE.Mesh(new THREE.ConeGeometry(0.28, tip * 2, 4), shell);
+    c.position.set(Math.cos(a) * (R - 0.08), Y + tip * 0.5, Math.sin(a) * (R - 0.08));
+    c.rotation.y = -a;
+    g.add(c);
+  }
+  // leuchtender Riss rundherum (Zickzack)
+  for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * TAU, y = Y + 0.12 + (i % 2 ? 0.14 : -0.02);
+    const c = box(g, 0.48, 0.05, 0.05, E('#ffcf4a', 1.4), Math.cos(a) * (R + 0.01), y, Math.sin(a) * (R + 0.01), 0, -a + Math.PI / 2, i % 2 ? 0.5 : -0.5);
+    if (i % 4 === 0) anim(c, 'pulse', { speed: 1.6, amp: 0.4 });
+  }
+  // obere Schale: Deckel mit Scharnier hinten; im Spiel hebt ihn ein Skript beim Benutzen langsam an
+  const lid = grp(g, 0, Y + 0.12, -R);
+  lid.name = 'EiDeckel';
+  lid.userData.rbx = { name: 'EiDeckel' };
+  const top = half(lid, R, shell, 0, 0, R, true, SY);
+  void top;
+  for (const [a, h, s] of [[0.6, 1.4, 0.32], [2.2, 1.9, 0.26], [3.7, 1.2, 0.36], [5.1, 2.1, 0.22], [1.4, 2.4, 0.2]]) {
+    const r = R * Math.sqrt(1 - (h / (R * SY)) ** 2);
+    const d = sph(lid, s, spot, Math.cos(a) * r * 0.98, h, R + Math.sin(a) * r * 0.98, 10);
+    d.scale.set(1, 1, 0.35);
+    d.lookAt(lid.localToWorld(new THREE.Vector3(Math.cos(a) * r * 3, h, R + Math.sin(a) * r * 3)));
+  }
+  // Innen: Podest mit vier Eiern (die aktuelle Auswahl) und die Timer-Tafel
+  cyl(g, 1.1, 1.2, 0.3, gold(), 0, Y + 0.15, -0.2, 20);
+  ['#ffd89a', '#9ff0ff', '#b49cff', '#ff4058'].forEach((c, i) => {
+    const e = eggIcon(c);
+    e.scale.setScalar(0.5);
+    const a = (i / 4) * TAU + 0.4;
+    e.position.set(Math.cos(a) * 0.62, Y + 0.3, -0.2 + Math.sin(a) * 0.5);
+    g.add(e);
+    anim(e, 'bob', { speed: 1.2 + i * 0.2, amp: 0.06 });
+  });
+  const timer = box(g, 1.2, 0.5, 0.08, E('#1a1420', 0.2), 0, Y + 1.25, -1.15);
+  timer.userData.rbx = { name: 'EierTimer' };
+  box(g, 1.3, 0.6, 0.06, gold(), 0, Y + 1.25, -1.2);
+  // Glanz und Sterne um das Ei
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * TAU, st = sph(g, 0.06, E('#fff6c0', 2), Math.cos(a) * 2.5, 1.2 + (i % 3) * 0.7, Math.sin(a) * 2.5, 6);
+    anim(st, 'pulse', { speed: 2 + rand(), amp: 0.7 });
+  }
+  sign(g, 'Eier-Laden', 'Neue Eier jede Stunde', { bg: '#c8801a', fg: '#ffffff', y: 0.75, z: 2.55 });
+  g.userData.shop = 'eier';
+  return g;
+}
+
+// ── Boost-Labor: Zaubertrank ──
+export function potionShop(k) {
+  const { M, E, box, cyl, sph, tor, grp, half, anim, glass, sign, gold, rand, potionIcon } = k;
+  const g = new THREE.Group();
+  const R = 2.0;
+  cyl(g, 2.3, 2.5, 0.3, M('#6a5a8a'), 0, 0.15, 0, 24);
+  tor(g, 2.32, 0.06, gold(), 0, 0.31, 0, TAU, 24, Math.PI / 2, 0, 0);
+  // Kolben aus Glas: untere und obere Hälfte, Flüssigkeit innen (untere Hälfte), Blasen
+  half(g, R, glass('#d8c8ff', 0.35), 0, 0.3 + R * 0.75, 0, false, 0.75);
+  half(g, R, glass('#d8c8ff', 0.32), 0, 0.3 + R * 0.75, 0, true, 0.95);
+  half(g, R * 0.94, E('#b04aff', 0.45, { transparent: true, opacity: 0.72 }), 0, 0.3 + R * 0.75, 0, false, 0.7);
+  const surf = cyl(g, R * 0.93, R * 0.93, 0.04, E('#d07aff', 0.8, { transparent: true, opacity: 0.8 }), 0, 0.3 + R * 0.75, 0, 24);
+  anim(surf, 'pulse', { speed: 1.4, amp: 0.25 });
+  for (let i = 0; i < 6; i++) {
+    const b = sph(g, 0.08 + rand() * 0.06, glass('#ffffff', 0.5, 0.6), (rand() - 0.5) * 2, 0.7 + rand() * 0.6, (rand() - 0.5) * 1.6, 8);
+    anim(b, 'bob', { speed: 1 + rand(), amp: 0.15 });
+  }
+  // Hals, Ring, Korken
+  const topY = 0.3 + R * 0.75 + R * 0.95;
+  cyl(g, 0.55, 0.75, 0.9, glass('#d8c8ff', 0.4), 0, topY + 0.3, 0, 18);
+  tor(g, 0.62, 0.08, gold(), 0, topY + 0.72, 0, TAU, 18, Math.PI / 2, 0, 0);
+  cyl(g, 0.5, 0.45, 0.55, M('#a8784a', { roughness: 1 }), 0, topY + 1.0, 0, 14);
+  // Etikett vorne auf dem Kolben
+  box(g, 1.6, 0.9, 0.04, M('#fff4dc'), 0, 0.3 + R * 0.75 + 0.6, R * 0.93, -0.25, 0, 0);
+  box(g, 1.7, 1.0, 0.03, gold(), 0, 0.3 + R * 0.75 + 0.6, R * 0.92, -0.25, 0, 0);
+  // Labor innen: Tisch mit Kolben, Röhren, Brenner
+  box(g, 2.2, 0.08, 0.8, M('#5a3a2a'), 0, 0.95, -0.4);
+  for (const x of [-0.95, 0.95]) box(g, 0.08, 0.6, 0.08, M('#5a3a2a'), x, 0.62, -0.4);
+  ['#b07bff', '#7ad0ff', '#7aff8a', '#ffd76a', '#ff8ac8'].forEach((c, i) => {
+    const p = potionIcon(c);
+    p.scale.setScalar(0.32);
+    p.position.set(-0.8 + i * 0.4, 1.0, -0.4);
+    g.add(p);
+  });
+  for (let i = 0; i < 3; i++) cyl(g, 0.06, 0.06, 0.9, glass('#bff6ff', 0.5), -0.6 + i * 0.6, 1.45, -0.75, 10);
+  const flame = cyl(g, 0.01, 0.12, 0.25, E('#7ad0ff', 1.8), 0, 1.13, 0.0, 8);
+  anim(flame, 'pulse', { speed: 6, amp: 0.4 });
+  // Eingang: Bogen vorne
+  tor(g, 0.9, 0.1, gold(), 0, 0.3, R * 0.8, Math.PI, 14);
+  sign(g, 'Boost-Labor', 'Neue Boosts alle 10 Minuten', { bg: '#5a3ab0', fg: '#ffffff', y: 0.62, z: 2.6 });
+  g.userData.shop = 'boosts';
+  g.userData.steam = [0, topY + 1.35, 0];
+  return g;
+}
+
+// ── Robux-Shop ──
+export function robuxShop(k) {
+  const { M, E, box, cyl, tor, grp, anim, sign, gold, glass } = k;
+  const g = new THREE.Group();
+  const green = M('#1e9a52', { roughness: 0.5 }), dark = M('#14341f'), white = M('#f4fff6');
+  const W = 4.2, D = 3.4, H = 2.8;
+  box(g, W + 0.4, 0.25, D + 0.4, M('#2a2a32'), 0, 0.12, 0);
+  box(g, W, 0.06, D, gold(), 0, 0.27, 0);
+  // Pavillon: Rückwand, Seiten aus Glas mit grünen Rahmen, Dach mit Goldkante
+  box(g, W, H, 0.2, white, 0, 0.3 + H / 2, -D / 2);
+  for (const s of [-1, 1]) {
+    box(g, 0.2, H, D, white, s * W / 2, 0.3 + H / 2, 0);
+    box(g, 0.24, H, 0.24, green, s * W / 2, 0.3 + H / 2, D / 2);
+    // Schaufenster mit Bannern
+    box(g, 1.3, 1.5, 0.05, glass('#c8fff0', 0.35), s * 1.35, 1.35, D / 2);
+    const banner = box(g, 1.1, 1.3, 0.03, E(s < 0 ? '#ffcf4a' : '#5ad1ff', 0.6), s * 1.35, 1.35, D / 2 - 0.08);
+    banner.userData.rbx = { name: s < 0 ? 'RobuxBannerLinks' : 'RobuxBannerRechts' };
+  }
+  box(g, W + 0.5, 0.35, D + 0.5, green, 0, 0.3 + H + 0.17, 0);
+  box(g, W + 0.6, 0.06, D + 0.6, gold(), 0, 0.3 + H + 0.37, 0);
+  // Robux-Sechseck über dem Shop, dreht sich
+  const rbx = grp(g, 0, 0.3 + H + 1.6, 0);
+  cyl(rbx, 0.95, 0.95, 0.22, E('#2ad86a', 0.8), 0, 0, 0, 6, Math.PI / 2, 0, 0).rotation.z = Math.PI / 6;
+  cyl(rbx, 0.62, 0.62, 0.26, M('#0f4a24'), 0, 0, 0, 6, Math.PI / 2, 0, 0).rotation.z = Math.PI / 6;
+  box(rbx, 0.36, 0.36, 0.3, E('#2ad86a', 1), 0, 0, 0, 0, 0, Math.PI / 4);
+  tor(rbx, 1.02, 0.05, gold(), 0, 0, 0, TAU, 6, 0, 0, Math.PI / 6);
+  anim(rbx, 'spin', { speed: 0.9, axis: [0, 1, 0] });
+  cyl(g, 0.06, 0.06, 0.9, gold(), 0, 0.3 + H + 0.8, 0, 8);
+  // Theke und Lichtleiste
+  box(g, 2.2, 0.85, 0.6, dark, 0, 0.72, -0.6);
+  box(g, 2.3, 0.06, 0.7, gold(), 0, 1.17, -0.6);
+  const strip = box(g, W, 0.06, 0.06, E('#2ad86a', 1.6), 0, 0.3 + H - 0.1, D / 2 + 0.05);
+  anim(strip, 'pulse', { speed: 2.2, amp: 0.4 });
+  sign(g, 'Robux-Shop', 'Angebote & VIP-Pass', { bg: '#14341f', fg: '#7aff9a', y: 0.3 + H - 0.45, z: D / 2 + 0.14 });
+  g.userData.shop = 'robux';
+  return g;
+}
+
+// ── Taschen-Laden: große Tasche ──
+export function bagShop(k) {
+  const { M, E, box, cyl, sph, tor, grp, glass, sign, gold, gemBag, anim } = k;
+  const g = new THREE.Group();
+  const cloth = M('#3a6ad8', { roughness: 0.9 }), cloth2 = M('#2a50b0', { roughness: 0.9 }), leather = M('#8a5a32', { roughness: 0.8 }), metal = M('#c8ccd4', { metalness: 0.6, roughness: 0.35 });
+  const W = 4.0, D = 3.0, H = 3.6;
+  // Körper: Kasten mit abgerundeten Kanten (Zylinder an den senkrechten Kanten, Kuppel oben)
+  box(g, W - 0.6, H, D, cloth, 0, H / 2 + 0.1, 0);
+  box(g, W, H, D - 0.6, cloth, 0, H / 2 + 0.1, 0);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(g, 0.3, 0.3, H, cloth, sx * (W / 2 - 0.3), H / 2 + 0.1, sz * (D / 2 - 0.3), 14);
+  cyl(g, D / 2, D / 2, W - 0.6, cloth, 0, H + 0.1, 0, 20, 0, 0, Math.PI / 2).scale.set(1, 1, 0.55);
+  // Reißverschluss oben (Nahtlinie) mit Zipper
+  for (let i = 0; i < 9; i++) box(g, 0.08, 0.04, 0.12, metal, -1.6 + i * 0.4, H + 0.1 + D * 0.27, 0);
+  box(g, 0.2, 0.08, 0.3, gold(), 1.2, H + 0.12 + D * 0.27, 0.12);
+  // Tragegriff
+  tor(g, 0.7, 0.1, leather, 0, H + 0.1 + D * 0.27, 0, Math.PI, 14);
+  // Vordertasche mit Schaufenster, Klappe und Schnallen
+  box(g, W - 0.8, 1.9, 0.5, cloth2, 0, 1.25, D / 2 + 0.2);
+  box(g, 2.4, 1.3, 0.05, glass('#dff4ff', 0.35), 0, 1.25, D / 2 + 0.47);
+  for (const [w, h, dx, dy] of [[2.5, 0.07, 0, 0.68], [2.5, 0.07, 0, -0.68], [0.07, 1.4, -1.24, 0], [0.07, 1.4, 1.24, 0]]) box(g, w, h, 0.06, leather, dx, 1.25 + dy, D / 2 + 0.47);
+  box(g, W - 0.7, 0.5, 0.56, cloth, 0, 2.4, D / 2 + 0.22, -0.15, 0, 0); // Klappe
+  for (const sx of [-0.9, 0.9]) {
+    box(g, 0.14, 0.8, 0.05, leather, sx, 2.15, D / 2 + 0.52);
+    box(g, 0.22, 0.18, 0.06, gold(), sx, 1.85, D / 2 + 0.53);
+  }
+  // Rucksäcke hängen im Schaufenster
+  ['#c98a4b', '#8a9aa8', '#e8c060', '#5ad1ff', '#b07bff'].forEach((c, i) => {
+    const b = gemBag(c, 0.16 + i * 0.012);
+    b.position.set(-0.9 + i * 0.45, 0.85, D / 2 + 0.3);
+    g.add(b);
+    const hook = cyl(g, 0.01, 0.01, 0.35, metal, -0.9 + i * 0.45, 1.55, D / 2 + 0.3, 4);
+    void hook;
+    anim(b, 'sway', { speed: 1 + i * 0.15, amp: 0.06, axis: [0, 0, 1] });
+  });
+  // Seitentaschen und Träger hinten
+  for (const sx of [-1, 1]) {
+    box(g, 0.4, 1.4, 1.6, cloth2, sx * (W / 2 + 0.15), 1.1, 0);
+    box(g, 0.3, 3.0, 0.12, leather, sx * 0.9, 1.9, -D / 2 - 0.05);
+  }
+  // Eingang seitlich der Vordertasche
+  const gem = sph(g, 0.22, E('#9ff0ff', 1.2), 0, 2.85, D / 2 + 0.55, 10);
+  anim(gem, 'pulse', { speed: 1.8, amp: 0.4 });
+  sign(g, 'Taschen-Laden', 'Edelstein-Taschen', { bg: '#2a5ab0', fg: '#ffffff', y: 0.35, z: D / 2 + 0.6 });
+  g.userData.shop = 'taschen';
+  return g;
+}
+
+// ── Verkaufen: Schatztruhe mit Händler ──
+export function chestShop(k) {
+  const { M, E, box, cyl, sph, grp, anim, sign, gold, npc, rand } = k;
+  const g = new THREE.Group();
+  const wood = M('#8a5a32', { roughness: 0.9 }), woodD = M('#6a4220', { roughness: 0.9 }), iron = M('#4a4a52', { metalness: 0.6, roughness: 0.4 });
+  const W = 4.4, D = 2.8, H = 1.9;
+  // Kasten aus Brettern mit Goldbeschlägen
+  box(g, W, H, D, wood, 0, H / 2, 0);
+  for (let i = 1; i < 5; i++) box(g, W + 0.02, 0.04, D + 0.02, woodD, 0, (H / 5) * i, 0);
+  for (const x of [-W / 2 + 0.35, 0, W / 2 - 0.35]) box(g, 0.24, H + 0.04, D + 0.06, gold(), x, H / 2, 0);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(g, 0.3, H + 0.06, 0.3, iron, sx * W / 2, H / 2, sz * D / 2);
+  // Schloss vorne
+  box(g, 0.5, 0.6, 0.12, gold(), 0, H - 0.4, D / 2 + 0.06);
+  cyl(g, 0.07, 0.07, 0.05, M('#1a1410'), 0, H - 0.45, D / 2 + 0.13, 8, Math.PI / 2, 0, 0);
+  // Münzberg innen (oben offen) und offener Deckel nach hinten geklappt
+  for (let i = 0; i < 26; i++) {
+    const c = cyl(g, 0.2, 0.2, 0.05, gold(), (rand() - 0.5) * (W - 0.8), H + 0.05 + rand() * 0.45, (rand() - 0.5) * (D - 0.8), 12, (rand() - 0.5) * 1.2, 0, (rand() - 0.5) * 1.2);
+    void c;
+  }
+  const pile = sph(g, 1.6, gold(), 0, H - 0.5, 0, 16);
+  pile.scale.set(1.25, 0.45, 0.75);
+  const lid = grp(g, 0, H, -D / 2);
+  lid.rotation.x = -1.9;
+  const lidBody = cyl(lid, D / 2, D / 2, W, wood, 0, 0, D / 2, 20, 0, 0, Math.PI / 2);
+  lidBody.scale.set(1, 1, 0.5);
+  for (const x of [-W / 2 + 0.35, 0, W / 2 - 0.35]) {
+    const band = cyl(lid, D / 2 + 0.03, D / 2 + 0.03, 0.24, gold(), x, 0, D / 2, 20, 0, 0, Math.PI / 2);
+    band.scale.set(1, 1, 0.52);
+  }
+  // Glitzern über den Münzen
+  for (let i = 0; i < 5; i++) {
+    const s = sph(g, 0.06, E('#fff6c0', 2), -1.5 + i * 0.75, H + 0.75, (i % 2) * 0.4 - 0.2, 6);
+    anim(s, 'pulse', { speed: 2.2 + i * 0.3, amp: 0.7 });
+  }
+  // Händler vor der Truhe, auf einem kleinen Teppich
+  box(g, 1.6, 0.03, 1.0, M('#a8302a'), 0, 0.02, D / 2 + 1.05);
+  const n = npc('#c8701a');
+  n.position.set(0, 0, D / 2 + 0.95);
+  n.name = 'HaendlerNPC';
+  n.traverse((o) => o.isMesh && (o.userData.rbx = { ...(o.userData.rbx || {}), name: 'HaendlerNPC' }));
+  g.add(n);
+  sign(g, 'Verkaufen', 'Sprich mit dem Händler', { w: 2.4, bg: '#6a4220', fg: '#ffcf4a', y: H + 2.9, z: -D / 2 - 0.5 });
+  for (const sx of [-1, 1]) cyl(g, 0.05, 0.05, 2.9, M('#5a3a20'), sx * 1.0, H + 1.45, -D / 2 - 0.55, 8);
+  g.userData.shop = 'verkaufen';
+  return g;
+}
+
+// ── Quests: Tafel mit Quest-Geber ──
+export function questSpot(k) {
+  const { M, E, box, cyl, grp, anim, sign, npc } = k;
+  const g = new THREE.Group();
+  const wood = M('#6b4a2e', { roughness: 0.9 });
+  box(g, 3.2, 0.12, 2.0, M('#b8ae9c'), 0, 0.06, 0);
+  for (const sx of [-1, 1]) box(g, 0.16, 2.6, 0.16, wood, sx * 1.15, 1.3, -0.4);
+  box(g, 2.5, 1.5, 0.12, M('#8a5a3a'), 0, 1.75, -0.4);
+  box(g, 2.7, 0.18, 0.4, M('#5a3a20'), 0, 2.6, -0.4);
+  ['#fff6d0', '#d0f0ff', '#ffd0e0', '#e0ffd0', '#fff6d0', '#ffe0b0'].forEach((c, i) => {
+    const n = box(g, 0.5, 0.55, 0.02, M(c), -0.85 + (i % 3) * 0.85, 1.95 - Math.floor(i / 3) * 0.6, -0.33, 0, 0, (i % 2 ? 0.08 : -0.06));
+    n.userData.rbx = { name: 'QuestZettel' };
+  });
+  const n = npc('#5aa84a');
+  n.position.set(1.7, 0, 0.2);
+  n.rotation.y = -0.4;
+  n.name = 'QuestNPC';
+  n.traverse((o) => o.isMesh && (o.userData.rbx = { ...(o.userData.rbx || {}), name: 'QuestNPC' }));
+  g.add(n);
+  // Ausrufezeichen über dem Quest-Geber
+  const ex = grp(g, 1.7, 3.0, 0.2);
+  box(ex, 0.14, 0.42, 0.14, E('#ffd23a', 1.6), 0, 0.15, 0);
+  cyl(ex, 0.08, 0.08, 0.14, E('#ffd23a', 1.6), 0, -0.2, 0, 10);
+  anim(ex, 'bob', { speed: 1.6, amp: 0.1 });
+  sign(g, 'Quests', 'Tages- und Story-Aufgaben', { w: 2.2, h: 0.5, bg: '#3a5a2a', fg: '#ffe7a8', y: 2.95, z: -0.38 });
+  g.userData.shop = 'quests';
+  return g;
+}
+
+// ── Ranglisten: vier Tafeln ──
+export const BOARDS = [
+  ['spielzeit', 'Spielzeit', '#7ad0ff'],
+  ['moneten', 'Meiste Moneten', '#ffd76a'],
+  ['robux', 'Robux ausgegeben', '#5aff8a'],
+  ['wiedergeburten', 'Wiedergeburten', '#ff8ac8'],
+];
+export function boardsSpot(k, leaderboard, rankRows) {
+  const { M, E, box, anim, sign, gold, rand } = k;
+  const g = new THREE.Group();
+  const stone = M('#d8d0c0'), stoneD = M('#a89e8c');
+  for (let i = 0; i < 2; i++) box(g, 16 - i, 0.22, 3.4 - i * 0.4, i ? stoneD : stone, 0, 0.11 + i * 0.22, -i * 0.15);
+  BOARDS.forEach(([key, title, c], i) => {
+    // nebeneinander, leicht zur Mitte gedreht (vorher überlappten sich die Tafeln)
+    const a = (i - 1.5) * 0.12, x = (i - 1.5) * 3.75, z = -Math.abs(i - 1.5) * 0.25;
+    const st = new THREE.Group();
+    st.position.set(x, 0.44, z);
+    st.rotation.y = -a;
+    g.add(st);
+    box(st, 3.3, 3.6, 0.4, stoneD, 0, 1.8, -0.2);
+    for (const [w, h, dx, dy] of [[3.45, 0.14, 0, 3.6], [3.45, 0.14, 0, 0], [0.14, 3.6, -1.7, 1.8], [0.14, 3.6, 1.7, 1.8]]) box(st, w, h, 0.12, gold(), dx, dy, 0.02);
+    const lb = leaderboard(title, c, rankRows(key === 'moneten' ? 'taler' : key === 'wiedergeburten' ? 'rebirths' : 'coins', rand));
+    lb.position.set(0, -0.35, 0.05);
+    lb.traverse((o) => o.isMesh && o.userData.rbx?.text && (o.userData.rbx = { ...o.userData.rbx, name: `Rangliste_${key}` }));
+    st.add(lb);
+    const lamp = box(st, 0.9, 0.18, 0.06, E(c, 1.2), 0, 3.85, 0.05);
+    anim(lamp, 'pulse', { speed: 1.4 + i * 0.2, amp: 0.3 });
+  });
+  sign(g, 'Ruhmeshalle', 'Neu geladen alle 30 Minuten', { w: 3.2, h: 0.6, bg: '#3a2a12', fg: '#ffd76a', y: 0.62, z: 1.3 });
+  g.userData.shop = 'ranglisten';
+  return g;
+}
+
+// ── Event-Baufläche: leere Fläche mit Schild ──
+export function eventSpot(k) {
+  const { M, box, cyl, sign } = k;
+  const g = new THREE.Group();
+  box(g, 5.2, 0.05, 4.2, M('#c8b890', { roughness: 1 }), 0, 0.03, 0);
+  for (const [w, d, x, z] of [[5.4, 0.12, 0, 2.15], [5.4, 0.12, 0, -2.15], [0.12, 4.3, 2.7, 0], [0.12, 4.3, -2.7, 0]]) box(g, w, 0.08, d, M('#8a7a5a'), x, 0.05, z);
+  cyl(g, 0.05, 0.05, 1.3, M('#6b4a2e'), 0, 0.65, 2.3, 8);
+  sign(g, 'Event-Baufläche', 'Hier kommt der nächste Event-Shop hin', { w: 2.6, h: 0.6, bg: '#3a2a4a', fg: '#ffd0f4', y: 1.35, z: 2.33 });
+  g.userData.shop = 'event';
+  return g;
+}
