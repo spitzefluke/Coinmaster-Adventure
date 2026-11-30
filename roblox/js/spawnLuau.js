@@ -611,12 +611,36 @@ local function eggLid(open)
 	TweenService:Create(lid.Angle, TweenInfo.new(open and 2.2 or 1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), { Value = open and 70 or 0 }):Play()
 end
 
+-- ── Truhendeckel: klappt beim Verkaufen kurz zu und wieder auf ──
+local chestLid = nil
+local function lidClap(delay)
+	if not chestLid then
+		local hinge = findAll("TruhenScharnier")[1]
+		if not hinge then return end
+		local parts = {}
+		for _, p in ipairs(findAll("TruhenDeckel")) do table.insert(parts, { Part = p, Base = p.CFrame }) end
+		chestLid = { Hinge = hinge.CFrame, Parts = parts, Angle = Instance.new("NumberValue") }
+		chestLid.Angle.Changed:Connect(function(a)
+			local turn = chestLid.Hinge * CFrame.Angles(math.rad(a), 0, 0) * chestLid.Hinge:Inverse()
+			for _, e in ipairs(chestLid.Parts) do e.Part.CFrame = turn * e.Base end
+		end)
+	end
+	task.delay(delay or 0, function()
+		local close = TweenService:Create(chestLid.Angle, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Value = 75 })
+		close:Play()
+		close.Completed:Wait()
+		TweenService:Create(chestLid.Angle, TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Value = 0 }):Play()
+	end)
+end
+
 -- ── Münzen fliegen in die Truhe ──
 local function coinsToChest(n)
 	local target = findAll("TruhenZiel")[1]
 	local char = player.Character
 	local hrp = char and char:FindFirstChild("HumanoidRootPart")
 	if not target or not hrp then return end
+	-- wenn die letzte Münze landet, klappt der Deckel
+	lidClap(n * 0.07 + 0.9)
 	for i = 1, n do
 		task.delay(i * 0.07, function()
 			local c = Instance.new("Part")

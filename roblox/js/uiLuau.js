@@ -1491,7 +1491,9 @@ local function figureWithBag(bag)
 	return m
 end
 
--- Ladeninneres als 3D-Bild hinter dem Karussell: Holzwand, Regale mit kleinen Taschen, Fenster, Lampen, Teppich
+-- Ladeninneres als 3D-Bild hinter dem Karussell (Werkstatt-Wunsch „Shop-Hintergrund verbessern“): Dielenboden,
+-- Tapete mit Streifen und Holzleiste, zwei hohe Regale voller echter kleiner Taschen (alle fünf Stufen), Theke mit
+-- Kasse, Fenster mit Lichtstrahl, Hängelampen, Pflanzen, runder Teppich und Podest
 local function bagInterior()
 	local m = Instance.new("Model")
 	local function part(size, cf, color, mat, shape)
@@ -1502,44 +1504,55 @@ local function bagInterior()
 		p.Parent = m
 		return p
 	end
-	local wood, woodD = Color3.fromRGB(150, 100, 62), Color3.fromRGB(104, 66, 38)
-	-- Boden, Rückwand aus Brettern, Seitenwände
-	part(Vector3.new(40, 0.4, 16), CFrame.new(0, -0.2, 4), Color3.fromRGB(120, 84, 56), Enum.Material.WoodPlanks)
-	for k = 0, 15 do part(Vector3.new(2.4, 14, 0.4), CFrame.new(-18 + k * 2.4, 7, 12), k % 2 == 0 and wood or wood:Lerp(woodD, 0.3), Enum.Material.Wood) end
-	for _, x in ipairs({ -19, 19 }) do part(Vector3.new(0.4, 14, 16), CFrame.new(x, 7, 4), woodD, Enum.Material.Wood) end
-	-- Fenster in der Mitte oben mit Himmel
-	part(Vector3.new(7, 4.5, 0.2), CFrame.new(0, 10, 11.7), Color3.fromRGB(150, 210, 255), Enum.Material.Neon)
-	part(Vector3.new(7.6, 0.4, 0.5), CFrame.new(0, 12.4, 11.6), woodD, Enum.Material.Wood)
-	part(Vector3.new(7.6, 0.4, 0.5), CFrame.new(0, 7.6, 11.6), woodD, Enum.Material.Wood)
-	part(Vector3.new(0.3, 4.5, 0.5), CFrame.new(0, 10, 11.6), woodD, Enum.Material.Wood)
-	part(Vector3.new(7, 0.3, 0.5), CFrame.new(0, 10, 11.6), woodD, Enum.Material.Wood)
-	-- Regale links und rechts mit kleinen Taschen
-	local cols = { Color3.fromRGB(200, 194, 220), Color3.fromRGB(201, 139, 255), Color3.fromRGB(62, 224, 138), Color3.fromRGB(90, 216, 255), Color3.fromRGB(255, 95, 210) }
+	local wood, woodD, woodL = Color3.fromRGB(150, 100, 62), Color3.fromRGB(96, 60, 34), Color3.fromRGB(196, 146, 96)
+	-- Dielen
+	for k = 0, 9 do part(Vector3.new(40, 0.4, 1.6), CFrame.new(0, -0.2, -3 + k * 1.6), k % 2 == 0 and woodL or woodL:Lerp(wood, 0.35), Enum.Material.WoodPlanks) end
+	-- Tapete (Streifen) mit Holzleiste unten und Zierleiste oben
+	for k = 0, 19 do part(Vector3.new(2, 14, 0.4), CFrame.new(-19 + k * 2, 7, 12), k % 2 == 0 and Color3.fromRGB(70, 92, 150) or Color3.fromRGB(80, 104, 164), Enum.Material.Fabric) end
+	part(Vector3.new(40, 2.2, 0.5), CFrame.new(0, 1.1, 11.7), woodD, Enum.Material.Wood)
+	part(Vector3.new(40, 0.4, 0.6), CFrame.new(0, 12.2, 11.6), Color3.fromRGB(220, 180, 90), Enum.Material.Metal)
+	for _, x in ipairs({ -19, 19 }) do part(Vector3.new(0.4, 14, 16), CFrame.new(x, 7, 4), Color3.fromRGB(60, 78, 130), Enum.Material.Fabric) end
+	-- Fenster mit Lichtstrahl
+	part(Vector3.new(6, 4.5, 0.2), CFrame.new(0, 8.6, 11.7), Color3.fromRGB(170, 220, 255), Enum.Material.Neon)
+	for _, d in ipairs({ { Vector3.new(6.6, 0.4, 0.5), Vector3.new(0, 11, 11.5) }, { Vector3.new(6.6, 0.4, 0.5), Vector3.new(0, 6.2, 11.5) }, { Vector3.new(0.3, 4.6, 0.5), Vector3.new(0, 8.6, 11.5) }, { Vector3.new(6, 0.3, 0.5), Vector3.new(0, 8.6, 11.5) } }) do part(d[1], CFrame.new(d[2]), woodD, Enum.Material.Wood) end
+	local beam = part(Vector3.new(5, 9, 0.2), CFrame.new(0, 5, 7) * CFrame.Angles(math.rad(35), 0, 0), Color3.fromRGB(255, 240, 190), Enum.Material.Neon)
+	beam.Transparency = 0.85
+	-- zwei Regale mit echten kleinen Taschen aus allen Stufen
 	for _, sx in ipairs({ -1, 1 }) do
+		part(Vector3.new(12, 11.5, 0.4), CFrame.new(sx * 11.5, 5.8, 11.3), woodD, Enum.Material.Wood)
+		for _, ex in ipairs({ -6, 6 }) do part(Vector3.new(0.5, 11.5, 2.6), CFrame.new(sx * 11.5 + ex, 5.8, 10.3), wood, Enum.Material.Wood) end
 		for row = 0, 3 do
-			local y = 1.5 + row * 3
-			part(Vector3.new(11, 0.35, 2.4), CFrame.new(sx * 11.5, y, 10.6), woodD, Enum.Material.Wood)
+			local y = 0.9 + row * 2.8
+			part(Vector3.new(12, 0.35, 2.6), CFrame.new(sx * 11.5, y, 10.3), wood, Enum.Material.Wood)
 			for k = 0, 3 do
-				local c = cols[(row + k + (sx > 0 and 2 or 0)) % 5 + 1]
-				local x = sx * 11.5 + (k - 1.5) * 2.5
-				if (row + k) % 3 == 0 then
-					part(Vector3.new(1.5, 1.4, 1.5), CFrame.new(x, y + 0.9, 10.6), c, Enum.Material.Fabric, Enum.PartType.Ball)
-				else
-					part(Vector3.new(1.6, 1.8, 1), CFrame.new(x, y + 1.1, 10.6), c, Enum.Material.Fabric)
-					part(Vector3.new(1.7, 0.6, 1.05), CFrame.new(x, y + 1.85, 10.5), c:Lerp(Color3.new(0, 0, 0), 0.25), Enum.Material.Fabric)
-				end
+				local nr = math.clamp(1 + ((row * 4 + k + (sx > 0 and 2 or 0)) * 3) % #GemData.Bags, 1, #GemData.Bags)
+				local b = SpawnData.BagModel(GemData, GemData.Bags[nr], true)
+				SpawnData.ScaleModel(b, 0.36)
+				local _, size = b:GetBoundingBox()
+				SpawnData.MoveModel(b, CFrame.new(sx * 11.5 + (k - 1.5) * 2.6, y + 0.2 + size.Y / 2, 10.2) * CFrame.Angles(0, (k - 1.5) * 0.25, 0))
+				for _, p in ipairs(b:GetChildren()) do p.Parent = m end
 			end
 		end
+	end
+	-- Theke mit Kasse rechts vorne
+	part(Vector3.new(6, 3, 2.4), CFrame.new(11, 1.5, 4), wood, Enum.Material.Wood)
+	part(Vector3.new(6.4, 0.3, 2.8), CFrame.new(11, 3.1, 4), woodD, Enum.Material.Wood)
+	part(Vector3.new(1.6, 1.1, 1.2), CFrame.new(12.4, 3.8, 4), Color3.fromRGB(200, 160, 60), Enum.Material.Metal)
+	-- Pflanzen in Töpfen
+	for _, x in ipairs({ -16.5, 16.5 }) do
+		part(Vector3.new(1.6, 1.6, 1.6), CFrame.new(x, 0.8, 7), Color3.fromRGB(180, 90, 60), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder).CFrame = CFrame.new(x, 0.8, 7) * CFrame.Angles(0, 0, math.rad(90))
+		part(Vector3.new(2.6, 2.6, 2.6), CFrame.new(x, 2.6, 7), Color3.fromRGB(70, 150, 70), Enum.Material.Grass, Enum.PartType.Ball)
 	end
 	-- Hängelampen
 	for _, x in ipairs({ -7, 7 }) do
 		part(Vector3.new(0.1, 3, 0.1), CFrame.new(x, 12.5, 6), Color3.fromRGB(40, 40, 50))
-		part(Vector3.new(1.6, 0.8, 1.6), CFrame.new(x, 10.8, 6), Color3.fromRGB(60, 50, 40), Enum.Material.Metal)
+		part(Vector3.new(1.8, 0.8, 1.8), CFrame.new(x, 10.8, 6), Color3.fromRGB(200, 160, 60), Enum.Material.Metal)
 		part(Vector3.new(1, 1, 1), CFrame.new(x, 10.3, 6), Color3.fromRGB(255, 230, 160), Enum.Material.Neon, Enum.PartType.Ball)
 	end
-	-- Teppich und Podest in der Mitte
-	part(Vector3.new(12, 0.1, 7), CFrame.new(-4, 0.05, 3), Color3.fromRGB(150, 40, 60), Enum.Material.Fabric)
-	part(Vector3.new(5, 0.8, 5), CFrame.new(-4, 0.4, 3), Color3.fromRGB(230, 220, 200), Enum.Material.Marble, Enum.PartType.Cylinder).CFrame = CFrame.new(-4, 0.4, 3) * CFrame.Angles(0, 0, math.rad(90))
+	-- runder Teppich und Podest unter der gezeigten Tasche (die Kamera schaut entlang +Z, +X ist links im Bild)
+	part(Vector3.new(0.1, 9, 9), CFrame.new(3, 0.05, 3) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(150, 40, 60), Enum.Material.Fabric, Enum.PartType.Cylinder)
+	part(Vector3.new(0.12, 7.4, 7.4), CFrame.new(3, 0.07, 3) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(220, 180, 90), Enum.Material.Fabric, Enum.PartType.Cylinder)
+	part(Vector3.new(0.8, 5, 5), CFrame.new(3, 0.4, 3) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(235, 228, 212), Enum.Material.Marble, Enum.PartType.Cylinder)
 	return m
 end
 
@@ -1585,9 +1598,18 @@ local function fillBagShop()
 		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(120, 150, 220), Color3.fromRGB(40, 48, 92)) }),
 	})
 	-- Ladeninneres in 3D (fest, ohne Drehen), darüber ein leichter Schleier und der Lichtkegel
-	local inside = GameUI.ModelView(back, { Name = "Ladeninneres", Size = UDim2.new(1, 0, 1, 0), Position = UDim2.new(0.5, 0, 0, 0), AnchorPoint = Vector2.new(0.5, 0), Ambient = Color3.fromRGB(150, 130, 120), LightColor = Color3.fromRGB(255, 230, 190) }, bagInterior(), { Tilt = 6, Zoom = 0.62 })
+	local inside = GameUI.ModelView(back, { Name = "Ladeninneres", Size = UDim2.new(1, 0, 1, 0), Position = UDim2.new(0.5, 0, 0, 0), AnchorPoint = Vector2.new(0.5, 0), Ambient = Color3.fromRGB(150, 130, 120), LightColor = Color3.fromRGB(255, 230, 190) }, bagInterior(), { Tilt = 8, Zoom = 0.6 })
 	inside.ZIndex = 1
-	new("Frame", { Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(10, 14, 30), BackgroundTransparency = 0.62, BorderSizePixel = 0, Parent = back })
+	-- leichter Schleier und dunkle Ränder (Vignette), damit Tasche und Infos vorne lesbar bleiben
+	new("Frame", { Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(10, 14, 30), BackgroundTransparency = 0.8, BorderSizePixel = 0, Parent = back })
+	new("Frame", { Name = "Vignette", Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(6, 8, 20), BorderSizePixel = 0, Parent = back }, {
+		new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(0.25, 1), NumberSequenceKeypoint.new(0.75, 1), NumberSequenceKeypoint.new(1, 0.25) }) }),
+	})
+	-- Lichtpunkte in der Luft (Staub im Sonnenlicht)
+	for i = 1, 14 do
+		local dot = new("Frame", { Size = UDim2.new(0, 4 + i % 3 * 2, 0, 4 + i % 3 * 2), Position = UDim2.new(0.15 + (i * 0.137) % 0.5, 0, 0.1 + (i * 0.211) % 0.7, 0), BackgroundColor3 = Color3.fromRGB(255, 240, 190), BackgroundTransparency = 0.45, BorderSizePixel = 0, Parent = back }, { corner(R.Round) })
+		if not Juice.calm() then TweenService:Create(dot, TweenInfo.new(3 + i % 4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = dot.Position + UDim2.new(0, 0, 0, -18), BackgroundTransparency = 0.85 }):Play() end
+	end
 	new("Frame", { Name = "Licht", Size = UDim2.new(0, 380, 0, 380), Position = UDim2.new(0.36, 0, 0.45, 0), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.fromRGB(255, 236, 170), BackgroundTransparency = 0.5, Parent = back }, {
 		corner(R.Round), new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) }) }),
 	})

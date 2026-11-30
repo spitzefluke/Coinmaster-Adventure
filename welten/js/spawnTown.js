@@ -609,9 +609,9 @@ export function buildSpawnTown(ctx, K) {
   // Weg vom Platz bis zur Tür (Werkstatt-Wunsch: Wege mit den Läden verbinden): Pflaster mit Randsteinen, ein Band in
   // der Ladenfarbe in der Mitte und ein Medaillon am Platzrand
   const shopPaths = [];
-  const shopPath = (id, a, rDoor) => {
+  const shopPath = (id, a, rDoor, rFrom) => {
     const tint = SHOP_TINT[id] || '#c8a040';
-    const r0 = PLAZA - 0.25, len = rDoor - r0;
+    const r0 = rFrom ?? PLAZA - 0.25, len = rDoor - r0;
     if (len < 0.4) return;
     const mid = r0 + len / 2, W = 1.7;
     const ca = Math.cos(a), sa = Math.sin(a);
@@ -630,15 +630,15 @@ export function buildSpawnTown(ctx, K) {
     for (let d = r0 + 0.6; d < rDoor - 0.3; d += 1.1) flat(0.34, 0.075, 0.34, M('#e8dcc0', { roughness: 0.5 }), d, 0, 0.045).rotation.y = -a + Math.PI / 4;
     // Medaillon am Platzrand
     const med = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.05, 20), M(tint, { roughness: 0.5, metalness: 0.3 }));
-    med.position.set(ca * (PLAZA - 0.6), y0 + 0.09, sa * (PLAZA - 0.6));
-    root.add(med);
+    med.position.set(ca * (r0 - 0.35), y0 + 0.09, sa * (r0 - 0.35));
+    if (rFrom == null) root.add(med);
     for (let d = r0; d <= rDoor; d += 0.6) reserve(ca * d, sa * d, W / 2 + 0.2);
     shopPaths.push(a);
   };
   const SHOPS = [[eggShop, 30, 'eier', 'Eier-Laden'], [potionShop, 60, 'boosts', 'Boost-Labor'], [robuxShop, 120, 'robux', 'Robux-Shop'], [bagShop, 150, 'taschen', 'Taschen-Laden'], [chestShop, 210, 'verkaufen', 'Verkaufen'], [auraShop, 257, 'auras', 'Aura-Tempel']];
   for (const [make, d, id, name] of SHOPS) {
     const house = make(SK);
-    house.scale.setScalar(1.15);
+    house.scale.setScalar(0.95); // Werkstatt-Wunsch „alle Läden kleiner“ (vorher 1,15)
     const front = frontOf(house, SHOP_R);
     const o = placeAt(house, deg(d), SHOP_R, 2.9);
     o.userData.area = id;
@@ -646,6 +646,12 @@ export function buildSpawnTown(ctx, K) {
     // Eingang direkt vor der Vorderkante, Weg vom Platz bis dorthin
     entrance(id, deg(d), front - 0.75);
     shopPath(id, deg(d), front - 0.75);
+    // Funken aus dem Eier-Laden
+    if (house.userData.sparks) {
+      o.updateMatrixWorld(true);
+      const w = o.localToWorld(new THREE.Vector3(...house.userData.sparks));
+      (shared.emitters ||= []).push({ name: 'Eifunken', keep: true, pos: [w.x, w.y, w.z], size: [1.2, 0.2, 1.2], colors: ['#fff3b0', '#ffcf4a'], particleSize: 0.12, sizeEnd: 0.02, rate: 6, speed: [0.6, 1.2], lifetime: [1.6, 2.6], spread: [25, 25], direction: 'Top', lightEmission: 1, acceleration: [0, 0.4, 0] });
+    }
     // Dampf aus dem Zaubertrank
     if (house.userData.steam) {
       o.updateMatrixWorld(true);
@@ -767,11 +773,15 @@ export function buildSpawnTown(ctx, K) {
 
   // ── Ranglisten: vier Tafeln (Münzindex-Bibliothek entfernt, der Index geht über den Menü-Knopf) ──
   {
+    // Werkstatt-Wunsch „etwas kleiner und im Außenring“: hinter der Ringstraße zwischen Sternentor und Tiefsee-Halle,
+    // mit eigenem Weg von der Ringstraße
     const bs = boardsSpot(SK, leaderboard, rankRows);
-    shopPath('ranglisten', deg(330), frontOf(bs, SHOP_R + 0.6));
-    const o = placeAt(bs, deg(330), SHOP_R + 0.6, 5.6);
+    bs.scale.setScalar(0.8);
+    const BR = OUTER_R + 0.4;
+    shopPath('ranglisten', deg(315), frontOf(bs, BR), RING_OUT - 0.1);
+    const o = placeAt(bs, deg(315), BR, 5.0);
     o.userData.area = 'ranglisten';
-    addArea('ranglisten', 'Ranglisten', ...polar(deg(330), SHOP_R - 2.4));
+    addArea('ranglisten', 'Ranglisten', ...polar(deg(315), BR - 2.4));
   }
 
   // ── Quests: Quest-Tafel mit Quest-Geber (Belohnungs-Haus entfernt; tägliche Belohnung, Codes und Gruppen-Belohnung
@@ -865,7 +875,7 @@ export function buildSpawnTown(ctx, K) {
   // ── Portal-Hallen je Planet (äußerer Ring, am Ende der Boulevards) ──
   const byPlanet = {};
   for (const p of ctx.portals || []) (byPlanet[p.world.planet] ??= []).push(p);
-  const hall = (planetId, d, build) => {
+  const hall = (planetId, d, build, opts = {}) => {
     const a = deg(d), [cx, cz] = polar(a, HALL_R - 0.6); // etwas nach innen: die Portale stehen fast rundum
     const g = new THREE.Group();
     build(g);
@@ -895,7 +905,7 @@ export function buildSpawnTown(ctx, K) {
     const podR = many ? 5.3 : 4.7;
     g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(podR - 0.2, podR, 0.22, 40), M('#d8d0c0')), 0, 0.11, 0.2));
     g.add(at(new THREE.Mesh(new THREE.TorusGeometry(podR - 0.45, 0.06, 6, 60), glowM), 0, 0.23, 0.2)).children.at(-1).rotation.x = Math.PI / 2;
-    for (const sx of [-1, 1]) {
+    for (const sx of opts.noGate ? [] : [-1, 1]) {
       // (Obelisken-Tor entfernt: Werkstatt-Wunsch „Tor entfernen“)
       g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.24, 0.32, 12), M('#c8a040', { metalness: 0.6 })), sx * 1.7, 0.95, 4.5));
       g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.8, 8), M('#4a4458')), sx * 1.7, 0.4, 4.5));
@@ -927,49 +937,69 @@ export function buildSpawnTown(ctx, K) {
     sg.rotation.x = -0.3;
     g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.1), M('#4a4458')), 0, 0.45, 4.35));
     g.add(sg);
-    for (const s of [-1, 1]) {
-      const b = flag('#5fd38d', 3.6);
-      b.position.set(s * 4.4, 0, 4.6);
-      g.add(b);
-    }
-    // Bäume seitlich hinter den Torpfeilern (vorher standen sie vor den äußeren Portalen)
+    // (Fahnenmasten und Feuerschalen am Eingang entfernt: Werkstatt-Wunsch „Tor entfernen“, sie wirkten wie ein Tor)
     for (const [x, z] of [[-6.2, 2.2], [6.2, 2.2]]) g.add(at(roundTree(1.6, '#4f9a3f', rand), x, 0, z));
-  });
+  }, { noGate: true });
   addArea('portale-p1', 'Heimat-Tor (Planet 1)', ...polar(deg(90), HALL_R - 3.4));
   // Raketenstartplatz (Planet 2)
   hall('p2', 180, (g) => {
-    const metal = M('#8a8f9a', { metalness: 0.6, roughness: 0.35 });
-    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.8, 0.3, 24), metal), 0, 0.15, -0.6));
+    // Rakete (Werkstatt-Wunsch „Rakete verbessern und kleiner machen“, Schild entfernt): Startplatz mit Stützbeinen
+    // und Leuchtring, schlanke Rakete mit roten Streifen, zwei Bullaugen, Nase mit Spitze, vier Flossen, zwei
+    // Seitenbooster und flackernde Flamme
+    const metal = M('#8a8f9a', { metalness: 0.6, roughness: 0.35 }), white = M('#f4f4f8', { roughness: 0.4 }), red = M('#e0433a', { roughness: 0.45 });
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.4, 0.26, 24), metal), 0, 0.13, -0.6));
+    const padRing = E('#7ad0ff', 1.2);
+    lampMats.push(padRing);
+    g.add(at(new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.04, 6, 24), padRing), 0, 0.27, -0.6)).children.at(-1).rotation.x = Math.PI / 2;
     const rocket = new THREE.Group();
-    rocket.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 3.4, 20), M('#f2f2f6')), 0, 2.0, 0));
-    rocket.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.2, 20), M('#e0433a')), 0, 4.3, 0));
+    const body = at(new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 2.3, 20), white), 0, 1.45, 0);
+    body.userData.rbx = { smooth: true };
+    rocket.add(body);
+    for (const y of [0.75, 1.9]) rocket.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.41, 0.16, 20), red), 0, y, 0));
+    const nose = at(new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.95, 20), red), 0, 3.07, 0);
+    nose.userData.rbx = { smooth: true };
+    rocket.add(nose);
+    rocket.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.35, 6), metal), 0, 3.7, 0));
+    for (const [y, r] of [[2.35, 0.13], [1.4, 0.1]]) {
+      const win = at(new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.05, 16), E('#7ad0ff', 0.9)), 0, y, 0.39);
+      win.rotation.x = Math.PI / 2;
+      rocket.add(win);
+      const rim = at(new THREE.Mesh(new THREE.TorusGeometry(r + 0.02, 0.02, 6, 16), metal), 0, y, 0.405);
+      rocket.add(rim);
+    }
     for (let i = 0; i < 4; i++) {
-      const f = at(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.9, 0.6), M('#e0433a')), 0, 0.75, 0);
       const piv = new THREE.Group();
-      piv.rotation.y = (i / 4) * TAU;
-      f.position.z = 0.75;
+      piv.rotation.y = (i / 4) * TAU + Math.PI / 4;
+      const f = at(new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.7, 0.45), red), 0, 0.55, 0.55);
+      f.rotation.x = -0.25;
       piv.add(f);
       rocket.add(piv);
     }
-    rocket.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 16), E('#7ad0ff', 0.8)), 0, 3.0, 0.57)).children.at(-1).rotation.x = Math.PI / 2;
-    const flame = at(new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.9, 12), E('#ffb020', 2, { transparent: true, opacity: 0.85 })), 0, 0.05, 0);
+    for (const sx of [-1, 1]) {
+      const bo = at(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.1, 12), white), sx * 0.52, 0.85, 0);
+      rocket.add(bo);
+      rocket.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.3, 12), red), sx * 0.52, 1.55, 0));
+    }
+    rocket.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.25, 14), metal), 0, 0.2, 0));
+    const flame = at(new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.7, 12), E('#ffb020', 2, { transparent: true, opacity: 0.85 })), 0, -0.2, 0);
     flame.rotation.x = Math.PI;
     flame.userData.rbx = { skip: true };
     rocket.add(flame);
-    rocket.position.set(0, 0.3, -0.6);
+    rocket.position.set(0, 0.26, -0.6);
     g.add(rocket);
+    // drei Stützbeine
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * TAU;
+      const leg = at(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.9, 0.08), metal), Math.cos(a) * 0.62, 0.65, -0.6 + Math.sin(a) * 0.62);
+      leg.rotation.set(Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35);
+      g.add(leg);
+    }
     anims.push((t) => {
       flame.scale.set(1, 0.7 + Math.random() * 0.5, 1);
-      rocket.position.y = 0.3 + Math.max(0, Math.sin(t * 0.3)) * 0.05;
+      rocket.position.y = 0.26 + Math.max(0, Math.sin(t * 0.3)) * 0.05;
     });
-    // (Startturm mit Leiter entfernt: Werkstatt-Wunsch)
-    const sg = signBoard('Raketenstartplatz', { w: 3.4, h: 0.7, bg: '#3a2a7a', fg: '#ffffff', sub: 'Planet 2 · ab 1 Wiedergeburt' });
-    sg.position.set(0, 0.9, 2.0);
-    sg.rotation.x = -0.3;
-    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.1), M('#4a4458')), 0, 0.45, 1.95));
-    g.add(sg);
     const blink = E('#ff4058', 2);
-    for (const x of [-1.5, 1.5]) g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), blink), x, 0.35, 0.9));
+    for (const x of [-1.3, 1.3]) g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), blink), x, 0.32, 0.6));
     anims.push((t) => (blink.emissiveIntensity = Math.sin(t * 5) > 0 ? 2.4 : 0.2));
   });
   addArea('portale-p2', 'Raketenstartplatz (Planet 2)', ...polar(deg(180), HALL_R - 3.4));
@@ -1007,11 +1037,7 @@ export function buildSpawnTown(ctx, K) {
       SK.cyl(g, 0.06, 0.06, 3.2, goldM, 0, 3.7, -0.3, 8);
       for (const [x, y, r] of [[0, 5.5, 0.6], [0.5, 5.4, 0.45], [-0.5, 5.4, 0.45]]) SK.sph(g, r, M('#ffffff', { roughness: 1 }), x, y, -0.3, 12);
     }
-    const sg = signBoard(sky ? 'Tiefsee & Himmel' : 'Tiefsee-Portal', { w: 3.0, h: 0.7, bg: '#0a4a6a', fg: '#9ff3f0', sub: sky ? 'Planet 3 ab 3 · Planet 4 ab 6 Wiedergeburten' : 'Planet 3 · ab 3 Wiedergeburten' });
-    sg.position.set(0, 0.9, 2.0);
-    sg.rotation.x = -0.3;
-    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.1), M('#4a4458')), 0, 0.45, 1.95));
-    g.add(sg);
+    // (Schild entfernt: Werkstatt-Wunsch)
   });
   addArea('portale-p3', (byPlanet.p4 || []).length ? 'Tiefsee-Strudel und Himmelsleiter (Planet 3 und 4)' : 'Tiefsee-Strudel (Planet 3)', ...polar(deg(270), HALL_R - 3.4));
   // Sternentor (Juwelnebel, Planeten 5 bis 7; Werkstatt-Wunsch „eigene Halle für die Edelstein-Portale“): neun Portale im
@@ -1036,11 +1062,7 @@ export function buildSpawnTown(ctx, K) {
       anims.push((t) => (ringG.rotation.z = t * 0.4));
       g.add(at(new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0), E('#ffffff', 1.6)), 0, 7.0, 0)).children.at(-1).scale.set(0.8, 1.4, 0.8);
       for (const s of [-1, 1]) g.add(at(crystal(1.4, s < 0 ? '#c98bff' : '#8af0ff', rand, 0.9), s * 6.6, 0, 2.4));
-      const sg = signBoard('Sternentor', { w: 3.4, h: 0.7, bg: '#3a1a5a', fg: '#ffd0f4', sub: 'Juwelnebel · Planet 5 bis 7 · nach der Supernova' });
-      sg.position.set(0, 0.9, 4.4);
-      sg.rotation.x = -0.3;
-      g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.1), M('#4a4458')), 0, 0.45, 4.35));
-      g.add(sg);
+      // (Schild entfernt: Werkstatt-Wunsch)
     });
     addArea('portale-p5', 'Sternentor (Juwelnebel)', ...polar(deg(0), HALL_R - 3.4));
   }

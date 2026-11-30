@@ -1282,6 +1282,14 @@ Unterwasser-Kuppel mit Wolkentreppe, der Brunnen ist ausgebaut (Mosaik, Löwenk�
   Event-Fläche und den Ranglisten führt ein gepflasterter Weg mit Randsteinen und farbigem Band zum Platz (Medaillon am
   Platzrand). Gassen zwischen den Gebäuden verbinden Platz und Ringstraße (Trittsteine, Laternen, Wimpelketten,
   Blumenkästen); sie suchen sich selbst die freien Lücken (derzeit bei 45° und 135°).
+- **Läden kleiner** (Maßstab 0,95 statt 1,15), Wege und Eingänge passen sich an. Eier-Laden mit aufgebrochener Öffnung
+  vorne (die Eier auf dem Podest sind zu sehen), gezackten Kanten, leuchtendem Riss, mehr Sprenkeln, Schalenstücken am
+  Boden, Licht von innen und aufsteigenden Funken („Eifunken“). Schatztruhe mit gewölbtem Deckel aus Brettern,
+  Goldbändern, roter Samt-Innenseite, Seitenteilen und Scharnieren; Nieten, Füße, großes Schloss, Edelsteine und Licht
+  im Münzberg. Beim Verkaufen klappt der Deckel kurz zu und wieder auf („TruhenDeckel“ um „TruhenScharnier“).
+- **Portal-Hallen**: keine Schilder mehr, bei Planet 1 auch keine Fahnen und Feuerschalen am Eingang (wirkten wie ein
+  Tor); Planet 2 mit kleinerer, detaillierterer Rakete (Streifen, Bullaugen, Booster, Stützbeine). Ranglisten-Tafeln
+  kleiner im Außenring hinter der Ringstraße (315°), mit eigenem Weg.
 - **Aura-Tempel als Galaxie**: dunkle Sternenkuppel, darüber eine drehende Spiralgalaxie mit hellem Kern, kreisende
   Planeten, Sternenbogen am Eingang; das Fenster mit Nebelwolken, Sternen und einer Spirale hinter der Figur.
 - **Betreten ohne Taste**: am Eingang jedes Ladens liegt eine leuchtende Fläche mit Pfeil („Eingang_<id>“). Wer daraufläuft,

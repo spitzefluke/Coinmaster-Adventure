@@ -90,7 +90,7 @@ function marker(parent, name, x, y, z) {
 }
 
 export function eggShop(k) {
-  const { M, E, box, cyl, sph, grp, half, anim, sign, gold, rand, eggIcon } = k;
+  const { M, E, add, box, cyl, sph, grp, half, anim, sign, gold, rand, eggIcon } = k;
   const g = new THREE.Group();
   const shell = M('#ffe6bc', { roughness: 0.55 }), spot = M('#f4c88a', { roughness: 0.6 }), straw = M('#d8b05a', { roughness: 1 });
   const R = 2.0, SY = 1.3, Y = 0.5; // Ei: Radius, Streckung nach oben, Höhe der Mitte über dem Nest
@@ -118,8 +118,40 @@ export function eggShop(k) {
   // obere Schale: Deckel mit Scharnier hinten; im Spiel hebt ihn ein Skript beim Benutzen langsam an
   const lid = grp(g, 0, Y + 0.12, -R);
   lid.name = 'EiDeckel';
-  half(lid, R, shell, 0, 0, R, true, SY);
-  for (const [a, h, s] of [[0.6, 1.4, 0.32], [2.2, 1.9, 0.26], [3.7, 1.2, 0.36], [5.1, 2.1, 0.22], [1.4, 2.4, 0.2]]) {
+  // obere Schale mit aufgebrochener Öffnung vorne (Werkstatt-Wunsch „Inneres sichtbar“): Kappe ganz, darunter ein
+  // Ring mit Lücke vorne, durch die man die Eier auf dem Podest sieht; die Kanten der Öffnung sind gezackt
+  const TH = 0.95, GAP = 0.6;
+  const shellPart = (geo) => {
+    const m = add(lid, new THREE.Mesh(geo, shell), 0, 0, R);
+    m.scale.y = SY;
+    m.userData.rbx = { facets: true, facetsAll: true };
+    return m;
+  };
+  shellPart(new THREE.SphereGeometry(R, 12, 4, 0, TAU, 0, TH));
+  shellPart(new THREE.SphereGeometry(R, 12, 3, Math.PI / 2 + GAP, TAU - 2 * GAP, TH, Math.PI / 2 - TH));
+  const onShell = (phi, th, out = 1) => new THREE.Vector3(-Math.cos(phi) * Math.sin(th) * R * out, Math.cos(th) * R * SY * out, R + Math.sin(phi) * Math.sin(th) * R * out);
+  // Zacken an den Kanten der Öffnung
+  for (let i = 0; i <= 5; i++) {
+    const th = TH + (i / 5) * (Math.PI / 2 - TH);
+    for (const sg of [-1, 1]) {
+      const v = onShell(Math.PI / 2 + sg * GAP, th, 1.0);
+      const c = add(lid, new THREE.Mesh(new THREE.ConeGeometry(0.14, i % 2 ? 0.34 : 0.22, 4), shell), v.x - sg * 0.06, v.y, v.z);
+      c.rotation.z = sg * Math.PI / 2;
+    }
+  }
+  for (let i = 0; i <= 6; i++) {
+    const v = onShell(Math.PI / 2 - GAP + (i / 6) * 2 * GAP, TH, 1.0);
+    add(lid, new THREE.Mesh(new THREE.ConeGeometry(0.14, i % 2 ? 0.34 : 0.2, 4), shell), v.x, v.y - 0.08, v.z).rotation.x = Math.PI;
+  }
+  // leuchtender Riss rund um die Öffnung
+  for (let i = 0; i <= 8; i++) {
+    const v = onShell(Math.PI / 2 - GAP - 0.06 + (i / 8) * (2 * GAP + 0.12), TH - 0.05, 1.01);
+    const c = add(lid, new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.04, 0.04), E('#ffcf4a', 1.6)), v.x, v.y, v.z);
+    c.rotation.z = i % 2 ? 0.4 : -0.4;
+    if (i % 3 === 0) anim(c, 'pulse', { speed: 2.2, amp: 0.45 });
+  }
+  for (const [a, h, s] of [[0.6, 1.4, 0.32], [2.2, 1.9, 0.26], [3.7, 1.2, 0.36], [5.1, 2.1, 0.22], [1.4, 2.4, 0.2], [2.9, 0.9, 0.24], [4.4, 1.7, 0.3], [5.8, 0.8, 0.2], [0.1, 2.3, 0.18], [3.3, 2.2, 0.22], [4.9, 1.1, 0.16], [2.5, 0.7, 0.18]]) {
+    if (Math.abs(((a - Math.PI / 2 + Math.PI * 3) % TAU) - Math.PI) < 0.75 && h < 1.6) continue; // nicht in der Öffnung
     const r = R * Math.sqrt(1 - (h / (R * SY)) ** 2);
     const d = sph(lid, s, spot, Math.cos(a) * r * 0.98, h, R + Math.sin(a) * r * 0.98, 10);
     d.scale.set(1, 1, 0.35);
@@ -141,6 +173,19 @@ export function eggShop(k) {
   const timer = box(g, 1.2, 0.5, 0.08, E('#1a1420', 0.2), 0, Y + 1.25, -1.15);
   timer.userData.rbx = { name: 'EierTimer' };
   box(g, 1.3, 0.6, 0.06, gold(), 0, Y + 1.25, -1.2);
+  // Leuchten aus dem Inneren (Werkstatt-Wunsch „Leuchten und Effekte“): warmes Licht hinter der Öffnung, darüber steigen
+  // im Spiel Funken auf (Teilchen „Eifunken“)
+  const glow = sph(g, 1.25, E('#ffcf6a', 1.0, { transparent: true, opacity: 0.22 }), 0, Y + 0.9, -0.15, 14);
+  anim(glow, 'pulse', { speed: 1.3, amp: 0.5 });
+  box(g, 1.6, 0.04, 1.2, E('#ffe08a', 1.4), 0, Y + 0.31, 0.3);
+  // Schalenstücke rund ums Nest
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * TAU + 0.3, r = 2.65 + (i % 3) * 0.25;
+    const pc = add(g, new THREE.Mesh(new THREE.SphereGeometry(0.28 + (i % 2) * 0.1, 6, 3, 0, TAU * 0.6, 0, Math.PI / 2), shell), Math.cos(a) * r, 0.06, Math.sin(a) * r, Math.PI, a, 0.3);
+    pc.scale.y = 0.5;
+    pc.userData.rbx = { facets: true, facetsAll: true };
+  }
+  g.userData.sparks = [0, Y + 1.4, 0.6];
   // Glanz und Sterne um das Ei
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * TAU, st = sph(g, 0.06, E('#fff6c0', 2), Math.cos(a) * 2.5, 1.2 + (i % 3) * 0.7, Math.sin(a) * 2.5, 6);
@@ -358,7 +403,7 @@ export function bagShop(k) {
 
 // ── Verkaufen: Schatztruhe mit Händler ──
 export function chestShop(k) {
-  const { M, E, box, cyl, sph, grp, anim, sign, gold, npc, rand } = k;
+  const { M, E, add, box, cyl, sph, tor, grp, anim, sign, gold, npc, rand } = k;
   const g = new THREE.Group();
   const wood = M('#8a5a32', { roughness: 0.9 }), woodD = M('#6a4220', { roughness: 0.9 }), iron = M('#4a4a52', { metalness: 0.6, roughness: 0.4 });
   const W = 4.4, D = 2.8, H = 1.9;
@@ -367,24 +412,58 @@ export function chestShop(k) {
   for (let i = 1; i < 5; i++) box(g, W + 0.02, 0.04, D + 0.02, woodD, 0, (H / 5) * i, 0);
   for (const x of [-W / 2 + 0.35, 0, W / 2 - 0.35]) box(g, 0.24, H + 0.04, D + 0.06, gold(), x, H / 2, 0);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(g, 0.3, H + 0.06, 0.3, iron, sx * W / 2, H / 2, sz * D / 2);
-  // Schloss vorne
-  box(g, 0.5, 0.6, 0.12, gold(), 0, H - 0.4, D / 2 + 0.06);
-  cyl(g, 0.07, 0.07, 0.05, M('#1a1410'), 0, H - 0.45, D / 2 + 0.13, 8, Math.PI / 2, 0, 0);
-  // Münzberg innen (oben offen) und offener Deckel nach hinten geklappt
-  for (let i = 0; i < 26; i++) {
-    const c = cyl(g, 0.2, 0.2, 0.05, gold(), (rand() - 0.5) * (W - 0.8), H + 0.05 + rand() * 0.45, (rand() - 0.5) * (D - 0.8), 12, (rand() - 0.5) * 1.2, 0, (rand() - 0.5) * 1.2);
-    void c;
+  // Nieten an den Eisenecken, Füße, großes Schloss mit Schlüsselloch und Überfalle (Werkstatt-Wunsch: mehr Details)
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    for (let y = 0.25; y < H; y += 0.42) sph(g, 0.045, M('#c8ccd4', { metalness: 0.8, roughness: 0.3 }), sx * (W / 2 + 0.16), y, sz * (D / 2 - 0.05), 6);
+    cyl(g, 0.2, 0.26, 0.22, iron, sx * (W / 2 - 0.2), -0.02, sz * (D / 2 - 0.2), 10);
+  }
+  box(g, 0.7, 0.75, 0.14, gold(), 0, H - 0.45, D / 2 + 0.07);
+  box(g, 0.78, 0.83, 0.1, M('#8a6a1a', { metalness: 0.7, roughness: 0.4 }), 0, H - 0.45, D / 2 + 0.03);
+  cyl(g, 0.08, 0.08, 0.05, M('#1a1410'), 0, H - 0.38, D / 2 + 0.15, 8, Math.PI / 2, 0, 0);
+  box(g, 0.05, 0.16, 0.05, M('#1a1410'), 0, H - 0.5, D / 2 + 0.15);
+  box(g, 0.24, 0.5, 0.08, gold(), 0, H - 0.05, D / 2 + 0.12);
+  // Münzberg innen mit Edelsteinen und Licht von innen
+  for (let i = 0; i < 30; i++) {
+    cyl(g, 0.2, 0.2, 0.05, gold(), (rand() - 0.5) * (W - 0.8), H + 0.05 + rand() * 0.45, (rand() - 0.5) * (D - 0.8), 12, (rand() - 0.5) * 1.2, 0, (rand() - 0.5) * 1.2);
   }
   const pile = sph(g, 1.6, gold(), 0, H - 0.5, 0, 16);
   pile.scale.set(1.25, 0.45, 0.75);
+  ['#ff4058', '#3ee08a', '#5ad1ff', '#c98bff', '#ffd23f'].forEach((c, i) => {
+    const gem = add(g, new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), E(c, 0.9)), -1.4 + i * 0.7, H + 0.32 + (i % 2) * 0.12, (i % 2 ? 0.25 : -0.2));
+    gem.scale.set(0.8, 1.2, 0.8);
+    gem.userData.rbx = { facets: true };
+  });
+  const shine = sph(g, 1.4, E('#ffe08a', 1.0, { transparent: true, opacity: 0.18 }), 0, H + 0.4, 0, 12);
+  shine.scale.set(1.3, 0.6, 0.8);
+  anim(shine, 'pulse', { speed: 1.4, amp: 0.5 });
+  // gewölbter Deckel (Werkstatt-Wunsch „echter Deckel“): Bogen aus Brettern über die ganze Breite, drei Goldbänder,
+  // Seitenteile, rote Samt-Innenseite, Scharniere hinten; weit nach hinten geklappt. Im Spiel bewegt er sich beim
+  // Verkaufen („TruhenDeckel“ um „TruhenScharnier“).
   const lid = grp(g, 0, H, -D / 2);
   lid.rotation.x = -1.9;
-  const lidBody = cyl(lid, D / 2, D / 2, W, wood, 0, 0, D / 2, 20, 0, 0, Math.PI / 2);
-  lidBody.scale.set(1, 1, 0.5);
-  for (const x of [-W / 2 + 0.35, 0, W / 2 - 0.35]) {
-    const band = cyl(lid, D / 2 + 0.03, D / 2 + 0.03, 0.24, gold(), x, 0, D / 2, 20, 0, 0, Math.PI / 2);
-    band.scale.set(1, 1, 0.52);
+  const r = D / 2, N = 8;
+  const chord = 2 * r * Math.sin(Math.PI / (2 * N)) + 0.02;
+  for (let i = 0; i < N; i++) {
+    const th = ((i + 0.5) / N) * Math.PI;
+    const y = Math.sin(th) * r, z = r + Math.cos(th) * r;
+    box(lid, W, 0.12, chord, i % 2 ? wood : woodD, 0, y, z, th + Math.PI / 2, 0, 0);
+    // Samt innen
+    box(lid, W - 0.2, 0.04, chord - 0.02, M('#8a1a2a', { roughness: 1 }), 0, Math.sin(th) * (r - 0.09), r + Math.cos(th) * (r - 0.09), th + Math.PI / 2, 0, 0);
+    for (const x of [-W / 2 + 0.35, 0, W / 2 - 0.35]) box(lid, 0.26, 0.05, chord + 0.01, gold(), x, Math.sin(th) * (r + 0.08), r + Math.cos(th) * (r + 0.08), th + Math.PI / 2, 0, 0);
   }
+  for (const sx of [-1, 1]) {
+    // Seitenteil als Halbkreis aus senkrechten Brettern (ein Roblox-Zylinder lässt sich nicht halbieren)
+    for (let j = 0; j < 7; j++) {
+      const zc = ((j + 0.5) / 7) * 2 * r, h = Math.sqrt(Math.max(0.01, r * r - (zc - r) * (zc - r)));
+      box(lid, 0.12, h, (2 * r) / 7 + 0.01, j % 2 ? wood : woodD, sx * (W / 2 - 0.06), h / 2, zc);
+    }
+    // Scharniere
+    cyl(g, 0.08, 0.08, 0.4, iron, sx * 1.4, H, -D / 2 - 0.02, 8, 0, 0, Math.PI / 2);
+  }
+  // Griff vorne am Deckel
+  tor(lid, 0.18, 0.035, gold(), 0, 0.05, 2 * r + 0.08, Math.PI, 10, 0, 0, Math.PI);
+  lid.traverse((o) => o.isMesh && (o.userData.rbx = { ...(o.userData.rbx || {}), name: 'TruhenDeckel' }));
+  marker(lid, 'TruhenScharnier', 0, 0, 0);
   // Glitzern über den Münzen
   for (let i = 0; i < 5; i++) {
     const s = sph(g, 0.06, E('#fff6c0', 2), -1.5 + i * 0.75, H + 0.75, (i % 2) * 0.4 - 0.2, 6);
