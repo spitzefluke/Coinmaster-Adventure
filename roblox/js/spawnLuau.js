@@ -692,12 +692,12 @@ local function shopCamera(pad, kind)
 	local flat = Vector3.new(pad.Position.X, 0, pad.Position.Z)
 	if flat.Magnitude < 1 then return 0 end
 	local out = flat.Unit -- von der Stadtmitte zum Laden
-	local shop = pad.Position + out * 35 -- Mitte des Ladens (etwa 4,4 Einheiten × 8 Studs hinter der Fläche)
+	local shop = pad.Position + out * 24 -- Mitte des Ladens (der Eingang liegt direkt vor der Vorderkante)
 	local eye, look
 	if kind == "boosts" then
 		eye, look = shop - out * 9 + Vector3.new(0, 11, 0), shop + out * 4 + Vector3.new(0, 8, 0)
 	else
-		eye, look = pad.Position - out * 8 + Vector3.new(0, 18, 0), shop + Vector3.new(0, 13, 0)
+		eye, look = pad.Position - out * 18 + Vector3.new(0, 16, 0), shop + Vector3.new(0, 12, 0)
 	end
 	camState = { Restore = true }
 	camera.CameraType = Enum.CameraType.Scriptable

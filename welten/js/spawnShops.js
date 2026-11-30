@@ -196,54 +196,69 @@ export function potionShop(k) {
   return g;
 }
 
-// ── Aura-Tempel: runder Tempel mit Säulen, schwebendem Lichtring und leuchtender Kugel (eigener Aura-Shop) ──
+// ── Aura-Tempel als Galaxie (Werkstatt-Wunsch): dunkle Sternenkuppel auf einem Sockel, darüber eine Spiralgalaxie mit
+// leuchtendem Kern, die sich dreht, Planeten mit Ringen kreisen; innen die Aura-Kugel; eigener Aura-Shop ──
 export function auraShop(k) {
-  const { M, E, box, cyl, sph, tor, grp, half, anim, glass, sign, gold } = k;
+  const { M, E, box, cyl, sph, tor, grp, half, anim, glass, sign, gold, rand } = k;
   const g = new THREE.Group();
-  const stone = M('#e8e0f4', { roughness: 0.7 }), violet = M('#5a3a9a', { roughness: 0.6 });
-  const R = 2.0;
-  // Stufen und Boden mit Sternmosaik
-  cyl(g, R + 0.5, R + 0.6, 0.18, violet, 0, 0.09, 0, 28);
-  cyl(g, R + 0.25, R + 0.35, 0.18, stone, 0, 0.27, 0, 28);
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * TAU;
-    box(g, 0.12, 0.02, R * 0.9, E(['#b07bff', '#5ad1ff', '#ff8ad8', '#ffd76a'][i % 4], 0.6), Math.cos(a) * R * 0.45, 0.37, Math.sin(a) * R * 0.45, 0, -a + Math.PI / 2, 0);
+  const night = M('#1a1440', { roughness: 0.6 }), rim = M('#2a2060', { roughness: 0.5 });
+  const R = 2.1;
+  // Sockel in Stufen mit Sternbild-Linien
+  cyl(g, R + 0.55, R + 0.65, 0.2, night, 0, 0.1, 0, 28);
+  cyl(g, R + 0.3, R + 0.4, 0.18, rim, 0, 0.29, 0, 28);
+  tor(g, R + 0.35, 0.05, E('#9ad8ff', 1.2), 0, 0.39, 0, TAU, 28, Math.PI / 2, 0, 0);
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * TAU;
+    sph(g, 0.05, E('#ffffff', 1.8), Math.cos(a) * (R + 0.48), 0.2, Math.sin(a) * (R + 0.48), 6);
   }
-  // sechs Säulen mit Goldkapitell, offener Eingang vorne
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * TAU + Math.PI / 6;
-    const x = Math.cos(a) * R, z = Math.sin(a) * R;
-    cyl(g, 0.16, 0.2, 2.6, stone, x, 1.66, z, 12);
-    cyl(g, 0.26, 0.26, 0.14, gold(), x, 3.0, z, 12);
-    cyl(g, 0.26, 0.26, 0.14, gold(), x, 0.43, z, 12);
+  // Sternenkuppel: dunkles Glas mit Sternen darin, Goldrand
+  half(g, R, glass('#2a1a6a', 0.62, 0.35), 0, 0.4, 0, true, 0.95);
+  tor(g, R, 0.08, gold(), 0, 0.42, 0, TAU, 28, Math.PI / 2, 0, 0);
+  for (let i = 0; i < 26; i++) {
+    const a = rand() * TAU, v = 0.15 + rand() * 0.75, rr = R * 0.92 * Math.sqrt(1 - v * v);
+    const st = sph(g, 0.03 + rand() * 0.04, E(['#ffffff', '#cfe8ff', '#ffd8f0'][i % 3], 2), Math.cos(a) * rr, 0.4 + v * R * 0.9, Math.sin(a) * rr, 6);
+    if (i % 4 === 0) anim(st, 'pulse', { speed: 1.5 + rand() * 2, amp: 0.7 });
   }
-  // Gebälk und Kuppel aus violettem Glas mit Goldspitze
-  tor(g, R, 0.18, gold(), 0, 3.12, 0, TAU, 24, Math.PI / 2, 0, 0);
-  cyl(g, R + 0.15, R + 0.15, 0.22, stone, 0, 3.3, 0, 24);
-  half(g, R + 0.05, glass('#c8a8ff', 0.45, 0.4), 0, 3.4, 0, true, 0.8);
-  cyl(g, 0.05, 0.1, 0.8, gold(), 0, 5.2, 0, 8);
-  const tip = sph(g, 0.16, E('#ffe7a8', 1.6), 0, 5.65, 0, 10);
-  anim(tip, 'pulse', { speed: 2, amp: 0.4 });
-  // innen: Sockel mit leuchtender Aura-Kugel und zwei Lichtringen, die sich drehen
-  cyl(g, 0.45, 0.6, 0.8, stone, 0, 0.76, 0, 16);
-  tor(g, 0.5, 0.05, gold(), 0, 1.17, 0, TAU, 16, Math.PI / 2, 0, 0);
-  const orb = sph(g, 0.5, E('#d6a8ff', 1.4, { transparent: true, opacity: 0.85 }), 0, 1.9, 0, 16);
-  anim(orb, 'bob', { speed: 1.2, amp: 0.12 });
-  const r1 = grp(g, 0, 1.9, 0);
-  tor(r1, 0.85, 0.04, E('#5ad1ff', 1.2), 0, 0, 0, TAU, 20, Math.PI / 2, 0, 0);
-  r1.rotation.x = 0.5;
-  anim(r1, 'spin', { speed: 0.9, axis: [0, 1, 0] });
-  const r2 = grp(g, 0, 1.9, 0);
-  tor(r2, 1.1, 0.04, E('#ff8ad8', 1.2), 0, 0, 0, TAU, 22, Math.PI / 2, 0, 0);
-  r2.rotation.z = 0.6;
-  anim(r2, 'spin', { speed: -0.6, axis: [0, 1, 0] });
-  // schwebende Funken um den Tempel
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * TAU;
-    const sp = sph(g, 0.07, E(['#b07bff', '#5ad1ff', '#ff8ad8'][i % 3], 2), Math.cos(a) * (R + 0.7), 1.2 + (i % 3) * 0.6, Math.sin(a) * (R + 0.7), 6);
-    anim(sp, 'bob', { speed: 1.3 + i * 0.2, amp: 0.25 });
+  // Eingang vorne: Bogen aus Sternen
+  tor(g, 0.95, 0.09, E('#c98bff', 1.3), 0, 0.4, R * 0.95, Math.PI, 16);
+  for (let i = 0; i <= 6; i++) {
+    const a = (i / 6) * Math.PI;
+    sph(g, 0.07, E('#ffffff', 2), Math.cos(a) * 0.95, 0.4 + Math.sin(a) * 0.95, R * 0.95 + 0.06, 6);
   }
-  sign(g, 'Aura-Tempel', 'Auras kaufen und anlegen', { bg: '#4a2a8a', fg: '#ffe7a8', y: 0.62, z: R + 0.85 });
+  // innen: leuchtender Galaxienkern auf einem Sockel mit Aura-Kugel
+  cyl(g, 0.45, 0.6, 0.6, rim, 0, 0.7, 0, 16);
+  const orb = sph(g, 0.45, E('#e0b8ff', 1.5, { transparent: true, opacity: 0.85 }), 0, 1.45, 0, 16);
+  anim(orb, 'bob', { speed: 1.2, amp: 0.1 });
+  const inner = grp(g, 0, 1.45, 0);
+  tor(inner, 0.8, 0.035, E('#5ad1ff', 1.3), 0, 0, 0, TAU, 20, Math.PI / 2, 0, 0);
+  inner.rotation.x = 0.4;
+  anim(inner, 'spin', { speed: 0.8, axis: [0, 1, 0] });
+  // Spiralgalaxie über der Kuppel: zwei Arme aus Lichtpunkten, heller Kern, dreht sich langsam
+  const top = 0.4 + R * 0.95;
+  cyl(g, 0.06, 0.12, 0.7, gold(), 0, top + 0.3, 0, 8);
+  const gal = grp(g, 0, top + 0.95, 0);
+  gal.rotation.x = 0.35;
+  const spin = grp(gal, 0, 0, 0);
+  sph(spin, 0.32, E('#fff2c8', 2.2), 0, 0, 0, 12);
+  sph(spin, 0.55, E('#ffb0e8', 0.9, { transparent: true, opacity: 0.45 }), 0, 0, 0, 12).scale.set(1, 0.35, 1);
+  const armCols = ['#c98bff', '#7ad0ff', '#ff8ad8', '#ffffff'];
+  for (let arm = 0; arm < 2; arm++)
+    for (let i = 0; i < 16; i++) {
+      const t = i / 16, a = arm * Math.PI + t * 4.2, r = 0.35 + t * 1.6;
+      sph(spin, 0.09 - t * 0.04, E(armCols[(i + arm) % armCols.length], 1.8), Math.cos(a) * r, (rand() - 0.5) * 0.08, Math.sin(a) * r, 6);
+    }
+  anim(spin, 'spin', { speed: 0.35, axis: [0, 1, 0] });
+  // Planeten auf Bahnen um die Kuppel
+  const planets = [['#ff9a5a', 0.22, R + 0.9, 1.6, true], ['#5ad1ff', 0.16, R + 1.2, 2.6, false], ['#8cff7a', 0.13, R + 0.7, 3.3, false]];
+  planets.forEach(([c, size, rad, h, ringed], i) => {
+    const orbit = grp(g, 0, 0, 0);
+    const p = sph(orbit, size, M(c, { roughness: 0.5, emissive: c, emissiveIntensity: 0.3 }), rad, h, 0, 12);
+    if (ringed) tor(orbit, size * 1.7, 0.025, E('#ffe7a8', 1), rad, h, 0, TAU, 16, Math.PI / 2 + 0.4, 0, 0);
+    void p;
+    orbit.rotation.y = i * 2.1;
+    anim(orbit, 'spin', { speed: 0.25 + i * 0.12, axis: [0, 1, 0] });
+  });
+  sign(g, 'Aura-Tempel', 'Auras an deiner Figur ansehen', { bg: '#1a1440', fg: '#e0b8ff', y: 0.62, z: R + 0.9 });
   g.userData.shop = 'auras';
   return g;
 }

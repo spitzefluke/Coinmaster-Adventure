@@ -1277,7 +1277,14 @@ Unterwasser-Kuppel mit Wolkentreppe, der Brunnen ist ausgebaut (Mosaik, Löwenk�
   schreibt alle 30 Minuten die Top 10 aus OrderedDataStores als SurfaceGui auf die Teile „Rangliste_<art>“. „Robux
   ausgegeben“ zählt `ProcessReceipt` mit (`RobuxSpent`).
 - **Portale**: Portalscheibe berühren – eigene Welt teleportiert, sonst fragt `GameUI.Confirm`, ob man sie kaufen will.
-- **Betreten ohne Taste**: vor jedem Laden liegt eine leuchtende Fläche mit Pfeil („Eingang_<id>“). Wer daraufläuft,
+- **Eingänge, Wege, Gassen**: der Eingang liegt direkt vor der Vorderkante jedes Ladens (aus seiner echten Größe
+  berechnet, `frontOf`), mit Fußmatte und zwei Laternen in der Ladenfarbe (`SHOP_TINT`). Von jedem Laden, der
+  Event-Fläche und den Ranglisten führt ein gepflasterter Weg mit Randsteinen und farbigem Band zum Platz (Medaillon am
+  Platzrand). Gassen zwischen den Gebäuden verbinden Platz und Ringstraße (Trittsteine, Laternen, Wimpelketten,
+  Blumenkästen); sie suchen sich selbst die freien Lücken (derzeit bei 45° und 135°).
+- **Aura-Tempel als Galaxie**: dunkle Sternenkuppel, darüber eine drehende Spiralgalaxie mit hellem Kern, kreisende
+  Planeten, Sternenbogen am Eingang; das Fenster mit Nebelwolken, Sternen und einer Spirale hinter der Figur.
+- **Betreten ohne Taste**: am Eingang jedes Ladens liegt eine leuchtende Fläche mit Pfeil („Eingang_<id>“). Wer daraufläuft,
   betritt den Laden; wer weggeht (4 Studs Spielraum), schließt Fenster und Dialog. Eier-Laden: die Kamera fliegt vor das
   Ei, die Schale geht auf, dann kommt das Fenster. Boost-Labor: die Kamera fährt ins Labor, Dampfstoß. Robux-Shop: die
   Händlerin („RobuxNPC“) begrüßt dich und nennt das Top-Angebot. Geht das Fenster zu, fliegt die Kamera zurück.

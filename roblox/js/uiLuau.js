@@ -663,7 +663,7 @@ end
 local SHOP_LOOK = {
 	eier = { Title = "Eier-Laden", Icon = "egg", Edge = Color3.fromRGB(255, 218, 150), Top = Color3.fromRGB(122, 88, 52), Mid = Color3.fromRGB(54, 40, 30), Low = Color3.fromRGB(26, 19, 16) },
 	boosts = { Title = "Boost-Labor", Icon = "bolt", Edge = Color3.fromRGB(110, 240, 170), Top = Color3.fromRGB(28, 112, 82), Mid = Color3.fromRGB(14, 50, 44), Low = Color3.fromRGB(8, 24, 26) },
-	auras = { Title = "Aura-Tempel", Icon = "sparkle", Edge = Color3.fromRGB(205, 160, 255), Top = Color3.fromRGB(96, 56, 160), Mid = Color3.fromRGB(42, 26, 74), Low = Color3.fromRGB(18, 12, 38) },
+	auras = { Title = "Aura-Tempel", Icon = "sparkle", Edge = Color3.fromRGB(190, 150, 255), Top = Color3.fromRGB(46, 24, 104), Mid = Color3.fromRGB(16, 10, 46), Low = Color3.fromRGB(4, 4, 18) },
 	taschen = { Title = "Taschen-Laden", Icon = "gem", Edge = Color3.fromRGB(120, 185, 255), Top = Color3.fromRGB(46, 74, 140), Mid = Color3.fromRGB(26, 34, 70), Low = Color3.fromRGB(12, 16, 36) },
 	robux = { Title = "Robux-Shop", Icon = "robux", Edge = Color3.fromRGB(255, 212, 90), Top = Color3.fromRGB(36, 122, 70), Mid = Color3.fromRGB(18, 56, 36), Low = Color3.fromRGB(10, 28, 18) },
 }
@@ -702,9 +702,23 @@ local function shopDeco(w, tab, look)
 				TweenService:Create(b, TweenInfo.new(3 + i * 0.4, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1, false, i * 0.35), { Position = UDim2.new(i % 2 == 0 and 0.015 or 0.985, 0, 0, 100), BackgroundTransparency = 1 }):Play()
 			end
 		end
-	elseif tab == "auras" or tab == "robux" then
-		-- Sterne (Aura-Tempel) oder Goldglitzer (Robux) am Rand
-		local col = tab == "auras" and Color3.fromRGB(230, 200, 255) or Color3.fromRGB(255, 226, 120)
+	elseif tab == "auras" then
+		-- Galaxie: Nebelwolken in Lila, Blau und Rosa, viele Sterne, eine Spirale aus Lichtpunkten
+		for i, n in ipairs({ { 0.12, 0.3, Color3.fromRGB(150, 70, 220), 340 }, { 0.82, 0.25, Color3.fromRGB(60, 120, 230), 300 }, { 0.6, 0.85, Color3.fromRGB(230, 80, 170), 360 }, { 0.25, 0.9, Color3.fromRGB(90, 60, 200), 260 } }) do
+			local neb = new("Frame", { Size = UDim2.new(0, n[4], 0, n[4] * 0.7), Position = UDim2.new(n[1], 0, n[2], 0), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = n[3], BackgroundTransparency = 0.55, ZIndex = 0, Parent = d }, {
+				corner(R.Round), new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) }) }),
+			})
+			if not Juice.calm() then TweenService:Create(neb, TweenInfo.new(6 + i, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Rotation = 25 }):Play() end
+		end
+		for i = 1, 60 do
+			local st = new("Frame", { Size = UDim2.new(0, 2 + i % 3, 0, 2 + i % 3), Position = UDim2.new((i * 0.1371) % 1, 0, (i * 0.2179) % 1, 0), BackgroundColor3 = Color3.fromRGB(255, 250, 240), BackgroundTransparency = (i % 4) * 0.15, BorderSizePixel = 0, ZIndex = 0, Parent = d }, { corner(R.Round) })
+			if i % 5 == 0 and not Juice.calm() then
+				TweenService:Create(st, TweenInfo.new(0.8 + (i % 7) * 0.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { BackgroundTransparency = 1 }):Play()
+			end
+		end
+	elseif tab == "robux" then
+		-- Goldglitzer am Rand
+		local col = Color3.fromRGB(255, 226, 120)
 		for i = 1, 22 do
 			local side = i % 4
 			local pos = side == 0 and UDim2.new((i * 0.173) % 1, 0, 0, 6) or side == 1 and UDim2.new((i * 0.211) % 1, 0, 1, -6) or side == 2 and UDim2.new(0, 6, (i * 0.19) % 1, 0) or UDim2.new(1, -6, (i * 0.23) % 1, 0)
@@ -713,7 +727,7 @@ local function shopDeco(w, tab, look)
 				TweenService:Create(st, TweenInfo.new(0.8 + (i % 5) * 0.25, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { BackgroundTransparency = 1, Size = UDim2.new(0, 2, 0, 2) }):Play()
 			end
 		end
-		if tab == "robux" then
+		do
 			-- doppelter Goldrahmen
 			new("Frame", { Size = UDim2.new(1, -12, 1, -12), Position = UDim2.new(0, 6, 0, 6), BackgroundTransparency = 1, ZIndex = 0, Parent = d }, { corner(R.L), stroke(Color3.fromRGB(255, 236, 160), 1.5) })
 		end
@@ -1375,8 +1389,20 @@ local function fillAuraShop(list, grid, money)
 	-- links: Vorschau
 	local left = new("Frame", { Name = "Vorschau", Size = UDim2.new(0.38, 0, 1, 0), BackgroundColor3 = Color3.new(1, 1, 1), Parent = stage }, {
 		corner(R.L), stroke(r.Color, 2),
-		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(70, 44, 120), Color3.fromRGB(20, 12, 40)) }),
+		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(40, 22, 96), Color3.fromRGB(6, 4, 22)) }),
 	})
+	left.ClipsDescendants = true
+	-- Galaxie hinter der Figur: Spirale aus Lichtpunkten, dreht sich langsam
+	local spiral = new("Frame", { Name = "Spirale", Size = UDim2.new(0, 10, 0, 10), Position = UDim2.new(0.5, 0, 0, 130), BackgroundTransparency = 1, Parent = left })
+	for arm = 0, 1 do
+		for i = 0, 17 do
+			local t = i / 18
+			local a = arm * math.pi + t * 4.4
+			local r = 18 + t * 150
+			new("Frame", { Size = UDim2.new(0, 7 - t * 4, 0, 7 - t * 4), Position = UDim2.new(0, math.cos(a) * r, 0, math.sin(a) * r * 0.45), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = ({ Color3.fromRGB(200, 140, 255), Color3.fromRGB(120, 200, 255), Color3.fromRGB(255, 140, 220) })[(i + arm) % 3 + 1], BackgroundTransparency = 0.25 + t * 0.4, BorderSizePixel = 0, Parent = spiral }, { corner(R.Round) })
+		end
+	end
+	if not Juice.calm() then TweenService:Create(spiral, TweenInfo.new(30, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1), { Rotation = 360 }):Play() end
 	new("Frame", { Name = "Schein", Size = UDim2.new(0, 220, 0, 220), Position = UDim2.new(0.5, 0, 0, 120), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = sel.Look.Colors[1], BackgroundTransparency = 0.5, Parent = left }, {
 		corner(R.Round), new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) }) }),
 	})

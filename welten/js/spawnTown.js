@@ -552,37 +552,100 @@ export function buildSpawnTown(ctx, K) {
   // eigenständige Läden (Werkstatt-Wünsche): Ei, Zaubertrank, Robux-Pavillon, Tasche, Schatztruhe; der Haustier-Hof
   // und die Markthalle sind entfernt
   const SK = shopKit(K, anims, rand, { npc, gemBag, eggIcon, potionIcon });
-  // Eingang ohne Taste: leuchtende Fläche vor jedem Laden („Eingang_<id>“); wer daraufläuft, betritt den Laden
+  // Farbe je Laden (Eingang, Weg, Fußmatte)
+  const SHOP_TINT = { eier: '#ffcf4a', boosts: '#b07bff', robux: '#3ee08a', taschen: '#5aa8ff', verkaufen: '#e0a040', auras: '#c98bff', quests: '#ff9a5a', event: '#ff8ad8', ranglisten: '#ffd76a' };
+  // Vorderkante eines Ladens (Abstand von der Mitte), aus seiner echten Größe: der Laden schaut mit +z zur Stadtmitte
+  const frontOf = (house, r) => {
+    house.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(house);
+    return r - box.max.z;
+  };
+  // Eingang ohne Taste (Werkstatt-Wunsch: im oder kurz vor dem Laden): leuchtende Fläche direkt an der Tür
+  // („Eingang_<id>“), Fußmatte in der Ladenfarbe, zwei Laternen links und rechts; wer draufläuft, betritt den Laden
   const entrance = (id, a, r) => {
+    const tint = SHOP_TINT[id] || '#ffcf4a';
     const [x, z] = polar(a, r);
     const g = new THREE.Group();
     g.position.set(x, y0 + 0.03, z);
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.04, 24), SK.glass('#ffe79a', 0.45, 0.9));
+    g.rotation.y = -a + Math.PI / 2; // lokale +z zeigt nach außen zum Laden
+    const mat = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.03, 1.5), M(tint, { roughness: 0.9 }));
+    mat.position.y = 0.0;
+    mat.userData.rbx = { noCollide: true };
+    g.add(mat);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.04, 24), SK.glass('#fff6d0', 0.5, 0.9));
+    disc.position.y = 0.02;
     disc.userData.rbx = { name: 'Eingang_' + id, noCollide: true };
     g.add(disc);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.05, 6, 24), E('#ffcf4a', 1.3));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.05, 6, 24), E(tint, 1.4));
     ring.rotation.x = Math.PI / 2;
-    ring.position.y = 0.04;
+    ring.position.y = 0.05;
     ring.userData.rbx = { segs: 24, noCollide: true };
     g.add(ring);
     SK.anim(ring, 'pulse', { speed: 2, amp: 0.5 });
-    // Pfeil zum Laden
-    const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.4, 4), E('#fff3c4', 1.1));
-    arrow.position.set(0, 0.06, 0);
-    arrow.rotation.order = 'YZX';
-    arrow.rotation.set(0, -Math.atan2(z, x), -Math.PI / 2); // Spitze zeigt nach außen zum Laden
+    // Pfeil zur Tür
+    const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.36, 4), E('#fff3c4', 1.1));
+    arrow.position.set(0, 0.07, 0.1);
+    arrow.rotation.x = Math.PI / 2;
     arrow.userData.rbx = { noCollide: true };
     g.add(arrow);
+    // Laternen links und rechts der Tür
+    for (const sx of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.5, 8), M('#3a3446'));
+      post.position.set(sx * 1.15, 0.75, 0.35);
+      g.add(post);
+      const lampM = E(tint, 1.3);
+      lampMats.push(lampM);
+      const lampBox = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.3, 0.24), lampM);
+      lampBox.position.set(sx * 1.15, 1.6, 0.35);
+      g.add(lampBox);
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.18, 4), M('#3a3446'));
+      cap.position.set(sx * 1.15, 1.84, 0.35);
+      cap.rotation.y = Math.PI / 4;
+      g.add(cap);
+    }
     root.add(g);
+    reserve(x, z, 1.2);
+  };
+  // Weg vom Platz bis zur Tür (Werkstatt-Wunsch: Wege mit den Läden verbinden): Pflaster mit Randsteinen, ein Band in
+  // der Ladenfarbe in der Mitte und ein Medaillon am Platzrand
+  const shopPaths = [];
+  const shopPath = (id, a, rDoor) => {
+    const tint = SHOP_TINT[id] || '#c8a040';
+    const r0 = PLAZA - 0.25, len = rDoor - r0;
+    if (len < 0.4) return;
+    const mid = r0 + len / 2, W = 1.7;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const flat = (w, h, d, mat, along, off, y) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(ca * along - sa * off, y0 + y, sa * along + ca * off);
+      m.rotation.y = -a;
+      m.userData.rbx = { noCollide: true };
+      root.add(m);
+      return m;
+    };
+    const p = flat(len, 0.06, W, streetM, mid, 0, 0.035);
+    p.userData.rbx = { color: '#d8cfbc', noCollide: true };
+    for (const sg of [-1, 1]) flat(len, 0.1, 0.14, M('#a89e8c'), mid, sg * (W / 2 + 0.06), 0.05);
+    flat(len, 0.07, 0.22, M(tint, { roughness: 0.6 }), mid, 0, 0.04);
+    for (let d = r0 + 0.6; d < rDoor - 0.3; d += 1.1) flat(0.34, 0.075, 0.34, M('#e8dcc0', { roughness: 0.5 }), d, 0, 0.045).rotation.y = -a + Math.PI / 4;
+    // Medaillon am Platzrand
+    const med = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.05, 20), M(tint, { roughness: 0.5, metalness: 0.3 }));
+    med.position.set(ca * (PLAZA - 0.6), y0 + 0.09, sa * (PLAZA - 0.6));
+    root.add(med);
+    for (let d = r0; d <= rDoor; d += 0.6) reserve(ca * d, sa * d, W / 2 + 0.2);
+    shopPaths.push(a);
   };
   const SHOPS = [[eggShop, 30, 'eier', 'Eier-Laden'], [potionShop, 60, 'boosts', 'Boost-Labor'], [robuxShop, 120, 'robux', 'Robux-Shop'], [bagShop, 150, 'taschen', 'Taschen-Laden'], [chestShop, 210, 'verkaufen', 'Verkaufen'], [auraShop, 257, 'auras', 'Aura-Tempel']];
   for (const [make, d, id, name] of SHOPS) {
     const house = make(SK);
     house.scale.setScalar(1.15);
+    const front = frontOf(house, SHOP_R);
     const o = placeAt(house, deg(d), SHOP_R, 2.9);
     o.userData.area = id;
     addArea(id, name, ...polar(deg(d), SHOP_R - 2.8));
-    entrance(id, deg(d), SHOP_R - 4.4);
+    // Eingang direkt vor der Vorderkante, Weg vom Platz bis dorthin
+    entrance(id, deg(d), front - 0.75);
+    shopPath(id, deg(d), front - 0.75);
     // Dampf aus dem Zaubertrank
     if (house.userData.steam) {
       o.updateMatrixWorld(true);
@@ -592,7 +655,9 @@ export function buildSpawnTown(ctx, K) {
   }
   // Event-Baufläche (Werkstatt-Wunsch „einfach nur ein leerer Baubereich mit dem Schild“)
   {
-    const o = placeAt(eventSpot(SK), deg(300), SHOP_R, 2.8);
+    const ev = eventSpot(SK);
+    shopPath('event', deg(300), frontOf(ev, SHOP_R));
+    const o = placeAt(ev, deg(300), SHOP_R, 2.8);
     o.userData.area = 'event';
     addArea('event', 'Event-Baufläche', ...polar(deg(300), SHOP_R - 2.8));
   }
@@ -702,7 +767,9 @@ export function buildSpawnTown(ctx, K) {
 
   // ── Ranglisten: vier Tafeln (Münzindex-Bibliothek entfernt, der Index geht über den Menü-Knopf) ──
   {
-    const o = placeAt(boardsSpot(SK, leaderboard, rankRows), deg(330), SHOP_R + 0.6, 5.6);
+    const bs = boardsSpot(SK, leaderboard, rankRows);
+    shopPath('ranglisten', deg(330), frontOf(bs, SHOP_R + 0.6));
+    const o = placeAt(bs, deg(330), SHOP_R + 0.6, 5.6);
     o.userData.area = 'ranglisten';
     addArea('ranglisten', 'Ranglisten', ...polar(deg(330), SHOP_R - 2.4));
   }
@@ -710,10 +777,89 @@ export function buildSpawnTown(ctx, K) {
   // ── Quests: Quest-Tafel mit Quest-Geber (Belohnungs-Haus entfernt; tägliche Belohnung, Codes und Gruppen-Belohnung
   // gibt es nur noch über die Menü-Knöpfe) ──
   {
-    const o = placeAt(questSpot(SK), deg(234), SHOP_R, 3.0);
-    entrance('quests', deg(234), SHOP_R - 3.6);
+    const qs = questSpot(SK);
+    const qFront = frontOf(qs, SHOP_R);
+    const o = placeAt(qs, deg(234), SHOP_R, 3.0);
+    entrance('quests', deg(234), qFront - 0.75);
+    shopPath('quests', deg(234), qFront - 0.75);
     o.userData.area = 'quests';
     addArea('quests', 'Quests', ...polar(deg(234), SHOP_R - 2.4));
+  }
+
+  // ── Gassen (Werkstatt-Wunsch „Wege verbessern, Gassen hinzufügen“): schmale Pflastergassen zwischen den Gebäuden vom
+  // Platz bis zur Ringstraße. Sie suchen sich selbst die freien Lücken (keine Läden, Boulevards oder Shop-Wege im Weg).
+  {
+    const alleyM = new THREE.MeshStandardMaterial({ map: cobble, color: '#c8bca4', roughness: 0.9 });
+    const W = 1.15, r0 = PLAZA - 0.1, r1 = RING_IN + 0.05;
+    const used = [0, 90, 180, 270].map(deg).concat(shopPaths);
+    const angDist = (a, b) => Math.abs(((a - b + Math.PI * 3) % TAU) - Math.PI);
+    const alleys = [];
+    for (let d = 0; d < 360; d += 3) {
+      const a = deg(d);
+      if (used.some((u) => angDist(u, a) < deg(14)) || alleys.some((u) => angDist(u, a) < deg(30))) continue;
+      let ok = true;
+      // bis kurz vor die Ringstraße prüfen (die Straße selbst gilt als belegt)
+      // ab dem Platzrand (der Platz selbst gilt als belegt) bis kurz vor die Ringstraße prüfen
+      for (let r = PLAZA + 1.0; r <= RING_IN - 1.3 && ok; r += 0.4) ok = free(Math.cos(a) * r, Math.sin(a) * r, W / 2 + 0.05);
+      if (ok) alleys.push(a);
+    }
+    const flagCols = ['#ff5f8f', '#ffd23f', '#5ad1ff', '#8cff7a', '#c98bff'];
+    for (const a of alleys) {
+      const ca = Math.cos(a), sa = Math.sin(a), len = r1 - r0, mid = r0 + len / 2;
+      const flat = (w, h, dd, mat, along, off, y, rot = 0) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), mat);
+        m.position.set(ca * along - sa * off, y0 + y, sa * along + ca * off);
+        m.rotation.y = -a + rot;
+        m.userData.rbx = { noCollide: true };
+        root.add(m);
+        return m;
+      };
+      const p = flat(len, 0.05, W, alleyM, mid, 0, 0.03);
+      p.userData.rbx = { color: '#c8bca4', noCollide: true };
+      // Trittsteine in der Mitte, dunkle Randsteine
+      for (let r = r0 + 0.4; r < r1 - 0.2; r += 0.75) flat(0.42, 0.065, 0.5, M('#9a8e78', { roughness: 0.8 }), r, (Math.round(r * 3) % 2 ? 0.08 : -0.08), 0.035, 0.2);
+      for (const sg of [-1, 1]) flat(len, 0.08, 0.1, M('#8a806e'), mid, sg * (W / 2 + 0.04), 0.04);
+      // kleine Wandlaternen an Pfosten, abwechselnd links und rechts, dazwischen eine Wimpelkette
+      let n = 0;
+      const posts = [];
+      for (let r = r0 + 0.7; r < r1 - 0.4; r += 1.9, n++) {
+        const side = n % 2 ? 1 : -1, off = side * (W / 2 + 0.2);
+        const x = ca * r - sa * off, z = sa * r + ca * off;
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.7, 6), M('#3a3446'));
+        post.position.set(x, y0 + 0.85, z);
+        root.add(post);
+        const lm = E('#ffd98a', 1.2);
+        lampMats.push(lm);
+        root.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.18), lm), x, y0 + 1.72, z));
+        posts.push(new THREE.Vector3(x, y0 + 1.6, z));
+        reserve(x, z, 0.2);
+      }
+      for (let i = 1; i < posts.length; i++) {
+        const A = posts[i - 1], B = posts[i];
+        for (let f = 1; f < 6; f++) {
+          const k = f / 6, q = A.clone().lerp(B, k);
+          q.y -= Math.sin(k * Math.PI) * 0.25;
+          const fl = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.18, 3), M(flagCols[(f + i) % flagCols.length]));
+          fl.position.copy(q).add(new THREE.Vector3(0, -0.1, 0));
+          fl.rotation.x = Math.PI;
+          fl.userData.rbx = { noCollide: true };
+          root.add(fl);
+        }
+      }
+      // Blumenkästen am Gasseneingang
+      for (const sg of [-1, 1]) {
+        const [bx, bz] = [ca * (r0 + 0.25) - sa * sg * (W / 2 + 0.35), sa * (r0 + 0.25) + ca * sg * (W / 2 + 0.35)];
+        const box = new THREE.Group();
+        box.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.3, 0.5), M('#8a5a32')), 0, 0.15, 0));
+        const fp = flowerPatch(['#ff5f8f', '#ffd23f', '#ffffff'], rand, 4);
+        fp.position.y = 0.3;
+        fp.scale.setScalar(0.5);
+        box.add(fp);
+        put(box, bx, bz, { rot: false });
+      }
+      for (let r = r0; r <= r1; r += 0.5) reserve(ca * r, sa * r, W / 2 + 0.1);
+    }
+    shared.alleys = alleys.length;
   }
 
   // ── Portal-Hallen je Planet (äußerer Ring, am Ende der Boulevards) ──
