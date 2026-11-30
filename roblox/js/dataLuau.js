@@ -34,6 +34,8 @@ local KEEP = {
 	"DailyDay", "DailyStreak", "WheelDay", "Group", "Codes", "CoinsFound", "Garden",
 	-- Spawn: Quests, Ranglisten (Spielzeit, Robux ausgegeben), Boost-Vorrat, Zähler für Quests
 	"Quests", "Playtime", "RobuxSpent", "BoostStock", "EggsOpened", "SoldTaler",
+	-- Robux: VIP-Pass, schon verbuchte Käufe (PurchaseIds)
+	"VIP", "Receipts",
 }
 local KEEP_PREFIX = { "Egg_", "Boost_", "Set_", "Gem_", "GemValue_" } -- Gem_: Edelsteine (Anzahl, Gesamtwert)
 

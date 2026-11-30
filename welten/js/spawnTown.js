@@ -552,6 +552,29 @@ export function buildSpawnTown(ctx, K) {
   // eigenständige Läden (Werkstatt-Wünsche): Ei, Zaubertrank, Robux-Pavillon, Tasche, Schatztruhe; der Haustier-Hof
   // und die Markthalle sind entfernt
   const SK = shopKit(K, anims, rand, { npc, gemBag, eggIcon, potionIcon });
+  // Eingang ohne Taste: leuchtende Fläche vor jedem Laden („Eingang_<id>“); wer daraufläuft, betritt den Laden
+  const entrance = (id, a, r) => {
+    const [x, z] = polar(a, r);
+    const g = new THREE.Group();
+    g.position.set(x, y0 + 0.03, z);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.04, 24), SK.glass('#ffe79a', 0.45, 0.9));
+    disc.userData.rbx = { name: 'Eingang_' + id, noCollide: true };
+    g.add(disc);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.05, 6, 24), E('#ffcf4a', 1.3));
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.04;
+    ring.userData.rbx = { segs: 24, noCollide: true };
+    g.add(ring);
+    SK.anim(ring, 'pulse', { speed: 2, amp: 0.5 });
+    // Pfeil zum Laden
+    const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.4, 4), E('#fff3c4', 1.1));
+    arrow.position.set(0, 0.06, 0);
+    arrow.rotation.order = 'YZX';
+    arrow.rotation.set(0, -Math.atan2(z, x), -Math.PI / 2); // Spitze zeigt nach außen zum Laden
+    arrow.userData.rbx = { noCollide: true };
+    g.add(arrow);
+    root.add(g);
+  };
   const SHOPS = [[eggShop, 30, 'eier', 'Eier-Laden'], [potionShop, 60, 'boosts', 'Boost-Labor'], [robuxShop, 120, 'robux', 'Robux-Shop'], [bagShop, 150, 'taschen', 'Taschen-Laden'], [chestShop, 210, 'verkaufen', 'Verkaufen'], [auraShop, 257, 'auras', 'Aura-Tempel']];
   for (const [make, d, id, name] of SHOPS) {
     const house = make(SK);
@@ -559,6 +582,7 @@ export function buildSpawnTown(ctx, K) {
     const o = placeAt(house, deg(d), SHOP_R, 2.9);
     o.userData.area = id;
     addArea(id, name, ...polar(deg(d), SHOP_R - 2.8));
+    entrance(id, deg(d), SHOP_R - 4.4);
     // Dampf aus dem Zaubertrank
     if (house.userData.steam) {
       o.updateMatrixWorld(true);
@@ -687,6 +711,7 @@ export function buildSpawnTown(ctx, K) {
   // gibt es nur noch über die Menü-Knöpfe) ──
   {
     const o = placeAt(questSpot(SK), deg(234), SHOP_R, 3.0);
+    entrance('quests', deg(234), SHOP_R - 3.6);
     o.userData.area = 'quests';
     addArea('quests', 'Quests', ...polar(deg(234), SHOP_R - 2.4));
   }

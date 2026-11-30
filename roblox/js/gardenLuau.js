@@ -2363,17 +2363,14 @@ remote.OnServerInvoke = function(player, action, a, b)
 	return ok, text
 end
 
--- Robux-Rollen. Achtung: ProcessReceipt darf im ganzen Spiel nur ein Skript setzen. Darum wird es
--- nur gesetzt, wenn oben Produkte eingetragen sind. Jeder Kauf wird mit seiner PurchaseId gemerkt,
--- damit er auch bei einer Wiederholung durch Roblox nur einmal zählt.
-if next(ROLL_PRODUCTS) then
-	MarketplaceService.ProcessReceipt = function(receipt)
-		local rollId = ROLL_PRODUCTS[receipt.ProductId]
-		local player = Players:GetPlayerByUserId(receipt.PlayerId)
-		local entry = player and gardens[player]
-		if not rollId or not entry or not entry.Loaded then
-			return Enum.ProductPurchaseDecision.NotProcessedYet
-		end
+-- Robux-Rollen: ProcessReceipt setzt im ganzen Spiel nur das Modul Receipts (CoinmasterServer > Receipts); hier melden
+-- wir nur die Produkte an. Receipts merkt sich jede PurchaseId, zählt „Robux ausgegeben“ und bestätigt erst nach dem
+-- Speichern. Der Garten merkt sich die Käufe zusätzlich selbst (doppelt hält besser).
+local Receipts = require(game:GetService("ServerScriptService"):WaitForChild("CoinmasterServer"):WaitForChild("Receipts"))
+for productId, rollId in pairs(ROLL_PRODUCTS) do
+	Receipts.Register(productId, function(player, receipt)
+		local entry = gardens[player]
+		if not entry or not entry.Loaded then return false end
 		local receipts = entry.Data.Receipts
 		if not table.find(receipts, receipt.PurchaseId) then
 			table.insert(receipts, receipt.PurchaseId)
@@ -2382,15 +2379,9 @@ if next(ROLL_PRODUCTS) then
 			end
 			local id = openRoll(player, entry, RollData.ById[rollId])
 			rollEvent:FireClient(player, rollId, id)
-			-- Rangliste „Robux ausgegeben“
-			player:SetAttribute("RobuxSpent", (player:GetAttribute("RobuxSpent") or 0) + (receipt.CurrencySpent or 0))
 		end
-		-- erst bestätigen, wenn der Spielstand mit dem Kauf gespeichert ist
-		if not PlayerData.Save(player) then
-			return Enum.ProductPurchaseDecision.NotProcessedYet
-		end
-		return Enum.ProductPurchaseDecision.PurchaseGranted
-	end
+		return true
+	end)
 end
 `;
 

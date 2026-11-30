@@ -1277,7 +1277,23 @@ Unterwasser-Kuppel mit Wolkentreppe, der Brunnen ist ausgebaut (Mosaik, Löwenk�
   schreibt alle 30 Minuten die Top 10 aus OrderedDataStores als SurfaceGui auf die Teile „Rangliste_<art>“. „Robux
   ausgegeben“ zählt `ProcessReceipt` mit (`RobuxSpent`).
 - **Portale**: Portalscheibe berühren – eigene Welt teleportiert, sonst fragt `GameUI.Confirm`, ob man sie kaufen will.
-- Läden öffnen sich über einen ProximityPrompt an den unsichtbaren Ankern „Bereich_<id>“. Belohnung, Codes, Gruppe und
+- **Betreten ohne Taste**: vor jedem Laden liegt eine leuchtende Fläche mit Pfeil („Eingang_<id>“). Wer daraufläuft,
+  betritt den Laden; wer weggeht (4 Studs Spielraum), schließt Fenster und Dialog. Eier-Laden: die Kamera fliegt vor das
+  Ei, die Schale geht auf, dann kommt das Fenster. Boost-Labor: die Kamera fährt ins Labor, Dampfstoß. Robux-Shop: die
+  Händlerin („RobuxNPC“) begrüßt dich und nennt das Top-Angebot. Geht das Fenster zu, fliegt die Kamera zurück.
+- **Kaufen und Öffnen**: Eier 3×/10× öffnen sich nacheinander (schneller) mit Zähler und „Überspringen“, danach eine
+  Ergebnis-Karte mit allen Tieren (seltene zuerst, „NEU“ für neue). Boost-Kauf: die Flasche fliegt zum Mund, Trinken,
+  Funkenstoß, danach Licht und Funken an der Figur, solange der Boost läuft. Aura: „Anprobieren“ zeigt die Aura 10 s
+  an der eigenen Figur in der Welt; beim Kauf steigt eine Lichtsäule auf, Lichtkugeln legen sich um die Figur
+  (`GameUI.TryAura`, `GameUI.AuraCeremony`). Taschen: „Anprobieren“ zeigt die Tasche an einer Figur; die gekaufte Tasche
+  hängt der Server verkleinert an den Rücken („TaschenRuecken“, `SpawnData.BagModel`), beim Kauf mit Funken.
+- **Robux-Käufe**: `productId` je Angebot in `spiel/js/state.js` (Developer Product aus dem Creator Dashboard). Mit Id
+  öffnet „Kaufen“ den Roblox-Kaufdialog. Das Modul `Receipts` (CoinmasterServer) setzt als einziges Skript
+  `ProcessReceipt`, verbucht jede PurchaseId nur einmal (Attribut `Receipts`), zählt `RobuxSpent` und bestätigt erst
+  nach dem Speichern; der Spawn gibt die Belohnung (Moneten, Diamantstaub, Ei, 3 Eier, VIP, alle Boosts 30 Min.), die
+  Garten-Rollen melden sich dort ebenfalls an. Danach feiert `GameUI.RobuxParty` (Bild fliegt ein, Münzregen, Menge
+  zählt hoch). VIP-Pass (Attribut `VIP`): doppelte Moneten aus jedem Verkauf.
+- Läden öffnen sich zusätzlich über die unsichtbaren Anker „Bereich_<id>“ (Werkstatt-Vorschau). Belohnung, Codes, Gruppe und
   Münzindex gibt es nur noch über die Menü-Knöpfe. Neue gespeicherte Attribute: `Quests`, `Playtime`, `RobuxSpent`,
   `BoostStock`, `EggsOpened`, `SoldTaler`.
 

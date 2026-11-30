@@ -282,6 +282,14 @@ export function robuxShop(k) {
   const strip = box(g, W, 0.06, 0.06, E('#2ad86a', 1.6), 0, 0.3 + H - 0.1, D / 2 + 0.05);
   anim(strip, 'pulse', { speed: 2.2, amp: 0.4 });
   sign(g, 'Robux-Shop', 'Angebote & VIP-Pass', { bg: '#14341f', fg: '#7aff9a', y: 0.3 + H - 0.45, z: D / 2 + 0.14 });
+  // Händlerin vor dem Eingang (begrüßt im Spiel, „RobuxNPC“)
+  if (k.npc) {
+    const n = k.npc('#1e9a52');
+    n.position.set(-1.2, 0.27, D / 2 + 0.6);
+    n.name = 'RobuxNPC';
+    n.traverse((o) => o.isMesh && (o.userData.rbx = { ...(o.userData.rbx || {}), name: 'RobuxNPC' }));
+    g.add(n);
+  }
   g.userData.shop = 'robux';
   return g;
 }

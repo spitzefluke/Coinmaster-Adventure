@@ -10,7 +10,7 @@ import { worldFxSource, WORLD_FX_CLIENT } from './worldFxLuau.js';
 import { JUICE_CLIENT } from './juiceLuau.js';
 import { TELEPORT_FX } from './teleportLuau.js';
 import { PORTAL_FX, PORTAL_FX_CLIENT } from './portalFxLuau.js';
-import { SPAWN_DATA, SPAWN_SERVER, SPAWN_CLIENT } from './spawnLuau.js';
+import { SPAWN_DATA, SPAWN_SERVER, SPAWN_CLIENT, RECEIPTS, RECEIPTS_START } from './spawnLuau.js';
 import { MUTATION_FX } from './mutationLuau.js';
 import { shopDataSource, GAME_UI, SHOP_SERVER, UI_CLIENT, UI_THEME } from './uiLuau.js';
 import { skillDataSource, rewardDataSource, playerServerSource } from './uiMoreLuau.js';
@@ -2184,6 +2184,11 @@ local playerData = Instance.new("ModuleScript")
 playerData.Name = "PlayerData"
 playerData.Source = ${longString(PLAYER_DATA)}
 playerData.Parent = serverFolder
+local receipts = Instance.new("ModuleScript")
+receipts.Name = "Receipts"
+receipts.Source = ${longString(RECEIPTS)}
+receipts.Parent = serverFolder
+addScript("Script", game:GetService("ServerScriptService"), "CoinmasterReceipts", ${longString(RECEIPTS_START)})
 addScript("Script", game:GetService("ServerScriptService"), "CoinmasterData", ${longString(PLAYER_DATA_START)})
 addScript("Script", game:GetService("ServerScriptService"), "CoinmasterShop", ${longString(SHOP_SERVER)})
 addScript("Script", game:GetService("ServerScriptService"), "CoinmasterSpawn", ${longString(SPAWN_SERVER)})

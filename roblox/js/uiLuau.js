@@ -19,7 +19,7 @@ const HEADER = (title) => `-- Coinmaster Adventure · ${title}
 
 export function shopDataSource({ BOOSTS, ROBUX }) {
   const boosts = BOOSTS.map((b) => `{ Id = ${str(b.id)}, Name = ${str(b.name)}, Minutes = ${num(b.minutes)}, Price = ${num(b.price)}, Text = ${str(b.text)}, Icon = ${str(b.icon || 'sparkle')}, Effect = ${b.effect ? `{ Stat = ${str(b.effect[0])}, From = ${str(b.effect[1])}, To = ${str(b.effect[2])} }` : 'nil'} }`);
-  const robux = ROBUX.map((r) => `{ Id = ${str(r.id)}, Name = ${str(r.name)}, Text = ${str(r.text)}, Robux = ${num(r.robux)}, Badge = ${r.badge ? str(r.badge) : 'nil'}, Kind = ${str(r.kind || 'moneten')}, Top = ${r.top ? 'true' : 'false'}, Content = ${str(r.content || r.text)}, Amount = ${num(r.amount || 0)}, Currency = ${str(r.currency || '')}, Model = ${str(r.model || '')}, Ends = ${r.ends ? Math.floor(Date.parse(r.ends) / 1000) : 0} }`);
+  const robux = ROBUX.map((r) => `{ Id = ${str(r.id)}, Name = ${str(r.name)}, Text = ${str(r.text)}, Robux = ${num(r.robux)}, Badge = ${r.badge ? str(r.badge) : 'nil'}, Kind = ${str(r.kind || 'moneten')}, Top = ${r.top ? 'true' : 'false'}, Content = ${str(r.content || r.text)}, Amount = ${num(r.amount || 0)}, Currency = ${str(r.currency || '')}, Model = ${str(r.model || '')}, Ends = ${r.ends ? Math.floor(Date.parse(r.ends) / 1000) : 0}, ProductId = ${num(r.productId || 0)} }`);
   return `${HEADER('Shop')}
 -- Boosts kauft man mit Moneten, sie laufen eine Zeit lang. Robux-Angebote brauchen im Spiel Developer Products.
 
@@ -841,6 +841,49 @@ end
 -- Effekt-Funktionen der Läden (auch für die Werkstatt-Vorschau, dort sind Käufe aus)
 GameUI.ShopFx = GameUI.ShopFx or {}
 
+-- Ergebnis-Karte nach 3×/10×: alle geschlüpften Tiere, seltene zuerst, neue mit „NEU“
+local function eggResults(list, egg)
+	local body = windows.shop.body
+	local old = body:FindFirstChild("Ergebnis")
+	if old then old:Destroy() end
+	local sorted = {}
+	for _, e in ipairs(list) do table.insert(sorted, e) end
+	table.sort(sorted, function(a, b) return a.Pet.Chance < b.Pet.Chance end)
+	local box = new("Frame", { Name = "Ergebnis", Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(30, 22, 18), BackgroundTransparency = 0.05, ZIndex = 40, Parent = body }, {
+		corner(R.L), stroke(egg.Glow, 2),
+	})
+	local news = 0
+	for _, e in ipairs(sorted) do if e.New then news = news + 1 end end
+	label({ Size = UDim2.new(1, 0, 0, 34), Position = UDim2.new(0, 0, 0, 10), Text = "🐣 " .. #list .. " Haustiere geschlüpft!", Font = FONT, TextSize = T.Title, TextColor3 = egg.Glow:Lerp(Color3.new(1, 1, 1), 0.5), ZIndex = 41, Parent = box })
+	label({ Size = UDim2.new(1, 0, 0, 18), Position = UDim2.new(0, 0, 0, 44), Text = news > 0 and (news .. " davon neu in deiner Sammlung") or "Keine neuen Tiere dabei", TextSize = T.Small, TextColor3 = C.muted, ZIndex = 41, Parent = box })
+	local grid = new("Frame", { Size = UDim2.new(1, -24, 1, -126), Position = UDim2.new(0, 12, 0, 70), BackgroundTransparency = 1, ZIndex = 41, Parent = box }, {
+		new("UIGridLayout", { CellSize = UDim2.new(0, 150, 0, 92), CellPadding = UDim2.new(0, 8, 0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+	for i, e in ipairs(sorted) do
+		local p = e.Pet
+		local tile = new("Frame", { BackgroundColor3 = p.Glow:Lerp(Color3.new(0, 0, 0), 0.6), LayoutOrder = i, ZIndex = 41, Parent = grid }, {
+			corner(R.M), stroke(p.Glow, p.Epic and 3 or 1.5),
+		})
+		local dot = new("Frame", { Size = UDim2.new(0, 40, 0, 40), Position = UDim2.new(0.5, 0, 0, 8), AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = p.Glow, ZIndex = 42, Parent = tile }, { corner(R.Round), stroke(Color3.new(1, 1, 1), p.Epic and 2 or 0) })
+		label({ Size = UDim2.new(1, 0, 1, 0), Text = utf8.char(utf8.codepoint(p.Name, 1)), Font = FONT, TextSize = T.Large, TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 0.5, ZIndex = 43, Parent = dot })
+		label({ Size = UDim2.new(1, -8, 0, 18), Position = UDim2.new(0, 4, 0, 50), Text = p.Name, TextSize = T.Small, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 42, Parent = tile })
+		label({ Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 68), Text = p.Rarity, TextSize = T.Tiny, TextColor3 = p.Glow, ZIndex = 42, Parent = tile })
+		if e.New then
+			new("TextLabel", { Size = UDim2.new(0, 46, 0, 20), Position = UDim2.new(1, 6, 0, -8), AnchorPoint = Vector2.new(1, 0), BackgroundColor3 = C.red, Text = "NEU", Font = FONT, TextSize = T.Tiny, TextColor3 = Color3.new(1, 1, 1), ZIndex = 44, Parent = tile }, { corner(R.Round) })
+		end
+		if not Juice.calm() then
+			tile.BackgroundTransparency = 1
+			TweenService:Create(tile, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, i * 0.06), { BackgroundTransparency = 0 }):Play()
+		end
+	end
+	local ok = new("TextButton", { Name = "Super", Size = UDim2.new(0, 200, 0, 44), Position = UDim2.new(0.5, 0, 1, -54), AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = C.green, Text = "Super!", Font = FONT, TextSize = T.Large, TextColor3 = Color3.new(1, 1, 1), ZIndex = 41, Parent = box }, { corner(R.M), stroke(Color3.new(1, 1, 1), 2) })
+	pressable(ok, function()
+		box:Destroy()
+		GameUI.Refresh("shop")
+	end)
+	if sorted[1] and GameUI.PetReveal then GameUI.PetReveal(sorted[1].Pet.Id) end
+end
+
 -- ── Eier-Laden: Karussell mit 3D-Ei, Chancen als Balken, Haustier-Vorschau, 1×/3×/10× kaufen, sofort schlüpfen
 -- mit Öffnen-Animation ──
 local function fillEggShop(money)
@@ -922,7 +965,7 @@ local function fillEggShop(money)
 		local tog = new("TextButton", { Name = "SofortSchluepfen", Size = UDim2.new(1, -24, 0, 30), Position = UDim2.new(0, 12, 1, -90), BackgroundTransparency = 1, Text = "", Parent = right })
 		local boxF = new("Frame", { Size = UDim2.new(0, 24, 0, 24), Position = UDim2.new(0, 0, 0.5, 0), AnchorPoint = Vector2.new(0, 0.5), BackgroundColor3 = ui.autoHatch and C.green or C.line, Parent = tog }, { corner(R.S), stroke(C.ink, 1) })
 		label({ Size = UDim2.new(1, 0, 1, 0), Text = ui.autoHatch and "✓" or "", Font = FONT, TextSize = T.Body, Parent = boxF })
-		label({ Size = UDim2.new(1, -34, 1, 0), Position = UDim2.new(0, 34, 0, 0), Text = "Sofort schlüpfen (nach dem Kauf)", TextSize = T.Small, TextXAlignment = Enum.TextXAlignment.Left, Parent = tog })
+		label({ Size = UDim2.new(1, -34, 1, 0), Position = UDim2.new(0, 34, 0, 0), Text = "Gleich öffnen (nacheinander, mit Überspringen)", TextSize = T.Small, TextXAlignment = Enum.TextXAlignment.Left, Parent = tog })
 		pressable(tog, function()
 			ui.autoHatch = not ui.autoHatch
 			show(nil)
@@ -932,32 +975,68 @@ local function fillEggShop(money)
 			new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
 		})
 		local function buy(n)
+			-- welche Tiere schon in der Sammlung sind (für „NEU“)
+			local before = {}
+			local okP, owned = pcall(function() return HttpService:JSONDecode(attr("Pets", "[]")) end)
+			if okP and type(owned) == "table" then for _, p in ipairs(owned) do before[p.Id] = true end end
 			local ok, text = options.Invoke("buyEgg", egg.Id, n)
 			if not ok or not ui.autoHatch then result(ok, text) return end
-			local names, best, bestChance = {}, nil, math.huge
+			local list = {}
 			for _ = 1, n do
 				local hok, _, petId = options.Invoke("hatch", egg.Id)
 				local pet = hok and PetData.ById[petId]
 				if pet then
-					table.insert(names, pet.Name)
-					if pet.Chance < bestChance then best, bestChance = petId, pet.Chance end
+					table.insert(list, { Pet = pet, New = not before[pet.Id] })
+					before[pet.Id] = true
 				end
 			end
-			if #names == 0 then result(ok, text) return end
-			local msg = #names == 1 and (names[1] .. " ist geschlüpft!") or (#names .. " Haustiere geschlüpft: " .. table.concat(names, ", "))
-			ui.eggOpenFx(best, function()
-				result(true, msg, egg.Glow, "Geschlüpft!")
-				if best and GameUI.PetReveal then GameUI.PetReveal(best) end
+			if #list == 0 then result(ok, text) return end
+			if #list == 1 then
+				local e = list[1]
+				ui.eggOpenFx(e.Pet.Id, function()
+					result(true, e.Pet.Name .. " ist geschlüpft!" .. (e.New and " Neu in deiner Sammlung!" or ""), egg.Glow, "Geschlüpft!")
+					if GameUI.PetReveal then GameUI.PetReveal(e.Pet.Id) end
+				end)
+				return
+			end
+			-- 3×/10×: Eier öffnen sich nacheinander (schneller), „Überspringen“ springt zur Ergebnis-Karte
+			local body = windows.shop.body
+			local i, skipped = 0, false
+			local skip = new("TextButton", { Name = "Ueberspringen", Size = UDim2.new(0, 170, 0, 38), Position = UDim2.new(0.23, 0, 1, -48), AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = C.gold, Text = "Überspringen ⏭", Font = FONT, TextSize = T.Body, TextColor3 = C.goldInk, ZIndex = 30, Parent = body }, { corner(R.Round), stroke(C.goldInk, 2) })
+			local counter = label({ Name = "Zaehler", Size = UDim2.new(0, 170, 0, 26), Position = UDim2.new(0.23, 0, 0, 6), AnchorPoint = Vector2.new(0.5, 0), Text = "", Font = FONT, TextSize = T.Large, TextStrokeTransparency = 0.4, ZIndex = 30, Parent = body })
+			local function finish()
+				if skip.Parent then skip:Destroy() end
+				if counter.Parent then counter:Destroy() end
+				local o = body:FindFirstChild("Oeffnen")
+				if o then o:Destroy() end
+				eggResults(list, egg)
+			end
+			local function nextOne()
+				if skipped then return end
+				i = i + 1
+				if i > #list then finish() return end
+				counter.Text = "Ei " .. i .. " / " .. #list
+				ui.eggOpenFx(list[i].Pet.Id, nil, { Scale = 0.55, OnEnd = nextOne })
+			end
+			pressable(skip, function()
+				skipped = true
+				finish()
 			end)
+			nextOne()
 		end
 		-- Öffnen-Animation im Fenster: Ei wackelt, Risse, Lichtblitz, das Tier springt heraus
-		ui.eggOpenFx = function(petId, done)
+		ui.eggOpenFx = function(petId, done, opts)
+			opts = opts or {}
 			local pet = PetData.ById[petId or ""]
 			if not pet or Juice.calm() or not slide.Parent then
 				if done then done() end
+				if opts.OnEnd then task.defer(opts.OnEnd) end
 				return
 			end
+			local k = opts.Scale or 1
 			left.Visible = false
+			local prev = windows.shop.body:FindFirstChild("Oeffnen")
+			if prev then prev:Destroy() end
 			-- am Fensterinhalt (nicht an der Folie): der Kauf baut das Fenster neu, die Animation läuft weiter
 			local fx = new("Frame", { Name = "Oeffnen", Size = UDim2.new(0.46, 0, 1, 0), BackgroundColor3 = SHOP_LOOK.eier.Mid, ZIndex = 5, Parent = windows.shop.body }, { corner(R.L) })
 			local glow = new("Frame", { Size = UDim2.new(0, 230, 0, 230), Position = UDim2.new(0.5, 0, 0, 132), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = egg.Glow, BackgroundTransparency = 0.3, ZIndex = 5, Parent = fx }, {
@@ -968,7 +1047,7 @@ local function fillEggShop(money)
 			-- Ablauf über zeitversetzte Tweens: wackeln (0–0,9 s), Risse (0,9–1,3 s), Lichtblitz (1,5 s), Tier springt
 			-- heraus (ab 1,55 s), nach 4,5 s ist alles wieder weg
 			local function tw(obj, time, props, delay, style, dir, rep, rev)
-				TweenService:Create(obj, TweenInfo.new(time, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out, rep or 0, rev or false, delay or 0), props):Play()
+				TweenService:Create(obj, TweenInfo.new(time * k, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out, rep or 0, rev or false, (delay or 0) * k), props):Play()
 			end
 			vf.Position = UDim2.new(0.5, -6, 0, 16)
 			tw(vf, 0.06, { Position = UDim2.new(0.5, 6, 0, 16) }, 0, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 13, true)
@@ -996,12 +1075,10 @@ local function fillEggShop(money)
 			local rar = label({ Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(0, 0, 0, 286), Text = string.upper(pet.Rarity) .. "!", Font = FONT, TextSize = T.Large, TextColor3 = pet.Glow, TextTransparency = 1, ZIndex = 8, Parent = fx })
 			tw(name, 0.3, { TextTransparency = 0, TextStrokeTransparency = 0.4 }, 1.8)
 			tw(rar, 0.3, { TextTransparency = 0 }, 1.9)
-			if done then task.delay(1.6, done) end
-			task.delay(4.5, function()
-				if fx.Parent then
-					fx:Destroy()
-					GameUI.Refresh("shop")
-				end
+			if done then task.delay(1.6 * k, done) end
+			task.delay(4.5 * k, function()
+				if fx.Parent then fx:Destroy() end
+				if opts.OnEnd then opts.OnEnd() else GameUI.Refresh("shop") end
 			end)
 		end
 		if egg.Price and egg.Price.Currency == "Coins" then
@@ -1208,6 +1285,78 @@ local function auraPreview(parent, aura, props)
 	return vf
 end
 
+-- Aura anprobieren: 10 Sekunden an der eigenen Figur in der Welt (nur du siehst sie), danach wieder der Tempel
+function GameUI.TryAura(id)
+	local aura = AuraData.ById[id]
+	local char = player.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	local okA, AuraFx = pcall(function() return require(root:FindFirstChild("AuraFx")) end)
+	if not aura or not hrp or not okA or not AuraFx then
+		GameUI.Toast("Anprobieren geht gerade nicht", C.red)
+		return
+	end
+	if ui.tryAura then ui.tryAura() end
+	GameUI.Close("shop")
+	local okB, handle = pcall(AuraFx.Build, aura, workspace)
+	if not okB then return end
+	local t0 = os.clock()
+	local con
+	local function stop()
+		if con then con:Disconnect() end
+		pcall(AuraFx.Destroy, handle)
+		if ui.tryAura == stop then ui.tryAura = nil end
+	end
+	ui.tryAura = stop
+	con = RunService.RenderStepped:Connect(function()
+		if not hrp.Parent then stop() return end
+		AuraFx.Step(handle, hrp.CFrame, os.clock() - t0)
+	end)
+	local r = AuraData.RarityById[aura.Rarity]
+	GameUI.Toast("Anprobe: " .. aura.Name .. " – 10 Sekunden", r and r.Color or C.gold)
+	task.delay(10, function()
+		if ui.tryAura == stop then
+			stop()
+			GameUI.Open("shop", "auras")
+		end
+	end)
+end
+
+-- Kauf-Zeremonie: eine Lichtsäule steigt um die Figur auf, Lichtkugeln kreisen ein und legen sich um sie
+function GameUI.AuraCeremony(id)
+	local aura = AuraData.ById[id]
+	local char = player.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	if not aura or not hrp or Juice.calm() then return end
+	if ui.tryAura then ui.tryAura() end
+	GameUI.Close("shop")
+	local col = aura.Look.Colors[1]
+	local feet = hrp.Position - Vector3.new(0, 3, 0)
+	local function part(props)
+		local p = Instance.new("Part")
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		p.Material = Enum.Material.Neon
+		for k, v in pairs(props) do p[k] = v end
+		p.Parent = workspace
+		return p
+	end
+	local pillar = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, 7, 7), Color = col, Transparency = 0.35, CFrame = CFrame.new(feet) * CFrame.Angles(0, 0, math.rad(90)) })
+	TweenService:Create(pillar, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(26, 7, 7), CFrame = CFrame.new(feet + Vector3.new(0, 13, 0)) * CFrame.Angles(0, 0, math.rad(90)) }):Play()
+	TweenService:Create(pillar, TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.9), { Size = Vector3.new(26, 2.5, 2.5), Transparency = 1 }):Play()
+	for i = 1, 12 do
+		local a = i / 12 * math.pi * 2
+		local c = aura.Look.Colors[(i - 1) % #aura.Look.Colors + 1]
+		local orb = part({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.9, 0.9, 0.9), Color = c, CFrame = CFrame.new(feet + Vector3.new(math.cos(a) * 9, 10, math.sin(a) * 9)) })
+		TweenService:Create(orb, TweenInfo.new(1.1, Enum.EasingStyle.Back, Enum.EasingDirection.In, 0, false, 0.5 + i * 0.03), { CFrame = CFrame.new(feet + Vector3.new(math.cos(a + 2) * 1.6, 3, math.sin(a + 2) * 1.6)), Size = Vector3.new(0.3, 0.3, 0.3) }):Play()
+		TweenService:Create(orb, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, 1.7), { Transparency = 1 }):Play()
+		task.delay(2.4, function() orb:Destroy() end)
+	end
+	local ring = part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.15, 2, 2), Color = col, Transparency = 0.2, CFrame = CFrame.new(feet + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, 0, math.rad(90)) })
+	TweenService:Create(ring, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, 1.4), { Size = Vector3.new(0.15, 22, 22), Transparency = 1 }):Play()
+	task.delay(2.8, function() pillar:Destroy() ring:Destroy() end)
+	local r = AuraData.RarityById[aura.Rarity]
+	task.delay(1.6, function() GameUI.Toast("✨ " .. aura.Name .. " gehört dir und ist angelegt!", r and r.Color or col) end)
+end
+
 -- ── Aura-Tempel: links eine Figur mit der gewählten Aura, rechts alle Auras zum Antippen ──
 local function fillAuraShop(list, grid, money)
 	local owned = AuraData.ParseOwned(attr("OwnedAuras", ""))
@@ -1241,7 +1390,16 @@ local function fillAuraShop(list, grid, money)
 	elseif owned[sel.Id] then
 		b = actionButton(hold, "Anlegen", C.blue, true, function() result(options.Invoke("aura", "equip", sel.Id)) end)
 	else
-		b = actionButton(hold, "Kaufen · " .. GameUI.Format(sel.Price), Color3.fromRGB(150, 90, 230), money >= sel.Price, function() result(options.Invoke("aura", "buy", sel.Id)) end)
+		-- zwei Knöpfe: erst anprobieren (10 s an dir in der Welt), dann kaufen (mit Zeremonie)
+		local tryHold = new("Frame", { Size = UDim2.new(0.44, -4, 1, 0), BackgroundTransparency = 1, Parent = hold })
+		local t = actionButton(tryHold, "👁 Anprobieren", Color3.fromRGB(90, 70, 150), true, function() GameUI.TryAura(sel.Id) end)
+		t.Size, t.Position = UDim2.new(1, 0, 1, 0), UDim2.new(0, 0, 0, 0)
+		hold = new("Frame", { Size = UDim2.new(0.56, -4, 1, 0), Position = UDim2.new(0.44, 4, 0, 0), BackgroundTransparency = 1, Parent = hold })
+		b = actionButton(hold, "Kaufen · " .. GameUI.Format(sel.Price), Color3.fromRGB(150, 90, 230), money >= sel.Price, function()
+			local ok, text = options.Invoke("aura", "buy", sel.Id)
+			result(ok, text)
+			if ok then GameUI.AuraCeremony(sel.Id) end
+		end)
 	end
 	b.Size, b.Position = UDim2.new(1, 0, 1, 0), UDim2.new(0, 0, 0, 0)
 	-- rechts: alle Auras
@@ -1278,75 +1436,31 @@ local function fillAuraShop(list, grid, money)
 	end
 end
 
--- 3D-Tasche je Stufe: Leinensäckchen, Rucksack, Umhängetasche, Schatzkoffer, Sternenbeutel
-local function bagModel(bag, tier)
+-- 3D-Tasche je Stufe (SpawnData.BagModel; dieselbe Tasche trägt die Figur am Rücken)
+local function bagModel(bag)
+	return SpawnData.BagModel(GemData, bag, true)
+end
+-- Anprobieren: Figur mit der Tasche am Rücken (wie im Spiel), schräg von hinten gezeigt
+local function figureWithBag(bag)
 	local m = Instance.new("Model")
-	local function part(size, cf, color, mat, shape)
-		local p = Instance.new("Part")
-		-- um 180° gedreht: die Vorderseite (+Z) schaut zur Kamera
-		p.Size, p.CFrame, p.Color, p.Anchored = size, CFrame.Angles(0, math.pi, 0) * cf, color, true
-		p.Material = mat or Enum.Material.Fabric
-		if shape then p.Shape = shape end
-		p.Parent = m
-		return p
+	local okA, AuraFx = pcall(function() return require(root:FindFirstChild("AuraFx")) end)
+	local done = false
+	if okA and AuraFx then done = pcall(AuraFx.BuildDummy, CFrame.new(0, 3, 0), m) end
+	if not done then
+		for _, d in ipairs({ { Vector3.new(2, 2, 1), Vector3.new(0, 3, 0), Color3.fromRGB(61, 79, 120) }, { Vector3.new(1.6, 1.4, 1.2), Vector3.new(0, 4.7, 0), Color3.fromRGB(242, 200, 160) }, { Vector3.new(1, 2, 1), Vector3.new(-0.5, 1, 0), Color3.fromRGB(42, 47, 64) }, { Vector3.new(1, 2, 1), Vector3.new(0.5, 1, 0), Color3.fromRGB(42, 47, 64) }, { Vector3.new(1, 2, 1), Vector3.new(-1.5, 3, 0), Color3.fromRGB(242, 200, 160) }, { Vector3.new(1, 2, 1), Vector3.new(1.5, 3, 0), Color3.fromRGB(242, 200, 160) } }) do
+			local p = Instance.new("Part")
+			p.Size, p.CFrame, p.Anchored, p.Color = d[1], CFrame.new(d[2]), true, d[3]
+			p.Parent = m
+		end
 	end
-	local idx = 1
-	for i, t in ipairs(GemData.BagTiers) do if t.Id == tier.Id then idx = i end end
-	-- innerhalb einer Stufe wird die Farbe mit der Nummer kräftiger
-	local col = tier.Color:Lerp(Color3.new(0, 0, 0), ((bag.Nr - 1) % 10) * 0.035)
-	local leather, gold = Color3.fromRGB(110, 70, 40), Color3.fromRGB(255, 205, 80)
-	local gem = Color3.fromRGB(160, 240, 255)
-	if idx == 1 then
-		-- Leinensäckchen: bauchig, zusammengeschnürter Hals, Kordel, Quarz als Knopf
-		part(Vector3.new(4, 3.6, 4), CFrame.new(0, 1.8, 0), Color3.fromRGB(214, 190, 150), Enum.Material.Fabric, Enum.PartType.Ball)
-		part(Vector3.new(1.6, 1.2, 1.6), CFrame.new(0, 3.9, 0), Color3.fromRGB(200, 176, 136), Enum.Material.Fabric, Enum.PartType.Cylinder).CFrame = CFrame.new(0, 3.9, 0) * CFrame.Angles(0, 0, math.rad(90))
-		part(Vector3.new(0.35, 1.5, 1.5), CFrame.new(0, 3.7, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(150, 90, 50), Enum.Material.Fabric, Enum.PartType.Cylinder)
-		part(Vector3.new(1.9, 0.6, 1.9), CFrame.new(0, 4.55, 0), Color3.fromRGB(214, 190, 150), Enum.Material.Fabric, Enum.PartType.Ball)
-		-- Kordel hängt vorne herunter
-		part(Vector3.new(0.18, 1.4, 0.18), CFrame.new(0.35, 3.0, 0.8) * CFrame.Angles(0.3, 0, 0.2), Color3.fromRGB(150, 90, 50), Enum.Material.Fabric)
-		part(Vector3.new(0.8, 0.8, 0.8), CFrame.new(0, 2.2, 1.95) * CFrame.Angles(0, 0, math.rad(45)), col:Lerp(Color3.new(1, 1, 1), 0.3), Enum.Material.Glass)
-	elseif idx == 2 then
-		-- Rucksack: Körper, Deckelklappe, zwei Seitentaschen, Vordertasche, Träger, Kristall-Emblem
-		part(Vector3.new(3.6, 4.4, 2.2), CFrame.new(0, 2.2, 0), col)
-		part(Vector3.new(3.7, 1.4, 2.4), CFrame.new(0, 4.2, 0.15) * CFrame.Angles(-0.2, 0, 0), col:Lerp(Color3.new(0, 0, 0), 0.25))
-		for _, s in ipairs({ -1, 1 }) do
-			part(Vector3.new(0.8, 1.8, 1.6), CFrame.new(s * 2.1, 1.4, 0), col:Lerp(Color3.new(0, 0, 0), 0.15))
-			part(Vector3.new(0.45, 5, 0.3), CFrame.new(s * 1.1, 2.6, -1.25), leather, Enum.Material.Leather)
-		end
-		part(Vector3.new(2.6, 1.8, 0.6), CFrame.new(0, 1.4, 1.35), col:Lerp(Color3.new(1, 1, 1), 0.12))
-		part(Vector3.new(0.9, 0.9, 0.3), CFrame.new(0, 3.9, 1.35) * CFrame.Angles(0, 0, math.rad(45)), gem, Enum.Material.Neon)
-	elseif idx == 3 then
-		-- Umhängetasche: flacher Körper, große Klappe, Goldschnalle, Gurt im Bogen, Juwel
-		part(Vector3.new(4.6, 3.2, 1.6), CFrame.new(0, 1.6, 0), col, Enum.Material.Leather)
-		part(Vector3.new(4.7, 2.2, 0.3), CFrame.new(0, 2.3, 0.85) * CFrame.Angles(-0.08, 0, 0), col:Lerp(Color3.new(0, 0, 0), 0.25), Enum.Material.Leather)
-		part(Vector3.new(0.8, 0.9, 0.2), CFrame.new(0, 1.4, 1.02), gold, Enum.Material.Metal)
-		for k = 0, 8 do
-			local a = math.rad(-80 + k * 20)
-			part(Vector3.new(0.9, 0.35, 0.3), CFrame.new(math.sin(a) * 2.4, 3.2 + math.cos(a) * 2.2, 0) * CFrame.Angles(0, 0, -a), leather, Enum.Material.Leather)
-		end
-		part(Vector3.new(0.7, 0.7, 0.3), CFrame.new(0, 2.6, 1.05) * CFrame.Angles(0, 0, math.rad(45)), col:Lerp(Color3.new(1, 1, 1), 0.4), Enum.Material.Neon)
-	elseif idx == 4 then
-		-- Schatzkoffer: Kasten mit Metallecken, gewölbter Deckel, Griff, leuchtendes Prisma
-		part(Vector3.new(4.6, 2.6, 2.8), CFrame.new(0, 1.3, 0), col:Lerp(Color3.new(0, 0, 0), 0.2), Enum.Material.Wood)
-		local lid = part(Vector3.new(4.6, 2.8, 2.8), CFrame.new(0, 2.6, 0) * CFrame.Angles(0, 0, math.rad(90)), col, Enum.Material.Wood, Enum.PartType.Cylinder)
-		lid.Size = Vector3.new(4.6, 2.8, 2.8)
-		for _, sx in ipairs({ -1, 1 }) do
-			for _, sz in ipairs({ -1, 1 }) do part(Vector3.new(0.4, 2.7, 0.4), CFrame.new(sx * 2.2, 1.3, sz * 1.3), gold, Enum.Material.Metal) end
-		end
-		part(Vector3.new(1.4, 0.3, 0.3), CFrame.new(0, 4.2, 0), gold, Enum.Material.Metal)
-		part(Vector3.new(1, 1.4, 0.3), CFrame.new(0, 2.2, 1.45) * CFrame.Angles(0, 0, math.rad(45)), col:Lerp(Color3.new(1, 1, 1), 0.5), Enum.Material.Neon)
-	else
-		-- Sternenbeutel: schwebende Kugel-Tasche mit Ring und Sternen
-		part(Vector3.new(3.6, 3.6, 3.6), CFrame.new(0, 2.4, 0), col, Enum.Material.Neon, Enum.PartType.Ball)
-		part(Vector3.new(3.9, 3.2, 3.9), CFrame.new(0, 2.2, 0), col:Lerp(Color3.new(0, 0, 0), 0.4), Enum.Material.Fabric, Enum.PartType.Ball)
-		for k = 0, 15 do
-			local a = k / 16 * math.pi * 2
-			part(Vector3.new(0.6, 0.25, 0.4), CFrame.new(math.cos(a) * 2.9, 2.4, math.sin(a) * 2.9) * CFrame.Angles(0, -a, 0) * CFrame.Angles(0.3, 0, 0), gold, Enum.Material.Neon)
-		end
-		for k = 0, 4 do
-			local a = k / 5 * math.pi * 2
-			part(Vector3.new(0.5, 0.5, 0.5), CFrame.new(math.cos(a) * 1.6, 4.6 + (k % 2) * 0.4, math.sin(a) * 1.6) * CFrame.Angles(0, 0, math.rad(45)), Color3.fromRGB(255, 240, 180), Enum.Material.Neon)
-		end
+	local b = SpawnData.BagModel(GemData, bag, false)
+	SpawnData.ScaleModel(b, 0.32)
+	local _, size = b:GetBoundingBox()
+	SpawnData.MoveModel(b, CFrame.new(0, 3.1, 0.5 + size.Z / 2))
+	for _, p in ipairs(b:GetChildren()) do p.Parent = m end
+	-- schräg von hinten: der Rücken (+Z) zeigt zur Kamera (−Z)
+	for _, p in ipairs(m:GetDescendants()) do
+		if p:IsA("BasePart") then p.CFrame = CFrame.Angles(0, math.rad(145), 0) * p.CFrame end
 	end
 	return m
 end
@@ -1456,7 +1570,8 @@ local function fillBagShop()
 		for _, ch in ipairs(slide:GetChildren()) do ch:Destroy() end
 		local bag = GemData.Bags[ui.bagIndex]
 		local tier = GemData.BagTierById[bag.Tier]
-		local vf = GameUI.ModelView(slide, { Size = UDim2.new(0, 340, 0, 340), Position = UDim2.new(0.36, 0, 0.45, 0), AnchorPoint = Vector2.new(0.5, 0.5) }, bagModel(bag, tier), { Spin = 35, Tilt = 16, Zoom = 1.45 })
+		local onFigure = ui.bagOnFigure == true
+		local vf = GameUI.ModelView(slide, { Size = UDim2.new(0, 340, 0, 340), Position = UDim2.new(0.36, 0, 0.45, 0), AnchorPoint = Vector2.new(0.5, 0.5) }, onFigure and figureWithBag(bag) or bagModel(bag), { Spin = onFigure and 20 or 35, Tilt = 12, Zoom = onFigure and 1.45 or 1.45 })
 		if dir and not Juice.calm() then
 			vf.Size = UDim2.new(0, 220, 0, 220)
 			TweenService:Create(vf, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.new(0, 340, 0, 340) }):Play()
@@ -1479,6 +1594,12 @@ local function fillBagShop()
 		bar(170, "Diese Tasche", bag.Capacity, tier.Color)
 		local diff = bag.Capacity - current.Capacity
 		label({ Size = UDim2.new(1, -24, 0, 24), Position = UDim2.new(0, 12, 0, 208), Text = diff > 0 and ("+" .. GameUI.Format(diff) .. " Plätze mehr") or (diff == 0 and "Das ist deine Tasche" or (GameUI.Format(-diff) .. " Plätze weniger")), Font = FONT, TextSize = T.Large, TextColor3 = diff > 0 and C.green or C.muted, TextXAlignment = Enum.TextXAlignment.Left, Parent = info })
+		-- Anprobieren: Tasche an einer Figur zeigen / nur die Tasche
+		local try = new("TextButton", { Name = "Anprobieren", Size = UDim2.new(1, -24, 0, 32), Position = UDim2.new(0, 12, 1, -100), BackgroundColor3 = Color3.fromRGB(40, 56, 110), Text = onFigure and "🎒 Nur die Tasche zeigen" or "👤 Anprobieren (an der Figur)", Font = BODY, TextSize = T.Small, TextColor3 = C.ink, Parent = info }, { corner(R.Round), stroke(tier.Color, 1) })
+		pressable(try, function()
+			ui.bagOnFigure = not onFigure
+			show(nil)
+		end)
 		local hold = new("Frame", { Size = UDim2.new(1, -24, 0, 46), Position = UDim2.new(0, 12, 1, -58), BackgroundTransparency = 1, Parent = info })
 		local b
 		if bag.Nr <= mine then
@@ -1615,7 +1736,17 @@ local function fillRobuxShop(money)
 	ui.robuxKind = ui.robuxKind or "alle"
 	local stage = shopStage()
 	local green, gold = Color3.fromRGB(30, 160, 80), Color3.fromRGB(255, 205, 70)
-	local function buy(r) result(options.Invoke("robux", r.Id)) end
+	-- Kaufen: mit Produkt-Id der Roblox-Kaufdialog (die Belohnung gibt der Server über Receipts, danach die Feier),
+	-- ohne Produkt-Id meldet der Server, dass noch keins eingetragen ist
+	local function buy(r)
+		if r.Model == "pass" and attr("VIP", false) == true then result(false, "Den VIP-Pass hast du schon") return end
+		if r.ProductId and r.ProductId > 0 then
+			local ok = pcall(function() game:GetService("MarketplaceService"):PromptProductPurchase(player, r.ProductId) end)
+			if not ok then result(false, "Der Roblox-Kauf konnte nicht starten") end
+			return
+		end
+		result(options.Invoke("robux", r.Id))
+	end
 	-- Vorschau: was man genau bekommt
 	local function preview(r)
 		local shade = new("TextButton", { Name = "Vorschau", Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.35, Text = "", AutoButtonColor = false, ZIndex = 10, Parent = stage })
@@ -1716,12 +1847,66 @@ local function fillRobuxShop(money)
 			if r.Badge then
 				new("TextLabel", { Size = UDim2.new(0, 80, 0, 22), Position = UDim2.new(1, 6, 0, -18), AnchorPoint = Vector2.new(1, 0), BackgroundColor3 = C.red, Text = r.Badge, Font = BODY, TextSize = T.Tiny, TextColor3 = Color3.new(1, 1, 1), ZIndex = 3, Parent = c }, { corner(R.Round) })
 			end
-			actionButton(c, "R$ " .. r.Robux, green, true, function() buy(r) end)
+			local vipOwned = r.Model == "pass" and attr("VIP", false) == true
+			actionButton(c, vipOwned and "✔ Besitzt du" or ("R$ " .. r.Robux), vipOwned and C.line or green, not vipOwned, function() buy(r) end)
 		end
 	end
 	if n == 0 then
 		label({ Size = UDim2.new(1, 0, 0, 40), Text = "Hier gibt es gerade nichts.", TextSize = T.Body, TextColor3 = C.muted, Parent = grid })
 	end
+end
+
+-- Robux-Kauf-Feier (vom Server über RobuxEvent, sobald die Belohnung gutgeschrieben ist): das Angebot fliegt groß
+-- ins Bild, bei Moneten und Diamantstaub regnet es Münzen und die Menge zählt hoch
+function GameUI.RobuxParty(offerId)
+	local r
+	for _, o in ipairs(ShopData.Robux) do if o.Id == offerId then r = o end end
+	if not r or not ui.fx then return end
+	GameUI.Refresh("shop")
+	if Juice.calm() then
+		GameUI.Toast("Danke für deinen Kauf: " .. r.Name .. "!", C.gold)
+		return
+	end
+	local gold = Color3.fromRGB(255, 205, 70)
+	local fx = new("Frame", { Name = "RobuxFeier", Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(6, 20, 12), BackgroundTransparency = 1, ZIndex = 30, Parent = ui.fx })
+	TweenService:Create(fx, TweenInfo.new(0.3), { BackgroundTransparency = 0.35 }):Play()
+	local rays = new("Frame", { Size = UDim2.new(0, 10, 0, 10), Position = UDim2.new(0.5, 0, 0.42, 0), BackgroundTransparency = 1, ZIndex = 30, Parent = fx })
+	for k = 0, 11 do
+		new("Frame", { Size = UDim2.new(0, 22, 0, 900), Position = UDim2.new(0.5, 0, 0.5, 0), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = k * 15, BackgroundColor3 = gold, BackgroundTransparency = 0.82, BorderSizePixel = 0, ZIndex = 30, Parent = rays })
+	end
+	TweenService:Create(rays, TweenInfo.new(4, Enum.EasingStyle.Linear), { Rotation = 90 }):Play()
+	local holder = new("Frame", { Size = UDim2.new(0, 60, 0, 60), Position = UDim2.new(0.5, 0, 1, 60), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 31, Parent = fx })
+	local pic = robuxPic(holder, r, UDim2.new(1, 0, 1, 0), UDim2.new(0.5, 0, 0, 0), 120)
+	pic.ZIndex = 31
+	TweenService:Create(holder, TweenInfo.new(0.7, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.new(0, 300, 0, 300), Position = UDim2.new(0.5, 0, 0.42, 0) }):Play()
+	local currency = r.Amount > 0 and r.Currency ~= ""
+	if currency then
+		-- Münzregen
+		for i = 1, 36 do
+			local x = math.random()
+			local coin = new("Frame", { Size = UDim2.new(0, 22, 0, 22), Position = UDim2.new(x, 0, 0, -30), BackgroundColor3 = r.Currency == "Diamantstaub" and Color3.fromRGB(120, 230, 255) or gold, Rotation = math.random(0, 90), ZIndex = 32, Parent = fx }, { corner(r.Currency == "Diamantstaub" and R.S or R.Round), stroke(Color3.fromRGB(150, 100, 20), 2) })
+			TweenService:Create(coin, TweenInfo.new(1.2 + math.random() * 0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, i * 0.04), { Position = UDim2.new(x + (math.random() - 0.5) * 0.1, 0, 1, 30), Rotation = math.random(180, 540) }):Play()
+		end
+	end
+	local title = label({ Size = UDim2.new(1, 0, 0, 50), Position = UDim2.new(0, 0, 0.42, 160), Text = currency and "+0" or r.Name, Font = FONT, TextSize = T.Hero, TextColor3 = gold, TextStrokeTransparency = 0.3, ZIndex = 33, Parent = fx })
+	label({ Size = UDim2.new(1, 0, 0, 26), Position = UDim2.new(0, 0, 0.42, 210), Text = currency and r.Currency or "Danke für deinen Kauf!", Font = BODY, TextSize = T.Large, ZIndex = 33, Parent = fx })
+	if currency then
+		-- Menge zählt hoch
+		local t0 = os.clock()
+		local con
+		con = RunService.RenderStepped:Connect(function()
+			if not title.Parent then con:Disconnect() return end
+			local k = math.min(1, (os.clock() - t0 - 0.5) / 1.2)
+			if k < 0 then return end
+			title.Text = "+" .. GameUI.Format(math.floor(r.Amount * (1 - (1 - k) ^ 3)))
+			if k >= 1 then con:Disconnect() end
+		end)
+	end
+	task.delay(3.4, function()
+		TweenService:Create(fx, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
+		task.wait(0.4)
+		fx:Destroy()
+	end)
 end
 
 local function fillShop()
@@ -2138,6 +2323,14 @@ function GameUI.Dialog(name, text, answers)
 		end)
 	end
 	return holder
+end
+
+-- offenen NPC-Dialog schließen (z. B. wenn man vom Eingang weggeht)
+function GameUI.CloseDialog()
+	if ui.dialog then
+		ui.dialog:Destroy()
+		ui.dialog = nil
+	end
 end
 
 -- Kauf-Abfrage: Titel, Text, Knopf; onYes nur beim Bestätigen
@@ -4174,7 +4367,7 @@ function GameUI.Start(opts)
 	buildGarden(playerGui)
 	buildAdmin(playerGui)
 	local DEPS = {
-		shop = { "@taler", "EggDiscount", "Egg_", "Boost_", "OwnedAuras", "Aura", "Diamantstaub", "GemBag", "BoostStock" },
+		shop = { "@taler", "EggDiscount", "Egg_", "Boost_", "OwnedAuras", "Aura", "Diamantstaub", "GemBag", "BoostStock", "VIP" },
 		inventar = { "Slots", "Egg_", "Gem_", "GemValue_", "GemBag", "Pets", "Garden", "@inventory" },
 		welten = { "@taler", "Diamantstaub", "World", "Worlds", "Portals", "Rebirths", "Supernovas" },
 		skills = { "Skills", "Level" },
@@ -4367,6 +4560,8 @@ sellCoins = function(player, action, key, count)
 	if n == 0 then return false, "Keine Münze gewählt" end
 	local taler = talerOf(player)
 	if not taler then return false, "Keine Moneten gefunden (leaderstats.Moneten fehlt)" end
+	-- VIP-Pass: doppelte Moneten aus jedem Verkauf
+	if player:GetAttribute("VIP") == true then total = total * 2 end
 	taler.Value = taler.Value + total
 	player:SetAttribute("SoldTaler", (player:GetAttribute("SoldTaler") or 0) + math.floor(total + 0.5))
 	return true, n .. " Münze" .. (n > 1 and "n" or "") .. " für " .. math.floor(total + 0.5) .. " Moneten verkauft"
@@ -4418,7 +4613,7 @@ remote.OnServerInvoke = function(player, action, id, extra)
 		player:SetAttribute("Boost_" .. id, from + boost.Minutes * 60)
 		return true, boost.Name .. " aktiv"
 	elseif action == "robux" then
-		return false, "Robux-Angebote brauchen ein Developer Product"
+		return false, "Für dieses Angebot ist noch kein Developer Product eingetragen (productId in spiel/js/state.js)"
 	elseif action == "sell" or action == "sellNormal" then
 		return sellCoins(player, action, id, extra)
 	elseif action == "buyWorld" then
