@@ -29,6 +29,7 @@ export function rollDataSource({ ROLLS }) {
       RankName: str(r.rankName),
       Luck: num(r.luck),
       Guarantee: r.guarantee ? str(r.guarantee) : undefined,
+      Custom: r.custom ? 'true' : undefined,
       Paper: color(r.paper),
       Band: color(r.band),
       Metal: color(r.metal),
@@ -96,21 +97,52 @@ function RollData.MinIndex(roll)
 end
 
 -- Eine Sache nach den Chancen der Rolle würfeln (Eintrag aus GardenData.Loot)
-function RollData.Pick(roll, rng)
+-- pool (optional): { [Id] = true } = nur diese Sachen (Wunschrolle des Spielers); sonst roll.Pool
+function RollData.Pick(roll, rng, pool)
 	rng = rng or Random.new()
-	local tier = GardenData.Rarities[pickTier(RollData.TierChances(roll, RollData.MinIndex(roll)), rng)]
-	local pool = {}
-	for _, item in ipairs(GardenData.Loot) do
-		if item.Rarity == tier.Id then
-			table.insert(pool, item)
+	pool = pool or roll.Pool
+	local chances = RollData.TierChances(roll, RollData.MinIndex(roll))
+	-- Wunschrolle: nur Seltenheiten, die im Inhalt vorkommen
+	if pool then
+		local sum = 0
+		for i, tier in ipairs(GardenData.Rarities) do
+			local has = false
+			for _, item in ipairs(GardenData.Loot) do
+				if item.Rarity == tier.Id and pool[item.Id] then
+					has = true
+					break
+				end
+			end
+			if not has then chances[i] = 0 end
+			sum = sum + chances[i]
+		end
+		if sum > 0 then
+			for i = 1, #chances do chances[i] = chances[i] / sum * 100 end
 		end
 	end
-	return pool[rng:NextInteger(1, #pool)]
+	local tier = GardenData.Rarities[pickTier(chances, rng)]
+	local list = {}
+	for _, item in ipairs(GardenData.Loot) do
+		if item.Rarity == tier.Id and (not pool or pool[item.Id]) then
+			table.insert(list, item)
+		end
+	end
+	return list[rng:NextInteger(1, #list)]
+end
+
+-- Inhalt der Wunschrolle setzen: Liste von Ids (leer = alles)
+function RollData.SetPool(rollId, ids)
+	local set, any = {}, false
+	for _, id in ipairs(ids) do
+		set[id] = true
+		any = true
+	end
+	RollData.ById[rollId].Pool = any and set or nil
 end
 
 -- Öffnet eine Rolle: genau eine Sache
-function RollData.Open(rollId, rng)
-	return RollData.Pick(RollData.ById[rollId], rng)
+function RollData.Open(rollId, rng, pool)
+	return RollData.Pick(RollData.ById[rollId], rng, pool)
 end
 
 return RollData
@@ -145,7 +177,17 @@ local LOOK = {
 	gold = { Material = Enum.Material.Foil },
 	juwel = { Material = Enum.Material.Fabric },
 	stern = { Material = Enum.Material.SmoothPlastic },
+	wunsch = { Material = Enum.Material.Glass, Transparency = 0.45 },
 }
+
+-- Ellipsoid: Block mit Kugel-Mesh
+local function blob(parent, name, size, cf, color, material)
+	local p = part("Part", { Name = name, Size = size, CFrame = cf, Color = color, Material = material or Enum.Material.SmoothPlastic }, parent)
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Sphere
+	mesh.Parent = p
+	return p
+end
 
 RollBuilder.Height = 4
 RollBuilder.Radius = 0.82
@@ -162,7 +204,7 @@ function RollBuilder.Build(roll)
 	part("Part", { Name = "PedestalRim", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.14, 4.52, 4.52), Color = roll.Glow, Material = Enum.Material.Neon, CFrame = CFrame.new(0, 0.42, 0) * UP }, model)
 
 	-- Papierhülle
-	local body = part("Part", { Name = "Wrapper", Shape = Enum.PartType.Cylinder, Size = Vector3.new(h, r * 2, r * 2), Color = roll.Paper, Material = look.Material or Enum.Material.SmoothPlastic, Reflectance = look.Reflectance or 0, CFrame = CFrame.new(0, mid, 0) * UP }, model)
+	local body = part("Part", { Name = "Wrapper", Shape = Enum.PartType.Cylinder, Size = Vector3.new(h, r * 2, r * 2), Color = roll.Paper, Material = look.Material or Enum.Material.SmoothPlastic, Reflectance = look.Reflectance or 0, Transparency = look.Transparency or 0, CFrame = CFrame.new(0, mid, 0) * UP }, model)
 	model.PrimaryPart = body
 	-- umgefalzte Kanten oben und unten
 	for _, y in ipairs({ base + 0.12, base + h - 0.12 }) do
@@ -210,6 +252,62 @@ function RollBuilder.Build(roll)
 		for i = 0, 29 do
 			local a = math.rad(i * 12)
 			part("Part", { Name = "Orbit", Shape = Enum.PartType.Ball, Size = Vector3.new(0.18, 0.18, 0.18), Color = Color3.fromHSV(0.12 + (i % 5) * 0.03, 0.55, 1), Material = Enum.Material.Neon, CFrame = CFrame.new(math.cos(a) * 1.9, mid + math.sin(a * 2) * 0.35, math.sin(a) * 1.9) }, model)
+		end
+		local s = Instance.new("Sparkles")
+		s.SparkleColor = roll.Glow
+		s.Parent = body
+	end
+
+	-- Aufgewertet: jede Rolle hat ein eigenes Gartenmotiv
+	if roll.Id == "kupfer" then
+		-- Bindfaden über Kreuz und ein Keimling auf der Münze
+		for i = 0, 3 do
+			local a = math.rad(i * 90 + 45)
+			part("Part", { Name = "Bindfaden", Size = Vector3.new(0.06, h - 0.2, 0.06), Color = Color3.fromRGB(222, 196, 140), Material = Enum.Material.Fabric, CFrame = CFrame.new(math.sin(a) * (r + 0.03), mid, -math.cos(a) * (r + 0.03)) * CFrame.Angles(0, -a, math.rad(18)) }, model)
+		end
+		part("Part", { Name = "Keim", Size = Vector3.new(0.1, 0.5, 0.1), Color = Color3.fromRGB(110, 170, 70), Material = Enum.Material.SmoothPlastic, CFrame = CFrame.new(0, top + 0.3, 0) }, model)
+		for _, side in ipairs({ -1, 1 }) do
+			blob(model, "Keimblatt", Vector3.new(0.5, 0.1, 0.28), CFrame.new(side * 0.22, top + 0.58, 0) * CFrame.Angles(0, 0, side * math.rad(-25)), Color3.fromRGB(120, 200, 80), Enum.Material.Grass)
+		end
+	elseif roll.Id == "silber" then
+		-- blaue Schleife vorne am Band, Raureif glitzert
+		for _, side in ipairs({ -1, 1 }) do
+			blob(model, "Schleife", Vector3.new(0.7, 0.45, 0.14), CFrame.new(side * 0.36, mid + 0.05, -(r + 0.08)) * CFrame.Angles(0, 0, side * math.rad(20)), roll.Band:Lerp(Color3.new(1, 1, 1), 0.15))
+			part("Part", { Name = "Schleife", Size = Vector3.new(0.14, 0.6, 0.05), Color = roll.Band, CFrame = CFrame.new(side * 0.16, mid - 0.4, -(r + 0.06)) * CFrame.Angles(0, 0, side * math.rad(12)) }, model)
+		end
+		part("Part", { Name = "Knoten", Shape = Enum.PartType.Ball, Size = Vector3.new(0.26, 0.26, 0.26), Color = roll.Band:Lerp(Color3.new(0, 0, 0), 0.2), CFrame = CFrame.new(0, mid + 0.05, -(r + 0.1)) }, model)
+		local s = Instance.new("Sparkles")
+		s.SparkleColor = Color3.fromRGB(205, 230, 255)
+		s.Parent = body
+	elseif roll.Id == "gold" then
+		-- Kranz aus Goldlaub um die Banderole
+		for i = 0, 15 do
+			local a = math.rad(i * 22.5)
+			local pos = Vector3.new(math.sin(a) * (r + 0.06), mid + (i % 2 == 0 and 0.62 or -0.62), -math.cos(a) * (r + 0.06))
+			blob(model, "Goldlaub", Vector3.new(0.36, 0.18, 0.08), CFrame.lookAt(pos, pos + Vector3.new(math.sin(a), 0, -math.cos(a))) * CFrame.Angles(0, 0, math.rad(i % 2 == 0 and 30 or -30)), Color3.fromRGB(255, 212, 90), Enum.Material.Foil)
+		end
+	elseif roll.Id == "juwel" then
+		-- Blütenblätter kreisen um die Rolle
+		for i = 0, 11 do
+			local a = math.rad(i * 30)
+			blob(model, "Bluetenblatt", Vector3.new(0.34, 0.08, 0.2), CFrame.new(math.cos(a) * 1.75, mid + 0.9 + math.sin(a * 3) * 0.25, math.sin(a) * 1.75) * CFrame.Angles(a, a * 2, 0), Color3.fromRGB(255, 140, 220), Enum.Material.Neon)
+		end
+	elseif roll.Id == "stern" then
+		-- Komet auf schräger Bahn
+		part("Part", { Name = "Komet", Shape = Enum.PartType.Ball, Size = Vector3.new(0.42, 0.42, 0.42), Color = Color3.fromRGB(190, 230, 255), Material = Enum.Material.Neon, CFrame = CFrame.new(1.4, mid + 1.5, -1.1) }, model)
+		for k = 1, 6 do
+			part("Part", { Name = "Schweif", Shape = Enum.PartType.Ball, Size = Vector3.new(0.36, 0.36, 0.36) * (1 - k * 0.13), Color = Color3.fromRGB(150, 200, 255), Material = Enum.Material.Neon, Transparency = k * 0.12, CFrame = CFrame.new(1.4 + k * 0.28, mid + 1.5 + k * 0.16, -1.1 + k * 0.1) }, model)
+		end
+	elseif roll.Id == "wunsch" then
+		-- Glaspapier: darin schweben Samen in Seltenheitsfarben, Regenbogen-Streifen
+		local rng = Random.new(3)
+		for i = 1, 14 do
+			local a = rng:NextNumber(0, math.pi * 2)
+			local rr = rng:NextNumber(0.1, r - 0.25)
+			part("Part", { Name = "Samen", Shape = Enum.PartType.Ball, Size = Vector3.new(0.24, 0.24, 0.24), Color = Color3.fromHSV((i % 7) / 7, 0.55, 1), Material = Enum.Material.Neon, CFrame = CFrame.new(math.cos(a) * rr, rng:NextNumber(base + 0.4, base + h - 0.4), math.sin(a) * rr) }, model)
+		end
+		for k = 0, 5 do
+			part("Part", { Name = "Regenbogen", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.08, r * 2 + 0.06, r * 2 + 0.06), Color = Color3.fromHSV(k / 6, 0.6, 1), Material = Enum.Material.Neon, CFrame = CFrame.new(0, mid + 0.75 + k * 0.09, 0) * UP }, model)
 		end
 		local s = Instance.new("Sparkles")
 		s.SparkleColor = roll.Glow
@@ -609,7 +707,7 @@ function RollFx.Play(rollId, itemId, options)
 	local win = n - 4
 	local slots = {}
 	for k = 1, n do
-		local thing = k == win and item or RollData.Pick(roll, rng)
+		local thing = k == win and item or RollData.Pick(roll, rng, options.Pool)
 		-- knapp daneben: direkt hinter dem Gewinn oft etwas Seltenes
 		if k == win + 1 and rng:NextNumber() < 0.5 then
 			local top = {}

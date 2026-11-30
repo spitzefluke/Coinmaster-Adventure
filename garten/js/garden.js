@@ -46,6 +46,20 @@ export const TREES = [
   { id: 'planetenbaum', name: 'Planetenbaum', rarity: 'kosmisch', grow: 5400, cycle: 200, yield: 400000, harvests: 25, fruitName: 'Mondfrucht', fruitPlural: 'Mondfrüchte', fruitShape: 'moon', crown: 'planet', trunk: '#1b1640', leaf: '#ff9a3c', fruit: '#9ad8ff', look: 'SmoothPlastic', text: 'Trägt einen ganzen Planeten mit Ring. Monde kreisen als Moneten.' },
   { id: 'engelsbaum', name: 'Engelsbaum', rarity: 'himmlisch', grow: 7200, cycle: 220, yield: 1200000, harvests: 30, fruitName: 'Engelsfeige', fruitPlural: 'Engelsfeigen', fruitShape: 'pear', crown: 'angel', trunk: '#f4ecd8', leaf: '#fff6e0', fruit: '#ffe680', look: 'SmoothPlastic', text: 'Weiße Krone mit Heiligenschein und Flügeln. Er summt leise.' },
   { id: 'regenbogenbaum', name: 'Regenbogenbaum', rarity: 'geheim', grow: 10800, cycle: 240, yield: 5000000, harvests: 40, fruitName: 'Regenbogenfrucht', fruitPlural: 'Regenbogenfrüchte', fruitShape: 'star', crown: 'rainbow', trunk: '#ffffff', leaf: '#ff5fd2', fruit: '#ffffff', look: 'Neon', text: 'Niemand weiß, woher er kommt. Er leuchtet in allen Farben.' },
+  // Bäume aus der Vorschau-Galerie (gallery: true). Seltenheit aus der Galerie übertragen
+  // (Common → Gewöhnlich … Secret → ???), Werte wie die übrigen Bäume derselben Stufe.
+  { id: 'eiskirschbaum', gallery: true, name: 'Eis-Kirschbaum', rarity: 'gewoehnlich', grow: 80, cycle: 35, yield: 55, harvests: 6, fruitName: 'Eis-Kirsche', fruitPlural: 'Eis-Kirschen', fruitShape: 'cherry', crown: 'icecherry', trunk: '#9fd8ff', leaf: '#bdf2ff', fruit: '#7fd8ff', look: 'Ice', text: 'Hellblaue Rinde, verschneite Krone und Eiszapfen. Seine Kirschen sind gefroren.' },
+  { id: 'feuerapfelbaum', gallery: true, name: 'Feuer-Apfelbaum', rarity: 'selten', grow: 260, cycle: 68, yield: 360, harvests: 8, fruitName: 'Feuer-Apfel', fruitPlural: 'Feuer-Äpfel', fruitShape: 'apple', crown: 'fireapple', trunk: '#3a1a10', leaf: '#ff5a1a', fruit: '#ff3a10', look: 'Neon', text: 'Seine Krone brennt, ohne zu verbrennen. Die Äpfel sind heiß wie Glut.' },
+  { id: 'candybaum', gallery: true, name: 'Candy-Baum', rarity: 'selten', grow: 250, cycle: 65, yield: 340, harvests: 8, fruitName: 'Zucker-Erdbeere', fruitPlural: 'Zucker-Erdbeeren', fruitShape: 'strawberry', crown: 'candy', trunk: '#ff6ea8', leaf: '#ff9ad0', fruit: '#ff3b6b', look: 'SmoothPlastic', text: 'Zuckerwatte statt Laub, obendrauf ein Lolli. Riecht nach Jahrmarkt.' },
+  { id: 'goldpalme', gallery: true, name: 'Gold-Palme', rarity: 'episch', grow: 620, cycle: 90, yield: 1450, harvests: 10, fruitName: 'Gold-Kokosnuss', fruitPlural: 'Gold-Kokosnüsse', fruitShape: 'coconut', crown: 'goldpalm', trunk: '#e6b422', leaf: '#2dd16a', fruit: '#ffd23f', look: 'Grass', text: 'Goldener Stamm, Wedel mit goldenen Spitzen und schwere Gold-Kokosnüsse.' },
+  { id: 'korallenbaum', gallery: true, name: 'Atlantis-Korallenbaum', rarity: 'episch', grow: 580, cycle: 88, yield: 1400, harvests: 10, fruitName: 'Atlantis-Perle', fruitPlural: 'Atlantis-Perlen', fruitShape: 'pearl', crown: 'coral', trunk: '#ff7a9a', leaf: '#2dd1c0', fruit: '#eefcff', look: 'SmoothPlastic', text: 'Aus der versunkenen Stadt. Korallenäste, aufsteigende Blasen und Perlen in Muscheln.' },
+  { id: 'drachenbaum', gallery: true, name: 'Drachenbaum', rarity: 'legendaer', grow: 1250, cycle: 122, yield: 6200, harvests: 12, fruitName: 'Drachenherz', fruitPlural: 'Drachenherzen', fruitShape: 'dragon', crown: 'dragon', trunk: '#2a7a3a', leaf: '#2dd16a', fruit: '#ff3b8a', look: 'Grass', text: 'Mit Stacheln, Schwingen und einem Flämmchen in der Krone. Bewacht seine Früchte.' },
+  { id: 'galaxieorangenbaum', gallery: true, name: 'Galaxie-Orangenbaum', rarity: 'mythisch', grow: 2500, cycle: 150, yield: 26000, harvests: 15, fruitName: 'Galaxie-Orange', fruitPlural: 'Galaxie-Orangen', fruitShape: 'orange', crown: 'galaxy', trunk: '#2a1466', leaf: '#4a2aa8', fruit: '#ff8a1a', look: 'Glass', text: 'Eine Krone voller Sterne mit Ring und Mond. Die Orangen leuchten wie kleine Sonnen.' },
+  { id: 'blitzeiche', gallery: true, name: 'Blitz-Eiche', rarity: 'mythisch', grow: 2450, cycle: 148, yield: 25000, harvests: 15, fruitName: 'Blitz-Banane', fruitPlural: 'Blitz-Bananen', fruitShape: 'banana', crown: 'storm', trunk: '#2b2b38', leaf: '#3a3f5a', fruit: '#fff27a', look: 'Slate', text: 'Über der dunklen Krone hängt eine Gewitterwolke. Es blitzt, und die Bananen knistern.' },
+  { id: 'kristallbirnbaum', gallery: true, name: 'Kristall-Birnbaum', rarity: 'goettlich', grow: 3600, cycle: 180, yield: 118000, harvests: 20, fruitName: 'Kristall-Birne', fruitPlural: 'Kristall-Birnen', fruitShape: 'pear', crown: 'crystalpear', trunk: '#ff9ae6', leaf: '#ff5ac8', fruit: '#ffc8f2', look: 'Glass', text: 'Rosa Kristalle wachsen aus einem leuchtenden Herz. Die Birnen sind aus Glas.' },
+  { id: 'regenbogenprisma', gallery: true, name: 'Prismenbaum', rarity: 'kosmisch', grow: 5400, cycle: 200, yield: 400000, harvests: 25, fruitName: 'Regenbogen-Kristall', fruitPlural: 'Regenbogen-Kristalle', fruitShape: 'gem', crown: 'prism', trunk: '#ffffff', leaf: '#ff4d6d', fruit: '#ffffff', look: 'Neon', text: 'Sechs Farben in der Krone, darüber ein Regenbogen.' },
+  { id: 'engelsbaumgalerie', gallery: true, name: 'Seraphenbaum', rarity: 'himmlisch', grow: 7200, cycle: 220, yield: 1200000, harvests: 30, fruitName: 'Engels-Zitrone', fruitPlural: 'Engels-Zitronen', fruitShape: 'lemon', crown: 'seraph', trunk: '#ffffff', leaf: '#ffffff', fruit: '#fff27a', look: 'SmoothPlastic', text: 'Hoch gewachsen mit vier Flügeln und goldenem Heiligenschein. Leuchtet von innen.' },
+  { id: 'voidbaum', gallery: true, name: 'Void-Baum', rarity: 'geheim', grow: 10800, cycle: 240, yield: 5000000, harvests: 40, fruitName: 'Void-Melone', fruitPlural: 'Void-Melonen', fruitShape: 'melon', crown: 'void', trunk: '#1a1020', leaf: '#3a1860', fruit: '#b04dff', look: 'Glass', text: 'In seiner Krone dreht sich ein schwarzes Loch. Splitter kreisen darum.' },
 ];
 
 // kind: water (seconds schneller wachsen, Infinity = sofort fertig) · boost (mult × Ernte für seconds)
@@ -67,15 +81,28 @@ export const TOOLS = [
 // Zäune zum Personalisieren: aus den Rollen, bleiben im Inventar und lassen sich jederzeit anbringen.
 // Der Holzzaun ist immer da (Standard) und kommt nicht aus Rollen. color: Farbe für Symbole in der Oberfläche.
 export const FENCES = [
-  { id: 'holzzaun', name: 'Holzzaun', rarity: 'gewoehnlich', standard: true, color: '#96683e', text: 'Der gute alte Holzzaun. Gehört zu jedem Garten.' },
+  { id: 'holzzaun', name: 'Holzzaun', rarity: 'gewoehnlich', standard: true, color: '#96683e', text: 'Der gute alte Holzzaun, jetzt mit hellen Latten wie in der Galerie. Gehört zu jedem Garten.' },
   { id: 'lattenzaun', name: 'Weißer Lattenzaun', rarity: 'gewoehnlich', color: '#f2efe6', text: 'Spitze weiße Latten wie vor einem Landhaus.' },
-  { id: 'steinmauer', name: 'Steinmauer', rarity: 'selten', color: '#8a8f99', text: 'Niedrige Mauer aus Feldsteinen, oben mit Moos bewachsen.' },
+  { id: 'steinmauer', name: 'Steinmauer', rarity: 'selten', color: '#8a8f99', text: 'Mauer aus versetzten Feldsteinen mit Deckstein und Moos. Das Tor gleitet zur Seite.' },
   { id: 'bambuszaun', name: 'Bambuszaun', rarity: 'selten', color: '#8db84a', text: 'Dicht an dicht gestellte Bambusrohre mit Knoten.' },
-  { id: 'eisengitter', name: 'Eisengitter', rarity: 'episch', color: '#2b2b33', text: 'Schwarzes Gitter mit goldenen Spitzen und Laternen auf den Pfosten.' },
-  { id: 'kristallzaun', name: 'Kristallzaun', rarity: 'legendaer', color: '#8fe8ff', text: 'Pfosten aus Kristall, verbunden mit leuchtenden Bändern. Funkelt.' },
-  { id: 'lavazaun', name: 'Lavazaun', rarity: 'mythisch', color: '#ff6a2a', text: 'Basalt mit glühenden Adern. Auf den Pfosten brennt Feuer.' },
+  { id: 'eisengitter', name: 'Eisengitter', rarity: 'episch', color: '#2b2b33', text: 'Schwarzes Gitter mit goldenen Spitzen und goldenen Kugeln auf den Pfosten.' },
+  { id: 'kristallzaun', name: 'Kristallzaun', rarity: 'legendaer', color: '#8fe8ff', text: 'Kristalle in Rosa und Violett auf einem Sockel. Funkelt, das Tor versinkt.' },
+  { id: 'lavazaun', name: 'Lavazaun', rarity: 'mythisch', color: '#ff6a2a', text: 'Glühende Lavastäbe zwischen Basaltpfosten, auf denen Feuer brennt.' },
   { id: 'sternenzaun', name: 'Sternenzaun', rarity: 'goettlich', color: '#b49cff', text: 'Nachtblaue Pfosten mit leuchtenden Sternen, dazwischen Bänder aus Licht.' },
-  { id: 'wolkenzaun', name: 'Wolkenzaun', rarity: 'himmlisch', color: '#f4f8ff', text: 'Goldene Pfosten, dazwischen schweben weiche Wolken.' },
+  { id: 'wolkenzaun', name: 'Wolkenzaun', rarity: 'himmlisch', color: '#f4f8ff', text: 'Wolkentürme, darüber spannen sich Regenbögen. Das Tor schwebt davon.' },
+  // Zäune aus der Vorschau-Galerie
+  { id: 'baumstammzaun', gallery: true, name: 'Baumstamm-Zaun', rarity: 'gewoehnlich', color: '#80552e', text: 'Dicke Stämme als Pfosten, dazwischen liegen Rundhölzer. Man sieht die Jahresringe.' },
+  { id: 'hecke', gallery: true, name: 'Hecke', rarity: 'gewoehnlich', color: '#2f8f3a', text: 'Dichte, geschnittene Hecke auf einem Holzbeet, mit bunten Blüten.' },
+  { id: 'neonzaun', gallery: true, name: 'Neon-Zaun', rarity: 'selten', color: '#00e5ff', text: 'Drei leuchtende Röhren in Cyan, Pink und Grün. Das Tor verblasst einfach.' },
+  { id: 'candyzaun', gallery: true, name: 'Candy-Zaun', rarity: 'selten', color: '#ff3b5c', text: 'Zuckerstangen dicht an dicht, auf den Pfosten drehen sich Lollis.' },
+  { id: 'eiszaun', gallery: true, name: 'Eis-Zaun', rarity: 'selten', color: '#8fe6ff', text: 'Eiszapfen wachsen aus dem Schnee. Das Tor versinkt im Boden.' },
+  { id: 'atlantiszaun', gallery: true, name: 'Atlantis-Zaun', rarity: 'episch', color: '#2a8a8a', text: 'Säulen aus der versunkenen Stadt mit Korallen, dazwischen wiegt sich Seetang.' },
+  { id: 'roboterzaun', gallery: true, name: 'Roboter-Zaun', rarity: 'episch', color: '#8a95a5', text: 'Metallschienen, leuchtende Platten und ein Zahnrad. Die Pfosten schauen dich an.' },
+  { id: 'blitzzaun', gallery: true, name: 'Blitz-Zaun', rarity: 'legendaer', color: '#fff27a', text: 'Zwischen den Pfosten zucken Blitze in Gelb und Blau.' },
+  { id: 'geisterzaun', gallery: true, name: 'Geister-Zaun', rarity: 'mythisch', color: '#7dff9a', text: 'Knochen als Latten, grüne Geisterflammen und ein Schädel, der leuchtet.' },
+  { id: 'galaxiezaun', gallery: true, name: 'Galaxie-Zaun', rarity: 'kosmisch', color: '#9d6bff', text: 'Über jedem Pfosten kreist ein kleiner Planet, dazwischen funkeln Sterne.' },
+  { id: 'schatzzaun', gallery: true, name: 'Schatz-Zaun', rarity: 'goettlich', color: '#ffd23f', text: 'Gestapelte Goldmünzen statt Latten, auf jedem Pfosten ein Edelstein.' },
+  { id: 'engelzaun', gallery: true, name: 'Engel-Zaun', rarity: 'himmlisch', color: '#ffe27a', text: 'Federn auf Wolken, über den Pfosten schweben goldene Heiligenscheine.' },
   { id: 'regenbogenzaun', name: 'Regenbogenzaun', rarity: 'geheim', color: '#ff4fd8', text: 'Bögen in allen Farben des Regenbogens. Gibt es nur bei ???.' },
 ];
 export const fenceById = Object.fromEntries(FENCES.map((f) => [f.id, f]));
@@ -135,7 +162,24 @@ export function stage(plot, now) {
 }
 export const grownAt = (plot) => plot.planted - plot.bonus + lootById[plot.tree].grow;
 // Ernten, die ein Baum noch hergibt (danach ist er abgeerntet)
-export const harvestsLeft = (plot) => Math.max(0, lootById[plot.tree].harvests - (plot.count || 0));
+// Baum-Stufen 1–3: aufgewertete Bäume tragen mehr, lassen sich öfter ernten und werden größer
+export const LEVELS = [
+  null,
+  { name: 'Stufe 1', fruits: 1, harvests: 1 },
+  { name: 'Stufe 2', fruits: 1.5, harvests: 1.25 },
+  { name: 'Stufe 3', fruits: 2, harvests: 1.5 },
+];
+export const MAX_LEVEL = 3;
+export const levelOf = (plot) => plot.level || 1;
+export const maxHarvests = (plot) => Math.round(lootById[plot.tree].harvests * LEVELS[levelOf(plot)].harvests);
+// Kosten für die nächste Stufe: Früchte desselben Baums und Moneten
+export function upgradeCost(plot) {
+  const lv = levelOf(plot);
+  if (lv >= MAX_LEVEL) return null;
+  const tree = lootById[plot.tree];
+  return lv === 1 ? { fruits: 3, taler: Math.max(1000, tree.yield * 2) } : { fruits: 6, taler: Math.max(5000, tree.yield * 5) };
+}
+export const harvestsLeft = (plot) => Math.max(0, maxHarvests(plot) - (plot.count || 0));
 export function ripe(plot, now) {
   if (stage(plot, now) < 3) return 0;
   const tree = lootById[plot.tree];
@@ -143,7 +187,7 @@ export function ripe(plot, now) {
 }
 export const boostMult = (plot, now) => (plot.boostEnd > now ? plot.boost : 1);
 // Früchte, die eine Ernte jetzt bringt (Dünger und goldene Bäume vervielfachen)
-export const harvestFruits = (plot, now) => ripe(plot, now) * boostMult(plot, now) * (plot.golden ? 2 : 1);
+export const harvestFruits = (plot, now) => Math.ceil(ripe(plot, now) * boostMult(plot, now) * (plot.golden ? 2 : 1) * (plot.level ? LEVELS[plot.level].fruits : 1));
 export const progressOf = (plot, now) => Math.max(0, Math.min(1, (now - plot.planted + plot.bonus) / lootById[plot.tree].grow));
 
 // ── Spielstand der Vorschau (geteilt mit der Rollen-Seite) ───────────────────
@@ -191,7 +235,7 @@ export function fmtTime(sec) {
 // Zeiten in Sekunden (os.time()). gardenAct ist dieselbe Regel wie GardenData.Act.
 
 export const newGarden = () => ({ Owned: false, Beds: GARDEN.startBeds, Fence: 'holzzaun', Plots: {}, Inv: {}, Fruits: {}, Receipts: [] });
-const asPlot = (p) => ({ tree: p.Tree, planted: p.Planted, bonus: p.Bonus, harvested: p.Harvested, boost: p.Boost, boostEnd: p.BoostEnd, count: p.Count || 0, golden: !!p.Golden });
+const asPlot = (p) => ({ tree: p.Tree, planted: p.Planted, bonus: p.Bonus, harvested: p.Harvested, boost: p.Boost, boostEnd: p.BoostEnd, count: p.Count || 0, golden: !!p.Golden, level: p.Level || undefined });
 const kindName = { water: 'Water', boost: 'Boost', taler: 'Moneten', bed: 'Bed' };
 
 // → [ok, text, Moneten-Änderung]. rnd: Zufall 0–1 (goldener Baum beim Säen)
@@ -269,7 +313,7 @@ export function gardenAct(g, action, a, b, t, taler, rnd = Math.random) {
         plot.Harvested = t;
         plot.Count = (plot.Count || 0) + n;
         // Grenze erreicht: der Baum ist abgeerntet und verschwindet
-        if (plot.Count >= lootById[plot.Tree].harvests) {
+        if (plot.Count >= maxHarvests(pl)) {
           gone.push(lootById[plot.Tree].name);
           delete g.Plots[key];
         }
@@ -280,6 +324,22 @@ export function gardenAct(g, action, a, b, t, taler, rnd = Math.random) {
     for (const id of ids) g.Fruits[id] = (g.Fruits[id] || 0) + got[id];
     const list = ids.map((id) => '+' + fruitLabel(lootById[id], got[id])).join(', ');
     return [true, `${list} ins Inventar${gone.length ? ` · ${gone.join(', ')} abgeerntet, das Beet ist frei` : ''}`, 0];
+  }
+  if (action === 'upgrade') {
+    const plot = g.Plots[bed];
+    if (!plot) return [false, 'Auf dem Beet wächst nichts', 0];
+    const pl = asPlot(plot);
+    const tree = lootById[plot.Tree];
+    if (stage(pl, t) < 3) return [false, 'Erst wenn der Baum ausgewachsen ist', 0];
+    if (harvestsLeft(pl) <= 0) return [false, 'Der Baum ist abgeerntet', 0];
+    const cost = upgradeCost(pl);
+    if (!cost) return [false, 'Höchste Stufe erreicht', 0];
+    if ((g.Fruits[plot.Tree] || 0) < cost.fruits) return [false, `Dafür brauchst du ${fruitLabel(tree, cost.fruits)}`, 0];
+    if (taler < cost.taler) return [false, 'Zu wenig Moneten', 0];
+    g.Fruits[plot.Tree] -= cost.fruits;
+    if (g.Fruits[plot.Tree] <= 0) delete g.Fruits[plot.Tree];
+    plot.Level = levelOf(pl) + 1;
+    return [true, `${tree.name} ist jetzt auf ${LEVELS[plot.Level].name}`, -cost.taler];
   }
   if (action === 'dig') {
     const plot = g.Plots[bed];

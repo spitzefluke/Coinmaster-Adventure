@@ -163,3 +163,8 @@ h1 { margin: 0; font: 700 var(--step-4)/0.95 var(--font-display); text-wrap: bal
 .trend.down { color: #ff8a96; }
 .gold-badge { background: linear-gradient(90deg, #ffe7a333, #e2b54f55); color: #ffe08a; }
 .gold-badge.rainbow-fill { color: #1a1408; }
+
+/* Baum-Stufen */
+.level-badge { letter-spacing: .02em; }
+.level-badge.lv2 { border-color: #d9b26a; color: #f2d69a; }
+.level-badge.lv3 { border-color: #ffd23f; color: #ffe27a; box-shadow: 0 0 12px rgba(255, 210, 63, .35); }
