@@ -176,13 +176,18 @@ export const BOOSTS = [
   { id: 'xp', name: 'Weisheitsrolle', minutes: 10, price: 350, text: 'Doppelte Erfahrung für jeden Fund.', icon: 'star', effect: ['Erfahrung', '1×', '2×'] },
   { id: 'wetter', name: 'Wetterglocke', minutes: 5, price: 1200, text: 'Doppelte Mutationschance während des Wetters.', icon: 'cloud', effect: ['Mutationen', '1×', '2×'] },
 ];
-// Robux-Angebote im Shop (im Spiel über Developer Products); kind: Bereich im Robux-Shop (moneten, eier, paesse),
-// top: großes Banner oben
+// Robux-Angebote im Shop (im Spiel über Developer Products); kind: Bereich im Robux-Shop (moneten = Währung, eier,
+// paesse), top: großes Banner oben, ends: Ende des Angebots (Countdown), amount/currency: für „Bester Wert“,
+// model: Bild im Shop (beutel, truhe, schatz, staub, ei, eier, pass, boosts)
 export const ROBUX = [
-  { id: 'taler-s', name: 'Beutel Moneten', text: '5.000 Moneten', robux: 49, kind: 'moneten', content: 'Ein Beutel mit 5.000 Moneten, sofort auf deinem Konto.' },
-  { id: 'taler-m', name: 'Truhe Moneten', text: '30.000 Moneten', robux: 249, badge: 'Beliebt', kind: 'moneten', content: 'Eine ganze Truhe: 30.000 Moneten, sofort auf deinem Konto.' },
-  { id: 'release', name: 'Release Egg', text: 'Nur zum Release des Spiels', robux: 199, badge: 'Limitiert', kind: 'eier', top: true, content: 'Ein Release Egg für dein Inventar. Gibt es nur zum Start des Spiels.' },
-  { id: 'vip', name: 'VIP-Pass', text: 'Doppelte Moneten aus Verkäufen, für immer', robux: 499, kind: 'paesse', content: 'Für immer: doppelte Moneten aus jedem Verkauf und ein goldener Name.' },
+  { id: 'taler-s', name: 'Beutel Moneten', text: '5.000 Moneten', robux: 49, kind: 'moneten', amount: 5000, currency: 'Moneten', model: 'beutel', content: 'Ein Beutel mit 5.000 Moneten, sofort auf deinem Konto.' },
+  { id: 'taler-m', name: 'Truhe Moneten', text: '30.000 Moneten', robux: 249, badge: 'Beliebt', kind: 'moneten', amount: 30000, currency: 'Moneten', model: 'truhe', content: 'Eine ganze Truhe: 30.000 Moneten, sofort auf deinem Konto.' },
+  { id: 'taler-l', name: 'Schatzkammer', text: '100.000 Moneten', robux: 699, kind: 'moneten', amount: 100000, currency: 'Moneten', model: 'schatz', content: 'Ein Berg aus Gold: 100.000 Moneten, sofort auf deinem Konto.' },
+  { id: 'staub-s', name: 'Diamantstaub-Säckchen', text: '1.000 Diamantstaub', robux: 149, kind: 'moneten', amount: 1000, currency: 'Diamantstaub', model: 'staub', content: '1.000 Diamantstaub für Taschen und Welten im Juwelnebel.' },
+  { id: 'release', name: 'Release Egg', text: 'Nur zum Release des Spiels', robux: 199, badge: 'Limitiert', kind: 'eier', top: true, ends: '2027-01-31T23:59:59Z', model: 'ei', content: 'Ein Release Egg für dein Inventar. Gibt es nur zum Start des Spiels.' },
+  { id: 'eier-paket', name: 'Eier-Paket', text: '3 Eier aus der aktuellen Auswahl', robux: 299, kind: 'eier', model: 'eier', content: 'Drei zufällige Eier aus der aktuellen Auswahl im Eier-Laden.' },
+  { id: 'vip', name: 'VIP-Pass', text: 'Doppelte Moneten aus Verkäufen, für immer', robux: 499, kind: 'paesse', model: 'pass', content: 'Für immer: doppelte Moneten aus jedem Verkauf und ein goldener Name.' },
+  { id: 'boost-paket', name: 'Boost-Paket', text: 'Alle Boosts für je 30 Minuten', robux: 149, kind: 'paesse', model: 'boosts', content: 'Glückstrank, Weisheitsrolle und Wetterglocke laufen je 30 Minuten.' },
 ];
 
 // Server-Boosts für alle (Admin Panel, in Roblox ServerBoost_<id> an ReplicatedStorage): Ende in ms

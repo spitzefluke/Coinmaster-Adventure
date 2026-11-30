@@ -19,7 +19,7 @@ const HEADER = (title) => `-- Coinmaster Adventure · ${title}
 
 export function shopDataSource({ BOOSTS, ROBUX }) {
   const boosts = BOOSTS.map((b) => `{ Id = ${str(b.id)}, Name = ${str(b.name)}, Minutes = ${num(b.minutes)}, Price = ${num(b.price)}, Text = ${str(b.text)}, Icon = ${str(b.icon || 'sparkle')}, Effect = ${b.effect ? `{ Stat = ${str(b.effect[0])}, From = ${str(b.effect[1])}, To = ${str(b.effect[2])} }` : 'nil'} }`);
-  const robux = ROBUX.map((r) => `{ Id = ${str(r.id)}, Name = ${str(r.name)}, Text = ${str(r.text)}, Robux = ${num(r.robux)}, Badge = ${r.badge ? str(r.badge) : 'nil'}, Kind = ${str(r.kind || 'moneten')}, Top = ${r.top ? 'true' : 'false'}, Content = ${str(r.content || r.text)} }`);
+  const robux = ROBUX.map((r) => `{ Id = ${str(r.id)}, Name = ${str(r.name)}, Text = ${str(r.text)}, Robux = ${num(r.robux)}, Badge = ${r.badge ? str(r.badge) : 'nil'}, Kind = ${str(r.kind || 'moneten')}, Top = ${r.top ? 'true' : 'false'}, Content = ${str(r.content || r.text)}, Amount = ${num(r.amount || 0)}, Currency = ${str(r.currency || '')}, Model = ${str(r.model || '')}, Ends = ${r.ends ? Math.floor(Date.parse(r.ends) / 1000) : 0} }`);
   return `${HEADER('Shop')}
 -- Boosts kauft man mit Moneten, sie laufen eine Zeit lang. Robux-Angebote brauchen im Spiel Developer Products.
 
@@ -780,7 +780,69 @@ local function pct(chance)
 	return string.format("%.2f %%", chance):gsub("%.", ",")
 end
 
--- ── Eier-Laden: Karussell mit 3D-Ei, Chancen, 1×/3×/10× kaufen, sofort schlüpfen ──
+-- Haustier als 3D-Modell: echtes Modell aus „Haustiere“ (PetBuilder), sonst ein Block-Tier in der Farbe der
+-- Seltenheit; seltene Tiere (Epic) bekommen Krone und Lichtring. Die Vorderseite schaut nach −Z (zur Kamera).
+local function petModel(pet)
+	local folder = root:FindFirstChild("Haustiere")
+	if folder and folder:FindFirstChild(pet.Id) then
+		local ok, PB = pcall(function() return require(root:FindFirstChild("PetBuilder")) end)
+		if ok and PB then
+			local ok2, m = pcall(PB.Build, pet.Id)
+			if ok2 and m then return m end
+		end
+	end
+	local m = Instance.new("Model")
+	local function part(size, pos, color, mat, shape, rot)
+		local p = Instance.new("Part")
+		p.Size, p.Color, p.Anchored = size, color, true
+		p.CFrame = CFrame.new(pos) * (rot or CFrame.new())
+		p.Material = mat or Enum.Material.SmoothPlastic
+		if shape then p.Shape = shape end
+		p.Parent = m
+		return p
+	end
+	local fur = pet.Glow:Lerp(Color3.new(1, 1, 1), 0.12)
+	local dark = pet.Glow:Lerp(Color3.new(0, 0, 0), 0.35)
+	local light = pet.Glow:Lerp(Color3.new(1, 1, 1), 0.55)
+	part(Vector3.new(2.4, 1.8, 3), Vector3.new(0, 1.5, 0.3), fur)
+	part(Vector3.new(1.8, 1.2, 2.2), Vector3.new(0, 1.2, 0.2), light)
+	part(Vector3.new(2.1, 1.9, 1.9), Vector3.new(0, 2.7, -1.3), fur)
+	part(Vector3.new(1.2, 0.7, 0.4), Vector3.new(0, 2.35, -2.3), light)
+	part(Vector3.new(0.4, 0.3, 0.2), Vector3.new(0, 2.55, -2.52), Color3.fromRGB(40, 30, 30))
+	for _, s in ipairs({ -1, 1 }) do
+		part(Vector3.new(0.38, 0.46, 0.15), Vector3.new(s * 0.5, 3.0, -2.27), Color3.fromRGB(20, 16, 24))
+		part(Vector3.new(0.14, 0.14, 0.1), Vector3.new(s * 0.45, 3.1, -2.36), Color3.new(1, 1, 1), Enum.Material.Neon)
+		part(Vector3.new(0.5, 0.8, 0.35), Vector3.new(s * 0.65, 3.95, -1.2), dark)
+		for _, z in ipairs({ -0.7, 1.3 }) do part(Vector3.new(0.6, 0.8, 0.6), Vector3.new(s * 0.75, 0.4, z), dark) end
+	end
+	part(Vector3.new(0.4, 0.4, 1.2), Vector3.new(0, 2.1, 2.2), dark, nil, nil, CFrame.Angles(-0.6, 0, 0))
+	if pet.Epic then
+		local gold = Color3.fromRGB(255, 205, 70)
+		part(Vector3.new(1.3, 0.3, 1.3), Vector3.new(0, 3.85, -1.3), gold, Enum.Material.Metal)
+		for k = 0, 3 do
+			local a = k / 4 * math.pi * 2 + math.pi / 4
+			part(Vector3.new(0.25, 0.5, 0.25), Vector3.new(math.cos(a) * 0.5, 4.2, -1.3 + math.sin(a) * 0.5), gold, Enum.Material.Metal)
+		end
+		for k = 0, 11 do
+			local a = k / 12 * math.pi * 2
+			part(Vector3.new(0.35, 0.18, 0.35), Vector3.new(math.cos(a) * 2.2, 4.7, 0.2 + math.sin(a) * 2.2), light, Enum.Material.Neon)
+		end
+	end
+	return m
+end
+local function petView(parent, pet, size, position)
+	return GameUI.ModelView(parent, { Name = "Haustier", Size = size, Position = position, AnchorPoint = Vector2.new(0.5, 0) }, petModel(pet), { Spin = 40, Tilt = 12, Zoom = 1.35 })
+end
+-- Chance als Balkenlänge (logarithmisch: 0,01 % bleibt sichtbar, 40 % fast voll)
+local function chanceWidth(chance)
+	local lo, hi = math.log10(0.005), math.log10(50)
+	return math.clamp((math.log10(math.max(chance, 0.005)) - lo) / (hi - lo), 0.04, 1)
+end
+-- Effekt-Funktionen der Läden (auch für die Werkstatt-Vorschau, dort sind Käufe aus)
+GameUI.ShopFx = GameUI.ShopFx or {}
+
+-- ── Eier-Laden: Karussell mit 3D-Ei, Chancen als Balken, Haustier-Vorschau, 1×/3×/10× kaufen, sofort schlüpfen
+-- mit Öffnen-Animation ──
 local function fillEggShop(money)
 	local discount = attr("EggDiscount", 0)
 	local offer, nextAt = SpawnData.Eggs(EggData)
@@ -808,25 +870,50 @@ local function fillEggShop(money)
 		for k = 0, 5 do
 			new("Frame", { Size = UDim2.new(0, 6, 0, 250), Position = UDim2.new(0.5, 0, 0, 132), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = k * 30, BackgroundColor3 = egg.Glow, BackgroundTransparency = 0.8, BorderSizePixel = 0, Parent = left })
 		end
-		GameUI.EggView(left, egg, UDim2.new(0, 230, 0, 230), UDim2.new(0.5, 0, 0, 16), 1.0, 30)
-		label({ Size = UDim2.new(1, 0, 0, 32), Position = UDim2.new(0, 0, 0, 252), Text = egg.Name, Font = FONT, TextSize = T.Title, TextColor3 = egg.Glow:Lerp(Color3.new(1, 1, 1), 0.6), TextStrokeTransparency = 0.5, Parent = left })
-		label({ Size = UDim2.new(1, 0, 0, 18), Position = UDim2.new(0, 0, 0, 284), Text = egg.RankName .. "  ·  im Inventar: " .. attr("Egg_" .. egg.Id, 0), TextSize = T.Small, TextColor3 = egg.Glow, Parent = left })
+		local selPet = ui.eggPet and PetData.ById[ui.eggPet]
+		if selPet and selPet.Egg ~= egg.Id then selPet, ui.eggPet = nil, nil end
+		if selPet then
+			-- Haustier-Vorschau (Tier in der Liste angetippt)
+			halo.BackgroundColor3 = selPet.Glow
+			petView(left, selPet, UDim2.new(0, 230, 0, 230), UDim2.new(0.5, 0, 0, 16))
+			label({ Size = UDim2.new(1, 0, 0, 32), Position = UDim2.new(0, 0, 0, 252), Text = selPet.Name, Font = FONT, TextSize = T.Title, TextColor3 = selPet.Glow:Lerp(Color3.new(1, 1, 1), 0.4), TextStrokeTransparency = 0.5, Parent = left })
+			label({ Size = UDim2.new(1, 0, 0, 18), Position = UDim2.new(0, 0, 0, 284), Text = selPet.Rarity .. "  ·  " .. pct(selPet.Chance) .. " aus dem " .. egg.Name, TextSize = T.Small, TextColor3 = selPet.Glow, Parent = left })
+			local back = new("TextButton", { Name = "ZumEi", Size = UDim2.new(0, 130, 0, 30), Position = UDim2.new(0.5, 0, 0, 0), AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = Color3.fromRGB(60, 44, 30), Text = "↩ Zurück zum Ei", Font = BODY, TextSize = T.Small, TextColor3 = C.cream, ZIndex = 4, Parent = left }, { corner(R.Round), stroke(egg.Glow, 1) })
+			pressable(back, function() ui.eggPet = nil show(nil) end)
+		else
+			GameUI.EggView(left, egg, UDim2.new(0, 230, 0, 230), UDim2.new(0.5, 0, 0, 16), 1.0, 30)
+			label({ Size = UDim2.new(1, 0, 0, 32), Position = UDim2.new(0, 0, 0, 252), Text = egg.Name, Font = FONT, TextSize = T.Title, TextColor3 = egg.Glow:Lerp(Color3.new(1, 1, 1), 0.6), TextStrokeTransparency = 0.5, Parent = left })
+			label({ Size = UDim2.new(1, 0, 0, 18), Position = UDim2.new(0, 0, 0, 284), Text = egg.RankName .. "  ·  im Inventar: " .. attr("Egg_" .. egg.Id, 0), TextSize = T.Small, TextColor3 = egg.Glow, Parent = left })
+		end
 		stageDots(left, UDim2.new(0.5, 0, 0, 310), #offer, ui.eggIndex, egg.Glow)
 		-- rechts: Chancen-Liste
 		local right = new("Frame", { Name = "Chancen", Size = UDim2.new(0.52, 0, 1, 0), Position = UDim2.new(0.48, 0, 0, 0), BackgroundColor3 = Color3.fromRGB(255, 240, 210), BackgroundTransparency = 0.9, Parent = slide }, {
 			corner(R.L), stroke(egg.Glow, 2),
 		})
 		label({ Size = UDim2.new(1, -24, 0, 24), Position = UDim2.new(0, 12, 0, 8), Text = "Was schlüpft?", Font = FONT, TextSize = T.Large, TextXAlignment = Enum.TextXAlignment.Left, Parent = right })
+		label({ Size = UDim2.new(0.5, 0, 0, 24), Position = UDim2.new(1, -12, 0, 8), AnchorPoint = Vector2.new(1, 0), Text = "Tier antippen = ansehen", TextSize = T.Tiny, TextColor3 = C.muted, TextXAlignment = Enum.TextXAlignment.Right, Parent = right })
 		local pets = {}
 		for _, p in ipairs(PetData.ByEgg[egg.Id] or {}) do table.insert(pets, p) end
 		table.sort(pets, function(a, b) return a.Chance > b.Chance end)
 		local rowH = math.min(22, math.floor(190 / math.max(#pets, 1)))
 		for i, p in ipairs(pets) do
 			local y = 36 + (i - 1) * rowH
-			new("Frame", { Size = UDim2.new(0, 10, 0, 10), Position = UDim2.new(0, 14, 0, y + rowH / 2 - 5), BackgroundColor3 = p.Glow, Parent = right }, { corner(R.Round) })
-			label({ Size = UDim2.new(0.5, 0, 0, rowH), Position = UDim2.new(0, 32, 0, y), Text = p.Name, TextSize = T.Small, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = p.Epic and p.Glow or C.ink, Parent = right })
-			label({ Size = UDim2.new(0.25, 0, 0, rowH), Position = UDim2.new(0.52, 0, 0, y), Text = p.Rarity, TextSize = T.Tiny, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = p.Glow, Parent = right })
-			label({ Size = UDim2.new(0.2, 0, 0, rowH), Position = UDim2.new(1, -14, 0, y), AnchorPoint = Vector2.new(1, 0), Text = (pct(p.Chance)), TextSize = T.Small, Font = MONO, TextXAlignment = Enum.TextXAlignment.Right, Parent = right })
+			local on = ui.eggPet == p.Id
+			local row = new("TextButton", { Name = p.Id, Size = UDim2.new(1, -16, 0, rowH - 2), Position = UDim2.new(0, 8, 0, y + 1), BackgroundColor3 = p.Glow, BackgroundTransparency = on and 0.6 or 1, Text = "", AutoButtonColor = false, Parent = right }, { corner(R.S) })
+			-- Chance als Balken hinter der Zeile; seltene Tiere leuchten
+			local bar = new("Frame", { Name = "Balken", Size = UDim2.new(chanceWidth(p.Chance) * 0.62, 0, 1, -6), Position = UDim2.new(0, 22, 0, 3), BackgroundColor3 = p.Glow, BackgroundTransparency = p.Epic and 0.45 or 0.72, BorderSizePixel = 0, Parent = row }, { corner(R.S) })
+			if p.Epic then
+				stroke(p.Glow, 1).Parent = bar
+				shine(bar, 2.5 + i * 0.3, 14)
+			end
+			new("Frame", { Size = UDim2.new(0, 10, 0, 10), Position = UDim2.new(0, 6, 0.5, -5), BackgroundColor3 = p.Glow, Parent = row }, { corner(R.Round) })
+			label({ Size = UDim2.new(0.5, 0, 1, 0), Position = UDim2.new(0, 26, 0, 0), Text = p.Name, TextSize = T.Small, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = p.Epic and p.Glow:Lerp(Color3.new(1, 1, 1), 0.3) or C.ink, TextStrokeTransparency = p.Epic and 0.6 or 1, Parent = row })
+			label({ Size = UDim2.new(0.25, 0, 1, 0), Position = UDim2.new(0.52, 0, 0, 0), Text = p.Rarity, TextSize = T.Tiny, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = p.Glow, Parent = row })
+			label({ Size = UDim2.new(0.2, 0, 1, 0), Position = UDim2.new(1, -6, 0, 0), AnchorPoint = Vector2.new(1, 0), Text = (pct(p.Chance)), TextSize = T.Small, Font = MONO, TextXAlignment = Enum.TextXAlignment.Right, Parent = row })
+			pressable(row, function()
+				ui.eggPet = ui.eggPet ~= p.Id and p.Id or nil
+				show(nil)
+			end)
 		end
 		if #pets == 0 then
 			label({ Size = UDim2.new(1, -24, 0, 40), Position = UDim2.new(0, 12, 0, 40), Text = "Aus diesem Ei schlüpft noch nichts.", TextSize = T.Small, TextColor3 = C.muted, Parent = right })
@@ -857,8 +944,65 @@ local function fillEggShop(money)
 				end
 			end
 			if #names == 0 then result(ok, text) return end
-			result(true, #names == 1 and (names[1] .. " ist geschlüpft!") or (#names .. " Haustiere geschlüpft: " .. table.concat(names, ", ")), egg.Glow, "Geschlüpft!")
-			if best and GameUI.PetReveal then GameUI.PetReveal(best) end
+			local msg = #names == 1 and (names[1] .. " ist geschlüpft!") or (#names .. " Haustiere geschlüpft: " .. table.concat(names, ", "))
+			ui.eggOpenFx(best, function()
+				result(true, msg, egg.Glow, "Geschlüpft!")
+				if best and GameUI.PetReveal then GameUI.PetReveal(best) end
+			end)
+		end
+		-- Öffnen-Animation im Fenster: Ei wackelt, Risse, Lichtblitz, das Tier springt heraus
+		ui.eggOpenFx = function(petId, done)
+			local pet = PetData.ById[petId or ""]
+			if not pet or Juice.calm() or not slide.Parent then
+				if done then done() end
+				return
+			end
+			left.Visible = false
+			-- am Fensterinhalt (nicht an der Folie): der Kauf baut das Fenster neu, die Animation läuft weiter
+			local fx = new("Frame", { Name = "Oeffnen", Size = UDim2.new(0.46, 0, 1, 0), BackgroundColor3 = SHOP_LOOK.eier.Mid, ZIndex = 5, Parent = windows.shop.body }, { corner(R.L) })
+			local glow = new("Frame", { Size = UDim2.new(0, 230, 0, 230), Position = UDim2.new(0.5, 0, 0, 132), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = egg.Glow, BackgroundTransparency = 0.3, ZIndex = 5, Parent = fx }, {
+				corner(R.Round), new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) }) }),
+			})
+			local vf = GameUI.EggView(fx, egg, UDim2.new(0, 230, 0, 230), UDim2.new(0.5, 0, 0, 16), 1.0)
+			vf.ZIndex = 6
+			-- Ablauf über zeitversetzte Tweens: wackeln (0–0,9 s), Risse (0,9–1,3 s), Lichtblitz (1,5 s), Tier springt
+			-- heraus (ab 1,55 s), nach 4,5 s ist alles wieder weg
+			local function tw(obj, time, props, delay, style, dir, rep, rev)
+				TweenService:Create(obj, TweenInfo.new(time, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out, rep or 0, rev or false, delay or 0), props):Play()
+			end
+			vf.Position = UDim2.new(0.5, -6, 0, 16)
+			tw(vf, 0.06, { Position = UDim2.new(0.5, 6, 0, 16) }, 0, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 13, true)
+			tw(glow, 0.9, { Size = UDim2.new(0, 300, 0, 300) }, 0)
+			for k = 1, 6 do
+				local crack = new("Frame", { Size = UDim2.new(0, 4, 0, 40 + k * 8), Position = UDim2.new(0.5, (k - 3.5) * 18, 0, 70 + (k % 3) * 24), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = (k % 2 == 0 and 25 or -25) + k * 7, BackgroundColor3 = Color3.fromRGB(255, 250, 220), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 7, Parent = fx })
+				tw(crack, 0.1, { BackgroundTransparency = 0 }, 0.9 + k * 0.06)
+				tw(crack, 0.1, { BackgroundTransparency = 1 }, 1.5)
+			end
+			tw(vf, 0.1, vf:IsA("ViewportFrame") and { ImageTransparency = 1 } or { BackgroundTransparency = 1 }, 1.5)
+			local flashF = new("Frame", { Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, ZIndex = 9, Parent = fx }, { corner(R.L) })
+			tw(flashF, 0.08, { BackgroundTransparency = 0 }, 1.45)
+			tw(flashF, 0.6, { BackgroundTransparency = 1 }, 1.55)
+			tw(glow, 0.3, { BackgroundColor3 = pet.Glow }, 1.5)
+			local rays = new("Frame", { Size = UDim2.new(0, 10, 0, 10), Position = UDim2.new(0.5, 0, 0, 132), BackgroundTransparency = 1, ZIndex = 5, Parent = fx })
+			for k = 0, 7 do
+				local ray = new("Frame", { Size = UDim2.new(0, 10, 0, 300), Position = UDim2.new(0.5, 0, 0.5, 0), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = k * 22.5, BackgroundColor3 = pet.Glow, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 5, Parent = rays })
+				tw(ray, 0.3, { BackgroundTransparency = 0.7 }, 1.55)
+			end
+			tw(rays, 4, { Rotation = 140 }, 1.55, Enum.EasingStyle.Linear)
+			local pv = petView(fx, pet, UDim2.new(0, 0, 0, 0), UDim2.new(0.5, 0, 0, 132))
+			pv.ZIndex = 6
+			tw(pv, 0.5, { Size = UDim2.new(0, 240, 0, 240), Position = UDim2.new(0.5, 0, 0, 12) }, 1.55, Enum.EasingStyle.Back)
+			local name = label({ Size = UDim2.new(1, 0, 0, 32), Position = UDim2.new(0, 0, 0, 252), Text = pet.Name, Font = FONT, TextSize = T.Title, TextColor3 = pet.Glow:Lerp(Color3.new(1, 1, 1), 0.4), TextStrokeTransparency = 1, TextTransparency = 1, ZIndex = 8, Parent = fx })
+			local rar = label({ Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(0, 0, 0, 286), Text = string.upper(pet.Rarity) .. "!", Font = FONT, TextSize = T.Large, TextColor3 = pet.Glow, TextTransparency = 1, ZIndex = 8, Parent = fx })
+			tw(name, 0.3, { TextTransparency = 0, TextStrokeTransparency = 0.4 }, 1.8)
+			tw(rar, 0.3, { TextTransparency = 0 }, 1.9)
+			if done then task.delay(1.6, done) end
+			task.delay(4.5, function()
+				if fx.Parent then
+					fx:Destroy()
+					GameUI.Refresh("shop")
+				end
+			end)
 		end
 		if egg.Price and egg.Price.Currency == "Coins" then
 			local price = math.floor(egg.Price.Amount * (1 - discount / 100) + 0.5)
@@ -876,9 +1020,11 @@ local function fillEggShop(money)
 	end
 	stageArrows(stage, 132, function(side)
 		ui.eggIndex = (ui.eggIndex - 1 + side) % #offer + 1
+		ui.eggPet = nil
 		show(side)
 	end, C.gold, UDim2.new(0, 0, 0, 132), UDim2.new(0.46, 0, 0, 132))
 	show(nil)
+	GameUI.ShopFx.EggOpen = function(petId) if ui.eggOpenFx and windows.shop.tab == "eier" then ui.eggOpenFx(petId) end end
 end
 
 -- Kolben aus Frames mit Flüssigkeit und aufsteigenden Blasen (Boost-Labor)
@@ -903,14 +1049,50 @@ end
 
 -- ── Boost-Labor: Kolben-Karten, Wirkung vorher → nachher, Vorrat, Timer ──
 local function fillBoostShop(list, grid, money)
-	grid.CellSize = UDim2.new(0, 240, 0, 316)
+	grid.CellSize = UDim2.new(0, 240, 0, 272)
 	local offer, window, nextAt = SpawnData.Boosts(ShopData)
 	local stockText = attr("BoostStock", "")
-	local function timerText() return "🧪 Neuer Vorrat in " .. mmss(math.max(0, nextAt - os.time())) .. " · " .. GameUI.Format(money) .. " Moneten" end
-	windows.shop.sub.Text = timerText()
+	windows.shop.sub.Text = "🧪 3 Boosts im Angebot, je 3 Stück · " .. GameUI.Format(money) .. " Moneten"
+	-- Leiste oben: laufende Boosts mit Restzeit-Balken, rechts der Balken bis zum neuen Vorrat
+	list.Position, list.Size = UDim2.new(0, -8, 0, 64), UDim2.new(1, 16, 1, -64)
+	local bar = new("Frame", { Name = "Buehne", Size = UDim2.new(1, 0, 0, 56), BackgroundColor3 = Color3.fromRGB(8, 32, 26), BackgroundTransparency = 0.2, Parent = windows.shop.body }, {
+		corner(R.M), stroke(Color3.fromRGB(110, 240, 170), 1),
+	})
+	local live = {}
+	local function timeBar(parent, x, w, title, iconName, color, getLeft, total)
+		local box = new("Frame", { Size = UDim2.new(0, w, 1, -12), Position = UDim2.new(0, x, 0, 6), BackgroundColor3 = Color3.fromRGB(14, 56, 44), Parent = parent }, { corner(R.S) })
+		icon(iconName, { Size = UDim2.new(0, 26, 0, 26), Position = UDim2.new(0, 6, 0.5, 0), AnchorPoint = Vector2.new(0, 0.5), Parent = box })
+		label({ Size = UDim2.new(1, -40, 0, 16), Position = UDim2.new(0, 38, 0, 3), Text = title, TextSize = T.Tiny, TextXAlignment = Enum.TextXAlignment.Left, Parent = box })
+		local time = label({ Size = UDim2.new(0, 60, 0, 16), Position = UDim2.new(1, -6, 0, 3), AnchorPoint = Vector2.new(1, 0), Text = "", TextSize = T.Tiny, Font = MONO, TextColor3 = color, TextXAlignment = Enum.TextXAlignment.Right, Parent = box })
+		local track = new("Frame", { Size = UDim2.new(1, -46, 0, 8), Position = UDim2.new(0, 38, 1, -14), BackgroundColor3 = Color3.fromRGB(30, 40, 40), Parent = box }, { corner(R.Round) })
+		local fill = new("Frame", { Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = color, Parent = track }, { corner(R.Round) })
+		local function update()
+			local left = math.max(0, getLeft())
+			time.Text = mmss(left)
+			fill.Size = UDim2.new(math.clamp(left / total, 0, 1), 0, 1, 0)
+		end
+		update()
+		table.insert(live, update)
+	end
+	local x, any = 8, false
+	for _, b in ipairs(ShopData.Boosts) do
+		local mine = attr("Boost_" .. b.Id, 0)
+		local server = AdminData.ServerBoostEnds and AdminData.ServerBoostEnds(b.Id) or 0
+		local ends = math.max(mine, server)
+		if ends > os.time() and x < 520 then
+			any = true
+			timeBar(bar, x, 168, b.Name .. (server > mine and " (alle)" or ""), b.Icon, Color3.fromRGB(125, 255, 138), function() return ends - os.time() end, math.max(b.Minutes * 60, ends - os.time()))
+			x = x + 176
+		end
+	end
+	if not any then
+		label({ Size = UDim2.new(0, 360, 1, 0), Position = UDim2.new(0, 14, 0, 0), Text = "Gerade läuft kein Boost.", TextSize = T.Small, TextColor3 = C.muted, TextXAlignment = Enum.TextXAlignment.Left, Parent = bar })
+	end
+	local stockBox = new("Frame", { Size = UDim2.new(0, 230, 1, 0), Position = UDim2.new(1, 0, 0, 0), AnchorPoint = Vector2.new(1, 0), BackgroundTransparency = 1, Parent = bar })
+	timeBar(stockBox, 0, 222, "Neuer Vorrat", "bolt", Color3.fromRGB(255, 215, 106), function() return nextAt - os.time() end, SpawnData.BOOST_SECONDS)
 	windows.shop.tick = function()
 		if os.time() >= nextAt then GameUI.Refresh("shop") return end
-		windows.shop.sub.Text = timerText()
+		for _, f in ipairs(live) do f() end
 	end
 	local tints = { Color3.fromRGB(125, 255, 138), Color3.fromRGB(90, 209, 255), Color3.fromRGB(176, 123, 255) }
 	for i, b in ipairs(offer) do
@@ -919,68 +1101,180 @@ local function fillBoostShop(list, grid, money)
 		local c = card(list, Color3.fromRGB(110, 240, 170))
 		c.LayoutOrder = i
 		c.BackgroundTransparency = 0.1
-		flask(c, tint, b.Icon, 0)
-		label({ Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 0, 106), Text = b.Name, Font = FONT, TextSize = T.Large, Parent = c })
+		new("UIScale", { Scale = 0.8, Parent = flask(c, tint, b.Icon, -10) })
+		label({ Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 0, 82), Text = b.Name, Font = FONT, TextSize = T.Large, Parent = c })
 		-- Wirkung: vorher → nachher
 		if b.Effect then
-			local eff = new("Frame", { Name = "Wirkung", Size = UDim2.new(1, 0, 0, 26), Position = UDim2.new(0, 0, 0, 130), BackgroundColor3 = Color3.fromRGB(10, 40, 30), BackgroundTransparency = 0.2, Parent = c }, { corner(R.Round), stroke(tint, 1) })
+			local eff = new("Frame", { Name = "Wirkung", Size = UDim2.new(1, 0, 0, 24), Position = UDim2.new(0, 0, 0, 106), BackgroundColor3 = Color3.fromRGB(10, 40, 30), BackgroundTransparency = 0.2, Parent = c }, { corner(R.Round), stroke(tint, 1) })
 			label({ Size = UDim2.new(0.5, -6, 1, 0), Position = UDim2.new(0, 10, 0, 0), Text = b.Effect.Stat, TextSize = T.Small, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = C.muted, Parent = eff })
 			label({ Size = UDim2.new(0.5, -10, 1, 0), Position = UDim2.new(0.5, 0, 0, 0), Text = b.Effect.From .. "  →  " .. b.Effect.To, Font = FONT, TextSize = T.Body, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = tint, Parent = eff })
 		end
-		label({ Size = UDim2.new(1, 0, 0, 32), Position = UDim2.new(0, 0, 0, 160), Text = b.Text, TextSize = T.Tiny, TextColor3 = C.muted, TextWrapped = true, Font = TEXT, Parent = c })
+		label({ Size = UDim2.new(1, 0, 0, 28), Position = UDim2.new(0, 0, 0, 132), Text = b.Text, TextSize = T.Tiny, TextColor3 = C.muted, TextWrapped = true, Font = TEXT, Parent = c })
 		local active = attr("Boost_" .. b.Id, 0) - os.time()
-		label({ Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 194), Text = "⏱ " .. b.Minutes .. " Minuten" .. (active > 0 and (" · aktiv noch " .. mmss(active)) or ""), TextSize = T.Tiny, TextColor3 = active > 0 and C.green or C.muted, Font = MONO, Parent = c })
+		label({ Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 160), Text = "⏱ " .. b.Minutes .. " Minuten" .. (active > 0 and (" · aktiv noch " .. mmss(active)) or ""), TextSize = T.Tiny, TextColor3 = active > 0 and C.green or C.muted, Font = MONO, Parent = c })
 		for k = 1, SpawnData.BOOST_STOCK do
-			new("Frame", { Size = UDim2.new(0, 14, 0, 14), Position = UDim2.new(0.5, (k - 2) * 20, 0, 214), AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = k <= left and tint or C.line, Parent = c }, { corner(R.Round) })
+			new("Frame", { Size = UDim2.new(0, 14, 0, 14), Position = UDim2.new(0.5, (k - 2) * 20, 0, 178), AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = k <= left and tint or C.line, Parent = c }, { corner(R.Round) })
 		end
-		label({ Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 0, 230), Text = left > 0 and ("Vorrat: " .. left .. " / " .. SpawnData.BOOST_STOCK) or "Ausverkauft", TextSize = T.Tiny, TextColor3 = left > 0 and C.ink or C.red, Parent = c })
+		label({ Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 0, 192), Text = left > 0 and ("Vorrat: " .. left .. " / " .. SpawnData.BOOST_STOCK) or "Ausverkauft", TextSize = T.Tiny, TextColor3 = left > 0 and C.ink or C.red, Parent = c })
 		actionButton(c, left > 0 and ((active > 0 and "Verlängern · " or "Kaufen · ") .. GameUI.Format(b.Price)) or "Ausverkauft", Color3.fromRGB(30, 170, 110), left > 0 and money >= b.Price, function()
 			result(options.Invoke("buyBoost", b.Id))
 		end)
+		if left <= 0 then
+			-- Stempel „Ausverkauft“ schräg über der Karte
+			new("Frame", { Name = "Abdunkeln", Size = UDim2.new(1, 24, 1, 24), Position = UDim2.new(0, -12, 0, -12), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, ZIndex = 4, Parent = c }, { corner(R.M) })
+			new("TextLabel", { Name = "Stempel", Size = UDim2.new(0, 190, 0, 46), Position = UDim2.new(0.5, 0, 0.42, 0), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = -16, BackgroundColor3 = Color3.fromRGB(60, 10, 14), BackgroundTransparency = 0.25, Text = "AUSVERKAUFT", Font = FONT, TextSize = T.Large, TextColor3 = Color3.fromRGB(255, 90, 90), ZIndex = 5, Parent = c }, { corner(R.S), stroke(Color3.fromRGB(255, 90, 90), 3) })
+		end
 	end
 end
 
--- ── Aura-Tempel: Aura-Kugeln mit drehendem Farbverlauf, Bonus, kaufen/anlegen ──
+-- Figur mit Aura in einem ViewportFrame: AuraFx baut die echte Aura (Teile, Ringe, Licht; Funken zeigt ein
+-- ViewportFrame nicht), sie bewegt sich jedes Bild mit. Ohne AuraFx: Figur mit Lichtringen in den Aura-Farben.
+local function auraPreview(parent, aura, props)
+	local vf = new("ViewportFrame", { Name = "AuraVorschau", BackgroundTransparency = 1, Ambient = Color3.fromRGB(170, 160, 200), LightColor = Color3.fromRGB(255, 245, 230), LightDirection = Vector3.new(-0.4, -1, -0.6), Parent = parent })
+	for k, v in pairs(props) do vf[k] = v end
+	local cam = Instance.new("Camera")
+	cam.FieldOfView = 34
+	cam.Parent = vf
+	vf.CurrentCamera = cam
+	local rootCF = CFrame.new(0, 3, 0)
+	local ok, AuraFx = pcall(function() return require(root:FindFirstChild("AuraFx")) end)
+	if not ok then AuraFx = nil end
+	local figure
+	if AuraFx then
+		local okD, m = pcall(AuraFx.BuildDummy, rootCF, vf)
+		if okD then figure = m end
+	end
+	if not figure then
+		figure = Instance.new("Model")
+		for _, d in ipairs({ { Vector3.new(2, 2, 1), Vector3.new(0, 3, 0) }, { Vector3.new(1.6, 1.4, 1.2), Vector3.new(0, 4.7, 0) }, { Vector3.new(1, 2, 1), Vector3.new(-0.5, 1, 0) }, { Vector3.new(1, 2, 1), Vector3.new(0.5, 1, 0) } }) do
+			local p = Instance.new("Part")
+			p.Size, p.CFrame, p.Anchored, p.Color = d[1], CFrame.new(d[2]), true, Color3.fromRGB(242, 200, 160)
+			p.Parent = figure
+		end
+		figure.Parent = vf
+	end
+	-- Sockel
+	local base = Instance.new("Part")
+	base.Shape, base.Anchored = Enum.PartType.Cylinder, true
+	base.Size, base.CFrame = Vector3.new(0.4, 6, 6), CFrame.new(0, -0.2, 0) * CFrame.Angles(0, 0, math.rad(90))
+	base.Color, base.Material = Color3.fromRGB(70, 46, 120), Enum.Material.SmoothPlastic
+	base.Parent = vf
+	local handle
+	if AuraFx then
+		local okB, h = pcall(AuraFx.Build, aura, vf)
+		if okB then handle = h end
+	end
+	local rings = {}
+	if not handle then
+		for i, col in ipairs(aura.Look.Colors) do
+			for k = 0, 9 do
+				local p = Instance.new("Part")
+				p.Size, p.Anchored, p.Color, p.Material = Vector3.new(0.5, 0.2, 0.3), true, col, Enum.Material.Neon
+				p.Parent = vf
+				table.insert(rings, { Part = p, I = i, K = k })
+			end
+		end
+	end
+	cam.CFrame = CFrame.lookAt(Vector3.new(0, 4.2, -13.5), Vector3.new(0, 3, 0))
+	local t0 = os.clock()
+	local function step()
+		local t = os.clock() - t0
+		local spin = CFrame.new(0, 3, 0) * CFrame.Angles(0, t * 0.6, 0)
+		if handle then
+			for _, update in ipairs(handle.Updaters) do pcall(update, t) end
+			for _, mover in ipairs(handle.Movers) do
+				local okM, part, offset = pcall(mover, t)
+				if okM and part then
+					for i, p in ipairs(handle.Parts) do if p == part then handle.Offsets[i] = offset end end
+				end
+			end
+			for i, p in ipairs(handle.Parts) do p.CFrame = spin * handle.Offsets[i] end
+		else
+			for _, r in ipairs(rings) do
+				local a = r.K / 10 * math.pi * 2 + t * (0.8 + r.I * 0.3)
+				local rad = 2.2 + r.I * 0.4
+				r.Part.CFrame = CFrame.new(math.cos(a) * rad, 0.8 + r.I * 1.3 + math.sin(t * 2 + r.K) * 0.2, math.sin(a) * rad) * CFrame.Angles(0, -a, 0)
+			end
+		end
+	end
+	step()
+	if not Juice.calm() then
+		local con
+		con = RunService.RenderStepped:Connect(function()
+			if not vf.Parent then con:Disconnect() return end
+			step()
+		end)
+	end
+	return vf
+end
+
+-- ── Aura-Tempel: links eine Figur mit der gewählten Aura, rechts alle Auras zum Antippen ──
 local function fillAuraShop(list, grid, money)
-	grid.CellSize = UDim2.new(0, 196, 0, 250)
 	local owned = AuraData.ParseOwned(attr("OwnedAuras", ""))
 	local equipped = attr("Aura", "")
 	local count = 0
 	for _ in pairs(owned) do count = count + 1 end
 	windows.shop.sub.Text = "✨ " .. count .. " von " .. #AuraData.Auras .. " Auras · " .. GameUI.Format(money) .. " Moneten"
+	if not (ui.auraSel and AuraData.ById and AuraData.ById[ui.auraSel]) then
+		ui.auraSel = equipped ~= "" and equipped or AuraData.Auras[1].Id
+	end
+	local sel
+	for _, a in ipairs(AuraData.Auras) do if a.Id == ui.auraSel then sel = a end end
+	sel = sel or AuraData.Auras[1]
+	local stage = shopStage()
+	local r = AuraData.RarityById[sel.Rarity]
+	-- links: Vorschau
+	local left = new("Frame", { Name = "Vorschau", Size = UDim2.new(0.38, 0, 1, 0), BackgroundColor3 = Color3.new(1, 1, 1), Parent = stage }, {
+		corner(R.L), stroke(r.Color, 2),
+		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(70, 44, 120), Color3.fromRGB(20, 12, 40)) }),
+	})
+	new("Frame", { Name = "Schein", Size = UDim2.new(0, 220, 0, 220), Position = UDim2.new(0.5, 0, 0, 120), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = sel.Look.Colors[1], BackgroundTransparency = 0.5, Parent = left }, {
+		corner(R.Round), new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) }) }),
+	})
+	auraPreview(left, sel, { Size = UDim2.new(1, -16, 1, -120), Position = UDim2.new(0, 8, 0, 4) })
+	label({ Size = UDim2.new(1, -20, 0, 30), Position = UDim2.new(0, 10, 1, -114), Text = sel.Name, Font = FONT, TextSize = T.Title, TextColor3 = sel.Look.Colors[1]:Lerp(Color3.new(1, 1, 1), 0.45), TextStrokeTransparency = 0.5, Parent = left })
+	label({ Size = UDim2.new(1, -20, 0, 18), Position = UDim2.new(0, 10, 1, -82), Text = r.Name .. "  ·  +" .. sel.Bonus.Value .. " % " .. (AuraData.BonusNames[sel.Bonus.Type] or ""), TextSize = T.Small, TextColor3 = r.Color, Parent = left })
+	local hold = new("Frame", { Size = UDim2.new(1, -24, 0, 44), Position = UDim2.new(0, 12, 1, -54), BackgroundTransparency = 1, Parent = left })
+	local b
+	if equipped == sel.Id then
+		b = actionButton(hold, "Ablegen", C.line, true, function() result(options.Invoke("aura", "unequip", sel.Id)) end)
+	elseif owned[sel.Id] then
+		b = actionButton(hold, "Anlegen", C.blue, true, function() result(options.Invoke("aura", "equip", sel.Id)) end)
+	else
+		b = actionButton(hold, "Kaufen · " .. GameUI.Format(sel.Price), Color3.fromRGB(150, 90, 230), money >= sel.Price, function() result(options.Invoke("aura", "buy", sel.Id)) end)
+	end
+	b.Size, b.Position = UDim2.new(1, 0, 1, 0), UDim2.new(0, 0, 0, 0)
+	-- rechts: alle Auras
+	local listF = new("ScrollingFrame", { Name = "Auras", Size = UDim2.new(0.6, 0, 1, 0), Position = UDim2.new(0.4, 0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, ScrollBarImageColor3 = Color3.fromRGB(205, 160, 255), AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(0, 0, 0, 0), Parent = stage }, {
+		new("UIGridLayout", { CellSize = UDim2.new(0, 112, 0, 132), CellPadding = UDim2.new(0, 8, 0, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
+		new("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 8) }),
+	})
+	listF.CanvasPosition = windows.shop.keep.Auras or Vector2.new(0, 0)
 	for i, a in ipairs(AuraData.Auras) do
-		local r = AuraData.RarityById[a.Rarity]
-		local c = card(list, r.Color)
-		c.LayoutOrder = i
+		local ra = AuraData.RarityById[a.Rarity]
+		local on = a.Id == sel.Id
+		local c = new("TextButton", { Name = a.Id, BackgroundColor3 = on and Color3.fromRGB(80, 50, 130) or Color3.fromRGB(34, 22, 58), Text = "", AutoButtonColor = false, LayoutOrder = i, Parent = listF }, {
+			corner(R.M), stroke(on and Color3.new(1, 1, 1) or ra.Color, on and 3 or 1.5),
+		})
 		local keys = {}
 		for n, col in ipairs(a.Look.Colors) do
 			table.insert(keys, ColorSequenceKeypoint.new(#a.Look.Colors == 1 and 0 or (n - 1) / (#a.Look.Colors - 1), col))
 		end
 		if #keys == 1 then table.insert(keys, ColorSequenceKeypoint.new(1, a.Look.Colors[1])) end
-		-- Lichtschein, Kugel mit drehendem Verlauf, Ring in Seltenheitsfarbe
-		new("Frame", { Name = "Schein", Size = UDim2.new(0, 110, 0, 110), Position = UDim2.new(0.5, 0, 0, 46), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = a.Look.Colors[1], BackgroundTransparency = 0.4, Parent = c }, {
-			corner(R.Round), new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) }) }),
-		})
-		local orb = new("Frame", { Name = "Aura", Size = UDim2.new(0, 70, 0, 70), Position = UDim2.new(0.5, 0, 0, 46), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.new(1, 1, 1), Parent = c }, {
-			corner(R.Round), stroke(r.Color, 3),
+		local orb = new("Frame", { Size = UDim2.new(0, 54, 0, 54), Position = UDim2.new(0.5, 0, 0, 10), AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = Color3.new(1, 1, 1), Parent = c }, {
+			corner(R.Round), stroke(ra.Color, 2),
 		})
 		local g = new("UIGradient", { Rotation = 45, Color = ColorSequence.new(keys), Parent = orb })
-		if not Juice.calm() then TweenService:Create(g, TweenInfo.new(4, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1), { Rotation = 405 }):Play() end
-		new("Frame", { Size = UDim2.new(0, 14, 0, 22), Position = UDim2.new(0.3, 0, 0.18, 0), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.45, Parent = orb }, { corner(R.Round) })
-		if equipped == a.Id then
-			new("TextLabel", { Size = UDim2.new(0, 84, 0, 20), Position = UDim2.new(1, 6, 0, -16), AnchorPoint = Vector2.new(1, 0), BackgroundColor3 = C.blue, Text = "Angelegt", Font = BODY, TextSize = T.Tiny, TextColor3 = Color3.new(1, 1, 1), ZIndex = 3, Parent = c }, { corner(R.Round) })
-		end
-		label({ Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 0, 94), Text = a.Name, Font = FONT, TextSize = T.Large, Parent = c })
-		label({ Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 118), Text = r.Name, TextSize = T.Small, TextColor3 = r.Color, Parent = c })
-		local bonus = new("Frame", { Size = UDim2.new(1, 0, 0, 26), Position = UDim2.new(0, 0, 0, 140), BackgroundColor3 = Color3.fromRGB(30, 18, 54), BackgroundTransparency = 0.2, Parent = c }, { corner(R.Round), stroke(r.Color, 1) })
-		label({ Size = UDim2.new(1, 0, 1, 0), Text = "+" .. a.Bonus.Value .. " % " .. (AuraData.BonusNames[a.Bonus.Type] or ""), TextSize = T.Small, TextColor3 = C.mint, Font = MONO, Parent = bonus })
-		if equipped == a.Id then
-			actionButton(c, "Ablegen", C.line, true, function() result(options.Invoke("aura", "unequip", a.Id)) end)
-		elseif owned[a.Id] then
-			actionButton(c, "Anlegen", C.blue, true, function() result(options.Invoke("aura", "equip", a.Id)) end)
-		else
-			actionButton(c, "Kaufen · " .. GameUI.Format(a.Price), Color3.fromRGB(150, 90, 230), money >= a.Price, function() result(options.Invoke("aura", "buy", a.Id)) end)
-		end
+		if on and not Juice.calm() then TweenService:Create(g, TweenInfo.new(4, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1), { Rotation = 405 }):Play() end
+		label({ Size = UDim2.new(1, -6, 0, 18), Position = UDim2.new(0, 3, 0, 68), Text = a.Name, TextSize = T.Small, TextScaled = false, TextTruncate = Enum.TextTruncate.AtEnd, Parent = c })
+		local state = equipped == a.Id and "✔ Angelegt" or owned[a.Id] and "Gekauft" or GameUI.Format(a.Price)
+		label({ Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 88), Text = ra.Name, TextSize = T.Tiny, TextColor3 = ra.Color, Parent = c })
+		label({ Size = UDim2.new(1, 0, 0, 18), Position = UDim2.new(0, 0, 0, 106), Text = state, TextSize = T.Tiny, Font = MONO, TextColor3 = equipped == a.Id and C.blue or owned[a.Id] and C.green or C.goldHi, Parent = c })
+		pressable(c, function()
+			windows.shop.keep.Auras = listF.CanvasPosition
+			ui.auraSel = a.Id
+			GameUI.Refresh("shop")
+		end)
 	end
 end
 
@@ -1057,7 +1351,87 @@ local function bagModel(bag, tier)
 	return m
 end
 
--- ── Taschen-Laden: großes Karussell, eigene Modelle je Stufe, Vergleich zur aktuellen Tasche ──
+-- Ladeninneres als 3D-Bild hinter dem Karussell: Holzwand, Regale mit kleinen Taschen, Fenster, Lampen, Teppich
+local function bagInterior()
+	local m = Instance.new("Model")
+	local function part(size, cf, color, mat, shape)
+		local p = Instance.new("Part")
+		p.Size, p.CFrame, p.Color, p.Anchored = size, cf, color, true
+		p.Material = mat or Enum.Material.SmoothPlastic
+		if shape then p.Shape = shape end
+		p.Parent = m
+		return p
+	end
+	local wood, woodD = Color3.fromRGB(150, 100, 62), Color3.fromRGB(104, 66, 38)
+	-- Boden, Rückwand aus Brettern, Seitenwände
+	part(Vector3.new(40, 0.4, 16), CFrame.new(0, -0.2, 4), Color3.fromRGB(120, 84, 56), Enum.Material.WoodPlanks)
+	for k = 0, 15 do part(Vector3.new(2.4, 14, 0.4), CFrame.new(-18 + k * 2.4, 7, 12), k % 2 == 0 and wood or wood:Lerp(woodD, 0.3), Enum.Material.Wood) end
+	for _, x in ipairs({ -19, 19 }) do part(Vector3.new(0.4, 14, 16), CFrame.new(x, 7, 4), woodD, Enum.Material.Wood) end
+	-- Fenster in der Mitte oben mit Himmel
+	part(Vector3.new(7, 4.5, 0.2), CFrame.new(0, 10, 11.7), Color3.fromRGB(150, 210, 255), Enum.Material.Neon)
+	part(Vector3.new(7.6, 0.4, 0.5), CFrame.new(0, 12.4, 11.6), woodD, Enum.Material.Wood)
+	part(Vector3.new(7.6, 0.4, 0.5), CFrame.new(0, 7.6, 11.6), woodD, Enum.Material.Wood)
+	part(Vector3.new(0.3, 4.5, 0.5), CFrame.new(0, 10, 11.6), woodD, Enum.Material.Wood)
+	part(Vector3.new(7, 0.3, 0.5), CFrame.new(0, 10, 11.6), woodD, Enum.Material.Wood)
+	-- Regale links und rechts mit kleinen Taschen
+	local cols = { Color3.fromRGB(200, 194, 220), Color3.fromRGB(201, 139, 255), Color3.fromRGB(62, 224, 138), Color3.fromRGB(90, 216, 255), Color3.fromRGB(255, 95, 210) }
+	for _, sx in ipairs({ -1, 1 }) do
+		for row = 0, 3 do
+			local y = 1.5 + row * 3
+			part(Vector3.new(11, 0.35, 2.4), CFrame.new(sx * 11.5, y, 10.6), woodD, Enum.Material.Wood)
+			for k = 0, 3 do
+				local c = cols[(row + k + (sx > 0 and 2 or 0)) % 5 + 1]
+				local x = sx * 11.5 + (k - 1.5) * 2.5
+				if (row + k) % 3 == 0 then
+					part(Vector3.new(1.5, 1.4, 1.5), CFrame.new(x, y + 0.9, 10.6), c, Enum.Material.Fabric, Enum.PartType.Ball)
+				else
+					part(Vector3.new(1.6, 1.8, 1), CFrame.new(x, y + 1.1, 10.6), c, Enum.Material.Fabric)
+					part(Vector3.new(1.7, 0.6, 1.05), CFrame.new(x, y + 1.85, 10.5), c:Lerp(Color3.new(0, 0, 0), 0.25), Enum.Material.Fabric)
+				end
+			end
+		end
+	end
+	-- Hängelampen
+	for _, x in ipairs({ -7, 7 }) do
+		part(Vector3.new(0.1, 3, 0.1), CFrame.new(x, 12.5, 6), Color3.fromRGB(40, 40, 50))
+		part(Vector3.new(1.6, 0.8, 1.6), CFrame.new(x, 10.8, 6), Color3.fromRGB(60, 50, 40), Enum.Material.Metal)
+		part(Vector3.new(1, 1, 1), CFrame.new(x, 10.3, 6), Color3.fromRGB(255, 230, 160), Enum.Material.Neon, Enum.PartType.Ball)
+	end
+	-- Teppich und Podest in der Mitte
+	part(Vector3.new(12, 0.1, 7), CFrame.new(-4, 0.05, 3), Color3.fromRGB(150, 40, 60), Enum.Material.Fabric)
+	part(Vector3.new(5, 0.8, 5), CFrame.new(-4, 0.4, 3), Color3.fromRGB(230, 220, 200), Enum.Material.Marble, Enum.PartType.Cylinder).CFrame = CFrame.new(-4, 0.4, 3) * CFrame.Angles(0, 0, math.rad(90))
+	return m
+end
+
+-- Kauf-Feier: die neue Tasche fliegt groß ins Bild, Strahlen und Funken
+local function bagParty(stage, bag, tier, diff)
+	if Juice.calm() then return end
+	-- am Fensterinhalt (nicht an der Bühne): der Kauf baut das Fenster neu, die Feier läuft weiter
+	local fx = new("Frame", { Name = "Feier", Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(10, 12, 30), BackgroundTransparency = 0.25, ZIndex = 20, Parent = windows.shop.body }, { corner(R.L) })
+	local rays = new("Frame", { Size = UDim2.new(0, 10, 0, 10), Position = UDim2.new(0.5, 0, 0.42, 0), BackgroundTransparency = 1, ZIndex = 20, Parent = fx })
+	for k = 0, 11 do
+		new("Frame", { Size = UDim2.new(0, 16, 0, 700), Position = UDim2.new(0.5, 0, 0.5, 0), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = k * 15, BackgroundColor3 = tier.Color, BackgroundTransparency = 0.75, BorderSizePixel = 0, ZIndex = 20, Parent = rays })
+	end
+	TweenService:Create(rays, TweenInfo.new(5, Enum.EasingStyle.Linear), { Rotation = 120 }):Play()
+	local vf = GameUI.ModelView(fx, { Size = UDim2.new(0, 60, 0, 60), Position = UDim2.new(0.5, 0, 1, 40), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 21 }, bagModel(bag, tier), { Spin = 120, Tilt = 16, Zoom = 1.35 })
+	TweenService:Create(vf, TweenInfo.new(0.7, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.new(0, 320, 0, 320), Position = UDim2.new(0.5, 0, 0.42, 0) }):Play()
+	for k = 1, 18 do
+		local a = k / 18 * math.pi * 2
+		local sp = new("Frame", { Size = UDim2.new(0, 10, 0, 10), Position = UDim2.new(0.5, 0, 0.42, 0), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = 45, BackgroundColor3 = k % 2 == 0 and tier.Color or Color3.fromRGB(255, 236, 160), BorderSizePixel = 0, ZIndex = 22, Parent = fx })
+		TweenService:Create(sp, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, 0.4), { Position = UDim2.new(0.5, math.cos(a) * 300, 0.42, math.sin(a) * 200), BackgroundTransparency = 1 }):Play()
+	end
+	label({ Size = UDim2.new(1, 0, 0, 44), Position = UDim2.new(0, 0, 1, -110), Text = "Neue Tasche!", Font = FONT, TextSize = T.Hero, TextColor3 = tier.Color:Lerp(Color3.new(1, 1, 1), 0.4), TextStrokeTransparency = 0.3, ZIndex = 23, Parent = fx })
+	label({ Size = UDim2.new(1, 0, 0, 24), Position = UDim2.new(0, 0, 1, -64), Text = bag.Name .. "  ·  +" .. GameUI.Format(diff) .. " Plätze", Font = BODY, TextSize = T.Large, ZIndex = 23, Parent = fx })
+	task.delay(2.8, function()
+		if fx.Parent then
+			TweenService:Create(fx, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
+			task.wait(0.4)
+			fx:Destroy()
+		end
+	end)
+end
+
+-- ── Taschen-Laden: großes Karussell vor dem 3D-Ladeninneren, eigene Modelle je Stufe, Vergleich, Kauf-Feier ──
 local function fillBagShop()
 	local dust = attr("Diamantstaub", 0)
 	local mine = attr("GemBag", 1)
@@ -1070,15 +1444,11 @@ local function fillBagShop()
 		corner(R.L), stroke(Color3.fromRGB(120, 185, 255), 3),
 		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(120, 150, 220), Color3.fromRGB(40, 48, 92)) }),
 	})
-	-- Ladeninneres: Regale mit Taschen, Fenster mit Licht
-	for row = 0, 3 do
-		new("Frame", { Size = UDim2.new(1, -40, 0, 8), Position = UDim2.new(0, 20, 0, 70 + row * 96), BackgroundColor3 = Color3.fromRGB(120, 80, 50), BorderSizePixel = 0, Parent = back })
-		for k = 0, 13 do
-			new("Frame", { Size = UDim2.new(0, 28, 0, 34), Position = UDim2.new(0, 30 + k * 76, 0, 36 + row * 96), BackgroundColor3 = Color3.fromHSV((k * 0.13 + row * 0.3) % 1, 0.5, 0.85), BackgroundTransparency = 0.2, BorderSizePixel = 0, Parent = back }, { corner(R.S) })
-		end
-	end
-	new("Frame", { Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(10, 14, 30), BackgroundTransparency = 0.5, BorderSizePixel = 0, Parent = back })
-	new("Frame", { Name = "Licht", Size = UDim2.new(0, 380, 0, 380), Position = UDim2.new(0.36, 0, 0.45, 0), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.fromRGB(255, 236, 170), BackgroundTransparency = 0.45, Parent = back }, {
+	-- Ladeninneres in 3D (fest, ohne Drehen), darüber ein leichter Schleier und der Lichtkegel
+	local inside = GameUI.ModelView(back, { Name = "Ladeninneres", Size = UDim2.new(1, 0, 1, 0), Position = UDim2.new(0.5, 0, 0, 0), AnchorPoint = Vector2.new(0.5, 0), Ambient = Color3.fromRGB(150, 130, 120), LightColor = Color3.fromRGB(255, 230, 190) }, bagInterior(), { Tilt = 6, Zoom = 0.62 })
+	inside.ZIndex = 1
+	new("Frame", { Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(10, 14, 30), BackgroundTransparency = 0.62, BorderSizePixel = 0, Parent = back })
+	new("Frame", { Name = "Licht", Size = UDim2.new(0, 380, 0, 380), Position = UDim2.new(0.36, 0, 0.45, 0), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.fromRGB(255, 236, 170), BackgroundTransparency = 0.5, Parent = back }, {
 		corner(R.Round), new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) }) }),
 	})
 	local slide = new("Frame", { Name = "Folie", Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Parent = stage })
@@ -1115,7 +1485,9 @@ local function fillBagShop()
 			b = actionButton(hold, bag.Nr == mine and "✔ Angelegt" or "✔ Gekauft", C.line, false, function() end)
 		elseif bag.Nr == mine + 1 then
 			b = actionButton(hold, "Kaufen · " .. GameUI.Format(bag.Price) .. " 💠", C.gem, dust >= bag.Price, function()
-				result(options.Invoke("buyGemBag", tostring(bag.Nr)), nil, tier.Color, "Neue Tasche!")
+				local ok, text = options.Invoke("buyGemBag", tostring(bag.Nr))
+				if ok then bagParty(stage, bag, tier, bag.Capacity - current.Capacity) end
+				result(ok, text, tier.Color)
 			end)
 		else
 			b = actionButton(hold, "🔒 Erst Tasche " .. (bag.Nr - 1) .. " · " .. GameUI.Format(bag.Price) .. " 💠", C.line, false, function() end)
@@ -1131,11 +1503,113 @@ local function fillBagShop()
 		show(side)
 	end, C.gold, UDim2.new(0, 14, 0.45, 0), UDim2.new(0.62, 0, 0.45, 0))
 	show(nil)
+	GameUI.ShopFx.BagParty = function(nr)
+		local bag = GemData.Bags[nr or ui.bagIndex]
+		if bag and stage.Parent then bagParty(stage, bag, GemData.BagTierById[bag.Tier], bag.Capacity - current.Capacity) end
+	end
 end
 
 -- ── Robux-Shop: großes Top-Angebot, Bereiche (Moneten, Eier, Pässe), Inhalts-Vorschau beim Antippen ──
-local ROBUX_KINDS = { { "alle", "Alle" }, { "moneten", "Moneten" }, { "eier", "Eier" }, { "paesse", "Pässe" } }
-local function robuxIcon(r) return r.Kind == "eier" and "egg" or r.Kind == "paesse" and "star" or "coins" end
+local ROBUX_KINDS = { { "alle", "Alle" }, { "moneten", "Währung" }, { "eier", "Eier" }, { "paesse", "Pässe & Pakete" } }
+-- 3D-Bild eines Robux-Angebots (Model): Münzbeutel, Truhe, Goldberg, Kristalle, Eier, goldener Pass, Tränke
+local function robuxModel(r)
+	local m = Instance.new("Model")
+	local gold, goldD = Color3.fromRGB(255, 205, 70), Color3.fromRGB(200, 140, 30)
+	local function part(size, cf, color, mat, shape)
+		local p = Instance.new("Part")
+		p.Size, p.CFrame, p.Color, p.Anchored = size, cf, color, true
+		p.Material = mat or Enum.Material.SmoothPlastic
+		if shape then p.Shape = shape end
+		p.Parent = m
+		return p
+	end
+	local function coin(x, y, z, tilt)
+		part(Vector3.new(0.25, 1.2, 1.2), CFrame.new(x, y, z) * CFrame.Angles(0, 0, math.rad(90)) * CFrame.Angles(tilt or 0, 0, 0), gold, Enum.Material.Metal, Enum.PartType.Cylinder)
+	end
+	local kind = r.Model
+	if kind == "beutel" then
+		part(Vector3.new(3, 2.8, 3), CFrame.new(0, 1.4, 0), Color3.fromRGB(150, 100, 60), Enum.Material.Fabric, Enum.PartType.Ball)
+		part(Vector3.new(1.4, 0.9, 1.4), CFrame.new(0, 3.0, 0), Color3.fromRGB(130, 86, 50), Enum.Material.Fabric, Enum.PartType.Ball)
+		part(Vector3.new(0.3, 1.3, 1.3), CFrame.new(0, 2.7, 0) * CFrame.Angles(0, 0, math.rad(90)), goldD, Enum.Material.Fabric, Enum.PartType.Cylinder)
+		for k = 0, 4 do coin(-1.6 + k * 0.8, 0.2 + (k % 2) * 0.15, -1.6, 0.3) end
+		part(Vector3.new(0.2, 1, 1), CFrame.new(0, 1.5, -1.5) * CFrame.Angles(0, math.rad(90), 0), gold, Enum.Material.Neon)
+	elseif kind == "truhe" or kind == "schatz" then
+		local big = kind == "schatz"
+		if not big then
+			part(Vector3.new(3.6, 2, 2.4), CFrame.new(0, 1, 0), Color3.fromRGB(130, 80, 40), Enum.Material.Wood)
+			for _, x in ipairs({ -1.4, 0, 1.4 }) do part(Vector3.new(0.3, 2.05, 2.45), CFrame.new(x, 1, 0), gold, Enum.Material.Metal) end
+			part(Vector3.new(3.6, 0.3, 2.4), CFrame.new(0, 2.6, 1.0) * CFrame.Angles(math.rad(-70), 0, 0), Color3.fromRGB(110, 66, 32), Enum.Material.Wood)
+		end
+		-- Münzberg
+		local n = big and 4 or 2
+		for layer = 0, n do
+			local rad = (n - layer + 1) * (big and 0.75 or 0.55)
+			for k = 0, 9 do
+				local a = k / 10 * math.pi * 2 + layer
+				coin(math.cos(a) * rad, (big and 0.2 or 2.0) + layer * 0.35, math.sin(a) * rad * 0.7, a)
+			end
+		end
+		if big then
+			for k = 0, 4 do
+				local a = k / 5 * math.pi * 2
+				part(Vector3.new(0.6, 0.9, 0.6), CFrame.new(math.cos(a) * 1.6, 1.0, math.sin(a) * 1.2) * CFrame.Angles(0, a, math.rad(20)), Color3.fromHSV(k / 5, 0.6, 1), Enum.Material.Neon)
+			end
+			part(Vector3.new(1.6, 0.3, 1.6), CFrame.new(0, 2.0, 0), gold, Enum.Material.Metal)
+			for k = 0, 3 do
+				local a = k / 4 * math.pi * 2
+				part(Vector3.new(0.3, 0.6, 0.3), CFrame.new(math.cos(a) * 0.6, 2.4, math.sin(a) * 0.6), gold, Enum.Material.Metal)
+			end
+		end
+	elseif kind == "staub" then
+		for k = 0, 6 do
+			local a = k / 7 * math.pi * 2
+			local h = 1.4 + (k % 3) * 0.6
+			part(Vector3.new(0.7, h, 0.7), CFrame.new(math.cos(a) * 0.9, h / 2, math.sin(a) * 0.9) * CFrame.Angles(math.sin(a) * 0.4, a, math.cos(a) * 0.4), Color3.fromRGB(120, 230, 255), Enum.Material.Neon)
+		end
+		part(Vector3.new(0.9, 3, 0.9), CFrame.new(0, 1.5, 0) * CFrame.Angles(0, math.rad(45), 0), Color3.fromRGB(200, 250, 255), Enum.Material.Glass)
+		part(Vector3.new(3.2, 0.4, 3.2), CFrame.new(0, 0.1, 0), Color3.fromRGB(60, 60, 90), Enum.Material.Slate)
+	elseif kind == "eier" then
+		local cols = { Color3.fromRGB(255, 216, 154), Color3.fromRGB(159, 240, 255), Color3.fromRGB(180, 156, 255) }
+		for k = 1, 3 do
+			local x = (k - 2) * 1.5
+			part(Vector3.new(1.4, 1.9, 1.4), CFrame.new(x, 1 + (k == 2 and 0.4 or 0), 0), cols[k], Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+			part(Vector3.new(1.45, 0.25, 1.45), CFrame.new(x, 1.1 + (k == 2 and 0.4 or 0), 0), cols[k]:Lerp(Color3.new(1, 1, 1), 0.5), Enum.Material.Neon, Enum.PartType.Ball)
+		end
+		part(Vector3.new(5.2, 0.4, 2.2), CFrame.new(0, 0, 0), Color3.fromRGB(190, 140, 80), Enum.Material.Wood)
+	elseif kind == "pass" then
+		part(Vector3.new(3.4, 2.2, 0.2), CFrame.new(0, 1.6, 0) * CFrame.Angles(0, 0, math.rad(-8)), gold, Enum.Material.Metal)
+		part(Vector3.new(3.0, 1.8, 0.22), CFrame.new(0, 1.6, 0) * CFrame.Angles(0, 0, math.rad(-8)), Color3.fromRGB(40, 30, 10), Enum.Material.SmoothPlastic)
+		for k = 0, 4 do
+			local a = k / 5 * math.pi * 2 + math.pi / 2
+			part(Vector3.new(0.35, 0.7, 0.26), CFrame.new(math.cos(a) * 0.35, 1.6 + math.sin(a) * 0.35, 0) * CFrame.Angles(0, 0, a - math.pi / 2), Color3.fromRGB(255, 230, 120), Enum.Material.Neon)
+		end
+		part(Vector3.new(0.5, 0.5, 0.26), CFrame.new(0, 1.6, 0), Color3.fromRGB(255, 230, 120), Enum.Material.Neon)
+	elseif kind == "boosts" then
+		local cols = { Color3.fromRGB(125, 255, 138), Color3.fromRGB(90, 209, 255), Color3.fromRGB(176, 123, 255) }
+		for k = 1, 3 do
+			local x = (k - 2) * 1.4
+			part(Vector3.new(1.2, 1.2, 1.2), CFrame.new(x, 0.7, 0), cols[k], Enum.Material.Neon, Enum.PartType.Ball)
+			part(Vector3.new(0.45, 0.8, 0.45), CFrame.new(x, 1.6, 0), Color3.fromRGB(220, 255, 240), Enum.Material.Glass)
+			part(Vector3.new(0.5, 0.3, 0.5), CFrame.new(x, 2.1, 0), Color3.fromRGB(170, 120, 74), Enum.Material.Wood)
+		end
+	else
+		for k = 0, 5 do coin(0, 0.3 + k * 0.3, 0, k * 0.2) end
+	end
+	return m
+end
+-- Bild eines Angebots: beim Release-Ei das echte 3D-Ei, sonst das Modell oben
+local function robuxPic(parent, r, size, position, spin)
+	local egg = r.Model == "ei" and EggData.ById and EggData.ById[r.Id]
+	if egg then return GameUI.EggView(parent, egg, size, position, 1.0, spin) end
+	return GameUI.ModelView(parent, { Name = "Bild", Size = size, Position = position, AnchorPoint = Vector2.new(0.5, 0) }, robuxModel(r), { Spin = spin, Tilt = 18, Zoom = 1.15 })
+end
+-- Restzeit als Text: „12 T 4 Std“ oder „03:12:40“
+local function leftText(sec)
+	if sec <= 0 then return "abgelaufen" end
+	if sec >= 86400 then return math.floor(sec / 86400) .. " T " .. math.floor(sec % 86400 / 3600) .. " Std" end
+	return string.format("%02d:%02d:%02d", math.floor(sec / 3600), math.floor(sec % 3600 / 60), sec % 60)
+end
+
 local function fillRobuxShop(money)
 	windows.shop.sub.Text = "💚 Angebote für Robux · " .. GameUI.Format(money) .. " Moneten"
 	ui.robuxKind = ui.robuxKind or "alle"
@@ -1151,13 +1625,8 @@ local function fillRobuxShop(money)
 		local pic = new("Frame", { Size = UDim2.new(0, 170, 0, 170), Position = UDim2.new(0, 20, 0, 20), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 11, Parent = box }, {
 			corner(R.L), new("UIGradient", { Rotation = 30, Color = ColorSequence.new(gold:Lerp(Color3.new(1, 1, 1), 0.3), green) }),
 		})
-		local egg = r.Kind == "eier" and EggData.ById and EggData.ById[r.Id]
-		if egg then
-			local vf = GameUI.EggView(pic, egg, UDim2.new(0, 160, 0, 160), UDim2.new(0.5, 0, 0, 5), 1.0, 40)
-			vf.ZIndex = 12
-		else
-			icon(robuxIcon(r), { Size = UDim2.new(0, 110, 0, 110), Position = UDim2.new(0.5, 0, 0.5, 0), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 12, Parent = pic })
-		end
+		local vf = robuxPic(pic, r, UDim2.new(0, 160, 0, 160), UDim2.new(0.5, 0, 0, 5), 40)
+		vf.ZIndex = 12
 		label({ Size = UDim2.new(1, -230, 0, 32), Position = UDim2.new(0, 210, 0, 22), Text = r.Name, Font = FONT, TextSize = T.Title, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 11, Parent = box })
 		label({ Size = UDim2.new(1, -230, 0, 18), Position = UDim2.new(0, 210, 0, 56), Text = "DU BEKOMMST", Font = MONO, TextSize = T.Tiny, TextColor3 = gold, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 11, Parent = box })
 		label({ Size = UDim2.new(1, -230, 0, 100), Position = UDim2.new(0, 210, 0, 76), Text = r.Content, TextSize = T.Body, TextWrapped = true, Font = TEXT, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 11, Parent = box })
@@ -1179,16 +1648,25 @@ local function fillRobuxShop(money)
 			new("Frame", { Size = UDim2.new(0, 8, 2, 0), Position = UDim2.new(0, k * 90 - 40, 0, -60), Rotation = 25, BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.85, BorderSizePixel = 0, Parent = banner })
 		end
 		shine(banner, 3.5, 40)
-		local egg = top.Kind == "eier" and EggData.ById and EggData.ById[top.Id]
-		if egg then GameUI.EggView(banner, egg, UDim2.new(0, 108, 0, 108), UDim2.new(0, 80, 0, 2), 1.0, 40)
-		else icon(robuxIcon(top), { Size = UDim2.new(0, 96, 0, 96), Position = UDim2.new(0, 80, 0.5, 0), AnchorPoint = Vector2.new(0.5, 0.5), Parent = banner }) end
+		robuxPic(banner, top, UDim2.new(0, 108, 0, 108), UDim2.new(0, 80, 0, 2), 40)
 		if top.Badge then
 			new("TextLabel", { Size = UDim2.new(0, 110, 0, 24), Position = UDim2.new(0, 160, 0, 10), BackgroundColor3 = C.red, Text = "★ " .. top.Badge, Font = BODY, TextSize = T.Small, TextColor3 = Color3.new(1, 1, 1), Parent = banner }, { corner(R.Round) })
 		end
 		label({ Size = UDim2.new(0.5, 0, 0, 40), Position = UDim2.new(0, 160, 0, 34), Text = top.Name, Font = FONT, TextSize = T.Hero, TextXAlignment = Enum.TextXAlignment.Left, TextStrokeTransparency = 0.4, Parent = banner })
 		label({ Size = UDim2.new(0.5, 0, 0, 20), Position = UDim2.new(0, 160, 0, 76), Text = top.Text, TextSize = T.Body, TextXAlignment = Enum.TextXAlignment.Left, TextStrokeTransparency = 0.6, Parent = banner })
-		local b = new("TextButton", { Size = UDim2.new(0, 180, 0, 50), Position = UDim2.new(1, -20, 0.5, 0), AnchorPoint = Vector2.new(1, 0.5), BackgroundColor3 = green, Text = "R$ " .. top.Robux, Font = FONT, TextSize = T.Large, TextColor3 = Color3.new(1, 1, 1), Parent = banner }, { corner(R.M), stroke(gold, 3) })
-		pressable(b, function() buy(top) end)
+		local expired = top.Ends > 0 and top.Ends <= os.time()
+		local b = new("TextButton", { Size = UDim2.new(0, 180, 0, 50), Position = UDim2.new(1, -20, 0.5, top.Ends > 0 and -10 or 0), AnchorPoint = Vector2.new(1, 0.5), BackgroundColor3 = expired and C.line or green, Text = expired and "Abgelaufen" or ("R$ " .. top.Robux), Font = FONT, TextSize = T.Large, TextColor3 = Color3.new(1, 1, 1), Parent = banner }, { corner(R.M), stroke(gold, 3) })
+		if not expired then pressable(b, function() buy(top) end) end
+		if top.Ends > 0 then
+			-- Countdown: wie lange es das Angebot noch gibt
+			local cd = new("TextLabel", { Name = "Countdown", Size = UDim2.new(0, 180, 0, 24), Position = UDim2.new(1, -20, 1, -12), AnchorPoint = Vector2.new(1, 1), BackgroundColor3 = Color3.fromRGB(60, 10, 14), BackgroundTransparency = 0.2, Text = "", Font = MONO, TextSize = T.Small, TextColor3 = Color3.fromRGB(255, 220, 160), Parent = banner }, { corner(R.Round) })
+			local function upd() cd.Text = "⏳ noch " .. leftText(top.Ends - os.time()) end
+			upd()
+			windows.shop.tick = function()
+				if (top.Ends <= os.time()) ~= expired then GameUI.Refresh("shop") return end
+				upd()
+			end
+		end
 		pressable(banner, function() preview(top) end)
 		y = 122
 	end
@@ -1210,6 +1688,11 @@ local function fillRobuxShop(money)
 		new("UIPadding", { PaddingTop = UDim.new(0, 14), PaddingLeft = UDim.new(0, 4) }),
 	})
 	local tints = { moneten = Color3.fromRGB(255, 207, 74), eier = Color3.fromRGB(90, 209, 255), paesse = Color3.fromRGB(255, 122, 216) }
+	-- bester Wert: das meiste pro Robux unter den Moneten-Angeboten
+	local bestId, bestRatio = nil, 0
+	for _, r in ipairs(ShopData.Robux) do
+		if r.Currency == "Moneten" and r.Amount > 0 and r.Amount / r.Robux > bestRatio then bestId, bestRatio = r.Id, r.Amount / r.Robux end
+	end
 	local n = 0
 	for i, r in ipairs(ShopData.Robux) do
 		if ui.robuxKind == "alle" or r.Kind == ui.robuxKind then
@@ -1220,12 +1703,16 @@ local function fillRobuxShop(money)
 			local banner = new("TextButton", { Name = "Banner", Size = UDim2.new(1, 24, 0, 70), Position = UDim2.new(0, -12, 0, -12), BackgroundColor3 = Color3.new(1, 1, 1), Text = "", AutoButtonColor = false, ClipsDescendants = true, Parent = c }, {
 				corner(R.M),
 				new("UIGradient", { Rotation = 25, Color = ColorSequence.new(tint:Lerp(Color3.new(1, 1, 1), 0.35), tint:Lerp(Color3.new(0, 0, 0), 0.45)) }),
-				icon(robuxIcon(r), { Size = UDim2.new(0, 48, 0, 48), Position = UDim2.new(0.5, 0, 0.5, 0), AnchorPoint = Vector2.new(0.5, 0.5) }),
 			})
+			robuxPic(banner, r, UDim2.new(0, 84, 0, 70), UDim2.new(0.5, 0, 0, 0), nil)
 			shine(banner, 4)
 			pressable(banner, function() preview(r) end)
 			label({ Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 0, 62), Text = r.Name, Font = FONT, TextSize = T.Large, Parent = c })
-			label({ Size = UDim2.new(1, 0, 0, 28), Position = UDim2.new(0, 0, 0, 84), Text = r.Text, TextSize = T.Tiny, TextColor3 = C.muted, TextWrapped = true, Font = TEXT, Parent = c })
+			local per = (r.Amount > 0 and r.Currency ~= "") and ("≈ " .. GameUI.Format(math.floor(r.Amount / r.Robux)) .. " " .. r.Currency .. " pro R$") or r.Text
+			label({ Size = UDim2.new(1, 0, 0, 28), Position = UDim2.new(0, 0, 0, 84), Text = r.Amount > 0 and (r.Text .. "\\n" .. per) or r.Text, TextSize = T.Tiny, TextColor3 = C.muted, TextWrapped = true, Font = TEXT, Parent = c })
+			if r.Id == bestId then
+				new("TextLabel", { Name = "BesterWert", Size = UDim2.new(0, 96, 0, 22), Position = UDim2.new(0, -18, 0, -18), BackgroundColor3 = Color3.fromRGB(30, 170, 90), Text = "💰 Bester Wert", Font = BODY, TextSize = T.Tiny, TextColor3 = Color3.new(1, 1, 1), ZIndex = 3, Parent = c }, { corner(R.Round), stroke(gold, 1) })
+			end
 			if r.Badge then
 				new("TextLabel", { Size = UDim2.new(0, 80, 0, 22), Position = UDim2.new(1, 6, 0, -18), AnchorPoint = Vector2.new(1, 0), BackgroundColor3 = C.red, Text = r.Badge, Font = BODY, TextSize = T.Tiny, TextColor3 = Color3.new(1, 1, 1), ZIndex = 3, Parent = c }, { corner(R.Round) })
 			end
@@ -1244,7 +1731,13 @@ local function fillShop()
 	end
 	local old = windows.shop.body:FindFirstChild("Buehne")
 	if old then old:Destroy() end
+	-- Animationen eines anderen Ladens nicht mitnehmen
+	for _, name in ipairs({ "Oeffnen", "Feier" }) do
+		local fx = windows.shop.body:FindFirstChild(name)
+		if fx and ((name == "Oeffnen" and windows.shop.tab ~= "eier") or (name == "Feier" and windows.shop.tab ~= "taschen")) then fx:Destroy() end
+	end
 	list.Visible = true
+	list.Position, list.Size = UDim2.new(0, -8, 0, 0), UDim2.new(1, 16, 1, 0)
 	local money = taler()
 	local grid = list:FindFirstChildOfClass("UIGridLayout")
 	grid.CellSize = UDim2.new(0, 200, 0, 236)

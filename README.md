@@ -1245,19 +1245,28 @@ Unterwasser-Kuppel mit Wolkentreppe, der Brunnen ist ausgebaut (Mosaik, Löwenk�
   am Rand (`SHOP_LOOK` und `shopDeco` in `roblox/js/uiLuau.js`). Geöffnet wird er am Gebäude; der Menü-Knopf „Shop“
   öffnet den Robux-Shop.
 - **Eier-Laden**: jede Stunde eine neue Auswahl von 4 Eiern (aus der Uhrzeit, auf allen Servern gleich). Karussell mit
-  drehendem 3D-Ei auf Lichtkranz, rechts die Chancen aller Haustiere des Eis, Kaufen 1×/3×/10× und der Schalter „Sofort
-  schlüpfen“ (nach dem Kauf schlüpft gleich alles, das seltenste Tier wird gezeigt). Rahmen wie eine aufgebrochene
+  drehendem 3D-Ei auf Lichtkranz, rechts die Chancen aller Haustiere des Eis als farbige Balken (logarithmisch, seltene
+  Tiere leuchten). Ein Tier antippen zeigt es als 3D-Modell (echtes Modell aus „Haustiere“, sonst ein Block-Tier in
+  seiner Farbe, seltene mit Krone und Lichtring). Kaufen 1×/3×/10× und der Schalter „Sofort schlüpfen“: das Ei wackelt
+  im Fenster, bekommt Risse, ein Lichtblitz, das seltenste Tier springt heraus. Rahmen wie eine aufgebrochene
   Eierschale. Der Server verkauft nur Eier aus der Auswahl. Beim Benutzen hebt sich die obere Schale („EiDeckel“ um
   „EiScharnier“) langsam.
 - **Boost-Labor**: alle 10 Minuten 3 Boosts im Angebot, von jedem höchstens 3 Stück pro Spieler (Attribut `BoostStock`
   = `"<fenster>|id:n,…"`). Labor-Look: Kolben mit aufsteigenden Blasen, Wirkung vorher → nachher (`effect` in
-  `spiel/js/state.js`), Vorrat als Punkte, Labortisch am Rand.
-- **Aura-Tempel** (eigenes Gebäude, eigener Laden): Aura-Kugeln mit drehendem Farbverlauf, Seltenheit, Bonus,
-  kaufen/anlegen/ablegen.
-- **Robux-Shop**: großes Top-Angebot (`top` in `ROBUX`), Bereiche Alle/Moneten/Eier/Pässe (`kind`), Karten mit Banner;
-  Antippen zeigt, was man genau bekommt (`content`, beim Ei das 3D-Ei). Goldener Doppelrahmen mit Glitzer.
+  `spiel/js/state.js`), Vorrat als Punkte, Labortisch am Rand. Leiste oben: alle laufenden Boosts (auch Server-Boosts)
+  mit Restzeit-Balken und ein Balken bis zum neuen Vorrat; leere Angebote tragen den Stempel „Ausverkauft“.
+- **Aura-Tempel** (eigenes Gebäude, eigener Laden): links eine Figur, die die gewählte Aura trägt (AuraFx im
+  ViewportFrame, dreht sich; Funken zeigt ein ViewportFrame nicht), rechts alle Auras zum Antippen; kaufen, anlegen,
+  ablegen.
+- **Robux-Shop**: großes Top-Angebot (`top` in `ROBUX`) mit Countdown bis `ends`, Bereiche Alle/Währung/Eier/Pässe &
+  Pakete (`kind`), jede Karte mit 3D-Bild (`model`: Münzbeutel, Truhe, Goldberg, Kristalle, Eier, goldener Pass,
+  Tränke; beim Release-Ei das echte Ei), „≈ X pro R$“ und Schild „Bester Wert“ (`amount`, `currency`). Antippen zeigt,
+  was man genau bekommt (`content`). Neue Angebote: Schatzkammer, Diamantstaub-Säckchen, Eier-Paket, Boost-Paket – sie
+  brauchen im Spiel noch eigene Developer Products, wie die anderen Robux-Angebote. Goldener Doppelrahmen mit Glitzer.
 - **Taschen-Laden**: größeres Fenster, großes Karussell mit eigenem 3D-Modell je Stufe (Leinensäckchen, Rucksack,
-  Umhängetasche, Schatzkoffer, Sternenbeutel) vor dem Ladeninneren und Vergleich mit der eigenen Tasche (Plätze).
+  Umhängetasche, Schatzkoffer, Sternenbeutel) vor einem 3D-Ladeninneren (Holzwand, Regale mit Taschen, Fenster,
+  Hängelampen, Teppich) und Vergleich mit der eigenen Tasche (Plätze). Beim Kauf fliegt die neue Tasche groß ins Bild,
+  mit Strahlen und Funken. `GameUI.ShopFx.EggOpen(petId)` und `GameUI.ShopFx.BagParty(nr)` spielen die Effekte ab.
 - **Verkaufen**: Dialog mit dem Händler (`GameUI.Dialog`): alle normalen Münzen verkaufen, bestimmte Münzen auswählen
   (Inventar) oder den Wert erfahren (`GameUI.InventoryWorth`). Beim Verkaufen fliegen Münzen in die Truhe („TruhenZiel“).
 - **Quests**: Quest-Geberin mit Dialog, dann das Quest-Fenster (`GameUI.Quests`): eine Story-Reihe (10 Quests) und 3

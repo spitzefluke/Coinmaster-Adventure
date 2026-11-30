@@ -7,7 +7,7 @@ import { createScreen } from '../../js/rbx/screen.js';
 import { registerImage } from '../../js/rbx/engine.js';
 import { buildIconSheet } from '../../roblox/js/iconSheet.js';
 import { eggDataSource, mutationDataSource, coinDataSource, worldDataSource, gemDataSource, WEATHER_FX, COIN_BUILDER, EGG_BUILDER, MUTATION_FX } from '../../roblox/js/luau.js';
-import { auraDataSource } from '../../roblox/js/auraLuau.js';
+import { auraDataSource, AURA_FX } from '../../roblox/js/auraLuau.js';
 import { petDataSource } from '../../roblox/js/petLuau.js';
 import { PETS } from '../../haustiere/js/pets.js';
 import { shopDataSource, GAME_UI, UI_THEME } from '../../roblox/js/uiLuau.js';
@@ -44,6 +44,7 @@ export async function createRobloxUi(host, { onAction, onInvoke, onQuery, onSoun
   lua.call('__addModule', 'PetData', petDataSource({ PETS }));
   lua.call('__addModule', 'MutationData', mutationDataSource({ MUTATIONS, WEATHER, WEATHER_RARITIES, WEATHER_BLOCK, WEATHER_WARN }));
   lua.call('__addModule', 'AuraData', auraDataSource({ AURAS, RARITIES, THEMES, BONUSES }));
+  lua.call('__addModule', 'AuraFx', AURA_FX); // Aura-Vorschau im Aura-Tempel
   lua.call('__addModule', 'ShopData', shopDataSource({ BOOSTS, ROBUX }));
   lua.call('__addModule', 'SkillData', skillDataSource({ BRANCHES, SKILLS, pointsForLevel }));
   lua.call('__addModule', 'RewardData', rewardDataSource({ DAILY, WHEEL, GROUP_BONUS, BOARDS }));
