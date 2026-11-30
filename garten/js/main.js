@@ -6,7 +6,7 @@ import { FRUIT_XP } from '../../haustiere/js/pets.js';
 
 import * as THREE from 'three';
 import {
-  TREES, LOOT, GARDEN, lootById, fenceById, rarityById, stage, ripe, grownAt, boostMult, harvestFruits, harvestsLeft,
+  TREES, LOOT, GARDEN, lootById, fenceById, rarityById, stage, ripe, grownAt, boostMult, harvestFruits, harvestsLeft, LEVELS, MAX_LEVEL, levelOf, maxHarvests, upgradeCost,
   loadState, saveState, freshState, now, setSpeed, fmt, fmtTime, lootName, phaseOf, progressOf, PHASE_NAME,
   marketMult, fruitPrice, marketLeft, seedCost, fruitLabel, treeName,
 } from './garden.js';
@@ -26,8 +26,8 @@ let clockHour = targetHour();
 let selected = null; // Id einer Sache aus dem Inventar, die man gerade auf ein Beet anwenden will
 
 const $ = (id) => document.getElementById(id);
-const ICON = { bush: '🌿', round: '🌳', oval: '🌳', cone: '🌲', spruce: '🌲', oak: '🌳', maple: '🍁', blossom: '🌸', weeping: '🌳', palm: '🌴', star: '🌌', mushroom: '🍄', cloud: '☁️', crystal: '💎', planet: '🪐', angel: '😇', rainbow: '🌈', can: '💧', sack: '🌱', bag: '💰', spade: '⚒️', chest: '💎' };
-const FRUIT_ICON = { apple: '🍎', pear: '🍐', berry: '🫐', cone: '🌰', acorn: '🌰', cherry: '🍒', drop: '💧', dragon: '🐉', star: '⭐', moon: '🌕' };
+const ICON = { icecherry: '🍒', fireapple: '🔥', candy: '🍭', goldpalm: '🌴', coral: '🪸', dragon: '🐉', galaxy: '🌌', storm: '⚡', crystalpear: '💎', prism: '🌈', seraph: '👼', void: '🕳️', bush: '🌿', round: '🌳', oval: '🌳', cone: '🌲', spruce: '🌲', oak: '🌳', maple: '🍁', blossom: '🌸', weeping: '🌳', palm: '🌴', star: '🌌', mushroom: '🍄', cloud: '☁️', crystal: '💎', planet: '🪐', angel: '😇', rainbow: '🌈', can: '💧', sack: '🌱', bag: '💰', spade: '⚒️', chest: '💎' };
+const FRUIT_ICON = { orange: '🍊', coconut: '🥥', lemon: '🍋', banana: '🍌', melon: '🍉', pearl: '🦪', strawberry: '🍓', gem: '💎', apple: '🍎', pear: '🍐', berry: '🫐', cone: '🌰', acorn: '🌰', cherry: '🍒', drop: '💧', dragon: '🐉', star: '⭐', moon: '🌕' };
 const fruitIcon = (tree) => FRUIT_ICON[tree.fruitShape] || '🍎';
 const icon = (item) => ICON[item.crown || item.model] || '🌳';
 
@@ -148,7 +148,7 @@ function harvest(i, quiet, got = {}) {
   plot.harvested = t;
   plot.count = (plot.count || 0) + n;
   const tree = lootById[plot.tree];
-  const done = plot.count >= tree.harvests;
+  const done = plot.count >= maxHarvests(plot);
   if (done) {
     state.plots[i] = null;
     gone.push(tree.name);
@@ -167,6 +167,23 @@ function harvestAll() {
   for (let i = 0; i < state.beds; i++) harvest(i, true, got);
   hint(Object.keys(got).length ? `<strong>${gotText(got)}</strong> in den Fruchtkorb.${gone.length ? ` Abgeerntet: ${gone.join(', ')}.` : ''}` : 'Noch nichts reif.');
   gone.length = 0;
+  save();
+}
+
+// Baum auf die nächste Stufe bringen (kostet Früchte desselben Baums und Moneten)
+function upgrade(i) {
+  const plot = state.plots[i];
+  if (!plot) return;
+  const cost = upgradeCost(plot);
+  const tree = lootById[plot.tree];
+  if (!cost || stage(plot, now(state)) < 3) return;
+  if ((state.fruits[plot.tree] || 0) < cost.fruits) return hint(`Dir fehlen ${tree.fruitPlural}: ${cost.fruits} nötig.`);
+  if (state.taler < cost.taler) return hint(`Dir fehlen Moneten: ${fmt(cost.taler)} nötig.`);
+  state.fruits[plot.tree] -= cost.fruits;
+  state.taler -= cost.taler;
+  plot.level = levelOf(plot) + 1;
+  const lv = LEVELS[plot.level];
+  hint(`<strong>${tree.name} ist jetzt auf ${lv.name}!</strong> ×${String(lv.fruits).replace('.', ',')} Früchte je Ernte und ${maxHarvests(plot)} Ernten statt ${tree.harvests}.`);
   save();
 }
 
@@ -293,19 +310,27 @@ function bedHtml(i, t) {
       ? `<p class="bed-state">${PHASE_NAME[ph]} · ausgewachsen in <span data-live="grow"></span></p><div class="meter"><span data-live="meter"></span></div>`
       : `<p class="bed-state">Trägt ${tree.fruitPlural} · <span data-live="next"></span></p><div class="ripe" aria-label="${r} von ${GARDEN.maxRipe} Ernten reif">${Array.from({ length: GARDEN.maxRipe }, (_, k) => `<i class="${k < r ? 'on' : ''}"></i>`).join('')}</div>`;
   const left = harvestsLeft(plot);
-  const harvestInfo = `<p class="bed-harvests${left <= 2 ? ' is-low' : ''}">Ernten übrig: <strong>${left}</strong> von ${tree.harvests}</p>`;
+  const harvestInfo = `<p class="bed-harvests${left <= 2 ? ' is-low' : ''}">Ernten übrig: <strong>${left}</strong> von ${maxHarvests(plot)}</p>`;
+  const lv = levelOf(plot);
+  const cost = st >= 3 && left > 0 ? upgradeCost(plot) : null;
+  const have = state.fruits[plot.tree] || 0;
+  const canUp = cost && have >= cost.fruits && state.taler >= cost.taler;
+  const levelBadge = `<span class="badge level-badge lv${lv}">${'★'.repeat(lv)}${'☆'.repeat(MAX_LEVEL - lv)} ${LEVELS[lv].name}${lv > 1 ? ` · ×${String(LEVELS[lv].fruits).replace('.', ',')} Früchte` : ''}</span>`;
+  const upBtn = cost ? `<button class="btn small${canUp ? '' : ' ghost'}" data-upgrade="${i}" ${canUp ? '' : 'disabled'} title="${cost.fruits} ${cost.fruits === 1 ? tree.fruitName : tree.fruitPlural} (du hast ${have}) und ${fmt(cost.taler)} Moneten">Auf ${LEVELS[lv + 1].name} · ${cost.fruits} ${tree.fruitPlural} + ${fmt(cost.taler)}</button>` : '';
   const golden = plot.golden ? `<span class="badge gold-badge${rar.rainbow ? ' rainbow-fill' : ''}">✨ ${rar.rainbow ? 'Schillernd' : 'Golden'} · doppelte Ernte</span>` : '';
   return {
-    key: `${plot.tree}|${plot.planted}|${ph}|${r}|${mult}|${plot.count || 0}|${target ? selected : ''}`,
+    key: `${plot.tree}|${plot.planted}|${ph}|${r}|${mult}|${plot.count || 0}|${target ? selected : ''}|${lv}|${cost ? (canUp ? 1 : 0) : '-'}`,
     html: `<div class="bed-head"><span class="bed-no">Beet ${i + 1}</span><span class="bed-no${rar.rainbow ? ' rainbow-text' : ''}" style="color:${rar.color}">${rar.name}</span></div>
       <h3 class="bed-name">${treeName(tree, plot.golden)}</h3>
       ${golden}
+      ${levelBadge}
       ${info}
       ${harvestInfo}
       ${mult > 1 ? `<span class="badge">Dünger ×${mult} · noch <span data-live="boost"></span></span>` : ''}
       <div class="bed-actions">
         ${r > 0 ? `<button class="btn gold small" data-harvest="${i}">Ernten · +${fruitLabel(tree, harvestFruits(plot, t))}</button>` : ''}
         ${applyBtn}
+        ${upBtn}
         <button class="btn ghost small" data-dig="${i}">Ausgraben</button>
       </div>`,
   };
@@ -416,6 +441,7 @@ document.addEventListener('click', (e) => {
   else if (b.dataset.apply) apply(Number(b.dataset.apply));
   else if (b.dataset.harvest) harvest(Number(b.dataset.harvest));
   else if (b.dataset.dig) dig(Number(b.dataset.dig));
+  else if (b.dataset.upgrade) upgrade(Number(b.dataset.upgrade));
   else if (b.dataset.sell) sell(b.dataset.sell);
   else if (b.dataset.seed) seed(b.dataset.seed);
   else if (b.dataset.daytime) {
@@ -479,10 +505,10 @@ async function update3d(t) {
     const p = state.owned && state.plots[i];
     if (!p) return null;
     const progress = progressOf(p, t);
-    return { tree: p.tree, stage: stage(p, t), ripe: ripe(p, t), progress, phase: phaseOf(progress), golden: !!p.golden };
+    return { tree: p.tree, stage: stage(p, t), ripe: ripe(p, t), progress, phase: phaseOf(progress), golden: !!p.golden, level: levelOf(p) };
   });
   const fence = state.owned ? state.fence || 'holzzaun' : 'holzzaun';
-  const s = beds + '|' + fence + '|' + plots.map((p) => (p ? `${p.tree},${p.phase},${p.ripe},${p.golden}` : '')).join(';');
+  const s = beds + '|' + fence + '|' + plots.map((p) => (p ? `${p.tree},${p.phase},${p.ripe},${p.golden},${p.level}` : '')).join(';');
   if (s === sig) return updateTimers(t);
   // Beete mit neuer Phase ploppen auf (nicht beim ersten Bau)
   plots.forEach((p, i) => {
@@ -499,6 +525,7 @@ async function update3d(t) {
     garden?.dispose();
     garden = next;
     garden.rows = Math.ceil(beds / 4);
+    garden.call('__gardenGate', gateOpen ? 1 : 0);
     sig = s;
     updateTimers(t);
   } catch (err) {
@@ -528,6 +555,21 @@ function resize() {
 }
 new ResizeObserver(resize).observe(canvas);
 
+// Tor: geht auf, solange die Maus über dem Garten ist (wie wenn ein Spieler davorsteht); antippen öffnet es kurz
+let gateOpen = false, gateTimer = 0;
+const setGate = (open) => {
+  gateOpen = open;
+  garden?.call('__gardenGate', open ? 1 : 0);
+};
+canvas.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && setGate(true));
+canvas.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && setGate(false));
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'mouse') {
+    setGate(true);
+    clearTimeout(gateTimer);
+    gateTimer = setTimeout(() => setGate(false), 4000);
+  }
+});
 canvas.addEventListener('pointerdown', (e) => {
   cam.drag = { x: e.clientX, y: e.clientY };
   canvas.setPointerCapture(e.pointerId);

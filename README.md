@@ -250,13 +250,24 @@ Das Glücks-Item zum Aufreißen (`rollen/`): Papierrollen mit einem Schatz für 
 
 | Rolle | Stufe | Inhalt | Glück | Mindestens | Preis (Vorschlag) |
 |---|---|---|---|---|---|
-| Kupferrolle | Normal | 1 | ×1 | Gewöhnlich | 300 Moneten |
-| Silberrolle | Selten | 1 | ×1,6 | Selten | 3.000 Moneten |
-| Goldrolle | Episch | 1 | ×2,5 | Episch | 20.000 Moneten |
-| Juwelenrolle | Mystisch | 1 | ×4 | Legendär | 120.000 Moneten |
-| Sternenrolle (Robux-Rolle) | Limitiert | 1 | ×6 | Legendär | R$ 99 |
+| Kupferrolle | Normal | 1 | ×1,5 | Gewöhnlich | 300 Moneten |
+| Silberrolle | Selten | 1 | ×2,2 | Selten | 3.000 Moneten |
+| Goldrolle | Episch | 1 | ×3,5 | Episch | 20.000 Moneten |
+| Juwelenrolle | Mystisch | 1 | ×6 | Legendär | 120.000 Moneten |
+| Sternenrolle (Robux-Rolle) | Limitiert | 1 | ×10 | Mythisch | R$ 99 |
+| Wunschrolle | Wunsch | 1 aus selbst gewählten | ×3 | Gewöhnlich | 20.000 Moneten |
 
-- **Was in den Rollen steckt:** Unter den Rollen zeigt die Seite alle 18 Schätze (9 Münzbäume, 9 Werkzeuge) als
+- **Aufgewertet:** Jede Rolle hat ein eigenes Gartenmotiv (`RollBuilder.Build`): Kupfer mit Bindfaden und Keimling,
+  Silber mit blauer Schleife und Raureif, Gold mit Kranz aus Goldlaub, Juwelen mit kreisenden Blütenblättern,
+  Sterne mit Komet.
+- **Wunschrolle:** Glaspapier mit schwebenden Samen. „Inhalt wählen“ öffnet das Wunsch-Inventar mit allen Schätzen
+  (Filter Aus der Galerie, Samen, Werkzeug, Zäune; Zahl = schon im Garten). Mindestens 3 Schätze, der Preis bleibt
+  immer 20.000 Moneten. Gewürfelt wird nur unter den Seltenheiten, die im Inhalt vorkommen. Ohne Wahl: die 12
+  Galerie-Bäume. Die Wahl liegt im Browser (`coinmaster.wunschpool`), in Roblox im Garten (`Garden.WishPool`,
+  Server-Aktion `setWishPool` mit einer Liste von Ids). Das Rollband zeigt nur Sachen aus dem Inhalt
+  (`RollFx.Play(…, { Pool = … })`).
+
+- **Was in den Rollen steckt:** Unter den Rollen zeigt die Seite alle 61 Schätze (29 Münzbäume, 11 Werkzeuge, 21 Zäune) als
   drehbare 3D-Vorschau aus `LootBuilder`, mit Seltenheit, Ertrag oder Wirkung. Ein Filter je Rolle zeigt die Chance
   jedes Schatzes (Chance der Seltenheit geteilt durch die Anzahl Schätze dieser Seltenheit) und graut aus, was in
   der Rolle nicht vorkommt.
@@ -315,6 +326,33 @@ im Browser.
 | Engelsbaum | Himmlisch | Flügel | 2 h | Engelsfeige (alle 3 min 40 s) | 1.200.000 | 30× |
 | Regenbogenbaum | ??? | Regenbogen-Etagen | 3 h | Regenbogenfrucht (alle 4 min) | 5.000.000 | 40× |
 
+**Bäume aus der Vorschau-Galerie** (`gallery: true`): Seltenheit aus der Galerie übertragen (Common → Gewöhnlich …
+Secret → ???), Werte wie die anderen Bäume derselben Stufe. Jeder hat eine eigene Krone und Frucht in `LootBuilder`.
+
+| Münzbaum | Seltenheit | Form | Wachsen | Frucht | Grundpreis | Ernten |
+|---|---|---|---|---|---|---|
+| Eis-Kirschbaum | Gewöhnlich | Schneekappe, Eiszapfen | 1 min 20 s | Eis-Kirsche | 55 | 6× |
+| Feuer-Apfelbaum | Selten | brennende Krone | 4 min 20 s | Feuer-Apfel | 360 | 8× |
+| Candy-Baum | Selten | Zuckerwatte, Lolli, Streusel | 4 min 10 s | Zucker-Erdbeere | 340 | 8× |
+| Gold-Palme | Episch | goldene Palme | 10 min 20 s | Gold-Kokosnuss | 1.450 | 10× |
+| Atlantis-Korallenbaum | Episch | Korallen, Blasen | 9 min 40 s | Atlantis-Perle | 1.400 | 10× |
+| Drachenbaum | Legendär | Stacheln, Schwingen, Flamme | 20 min 50 s | Drachenherz | 6.200 | 12× |
+| Galaxie-Orangenbaum | Mythisch | Sterne, Ring, Mond | 41 min 40 s | Galaxie-Orange | 26.000 | 15× |
+| Blitz-Eiche | Mythisch | Gewitterwolke mit Blitzen | 40 min 50 s | Blitz-Banane | 25.000 | 15× |
+| Kristall-Birnbaum | Göttlich | rosa Kristalle | 1 h | Kristall-Birne | 118.000 | 20× |
+| Prismenbaum | Kosmisch | sechs Farben, Regenbogen | 1 h 30 min | Regenbogen-Kristall | 400.000 | 25× |
+| Seraphenbaum | Himmlisch | vier Flügel, Heiligenschein | 2 h | Engels-Zitrone | 1.200.000 | 30× |
+| Void-Baum | ??? | schwarzes Loch | 3 h | Void-Melone | 5.000.000 | 40× |
+
+**Baum-Stufen 1–3:** Ein ausgewachsener Baum lässt sich aufwerten (`upgrade`-Aktion, `Plot.Level`).
+
+| Stufe | Kosten | Wirkung |
+|---|---|---|
+| Stufe 2 | 3 Früchte des Baums + Grundpreis × 2 Moneten (mind. 1.000) | ×1,5 Früchte je Ernte, 25 % mehr Ernten, 10 % größer, goldener Ring am Stamm |
+| Stufe 3 | 6 Früchte + Grundpreis × 5 Moneten (mind. 5.000) | ×2 Früchte, 50 % mehr Ernten, 20 % größer, Lichtkranz über der Krone |
+
+Alle Bäume haben dichteres Laub, Grasbüschel, kleine Blumen und (bei Laubbäumen) Laub am Boden um den Stamm.
+
 | Werkzeug & mehr | Seltenheit | Wirkung |
 |---|---|---|
 | Monetenbeutel | Gewöhnlich | +750 Moneten |
@@ -335,18 +373,35 @@ ausgerissen (sonst ließe sich die Grenze umgehen). Im Spielstand zählt `Plot.C
 **Zäune zum Personalisieren:** kommen aus den Münzrollen, bleiben im Inventar und lassen sich jederzeit anbringen
 (`fence`-Aktion, `Garden.Fence`). Der Holzzaun ist immer da.
 
-| Zaun | Seltenheit | Aussehen |
-|---|---|---|
-| Holzzaun | Standard | Pfosten mit zwei Latten |
-| Weißer Lattenzaun | Gewöhnlich | spitze weiße Latten, Kugeln auf den Pfosten |
-| Steinmauer | Selten | Feldsteine in zwei Reihen, Säulen, Moos obenauf |
-| Bambuszaun | Selten | Bambusrohre mit Knoten, Schnur |
-| Eisengitter | Episch | schwarze Stäbe mit goldenen Spitzen, Laternen |
-| Kristallzaun | Legendär | Kristallpfosten mit Leuchtkern, Lichtbänder, Funkeln |
-| Lavazaun | Mythisch | Basalt mit Glutadern, Lavamauer, Feuer |
-| Sternenzaun | Göttlich | nachtblaue Pfosten mit Sternen, farbige Lichtbänder |
-| Wolkenzaun | Himmlisch | goldene Pfosten, schwebende Wolken |
-| Regenbogenzaun | ??? | Glaspfosten, sechs Bänder in Regenbogenfarben |
+| Zaun | Seltenheit | Aussehen | Tor |
+|---|---|---|---|
+| Holzzaun | Standard | Galerie-Look: helle spitze Latten vor zwei Querlatten | schwingt auf |
+| Weißer Lattenzaun | Gewöhnlich | spitze weiße Latten, Kugeln auf den Pfosten | schwingt auf |
+| Baumstamm-Zaun | Gewöhnlich | Stämme mit Jahresringen, Rundhölzer | schwingt auf |
+| Hecke | Gewöhnlich | geschnittene Hecke mit Blüten | gleitet zur Seite |
+| Steinmauer | Selten | Galerie-Look: vier Reihen versetzter Steine, Deckstein, Moos | gleitet zur Seite |
+| Bambuszaun | Selten | Bambusrohre mit Knoten, Schnur | gleitet zur Seite |
+| Neon-Zaun | Selten | Neonröhren in Cyan, Pink, Grün | verblasst |
+| Candy-Zaun | Selten | Zuckerstangen, Lollis | schwingt auf |
+| Eis-Zaun | Selten | Eiszapfen im Schnee | versinkt |
+| Eisengitter | Episch | Galerie-Look: Stäbe mit goldenen Spitzen, goldene Kugeln | schwingt auf |
+| Atlantis-Zaun | Episch | Säulen mit Korallen, Seetang, Blasen | versinkt |
+| Roboter-Zaun | Episch | Metallschienen, Leuchtplatten, Zahnrad, Augen | gleitet zur Seite |
+| Kristallzaun | Legendär | Galerie-Look: rosa und violette Kristalle | versinkt |
+| Blitz-Zaun | Legendär | Blitze zwischen den Pfosten | verblasst |
+| Lavazaun | Mythisch | Galerie-Look: glühende Lavastäbe, Feuer | versinkt |
+| Geister-Zaun | Mythisch | Knochen, Geisterflammen, Schädel | verblasst |
+| Sternenzaun | Göttlich | nachtblaue Pfosten mit Sternen, farbige Lichtbänder | verblasst |
+| Schatz-Zaun | Göttlich | Münzstapel, Edelsteine | schwingt auf |
+| Galaxie-Zaun | Kosmisch | kreisende Planeten, Sterne | schwebt hoch |
+| Wolkenzaun | Himmlisch | Galerie-Look: Wolkentürme mit Regenbögen | schwebt hoch |
+| Engel-Zaun | Himmlisch | Federn auf Wolken, Heiligenscheine | schwebt hoch |
+| Regenbogenzaun | ??? | Glaspfosten, sechs Bänder in Regenbogenfarben | verblasst |
+
+**Tor:** Vorne am Weg hat jeder Zaun zwei Torflügel in seinem Stil (`LootBuilder.GateLeaf`, Art aus
+`LootBuilder.GateStyle`). Es geht auf, solange das Attribut `TorOffen` am Garten gesetzt ist oder ein Spieler näher
+als 10 Studs am Eingang steht (`GardenBuilder.Animate`). Auf der Gartenseite öffnet es sich, wenn die Maus über dem
+Garten ist (am Handy nach Antippen für 4 Sekunden).
 
 **Baum-Design (Low-Poly):** Stamm in zwei Stücken mit Rindenstreifen, Wurzeln, die schräg aus der Erde ragen,
 Äste in die Krone, facettierte Laubbüschel in mehreren Farbtönen (oben heller, unten dunkler). Früchte hängen an
@@ -379,7 +434,8 @@ In Roblox baut `LootBuilder.FenceRun` den Zaun im gewählten Stil (Pfosten und F
   und dann ein Beet antippen, Monetenbeutel und Spaten direkt benutzen) und *Rollen* (kaufen und öffnen). Nach dem
   Öffnen spielt `GameUI.PlayRoll` die Animation `RollFx` vor dem Spieler. „🚪 Zum Garten“ teleportiert zum Garten.
 - **Server** (`ServerScriptService > CoinmasterGarden`): RemoteFunction `GardenRemote` mit `openRoll` und den
-  Garten-Aktionen aus `GardenData.Act` (buyGarden, buyBed, plant, use, harvest, dig, fence, sell, seed). Der Server würfelt, prüft
+  Garten-Aktionen aus `GardenData.Act` (buyGarden, buyBed, plant, use, harvest, dig, fence, sell, seed, upgrade) sowie
+  `setWishPool` (Inhalt der Wunschrolle). Der Server würfelt, prüft
   Moneten, Beete und Inventar und schreibt den Stand als JSON ins Attribut `Garden`. Mindestens 0,2 s zwischen
   zwei Aufrufen.
 - **Speichern:** mit dem ganzen Spielstand über `PlayerData` (Attribut `Garden`, siehe „Speichern in Roblox“).

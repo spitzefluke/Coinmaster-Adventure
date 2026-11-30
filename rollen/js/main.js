@@ -4,8 +4,8 @@
 // Alles 1:1 wie in Roblox: RollBuilder und RollFx aus dem Installer (rollRoblox.js).
 
 import * as THREE from 'three';
-import { ROLLS, fmtPrice, rollChances } from './rolls.js';
-import { createRobloxRoll, createRobloxLoot, rollLua } from './rollRoblox.js';
+import { ROLLS, fmtPrice, rollChances, WISH_MIN, applyWishPool, saveWishPool, defaultWishPool } from './rolls.js';
+import { createRobloxRoll, createRobloxLoot, rollLua, setRollPool } from './rollRoblox.js';
 import { orbitEgg } from '../../eier/js/eggRoblox.js';
 import { rbxRenderer } from '../../muenzen/js/coinRoblox.js';
 import { RARITIES, LOOT, rarityById, loadState, fmt, fmtTime, lootName } from '../../garten/js/garden.js';
@@ -21,6 +21,7 @@ const opener = new Opener(document.getElementById('open'));
 // Zum Testen: mit #debug in der Adresse ist die Animation als window.opener erreichbar
 if (location.hash === '#debug') window.rollOpener = opener;
 
+const contentText = (roll) => (roll.pool ? `1 aus ${roll.pool.size} gewählten` : '1 Sache');
 const pct = (x) => (x >= 10 ? x.toFixed(0) : x >= 1 ? x.toFixed(1) : x.toFixed(2)).replace('.', ',') + '\u00a0%';
 const guaranteeText = (roll) => (roll.guarantee ? rarityById[roll.guarantee].name : 'Gewöhnlich');
 // Chancen-Leiste: Anteil jeder möglichen Seltenheit, darunter mit Prozent
@@ -47,15 +48,16 @@ const cards = ROLLS.map((roll) => {
       <h2 class="card-name">${roll.name}${roll.alias ? ` <span class="alias">${roll.alias}</span>` : ''}</h2>
       <p class="card-text">${roll.text}</p>
       <dl class="card-facts">
-        <div><dt>Inhalt</dt><dd>1 Sache</dd></div>
+        <div><dt>Inhalt</dt><dd class="fact-content">${contentText(roll)}</dd></div>
         <div><dt>Mindestens</dt><dd>${guaranteeText(roll)}</dd></div>
-        <div><dt>Preis</dt><dd class="${roll.price ? '' : 'is-locked'}">${fmtPrice(roll.price)}</dd></div>
+        <div><dt>Preis</dt><dd class="fact-price ${roll.price ? '' : 'is-locked'}">${fmtPrice(roll.price)}</dd></div>
         <div><dt>Glück</dt><dd>×${String(roll.luck).replace('.', ',')}</dd></div>
       </dl>
       <div class="odds">${oddsHtml(roll)}</div>
       <div class="card-actions">
         <button class="open-btn" type="button">Aufreißen</button>
         <button class="look-btn" type="button">Ansehen</button>
+        ${roll.custom ? '<button class="pick-btn" type="button">Inhalt wählen</button>' : ''}
       </div>
     </div>`;
   list.append(card);
@@ -65,6 +67,8 @@ const cards = ROLLS.map((roll) => {
   entry.view.addEventListener('click', () => openDetail(roll));
   card.querySelector('.look-btn').addEventListener('click', () => openDetail(roll));
   card.querySelector('.open-btn').addEventListener('click', () => startOpen(roll));
+  card.querySelector('.pick-btn')?.addEventListener('click', () => openPicker(roll));
+  if (roll.custom) card.classList.add('is-custom');
   return entry;
 });
 
@@ -76,7 +80,11 @@ const LOOT_CAM = { spade: { dist: 8.5, y: 1.8 }, chest: { dist: 7, y: 1 } };
 const lootCam = (item) => (item.type === 'tree' ? { dist: 7, y: 1.15 } : item.type === 'fence' ? { dist: 8.5, y: 1 } : LOOT_CAM[item.model] || { dist: 7.5, y: 1.2 });
 // Chance einer Sache in einer Rolle: Chance ihrer Seltenheit geteilt durch die Anzahl Sachen dieser Seltenheit
 const poolSize = Object.fromEntries(RARITIES.map((r) => [r.id, LOOT.filter((l) => l.rarity === r.id).length]));
-const itemChance = (roll, item) => rollChances(roll)[rarityById[item.rarity].index] / poolSize[item.rarity];
+function itemChance(roll, item) {
+  if (roll.pool && !roll.pool.has(item.id)) return 0;
+  const n = roll.pool ? LOOT.filter((l) => l.rarity === item.rarity && roll.pool.has(l.id)).length : poolSize[item.rarity];
+  return rollChances(roll)[rarityById[item.rarity].index] / n;
+}
 const lootInfo = (item) => (item.type === 'tree' ? `Wächst in ${fmtTime(item.grow)} zum ${item.name}: ${item.fruitPlural} alle ${fmtTime(item.cycle)} (Futter für Haustiere), ${item.harvests}× ernten. ${item.text}` : item.type === 'fence' ? `${item.text} Für deinen Garten, bleibt im Inventar.` : item.text);
 
 const lootList = document.getElementById('loot');
@@ -103,7 +111,7 @@ const lootCards = sortedLoot.map((item) => {
 
 // Filter: Chancen für eine Rolle oder Überblick, in welchen Rollen eine Sache vorkommt
 let lootRoll = null;
-const SHORT = { kupfer: 'Kupfer', silber: 'Silber', gold: 'Gold', juwel: 'Juwelen', stern: 'Sterne' };
+const SHORT = { wunsch: 'Wunsch', kupfer: 'Kupfer', silber: 'Silber', gold: 'Gold', juwel: 'Juwelen', stern: 'Sterne' };
 const filter = document.getElementById('loot-filter');
 filter.innerHTML = [`<button type="button" data-roll="">Alle Rollen</button>`, ...ROLLS.map((r) => `<button type="button" data-roll="${r.id}" style="--t:${r.glow}">${r.name}</button>`)].join('');
 function renderLootChances() {
@@ -240,7 +248,7 @@ function openDetail(roll) {
   document.getElementById('detail-rank').textContent = roll.rankName;
   document.getElementById('detail-name').textContent = roll.alias ? `${roll.name} (${roll.alias})` : roll.name;
   document.getElementById('detail-text').textContent = roll.text;
-  document.getElementById('detail-coins').textContent = '1 Sache';
+  document.getElementById('detail-coins').textContent = contentText(roll);
   document.getElementById('detail-guarantee').textContent = guaranteeText(roll);
   document.getElementById('detail-price').textContent = fmtPrice(roll.price);
   document.getElementById('detail-avail').textContent = roll.availability;
@@ -306,6 +314,7 @@ refreshWallet();
 
 async function startOpen(roll) {
   if (!canPay(roll)) return;
+  if (roll.pool) await setRollPool(roll);
   overlayOpen = true;
   await opener.play(roll);
   overlayOpen = !detail.hidden;
@@ -326,3 +335,141 @@ renderer.setAnimationLoop(() => {
     dRoll.world.render(dRenderer, dCamera);
   }
 });
+
+
+// ── Wunschrolle: Inhalt aus dem Wunsch-Inventar wählen ───────────────────────
+
+const KIND = { tree: 'Samen', tool: 'Werkzeug', fence: 'Zaun' };
+const PICK_ICON = { icecherry: '🍒', fireapple: '🔥', candy: '🍭', goldpalm: '🌴', coral: '🪸', dragon: '🐉', galaxy: '🌌', storm: '⚡', crystalpear: '💎', prism: '🌈', seraph: '👼', void: '🕳️',
+  bush: '🌿', round: '🌳', oval: '🌳', cone: '🌲', spruce: '🌲', oak: '🌳', maple: '🍁', blossom: '🌸', weeping: '🌳', palm: '🌴', star: '🌌', mushroom: '🍄', cloud: '☁️', crystal: '💎', planet: '🪐', angel: '😇', rainbow: '🌈',
+  can: '💧', sack: '🧪', bag: '💰', chest: '🧰', spade: '🪏' };
+const pickIcon = (item) => (item.type === 'fence' ? '🚧' : PICK_ICON[item.crown || item.model] || '🌳');
+
+const picker = document.createElement('div');
+picker.className = 'picker';
+picker.hidden = true;
+picker.innerHTML = `
+  <div class="picker-backdrop" data-pclose></div>
+  <div class="picker-panel" style="--roll:#b9a6ff" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+    <header class="picker-head">
+      <div>
+        <p class="picker-eyebrow">Wunschrolle</p>
+        <h2 id="picker-title">Wunsch-Inventar</h2>
+        <p class="picker-lede">Tippe Schätze an, die in die Rolle sollen. Mindestens ${WISH_MIN}. Die Zahl unten rechts zeigt, wie viele du davon schon im Garten hast.</p>
+      </div>
+      <button class="picker-x" type="button" data-pclose aria-label="Schließen">×</button>
+    </header>
+    <div class="picker-tools">
+      <div class="picker-tabs" role="group" aria-label="Art">
+        <button type="button" data-kind="" aria-pressed="true">Alle</button>
+        <button type="button" data-kind="gallery" aria-pressed="false">Aus der Galerie</button>
+        <button type="button" data-kind="tree" aria-pressed="false">Samen</button>
+        <button type="button" data-kind="tool" aria-pressed="false">Werkzeug</button>
+        <button type="button" data-kind="fence" aria-pressed="false">Zäune</button>
+      </div>
+      <div class="picker-quick">
+        <button type="button" data-quick="shown">Angezeigte wählen</button>
+        <button type="button" data-quick="none">Leeren</button>
+        <button type="button" data-quick="gallery">Nur Galerie-Bäume</button>
+      </div>
+    </div>
+    <div class="picker-grid" id="picker-grid"></div>
+    <footer class="picker-foot">
+      <div class="picker-sum">
+        <p><strong id="picker-count">0</strong> gewählt · Preis <strong id="picker-price">–</strong></p>
+        <div id="picker-odds" class="odds"></div>
+      </div>
+      <button id="picker-ok" class="open-btn" type="button">Übernehmen</button>
+    </footer>
+  </div>`;
+document.body.append(picker);
+
+let pRoll = null, pSel = new Set(), pKind = '';
+const pGrid = picker.querySelector('#picker-grid');
+const pItems = [...LOOT].sort((a, b) => (b.gallery ? 1 : 0) - (a.gallery ? 1 : 0) || rarityById[a.rarity].index - rarityById[b.rarity].index);
+pGrid.innerHTML = pItems.map((item) => {
+  const rar = rarityById[item.rarity];
+  return `<button type="button" class="pick${rar.rainbow ? ' is-rainbow' : ''}" data-id="${item.id}" data-kind="${item.type}"${item.gallery ? ' data-gallery="1"' : ''} style="--t:${rar.color}" aria-pressed="false">
+    <span class="pick-icon" aria-hidden="true">${pickIcon(item)}</span>
+    <span class="pick-name">${lootName(item)}</span>
+    <span class="pick-meta"><span class="${rar.rainbow ? 'rainbow-text' : ''}">${rar.name}</span> · ${item.gallery ? 'Galerie' : KIND[item.type]}</span>
+    <span class="pick-owned" title="Im Garten-Inventar"></span>
+    <span class="pick-check" aria-hidden="true">✓</span>
+  </button>`;
+}).join('');
+
+function renderPicker() {
+  const inv = loadState().inv || {};
+  for (const b of pGrid.children) {
+    const id = b.dataset.id;
+    const show = !pKind || (pKind === 'gallery' ? b.dataset.gallery : b.dataset.kind === pKind);
+    b.hidden = !show;
+    b.setAttribute('aria-pressed', String(pSel.has(id)));
+    b.querySelector('.pick-owned').textContent = inv[id] ? `×${inv[id]}` : '';
+  }
+  for (const t of picker.querySelectorAll('[data-kind]')) if (t.tagName === 'BUTTON' && t.closest('.picker-tabs')) t.setAttribute('aria-pressed', String(t.dataset.kind === pKind));
+  const ok = pSel.size >= WISH_MIN;
+  const preview = { ...pRoll };
+  if (pSel.size) applyWishPool(preview, [...pSel]);
+  picker.querySelector('#picker-count').textContent = pSel.size;
+  picker.querySelector('#picker-price').textContent = pSel.size ? fmtPrice(preview.price) : '–';
+  picker.querySelector('#picker-odds').innerHTML = pSel.size ? oddsHtml(preview) : '<p class="picker-empty">Noch nichts gewählt.</p>';
+  const btn = picker.querySelector('#picker-ok');
+  btn.disabled = !ok;
+  btn.textContent = ok ? 'Übernehmen' : `Noch ${WISH_MIN - pSel.size} wählen`;
+}
+
+function openPicker(roll) {
+  pRoll = roll;
+  pSel = new Set(roll.pool || defaultWishPool());
+  pKind = '';
+  picker.hidden = false;
+  overlayOpen = true;
+  document.body.style.overflow = 'hidden';
+  renderPicker();
+  picker.querySelector('.picker-x').focus();
+}
+function closePicker() {
+  picker.hidden = true;
+  overlayOpen = !detail.hidden;
+  if (detail.hidden) document.body.style.overflow = '';
+}
+picker.addEventListener('click', (e) => {
+  if (e.target.closest('[data-pclose]')) return closePicker();
+  const pick = e.target.closest('.pick');
+  if (pick) {
+    const id = pick.dataset.id;
+    pSel.has(id) ? pSel.delete(id) : pSel.add(id);
+    return renderPicker();
+  }
+  const tab = e.target.closest('.picker-tabs [data-kind]');
+  if (tab) { pKind = tab.dataset.kind; return renderPicker(); }
+  const q = e.target.closest('[data-quick]');
+  if (q) {
+    if (q.dataset.quick === 'none') pSel.clear();
+    else if (q.dataset.quick === 'gallery') pSel = new Set(defaultWishPool());
+    else for (const b of pGrid.children) if (!b.hidden) pSel.add(b.dataset.id);
+    return renderPicker();
+  }
+  if (e.target.closest('#picker-ok') && pSel.size >= WISH_MIN) {
+    const ids = [...pSel];
+    applyWishPool(pRoll, ids);
+    saveWishPool(ids);
+    setRollPool(pRoll);
+    refreshWishCard(pRoll);
+    closePicker();
+  }
+});
+addEventListener('keydown', (e) => { if (!picker.hidden && e.key === 'Escape') closePicker(); });
+
+function refreshWishCard(roll) {
+  const c = cards.find((x) => x.roll === roll);
+  if (c) {
+    c.card.querySelector('.fact-content').textContent = contentText(roll);
+    c.card.querySelector('.fact-price').textContent = fmtPrice(roll.price);
+    c.card.querySelector('.odds').innerHTML = oddsHtml(roll);
+  }
+  if (dData === roll && !detail.hidden) openDetail(roll);
+  renderLootChances();
+  refreshWallet();
+}

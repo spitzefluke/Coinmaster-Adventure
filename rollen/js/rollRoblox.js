@@ -28,17 +28,22 @@ function __buildLoot(key, itemId)
 	model.Parent = workspace
 	previews[key] = model
 end
--- plots: "baumId,stufe,reif,fortschritt,neu,golden;;…" (leeres Feld = leeres Beet; neu = 1: Phase gerade erreicht)
+-- plots: "baumId,stufe,reif,fortschritt,neu,golden,baumstufe;;…" (leeres Feld = leeres Beet; neu = 1: Phase gerade erreicht)
 function __buildGarden(key, beds, plots, fence, fenceFrom)
 	local list, i = {}, 0
 	for entry in string.gmatch(plots .. ";", "([^;]*);") do
 		i = i + 1
-		local id, stage, ripe, progress, fresh, golden = string.match(entry, "([%w-]+),(%d+),(%d+),([%d.]+),(%d),(%d)")
-		list[i] = id and { Tree = id, Stage = tonumber(stage), Ripe = tonumber(ripe), Progress = tonumber(progress), Fresh = fresh == "1", Golden = golden == "1" } or false
+		local id, stage, ripe, progress, fresh, golden, level = string.match(entry, "([%w-]+),(%d+),(%d+),([%d.]+),(%d),(%d),?(%d*)")
+		list[i] = id and { Tree = id, Stage = tonumber(stage), Ripe = tonumber(ripe), Progress = tonumber(progress), Fresh = fresh == "1", Golden = golden == "1", Level = tonumber(level) or 1 } or false
 	end
 	local model = GardenBuilder.Build({ Beds = beds, Plots = list, Fence = fence ~= "" and fence or nil, FenceFrom = fenceFrom ~= "" and fenceFrom or nil })
 	model.Parent = workspace
 	previews[key] = model
+end
+-- Tor auf (1) oder zu (0)
+function __gardenGate(key, open)
+	local m = previews[key]
+	if m then m:SetAttribute("TorOffen", open == 1) end
 end
 -- Garten animieren (jedes Bild): Wachsen, Wiegen, Aufploppen
 function __gardenAnimate(key, t, dt)
@@ -75,6 +80,12 @@ function __open(key, rollId, itemId, window)
 		if __openDone then __openDone(key) end
 	end)
 end
+-- Inhalt der Wunschrolle: "id,id,…"
+function __setPool(rollId, list)
+	local ids = {}
+	for id in string.gmatch(list, "[^,]+") do table.insert(ids, id) end
+	RollData.SetPool(rollId, ids)
+end
 function __drop(key)
 	local m = previews[key]
 	if m then m:Destroy() previews[key] = nil end
@@ -92,9 +103,16 @@ export function rollLua() {
     lua.call('__addModule', 'RollBuilder', ROLL_BUILDER);
     lua.call('__addModule', 'RollFx', ROLL_FX);
     lua.run(PREVIEW, 'Rollen-Vorschau');
+    for (const r of ROLLS) if (r.pool) lua.call('__setPool', r.id, [...r.pool].join(','));
     return lua;
   })();
   return luaReady;
+}
+
+// Inhalt einer Wunschrolle an RollData geben (das Rollband zeigt dann nur Sachen daraus)
+export async function setRollPool(roll) {
+  const lua = await rollLua();
+  lua.call('__setPool', roll.id, roll.pool ? [...roll.pool].join(',') : '');
 }
 
 let nextKey = 1;
@@ -132,7 +150,7 @@ export const createRobloxRoll = (roll, { shadows = false } = {}) => staticModel(
 export const createRobloxLoot = (item, { shadows = false } = {}) => staticModel('__buildLoot', [item.id], { shadows });
 // ganzer Garten (GardenBuilder); plots: [{ tree, stage, ripe, progress, fresh, golden } | null]
 export const createRobloxGarden = (beds, plots, { shadows = true, fence = '', fenceFrom = '' } = {}) =>
-  staticModel('__buildGarden', [beds, plots.map((p) => (p ? `${p.tree},${p.stage},${p.ripe},${(p.progress ?? 1).toFixed(3)},${p.fresh ? 1 : 0},${p.golden ? 1 : 0}` : '')).join(';'), fence, fenceFrom], { shadows, area: 22 });
+  staticModel('__buildGarden', [beds, plots.map((p) => (p ? `${p.tree},${p.stage},${p.ripe},${(p.progress ?? 1).toFixed(3)},${p.fresh ? 1 : 0},${p.golden ? 1 : 0},${p.level || 1}` : '')).join(';'), fence, fenceFrom], { shadows, area: 22 });
 
 // Öffnen: RollFx.Play wie im Spiel (die Sache ist vorher gezogen); window = halbe Breite des Rollbands
 const doneHandlers = new Map();

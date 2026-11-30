@@ -53,7 +53,7 @@ const TC=[
 ['Kristall-Birnbaum',{tr:0xff9ae6,lv:[0xff5ac8,0xff7de0,0xd65cff],fr:'crystal',n:9,e:1,pf:[0xffffff,0]}],
 ['Drachenbaum',{tr:0x2a7a3a,lv:[0x2dd16a,0x1fa854,0x3df06a],fr:'dragon',n:8,sp:0x3df06a,pf:[0xff7a1a,1]}],
 ['Void-Baum',{tr:0x1a1020,lv:[0x3a1860,0x2a1048,0x4a2078],fr:'leere',n:8,pf:[0xb04dff,1]}],
-['Regenbogen-Baum',{tr:0xffffff,lv:[0xff4d6d,0xffa31a,0xffe14d,0x4dd65a,0x4dabff,0xb04dff],fr:'crystal',n:10,e:1,pf:[0xffffff,0]}]];
+['Prismenbaum',{tr:0xffffff,lv:[0xff4d6d,0xffa31a,0xffe14d,0x4dd65a,0x4dabff,0xb04dff],fr:'crystal',n:10,e:1,pf:[0xffffff,0]}]];
 function makeTree(cf,ti){const G=new T.Group(),tk=new T.Group(),cn=new T.Group(),pg=new T.Group();G.scale.setScalar(1.2);G.add(tk,cn,pg);
 let rs=ti*7+3;const rnd=()=>(rs=(rs*9301+49297)%233280)/233280;const fs=[];
 if(cf.palm){
@@ -80,7 +80,7 @@ for(let j=0;j<6;j++){const a=j*1.05,v=box(.05,1.2,.05,cf.lv[j%cf.lv.length],Math
 const fg=fs.map(p=>{const f=fruit(cf.fr);f.position.set(p[0],p[1],p[2]);f.scale.setScalar(.75);cn.add(f);return f});
 pts(pg,18,cf.pf[0],2.8,9,.3,cf.pf[1],1,.14);
 return{G,tk,cn,fg,pg}}
-const TH={Feuer:[0x2a0d08,0x4a2018,0xff7a2a],Lava:[0x2a0d08,0x3a1a14,0xff6a1a],Eis:[0x5fa8d8,0xe8fbff,0xaaf0ff],Galaxie:[0x0b0720,0x2a1466,0xb08cff],Gold:[0xffe9a8,0xe6b422,0xffe27a],Kristall:[0x2a1040,0x6a3a8a,0xff9ae6],Drachenfrucht:[0x123a22,0x1f6a38,0x6aff9a],Drachenbaum:[0x123a22,0x1f6a38,0x6aff9a],Void:[0x050208,0x1a1020,0xb04dff],Regenbogen:[0xbfe9ff,0x5fae45,0xffffff],Blitz:[0x1a1d30,0x2b2b38,0xfff27a],Candy:[0xffd1ea,0xfff0f8,0xff9ae6],Atlantis:[0x0e5a8a,0xe6d2a0,0x7fe8ff],Engel:[0xdff2ff,0xffffff,0xffe27a],Geister:[0x120d1c,0x2a2236,0x7dff9a]};
+const TH={Feuer:[0x2a0d08,0x4a2018,0xff7a2a],Lava:[0x2a0d08,0x3a1a14,0xff6a1a],Eis:[0x5fa8d8,0xe8fbff,0xaaf0ff],Galaxie:[0x0b0720,0x2a1466,0xb08cff],Gold:[0xffe9a8,0xe6b422,0xffe27a],Kristall:[0x2a1040,0x6a3a8a,0xff9ae6],Drachenherz:[0x123a22,0x1f6a38,0x6aff9a],Drachenbaum:[0x123a22,0x1f6a38,0x6aff9a],Void:[0x050208,0x1a1020,0xb04dff],Regenbogen:[0xbfe9ff,0x5fae45,0xffffff],Blitz:[0x1a1d30,0x2b2b38,0xfff27a],Candy:[0xffd1ea,0xfff0f8,0xff9ae6],Atlantis:[0x0e5a8a,0xe6d2a0,0x7fe8ff],Engel:[0xdff2ff,0xffffff,0xffe27a],Geister:[0x120d1c,0x2a2236,0x7dff9a]};
 const Y=new T.Vector3(0,1,0);
 const neb=(c,r,x,y,z,p)=>{const m=new T.Mesh(new T.SphereGeometry(r,10,8),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.28,depthWrite:false}));m.position.set(x,y,z);p.add(m);return m};
 function bf(g,n,r,h){for(let i=0;i<n;i++){const b=new T.Group(),w=[-1,1].map(s=>{const p=new T.Group();b.add(p);box(.3,.03,.22,[0xff9ab8,0xffd23f,0x7fe8ff][i%3],s*.15,0,0,p,true);return[p,s]});g.add(b);b.userData.keep=1;fx.push(t=>{const a=t*.6+i*2.1;b.position.set(Math.cos(a)*r,h+Math.sin(t*1.3+i)*.4,Math.sin(a)*r);b.rotation.y=-a;w.forEach(q=>q[0].rotation.z=q[1]*Math.sin(t*14+i)*.8)})}}
@@ -89,9 +89,9 @@ function ghost(g,i){const f=new T.Group();f.add(new T.Mesh(new T.SphereGeometry(
 function gate(fg){const L=new T.Group(),R=new T.Group();L.position.x=-2.7;R.position.x=2.7;fg.children.slice().forEach(m=>{if(m.isLine||m.userData.keep)return;const l=m.position.x<0;m.position.x+=l?2.7:-2.7;(l?L:R).add(m)});fg.add(L,R);return a=>{L.rotation.y=-a;R.rotation.y=a;gl.material.opacity=.22*Math.min(1,a/1.2)}}
 const RAR=[['Common',40,'#8d949c',10],['Uncommon',25,'#3fbf5a',25],['Rare',15,'#3b9dff',60],['Epic',10,'#b04dff',150],['Legendary',5,'#ffa31a',400],['Mythic',3,'#ff3b6b',1000],['Divine',1.5,'#e6a800',2500],['Celestial',.4,'#27b8d6',6000],['Secret',.1,'linear-gradient(90deg,#ff3b6b,#ffd23f,#4dd65a,#4dabff,#b04dff)',15000]];
 const RC=[0x8d949c,0x3fbf5a,0x3b9dff,0xb04dff,0xffa31a,0xff3b6b,0xffd23f,0x4fe3ff,0xffffff];
-const TRI={'Eis-Kirschbaum':0,'Feuer-Apfelbaum':1,'Gold-Palme':2,'Drachenbaum':3,'Galaxie-Orangenbaum':4,'Kristall-Birnbaum':5,'Regenbogen-Baum':6,'Void-Baum':8};
+const TRI={'Eis-Kirschbaum':0,'Feuer-Apfelbaum':1,'Gold-Palme':2,'Drachenbaum':3,'Galaxie-Orangenbaum':4,'Kristall-Birnbaum':5,'Prismenbaum':6,'Void-Baum':8};
 const FRI={ice:0,fire:1,gold:2,dragon:3,galaxy:4,crystal:5,leere:8};
-const FN={fire:'Feuer-Apfel',ice:'Eis-Kirsche',galaxy:'Galaxie-Orange',gold:'Gold-Kokosnuss',crystal:'Kristall-Birne',dragon:'Drachenfrucht',leere:'Void-Melone'};
+const FN={fire:'Feuer-Apfel',ice:'Eis-Kirsche',galaxy:'Galaxie-Orange',gold:'Gold-Kokosnuss',crystal:'Kristall-Birne',dragon:'Drachenherz',leere:'Void-Melone'};
 const FCL={fire:0xffa000,ice:0x9fefff,galaxy:0xb08cff,gold:0xffe27a,crystal:0xff9ae6,dragon:0x2dd16a,leere:0x9d6bff};
 const flare=(g,c,per)=>{const m=neb(c,.6,0,0,0,g);fx.push(t=>{const u=(t%per)/per;m.scale.setScalar(1+u*1.6);m.material.opacity=.45*(1-u)})};
 const aura=(g,c,r)=>{const m=neb(c,r,0,0,0,g);fx.push(t=>{m.scale.setScalar(1+.06*Math.sin(t*3));m.material.opacity=.16+.1*Math.sin(t*2)});return m};
@@ -218,7 +218,7 @@ const FXF={
 'Geister-Zaun':g=>{for(let i=0;i<3;i++)ghost(g,i);const m=mat(0x7dff9a,1);fx.push(t=>m.emissiveIntensity=Math.sin(t*4)>0?1:.25)}};
 let LV=1,BP=0,ND=0;
 Object.assign(TH,{Engels:[0xdff2ff,0xffffff,0xffe27a],Wolken:[0x9ed8ff,0xffffff,0xffffff],Schatz:[0x3a2410,0x6b4423,0xffd23f],Roboter:[0x1a1d28,0x3a4150,0x00e5ff],Zucker:[0xffd1ea,0xfff0f8,0xff9ae6]});
-Object.assign(TRI,{'Candy-Baum':1,'Atlantis-Korallenbaum':2,'Engels-Baum':7,'Blitz-Eiche':4});
+Object.assign(TRI,{'Candy-Baum':1,'Atlantis-Korallenbaum':2,'Seraphenbaum':7,'Blitz-Eiche':4});
 Object.assign(FRI,{candy:1,pearl:2,angel:6,bolt:7});
 Object.assign(FN,{candy:'Zucker-Erdbeere',pearl:'Atlantis-Perle',angel:'Engels-Zitrone',bolt:'Blitz-Banane'});
 Object.assign(FCL,{candy:0xff9ae6,pearl:0x7fe8ff,angel:0xffe27a,bolt:0xfff27a});
@@ -284,7 +284,7 @@ for(let i=0;i<3;i++){const a=i*2.094+.5;sph(.05,0x3a2408,Math.cos(a)*.12,.5,Math
 crystal:g=>{msh(gc('pear',()=>lath(PRO.pear,10)),pm(0xff6ad0,{s:160,sp:0xffffff,op:.84,e:0x50083a,f:1}),0,0,0,g);gs(.16,0xffd1f0,0,-.15,0,g);
 stem([[0,.56,0],[.03,.7,0],[.09,.8,.02]],.022,0x6a4626,g,'pS');leaf(.32,0x3f8a3a,.05,.72,0,g,-.6,.45);
 const o=new T.Group();g.add(o);for(let i=0;i<4;i++){const a=i*Math.PI/2;gem(.08,0xffffff,Math.cos(a)*.8,Math.sin(i*2)*.3,Math.sin(a)*.8,o)}fx.push(t=>o.rotation.y=t*1.8)},
-// Drachenfrucht: pinke Pitaya mit Schuppenblättern, die zur Spitze grün werden, Krone oben, Energiering
+// Drachenherz: pinke Pitaya mit Schuppenblättern, die zur Spitze grün werden, Krone oben, Energiering
 dragon:g=>{msh(gc('pitaya',()=>shape(lath(PRO.pitaya,24),(v,c)=>mix(c,0xc8105e,0xff3a8a,.5+.5*nz(v.x*5,v.y*5,v.z*5)))),pm(0xffffff,{v:1,s:55,sp:0x442233}),0,0,0,g);
 const bg=gc('bract',()=>shape(new T.ConeGeometry(.15,.42,6,3),(v,c)=>{v.z*=.3;mix(c,0xe0206e,0x9ae84a,(v.y+.02)*3.5)})),bm=pm(0xffffff,{v:1,s:40,ds:1}),U=new T.Vector3(0,1,0);
 for(let i=0;i<22;i++){const p=sp(i,22);if(p[1]>.8||p[1]<-.85)continue;const n=new T.Vector3(p[0],p[1],p[2]).normalize(),d=n.clone().multiplyScalar(.6).add(U).normalize(),m=msh(bg,bm,0,0,0,g);m.position.copy(n.clone().multiplyScalar(.4).addScaledVector(d,.1));orient(m,d,n)}
@@ -329,7 +329,7 @@ pts(g,16,0xff9a2a,.25,1.6,1.1,1,1,.12);pts(g,5,0x666666,.3,1.8,.4,1,1,.18)}});
 // Schnittbilder: echtes Fruchtfleisch
 Object.assign(CUT,{fire:[0xb0150c,0xfff0c8,0x5a3010],galaxy:[0xff8a1a,0x6a3fd8,0xffffff],gold:[0xc8901a,0xfff8e8,0xffe9a0],crystal:[0xff6ad0,0xffe0f4,0xffffff],leere:[0x14081f,0x8a3aff,0x111111],candy:[0xe8204a,0xffd1da,0xffffff],angel:[0xffe23a,0xfff7b0,0xfff2a0],bolt:[0xffe14a,0xfff6d8,0x8a6a3a]});
 function bolt(g,x,z,y0,y1,c){const n=10,geo=new T.BufferGeometry(),pos=new Float32Array(n*3);geo.setAttribute('position',new T.BufferAttribute(pos,3));const l=new T.Line(geo,new T.LineBasicMaterial({color:c}));l.frustumCulled=false;g.add(l);fx.push(t=>{const k=Math.floor(t*12);for(let i=0;i<n;i++){const e=i>0&&i<n-1;pos.set([x+(e?Math.sin(k*91.7+i*13.1)*.5:0),y1+(y0-y1)*i/(n-1),z+(e?Math.cos(k*53.3+i*7.7)*.3:0)],i*3)}geo.attributes.position.needsUpdate=true;l.visible=(t%3)<.5&&Math.sin(t*25)>-.5})}
-TC.push(['Candy-Baum',{tr:0xff6ea8,lv:[0xff9ad0,0xffd1ea,0x9ff0ff],fr:'candy',n:10,e:1,pf:[0xffd23f,-1],mo:0xfff0f8}],['Atlantis-Korallenbaum',{tr:0xff7a9a,lv:[0x2dd1c0,0xff9a8a,0x7fe8ff],fr:'pearl',n:8,pf:[0x9fefff,1],mo:0x2dd16a}],['Engels-Baum',{tr:0xffffff,lv:[0xffffff,0xfff2c0,0xd8f4ff],fr:'angel',n:8,e:1,pf:[0xffe27a,1],mo:0xfff2a0}],['Blitz-Eiche',{tr:0x2b2b38,lv:[0x3a3f5a,0x2a2d44,0x4a5070],fr:'bolt',n:8,pf:[0xfff27a,0],mo:0x7fd8ff}]);
+TC.push(['Candy-Baum',{tr:0xff6ea8,lv:[0xff9ad0,0xffd1ea,0x9ff0ff],fr:'candy',n:10,e:1,pf:[0xffd23f,-1],mo:0xfff0f8}],['Atlantis-Korallenbaum',{tr:0xff7a9a,lv:[0x2dd1c0,0xff9a8a,0x7fe8ff],fr:'pearl',n:8,pf:[0x9fefff,1],mo:0x2dd16a}],['Seraphenbaum',{tr:0xffffff,lv:[0xffffff,0xfff2c0,0xd8f4ff],fr:'angel',n:8,e:1,pf:[0xffe27a,1],mo:0xfff2a0}],['Blitz-Eiche',{tr:0x2b2b38,lv:[0x3a3f5a,0x2a2d44,0x4a5070],fr:'bolt',n:8,pf:[0xfff27a,0],mo:0x7fd8ff}]);
 TX.push(
 (o,c)=>{for(let i=0;i<5;i++){const a=i*1.26;spk([Math.cos(a),.9,Math.sin(a)],1.2,.12,i%2?0xff3b5c:0xffffff,o.cn,0,1.9)}[0xff4d6d,0xffd23f,0x4dd6ff].forEach((q,i)=>pts(o.pg,8,q,2.8,9,.3+i*.05,-1,1,.1))},
 (o,c)=>{sw(o.pg,-1.8,0x2dd16a,1);sw(o.pg,2,0x1fa854,2);sw(o.pg,.3,0x2dd1c0,3);orb(o.pg,3,3.2,.8,(q,x,y,z,i)=>{box(.4,.2,.12,[0xff9a3a,0x4dd6ff,0xff5ac8][i],x,y+4,z,q);box(.15,.2,.08,0xffffff,x-.25,y+4,z,q)});pts(o.pg,12,0x9fefff,2.8,9,.35,1,1,.16)},
@@ -404,7 +404,7 @@ const pc=tc[1].palm?[[1.8,6,0],[2.6,5.5,.5]]:[[.3,7.7,.2],[-1.6,6.3,.4]];bird(t.
 const gy=-t.cn.position.y;let ft=-99,lsg=-1;const phl=document.getElementById('ph'+i);o.tap=n=>{ft=n;o.tp=n};t.fg.forEach(f=>f.userData.y0=f.position.y);
 return tt=>{const nw=performance.now()/1000,k=tt>=5.2?1:0,fd=1-cl((tt-8.6)/.4);t.G.scale.setScalar(Math.max(.001,1.2*kf(tt,GK)*fd));t.cn.scale.setScalar(Math.max(.001,kf(tt,CK)));t.pg.visible=k>=1&&fd>.9;t.cn.rotation.z=k>=1?Math.sin(nw*1.5)*.03:0;const sg=tt<1.5?0:tt<3.2?1:tt<4.8?2:3;if(sg!==lsg){lsg=sg;if(phl)phl.textContent='Phase '+(sg+1)+'/4 · '+SGN[sg]}
 const fl=nw-ft;t.fg.forEach((f,j)=>{let y=f.userData.y0,sc=.75*bo(cl((tt-4.8-j*.04)/.4));if(fl>=0&&fl<3.6){if(fl<3)y=Math.max(gy+.4,y-6*fl*fl);sc=fl<2.2?.75:fl<3?.75*(1-(fl-2.2)/.8):.75*bo(cl((fl-3)/.6))}f.position.y=y;f.scale.setScalar(Math.max(.001,sc));f.rotation.z=k>=1?Math.sin(nw*2+j)*.08:0})}},24,4.2,bdg(ri,'Spawn')+'<div class="xp">Trägt: '+FN[tc[1].fr]+'</div><div class="xp" id="ph'+i+'">Phase 1/4 · Setzling</div>',ri,RC[ri])});
-[['Eis-Kirsche','ice'],['Zucker-Erdbeere','candy'],['Feuer-Apfel','fire'],['Gold-Kokosnuss','gold'],['Atlantis-Perle','pearl'],['Drachenfrucht','dragon'],['Galaxie-Orange','galaxy'],['Kristall-Birne','crystal'],['Engels-Zitrone','angel'],['Blitz-Banane','bolt'],['Void-Melone','leere']].forEach(a=>addTile('s3',a[0],2.2,g=>{const ri=FRI[a[1]],rc=RC[ri],f=fruit(a[1],1);g.add(f);
+[['Eis-Kirsche','ice'],['Zucker-Erdbeere','candy'],['Feuer-Apfel','fire'],['Gold-Kokosnuss','gold'],['Atlantis-Perle','pearl'],['Drachenherz','dragon'],['Galaxie-Orange','galaxy'],['Kristall-Birne','crystal'],['Engels-Zitrone','angel'],['Blitz-Banane','bolt'],['Void-Melone','leere']].forEach(a=>addTile('s3',a[0],2.2,g=>{const ri=FRI[a[1]],rc=RC[ri],f=fruit(a[1],1);g.add(f);
 cyl(1.5,1.7,.3,0x2a2f3f,0,.15,0,g,16);tor(1.3,.05,rc,0,.32,0,g,1).rotation.x=Math.PI/2;const sw=tor(1,.06,rc,0,.4,0,g,1);sw.rotation.x=Math.PI/2;cut(g,a[1],1.4);
 orb(g,2+ri,1.9,1+ri*.2,(o,x,y,z)=>gem(.12,rc,x,y+2.3,z,o));
 if(ri>=4){const bm=new T.Mesh(new T.BoxGeometry(.6,8,.6),new T.MeshBasicMaterial({color:rc,transparent:true,opacity:.16,depthWrite:false}));bm.position.y=4;g.add(bm);if(ri==8)fx.push(t=>bm.material.color.setHSL((t*.2)%1,.9,.6))}
