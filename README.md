@@ -1325,7 +1325,7 @@ Dann <http://localhost:8000> öffnen.
 
 ## Aufbau
 
-- `index.html`, `css/start.css`, `js/start.js` – Startseite (aus Claude Design „Startseite v3“: Himmelsbild hinter dem Kopf, schimmernder Titel, hochzählende Zahlen, Goldfunken, Suche über alle Bereiche mit Taste „/“, Kacheln mit Lichtfleck)
+- `index.html`, `css/start.css`, `js/start.js` – Startseite (aus Claude Design „Startseite v3“: Himmelsbild hinter dem Kopf, schimmernder Titel, hochzählende Zahlen, Goldfunken, Suche über alle Bereiche mit Taste „/“, Kacheln mit Lichtfleck; Filter-Chips je Gruppe mit eigener Farbe (Auswahl wird gemerkt), „Zuletzt geöffnet“ mit den letzten drei Bereichen, Pfeiltasten zwischen den Kacheln, auf dem Handy kompaktere Kacheln)
 - `js/settings.js` – gemeinsame Einstellungen (Ton, Grafik, Animationen, Zahlenformat)
 - `haustiere/` – Haustiere: `js/pets.js` (Seltenheiten, Eier, 99 Pets, `rollPet`), `js/main.js` (Liste)
 - `taschen/` – Taschen: `js/bags.js` (Stufen, 99 Rücken-Items), `js/main.js` (Liste), `js/vorschau.js` (3D-Vorschau),
