@@ -52,14 +52,19 @@
         <kbd aria-hidden="true">/</kbd>
       </label>
     </div>
+    <div class="recent" id="recent" hidden>
+      <span class="recent-label">Zuletzt geöffnet</span>
+      <div class="recent-list" id="recent-list"></div>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Nach Gruppe filtern"></div>
     <div id="area-grid" class="area-grid"></div>
     <div id="area-empty" class="area-empty" hidden>
-      <p>Kein Bereich passt zu „<span id="area-query"></span>“.</p>
-      <button class="btn" type="button" id="area-clear">Suche leeren</button>
+      <p id="area-empty-text">Kein Bereich passt zu „<span id="area-query"></span>“.</p>
+      <button class="btn" type="button" id="area-clear">Filter zurücksetzen</button>
     </div>
   </section>
 
-  <footer class="foot">Coinmaster Adventure · Vorschauen wie in Roblox</footer>
+  <footer class="foot">Coinmaster Adventure · Vorschauen wie in Roblox<span class="foot-keys"> · <kbd>/</kbd> suchen · <kbd>←</kbd><kbd>→</kbd> zwischen Kacheln wechseln</span></footer>
 </main>
 
 <script type="module" src="js/start.js"></script>
