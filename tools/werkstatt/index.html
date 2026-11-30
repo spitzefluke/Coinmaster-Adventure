@@ -262,6 +262,7 @@ const SPAWN_ITEMS = [
   ]],
   ['Plätze und Anzeigen', '#5ad1ff', [
     ['marktplatz', 'Marktplatz mit Brunnen', 'Hier starten alle Spieler.', 'spawn'],
+    ['wege', 'Wege', 'Boulevards, Ringstraße und Wege zwischen den Gebäuden.'],
     ['ranglisten', 'Ranglisten (Ruhmeshalle)', 'Die Besten des Servers.'],
     ['index', 'Münzindex', 'Das Sammelbuch aller Münzen.'],
     ['belohnung', 'Tägliche Belohnung', 'Im Belohnungs-Haus: jeden Tag ein Geschenk.'],
@@ -675,7 +676,15 @@ function focusArea(id) {
   if (out.lengthSq() < 1) out.set(0, 0, 1);
   out.normalize();
   const hall = item.area.startsWith('portale-'), far = item.area === 'spawn' ? 0 : hall ? 30 : 18, back = hall ? 120 : 82;
-  const target = pos.clone().addScaledVector(out, far).add(new THREE.Vector3(0, 14, 0));
+  let target = pos.clone().addScaledVector(out, far).add(new THREE.Vector3(0, 14, 0));
+  // Wege: schräge Übersicht über den ganzen Spawn (alle Boulevards und die Ringstraße)
+  if (item.area === 'wege') {
+    const R = built.data.meta.radius;
+    target = new THREE.Vector3(0, 0, 0);
+    fly = { t: 0, fromT: controls.target.clone(), toT: target, fromP: camera.position.clone(), toP: new THREE.Vector3(R * 0.35, R * 1.45, R * 1.05) };
+    $('w-facts').innerHTML = '';
+    return;
+  }
   const eye = item.area === 'spawn' ? new THREE.Vector3(90, 85, 150) : pos.clone().addScaledVector(out, -back).add(new THREE.Vector3(0, back * 0.55, 0)).addScaledVector(new THREE.Vector3(-out.z, 0, out.x), back * 0.25);
   fly = { t: 0, fromT: controls.target.clone(), toT: target, fromP: camera.position.clone(), toP: eye };
   const n = built.data.parts.filter((p) => p.area === item.area).length;

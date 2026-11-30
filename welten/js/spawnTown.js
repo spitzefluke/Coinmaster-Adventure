@@ -273,6 +273,7 @@ export function buildSpawnTown(ctx, K) {
     const [fx, fz] = polar(deg(64), 5.0 * S);
     shared.figureSpot = new THREE.Vector3(fx, y0 + 0.08, fz);
     addArea('spawn', 'Marktplatz', 0, 4);
+    addArea('wege', 'Wege', ...polar(deg(45), RING_MID)); // Werkstatt-Punkt „Wege“: Blick auf Ringstraße und Boulevard
   }
   // Bänke am Platzrand zum Ausruhen und Treffen
   for (let i = 0; i < 8; i++) {

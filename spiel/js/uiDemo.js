@@ -32,6 +32,7 @@ export const AREA_UI = {
 };
 export const AREA_TOAST = {
   spawn: ['Marktplatz: Hier startest du. Oben siehst du Moneten, Level und die Menü-Knöpfe.', '#ffe7a8'],
+  wege: ['Wege: Boulevards und Ringstraße verbinden den Marktplatz mit allen Gebäuden und Portal-Hallen.', '#ffe7a8'],
   index: ['Münzindex: Im Spiel öffnet sich hier das Sammelbuch aller Münzen (eigene Seite „Münzindex“).', '#ffe7a8'],
   quests: ['Quest-Brett: Tagesaufgaben kommen mit einem späteren Update.', '#ffe7a8'],
   obby: ['Obby-Turm: Im Roblox-Spiel springst du bis zur Spitze, oben wartet eine Truhe.', '#8cff7a'],
