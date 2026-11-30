@@ -1,7 +1,11 @@
+<meta charset="utf-8">
 <title>Wetter-Vorschau</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
 <style>
 /* Layout: full-bleed 3D stage; HUD floats top-left (weather picker) and along the bottom edge (phase timeline). Single committed dark storm look. */
 :root{
@@ -66,6 +70,16 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 body.has-alert .hud-top{padding-top:calc(var(--alert-h,52px) + 12px)}
 @keyframes alert-blink{50%{background:rgba(80,4,10,.94)}}
 @media (prefers-reduced-motion:reduce){.alert{animation:none}}
+/* Mutation, die das gewählte Wetter bringt, und die Chance pro gefundener Münze */
+.mut[hidden]{display:none}
+.mut{display:grid;gap:4px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--mut,#72c4ff) 55%,transparent);border-radius:10px;background:color-mix(in srgb,var(--mut,#72c4ff) 12%,rgba(0,0,0,.2))}
+.mut-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mut-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.mut-name{font:800 16px/1.1 var(--f-display);color:var(--mut,#72c4ff)}
+.mut-chance{font:500 13px var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.mut-note{font-size:12px;color:var(--muted);line-height:1.35}
+.mut-none{font-size:13px;color:var(--muted)}
+body.hud-min .mut-note,body.hud-min .mut-label{display:none}
 @media (max-width:560px){.stats{display:none}.timeline{padding:10px 12px}}
 </style>
 
@@ -78,6 +92,7 @@ body.has-alert .hud-top{padding-top:calc(var(--alert-h,52px) + 12px)}
   <div class="panel brand">
     <div class="brand-head"><div class="eyebrow">Wetter-System · Vorschau</div><button class="btn collapse" id="b-collapse" aria-expanded="true" aria-label="Obere Leiste einklappen">▴</button></div>
     <h1 id="title">Regen</h1>
+    <div class="mut" id="mut" aria-live="polite" hidden></div>
     <div class="chips" role="group" aria-label="Wetter wählen">
       <button class="chip" id="w-regen" data-w="regen" aria-pressed="true">Regen</button>
       <button class="chip" id="w-gewitter" data-w="gewitter" aria-pressed="false">Gewitter</button>
@@ -9396,6 +9411,9 @@ const race = (() => {
 // =====================================================================
 // weather switching + UI
 // =====================================================================
+// game weathers that are shown with another preview weather (the mutation panel still names the game weather)
+const ALIAS = { riesenmond: "blutmond" };
+let shownId = "regen"; // the id that was asked for (game or preview id), for the mutation panel
 const WEATHERS = { regen: rain, gewitter: storm, saeure: acidRain, schnee: snow, disco, tsunami, vulkan: volcano, daten: datastorm, erdbeben: quake, blutmond: bloodmoon, muenzen: coinrain, sternschnuppen: meteors, express, neon, rennen: race };
 const DEFAULT_VIEW = { pos: [26, 17, 30], target: [0, 5, 0] };
 // views are written for the old small world; they grow with it unless a weather frames itself in world units (viewAbs)
@@ -9449,6 +9467,9 @@ function buildUI() {
   }
   document.querySelectorAll(".chip[data-w]").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.w === (cur === clearSky && endedW ? endedW : cur).id)));
   $("dur").value = +(durOf(cur === clearSky && endedW ? endedW : cur) / 60).toFixed(1); // shown in minutes, kept in seconds
+  // mutation panel (module script below): which mutation this weather brings and the chance per coin
+  window.__wxShown = cur === clearSky ? "klar" : shownId;
+  dispatchEvent(new CustomEvent("wx-change", { detail: window.__wxShown }));
 }
 function reset() {
   t = 0; pPos.fill(-999); pLife.fill(0); groundY = 0;
@@ -9456,7 +9477,8 @@ function reset() {
   if (aFilt) aFilt.type = cur.filter;
 }
 function setWeather(id) {
-  const w = WEATHERS[id]; if (!w) return;
+  const w = WEATHERS[id] || WEATHERS[ALIAS[id]]; if (!w) return;
+  shownId = id;
   cur = w; reset(); buildUI();
   // weathers with their own framing set the camera; leaving one restores the default view
   if (camMode !== "free" && camMode !== "tv") setCamMode(camMode);
@@ -9557,7 +9579,7 @@ addEventListener("pointermove", e => {
 });
 addEventListener("pointerup", () => { lookDrag = null; });
 
-setWeather(WEATHERS[location.hash.slice(1)] ? location.hash.slice(1) : "regen");
+setWeather(WEATHERS[location.hash.slice(1)] || ALIAS[location.hash.slice(1)] ? location.hash.slice(1) : "regen");
 
 // ---------- weather area editor: drag the invisible circle (inside = move, at the rim = size); saved per viewer, applied on reload ----------
 (() => {
@@ -9749,4 +9771,31 @@ window.__preview = { get t() { return t; }, set t(v) { t = v; }, get cur() { ret
 let camSaved = null;
 requestAnimationFrame(frame);
 })();
+</script>
+<script type="module">
+// Mutations-Anzeige: welche Mutation das Wetter im Spiel bringt und wie groß die Chance ist,
+// dass eine gefundene Münze sie bekommt. Werte aus muenzen/js/mutations.js und spiel/js/skills.js.
+import { weatherById, mutationForWeather, fmtMultiplier } from "../../muenzen/js/mutations.js";
+import { skillById } from "../../spiel/js/skills.js";
+// Vorschau-Ids, die im Spiel anders heißen
+const GAME_ID = { schnee: "schneesturm", disco: "disconacht", neon: "neonsturm", muenzen: "goldregen", daten: "datensturm" };
+const pct = (v) => (Math.round(v * 100) / 100).toLocaleString("de-DE") + " %";
+const skill = skillById.wetter, skillMax = skill.max * skill.per; // Wettergespür auf voller Stufe
+const box = document.getElementById("mut");
+function render(id) {
+  if (!id || id === "klar") { box.hidden = true; return; }
+  const gid = GAME_ID[id] || id, w = weatherById[gid], m = mutationForWeather(gid);
+  box.hidden = false;
+  if (!w || !m) {
+    box.style.removeProperty("--mut");
+    box.innerHTML = `<span class="mut-label">Mutation</span><span class="mut-none">Keine Mutation. Dieses Wetter gibt es im Spiel noch nicht.</span>`;
+    return;
+  }
+  box.style.setProperty("--mut", m.color);
+  box.innerHTML = `<span class="mut-label">Mutation während ${w.name}</span>
+    <div class="mut-row"><span class="mut-name">${m.name}</span><span class="mut-chance">${pct(m.chance)} Chance pro Münze · Wert ${fmtMultiplier(m)}</span></div>
+    <span class="mut-note">Mit ${skill.name} (Stufe ${skill.max}) ${pct(m.chance + skillMax)}, zusätzlich mit Wetterglocke ${pct(m.chance + skillMax * 2)}.</span>`;
+}
+addEventListener("wx-change", (e) => render(e.detail));
+render(window.__wxShown);
 </script>

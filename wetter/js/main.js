@@ -6,6 +6,7 @@ import { WEATHER, weatherById, weatherAt, sideWeatherAt, forecast, nextWeather, 
 import { COINS } from '../../muenzen/js/coins.js';
 import { createRobloxCoin, coinLua, orbitCoin, rbxRenderer } from '../../muenzen/js/coinRoblox.js';
 import { skipAnimations } from '../../js/settings.js';
+import { skillById } from '../../spiel/js/skills.js';
 
 const $ = (id) => document.getElementById(id);
 const share = fmtShare;
@@ -19,13 +20,16 @@ const mmss = (ms) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
+const pct = (v) => `${(Math.round(v * 100) / 100).toLocaleString('de-DE')} %`;
+// Skill „Wettergespür“ auf voller Stufe; die Boost „Wetterglocke“ verdoppelt diesen Bonus
+const SKILL = skillById.wetter, SKILL_MAX = SKILL.max * SKILL.per;
 const hhmm = (t) => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
 let selected = weatherById[location.hash.slice(1)] ? location.hash.slice(1) : weatherAt().w.id;
 if (selected === 'klar') selected = 'regen';
 
 // ── 3D-Vorschau: eigene Seite im iframe, dort heißen manche Wetter anders ──
-const PREVIEW_ID = { schneesturm: 'schnee', disconacht: 'disco', neonsturm: 'neon', goldregen: 'muenzen', datensturm: 'daten', riesenmond: 'blutmond' };
+const PREVIEW_ID = { schneesturm: 'schnee', disconacht: 'disco', neonsturm: 'neon', goldregen: 'muenzen', datensturm: 'daten' }; // Riesenmond: die Vorschau zeigt ihn mit dem Blutmond
 const preview = $('wx-preview');
 const previewHash = () => '#' + (PREVIEW_ID[selected] || selected);
 preview.src = 'vorschau/index.html' + previewHash();
@@ -94,9 +98,11 @@ function renderInfo() {
     <p class="info-text">${w.text}</p>
     ${m ? `<dl class="facts">
       <div><dt>Mutation</dt><dd>${m.name}</dd></div>
-      <div><dt>Chance pro Fund</dt><dd>${m.chance.toLocaleString('de-DE')} %</dd></div>
+      <div><dt>Chance pro Münze</dt><dd>${pct(m.chance)}</dd></div>
       <div><dt>Münzwert</dt><dd>${fmtMultiplier(m)}</dd></div>
       <div><dt>Nächstes Mal</dt><dd>${nextTime(w.id)}</dd></div>
+      <div><dt>Mit ${SKILL.name} ${SKILL.max}</dt><dd>${pct(m.chance + SKILL_MAX)}</dd></div>
+      <div><dt>Dazu Wetterglocke</dt><dd>${pct(m.chance + SKILL_MAX * 2)}</dd></div>
     </dl><p class="info-fx">${m.effect}</p>` : ''}`;
 }
 function nextTime(id) {
@@ -126,7 +132,7 @@ function renderForecast() {
       return `<li style="--weather:${w.color}" class="${i === 0 ? 'is-now' : ''}"><button type="button" data-w="${w.id}" ${w.id === 'klar' ? 'disabled' : ''}>
         <span class="fc-time">${i === 0 ? `noch ${mmss(ends - Date.now())}` : hhmm(starts)}</span>
         <span class="fc-name">${w.name} ${rarityTag(w)}</span>
-        <span class="fc-mut">${m ? `${m.name} ${fmtMultiplier(m)}` : '–'}</span></button></li>`;
+        <span class="fc-mut">${m ? `${m.name} ${fmtMultiplier(m)} · ${pct(m.chance)} Chance` : 'keine Mutation'}</span></button></li>`;
     })
     .join('');
   $('forecast').querySelectorAll('[data-w]').forEach((b) => b.addEventListener('click', () => select(b.dataset.w)));
@@ -134,7 +140,7 @@ function renderForecast() {
 function renderTable() {
   $('table').innerHTML = WEATHER.map((w) => {
     const m = mutationForWeather(w.id);
-    return `<tr style="--weather:${w.color}"><th scope="row"><span class="dot"></span>${w.name}</th><td>${rarityTag(w) || '–'}</td><td>${share(w)}</td><td>${minutes(w)}</td><td>${m ? m.name : '–'}</td><td>${m ? `${m.chance} %` : '–'}</td><td>${m ? fmtMultiplier(m) : '–'}</td><td>${m ? m.effect : w.text}</td></tr>`;
+    return `<tr style="--weather:${w.color}"><th scope="row"><span class="dot"></span>${w.name}</th><td>${rarityTag(w) || '–'}</td><td>${share(w)}</td><td>${minutes(w)}</td><td>${m ? m.name : '–'}</td><td>${m ? pct(m.chance) : '–'}</td><td>${m ? fmtMultiplier(m) : '–'}</td><td>${m ? m.effect : w.text}</td></tr>`;
   }).join('');
 }
 function select(id) {
