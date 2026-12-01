@@ -761,7 +761,7 @@ frei).
 | Wolkenburg (neu) | Marmorburg mit vier Ecktürmen und Wehrgang, goldene Brücken zu Wolkeninseln mit Pavillon, Wolkenbäusche, Brunnen, Laternen |
 | Engelsgarten (neu) | Lichtbaum mit Heiligenschein, weiße Bäume mit Goldlaub, Lichtbrunnen, Treppen ins Nichts |
 | Götterthron (neu) | Stufengipfel mit goldenem Thron, Sonnenscheibe und Feuerschalen, Ring aus Goldsäulen, Schatztruhen |
-| Spawn | Münzstadt bleibt; Bäume im äußeren Ring, Fässer, Kisten und Säcke, Felsen auf freien Plätzen (`after`) |
+| Spawn | Münzstadt bleibt; Bäume und Felsen vor der Stadtmauer, Fässer, Kisten und Säcke zwischen den Läden; Platz und Straßen bleiben frei (`after`) |
 
 Farbvarianten: `tools/modelle/atlanten.py` färbt den Farbatlas des Medieval-Pakets um (Schnee, Asche und Glut,
 Höhlenviolett, Zuckerguss und Schokolade) und beim Space-Paket die Felsen je Planet (grau, eisblau, golden,
@@ -852,13 +852,18 @@ Gischt-Partikeln. Inseln mit Tageshimmel haben Wolken. Alle Farben sind kräftig
 ein `BloomEffect` Neon und Lava weich nachleuchten (die Vorschau zeigt kein Bloom). Am Spawn leuchtet ein
 Goldrand um den Platz, zehn goldene Münzen schweben um den Brunnen, dazu Blumenbeete.
 
-**Spawn (Münzstadt, `welten/js/spawnTown.js`):** Hier starten neue Spieler.
-- **Marktplatz** mit Pflaster, Springbrunnen mit Fontänen und Münzstatue, Spawn-Pad
-- **Stadtmauer** mit acht Türmen, Fahnen und vier Torbögen; vier Hauptstraßen mit Laternen und Lichterketten, dazu eine Ringstraße
-- **Läden mit Innenraum:** Eier-Laden, Boost-Labor, Robux-Palast (goldene Kuppel), Haustier-Hof, Verkaufs-Kontor; jeweils mit Schaufenstern, Leuchtschrift, Theke, Regalen und Verkäufer
-- **Portal-Hallen:** Heimat-Tor (Planet 1), Raketenstartplatz mit Rakete (Planet 2), Tiefsee-Strudel (Planet 3 und 4)
-- **Spielbereiche:** Ei-Schlüpfplatz mit allen 11 Eiern, Glücksrad, VIP-Lounge, Quest-Brett, Obby-Turm, Ranglisten, Münzindex-Rotunde, tägliche Belohnung, Code-Terminal, Gruppen-Belohnung
-- **Leben:** Spaziergänger mit Haustieren, Münzregen, Feuerwerk, ein Tag-Nacht-Wechsel (90 Sekunden), bei dem nachts die Laternen heller leuchten
+**Spawn (Münzstadt, `welten/js/spawnTown.js`):** Hier starten neue Spieler. Die Spawn-Insel ist größer als die
+anderen Welten (Radius 32 statt 16, also 512 statt 256 Studs breit, viermal so viel Fläche), damit viele Spieler Platz haben. Läden und Spielbereiche sind teils zusammengelegt (Markthalle, Belohnungs-Haus); 18 Bereiche.
+Die Maße unten gelten für Radius 24; bei größerer Insel rücken Platz, Läden, Ringstraße und äußerer Ring mit
+`S = R / 24` nach außen, die Gebäude behalten ihre Größe (mehr Freiraum dazwischen).
+Die Inseltiefe und das Wolkenmeer darunter sind gleich wie bei den anderen Inseln. Aufbau von innen nach außen:
+- **Marktplatz** (Radius 8,5) als freie Fläche: Springbrunnen mit Fontänen und Münzstatue, **vier Spawn-Pads** rund um den Brunnen (neue Spieler verteilen sich), acht Doppelbänke am Rand. Auf dem Platz steht sonst nichts.
+- **Vier Boulevards** (3 Einheiten breit) mit Laternen und Lichterketten zu den drei Portal-Hallen und zum Obby-Turm
+- **Läden-Ring** mit breiten Gassen: Eier-Laden, Boost-Labor, Robux-Palast (goldene Kuppel), Haustier-Hof, Verkaufs-Kontor (etwas größer, mit Schaufenstern, Leuchtschrift, Theke, Regalen und Verkäufer), Münzindex-Rotunde und drei Ranglisten
+- **Ringstraße** (1,6 Einheiten breit) um die Innenstadt
+- **Äußerer Ring:** Portal-Hallen (Heimat-Tor für Planet 1, Raketenstartplatz für Planet 2, Tiefsee-Strudel und Himmelsleiter für Planet 3 und 4), Obby-Turm, Ei-Schlüpfplatz mit allen 11 Eiern, tägliche Belohnung, Gruppen-Belohnung, Glücksrad, VIP-Lounge, Code-Terminal, Quest-Brett und ein Pavillon mit Bänken
+- **Stadtmauer** ringsum mit acht Türmen und Fahnen, davor ein Gürtel aus Bäumen und Felsen
+- **Leben:** Spaziergänger mit Haustieren am Platzrand und auf der Ringstraße, Münzregen, Feuerwerk, ein Tag-Nacht-Wechsel (90 Sekunden), bei dem nachts die Laternen heller leuchten
 
 In der Weltkarte lassen sich alle Bereiche anklicken. In der Spiel-Oberfläche kann man sie im 3D-Hintergrund
 antippen, und die Spawn-Leiste öffnet **Belohnungen** (sieben Tage Serie, Glücksrad einmal am Tag, Gruppe),
@@ -1325,7 +1330,7 @@ Dann <http://localhost:8000> öffnen.
 
 ## Aufbau
 
-- `index.html`, `css/start.css`, `js/start.js` – Startseite (aus Claude Design „Startseite v3“: Himmelsbild hinter dem Kopf, schimmernder Titel, hochzählende Zahlen, Goldfunken, Suche über alle Bereiche mit Taste „/“, Kacheln mit Lichtfleck)
+- `index.html`, `css/start.css`, `js/start.js` – Startseite (aus Claude Design „Startseite v3“: Himmelsbild hinter dem Kopf, schimmernder Titel, hochzählende Zahlen, Goldfunken, Suche über alle Bereiche mit Taste „/“, Kacheln mit Lichtfleck; Filter-Chips je Gruppe mit eigener Farbe (Auswahl wird gemerkt), „Zuletzt geöffnet“ mit den letzten drei Bereichen, Pfeiltasten zwischen den Kacheln, auf dem Handy kompaktere Kacheln)
 - `js/settings.js` – gemeinsame Einstellungen (Ton, Grafik, Animationen, Zahlenformat)
 - `haustiere/` – Haustiere: `js/pets.js` (Seltenheiten, Eier, 99 Pets, `rollPet`), `js/main.js` (Liste)
 - `taschen/` – Taschen: `js/bags.js` (Stufen, 99 Rücken-Items), `js/main.js` (Liste), `js/vorschau.js` (3D-Vorschau),
@@ -1355,3 +1360,167 @@ Dann <http://localhost:8000> öffnen.
   - `css/style.css` – Gestaltung
 
 Neue Münze: einen Eintrag in `COINS` ergänzen. Gravur, Zierband und Effekte kommen automatisch aus der Stufe.
+
+## Welten-Werkstatt (Artifact)
+
+`tools/werkstatt/` baut eine Seite, auf der man alle 30 Welten der Reihe nach in der Roblox-Vorschau absegnet:
+erst wenn eine Welt gefällt, wird die nächste freigeschaltet. Je Welt kann man Änderungswünsche notieren; sie liegen
+in der Datenbank des Artifacts (Sammlung `welten`, ein Dokument je Welt und Ablauf mit `status`, `wish`, `reply`; Ids: `<welt>` für die Insel, `gebaeude-<welt>`, `deko-<welt>`, `umgebung-<welt>`, `portal-<welt>`). Die Vorschau trennt dafür vier Ebenen: Insel (Boden, flache Wege und Plätze), Gebäude, Deko (alles Gestreute) und Umgebung (Kulisse).
+
+Himmel (Werkstatt-Wunsch „Himmel bei jeder Welt sehr stark verbessern“, bunt und verspielt): alle 30 Welten haben ein
+gemaltes Himmelsbild (`tools/himmel/himmel.py`, dazu Nebel, Leuchtbänder, Glitzersterne, Lichtstrahlen), eine
+Farbstimmung (ColorCorrection, Uhrzeit je Welt) und in `WorldFx` Sonnen mit drehendem Strahlenkranz, Planeten mit
+Streifen und Ringen, Sternschnuppen und Kometen. **Tag-Nacht-Wechsel** auf Spawn, Normal, Wald, Stadt, Eis, Candy,
+Wolkenburg, Engelsgarten und Götterthron: ein Tag dauert 12 Minuten (Tag in der Stimmung der Welt, Abenddämmerung,
+Nacht, Morgendämmerung; `dayNightAt` in `welten/js/skyboxes.js`, im Spiel das Skript CoinmasterWorldLighting mit dem
+Ordner „Licht > Nacht“), nachts ein eigenes Nachtbild (`assets/himmel/<welt>/nacht/`), Mond, Sterne und
+Sternschnuppen. In der Werkstatt spielt der Knopf „Tag-Nacht“ einen Tag in 40 Sekunden ab.
+
+Es gibt keine Umgebung mehr (Werkstatt-Wunsch): keine Nachbar- und Schwebeinseln, keine Berge, Felsen und
+Wahrzeichen am Horizont, kein Meer und keine Wolkenwand. Jede Welt hat nur ihren eigenen Himmel. Was direkt unter
+der Insel hängt, bleibt.
+
+**Der Himmel ist nur ein Bild** (Werkstatt-Wunsch „Objekte bei jedem Himmel entfernen“): Himmelsbild (Skybox, nachts
+das Nachtbild) mit Licht, Nebel und Farbstimmung. Keine Himmelskörper mehr (`userData.rbx.celestial` wird beim Export
+verworfen) und `WorldFx.Apply` baut keine Teile mehr (Sonnen, Monde, Planeten, Sterne, Polarlicht, Wolken, Vögel,
+Fische, Teilchen); es bleibt nur seine Farbstimmung. Kuppel und Horizont-Ring blendet das Licht-Skript aus, sobald die
+Bild-IDs eingetragen sind. Die Absätze oben zu Sonnen, Planeten und Sternschnuppen gelten damit nicht mehr.
+
+**Tiefsee** (Planet 3): Das Wasser wird von Welt zu Welt dunkler, von Korallenriff (hell, sonnig) über Muschelland und
+Atlantis bis zum fast schwarzen Tiefseegraben: Himmelsbilder (Maler `undersea` in `tools/himmel/himmel.py` mit
+Korallenhügeln, Riesenmuscheln, Tang, versunkenen Säulen und Tempeln, Schluchtwänden mit glühenden Schloten,
+Fischschwärmen, Quallen und Leuchtplankton) und Licht (`LOOK[...].light` in `roblox/js/worldParts.js`: Helligkeit,
+Umgebungslicht, Nebelfarbe und -weite, Atmosphäre). Die Höhle hat den Maler `cavern` (Kristallhöhle). Der Werkstatt-Ablauf dazu heißt **Himmel**
+(Doc-Ids weiter `umgebung-<welt>`).
+
+**Abgeschlossene Abläufe** (Werkstatt-Wunsch): Insel, Gebäude, Deko, Himmel und Portale sind mit einem Schloss gesichert
+(`LOCKED` in `tools/werkstatt/index.html`). Man kann sie weiter ansehen, aber keine Wünsche mehr schicken oder absegnen.
+Die Werkstatt startet im Ablauf Spawn, nur dort wird noch überarbeitet.
+
+**Spawn-Umbau** (Werkstatt-Wünsche im Ablauf Spawn): eigenständige Läden in `welten/js/spawnShops.js` – Eier-Laden als
+großes Ei (obere Schale „EiDeckel“ hebt sich im Spiel), Boost-Labor als Zaubertrank mit Dampf, Robux-Shop mit drehendem
+Robux-Sechseck, Taschen-Laden als große Tasche mit Rucksäcken im Schaufenster, Verkaufen als Schatztruhe mit Händler
+(„HaendlerNPC“), Quest-Tafel mit Quest-Geber („QuestNPC“), vier Ranglisten-Tafeln („Rangliste_<art>“), Event-Baufläche.
+Entfernt: Markthalle, Haustier-Hof, Belohnungs-Haus, Münzindex-Bibliothek, Ei-Schlüpfplatz, VIP-Lounge, Obby-Turm und die
+Tore der Portal-Hallen. Das Sternentor steht am Ende des vierten Boulevards, in der Tiefsee-Halle steht eine
+Unterwasser-Kuppel mit Wolkentreppe, der Brunnen ist ausgebaut (Mosaik, Löwenköpfe, Lichtringe, Laternen).
+
+**Spawn-Systeme** (`roblox/js/spawnLuau.js`: ModuleScript `SpawnData`, Script `CoinmasterSpawn`, LocalScript
+`CoinmasterSpawnClient`):
+
+- **Jeder Laden ist ein eigenes Fenster** ohne Reiter zu anderen Läden, mit eigenem Titel, Symbol, Farben und Schmuck
+  am Rand (`SHOP_LOOK` und `shopDeco` in `roblox/js/uiLuau.js`). Geöffnet wird er am Gebäude; der Menü-Knopf „Shop“
+  öffnet den Robux-Shop.
+- **Eier-Laden**: jede Stunde eine neue Auswahl von 4 Eiern (aus der Uhrzeit, auf allen Servern gleich). Karussell mit
+  drehendem 3D-Ei auf Lichtkranz, rechts die Chancen aller Haustiere des Eis als farbige Balken (logarithmisch, seltene
+  Tiere leuchten). Ein Tier antippen zeigt es als 3D-Modell (echtes Modell aus „Haustiere“, sonst ein Block-Tier in
+  seiner Farbe, seltene mit Krone und Lichtring). Kaufen 1×/3×/10× und der Schalter „Sofort schlüpfen“: das Ei wackelt
+  im Fenster, bekommt Risse, ein Lichtblitz, das seltenste Tier springt heraus. Rahmen wie eine aufgebrochene
+  Eierschale. Der Server verkauft nur Eier aus der Auswahl. Beim Benutzen hebt sich die obere Schale („EiDeckel“ um
+  „EiScharnier“) langsam.
+- **Boost-Labor**: alle 10 Minuten 3 Boosts im Angebot, von jedem höchstens 3 Stück pro Spieler (Attribut `BoostStock`
+  = `"<fenster>|id:n,…"`). Labor-Look: Kolben mit aufsteigenden Blasen, Wirkung vorher → nachher (`effect` in
+  `spiel/js/state.js`), Vorrat als Punkte, Labortisch am Rand. Leiste oben: alle laufenden Boosts (auch Server-Boosts)
+  mit Restzeit-Balken und ein Balken bis zum neuen Vorrat; leere Angebote tragen den Stempel „Ausverkauft“.
+- **Aura-Tempel** (eigenes Gebäude, eigener Laden): links eine Figur, die die gewählte Aura trägt (AuraFx im
+  ViewportFrame, dreht sich; Funken zeigt ein ViewportFrame nicht), rechts alle Auras zum Antippen; kaufen, anlegen,
+  ablegen.
+- **Robux-Shop**: großes Top-Angebot (`top` in `ROBUX`) mit Countdown bis `ends`, Bereiche Alle/Währung/Eier/Pässe &
+  Pakete (`kind`), jede Karte mit 3D-Bild (`model`: Münzbeutel, Truhe, Goldberg, Kristalle, Eier, goldener Pass,
+  Tränke; beim Release-Ei das echte Ei), „≈ X pro R$“ und Schild „Bester Wert“ (`amount`, `currency`). Antippen zeigt,
+  was man genau bekommt (`content`). Neue Angebote: Schatzkammer, Diamantstaub-Säckchen, Eier-Paket, Boost-Paket – sie
+  brauchen im Spiel noch eigene Developer Products, wie die anderen Robux-Angebote. Goldener Doppelrahmen mit Glitzer.
+- **Taschen-Laden**: größeres Fenster, großes Karussell mit eigenem 3D-Modell je Stufe (Leinensäckchen, Rucksack,
+  Umhängetasche, Schatzkoffer, Sternenbeutel) vor einem 3D-Ladeninneren (Holzwand, Regale mit Taschen, Fenster,
+  Hängelampen, Teppich) und Vergleich mit der eigenen Tasche (Plätze). Beim Kauf fliegt die neue Tasche groß ins Bild,
+  mit Strahlen und Funken. `GameUI.ShopFx.EggOpen(petId)` und `GameUI.ShopFx.BagParty(nr)` spielen die Effekte ab.
+- **Verkaufen**: Dialog mit dem Händler (`GameUI.Dialog`): alle normalen Münzen verkaufen, bestimmte Münzen auswählen
+  (Inventar) oder den Wert erfahren (`GameUI.InventoryWorth`). Beim Verkaufen fliegen Münzen in die Truhe („TruhenZiel“).
+- **Quests**: Quest-Geberin mit Dialog, dann das Quest-Fenster (`GameUI.Quests`): eine Story-Reihe (10 Quests) und 3
+  Tagesquests (jeden Tag neu, Fortschritt ab Tagesbeginn). Offene Quests stehen rechts im Bild (`GameUI.QuestTracker`).
+  Fortschritt aus `CoinsFound`, `EggsOpened`, `SoldTaler`, `Playtime`, `Level`, `Worlds`, `Portals`, `Rebirths`,
+  `Supernovas`; Spielstand im Attribut `Quests` (JSON).
+- **Ranglisten**: vier Tafeln (Spielzeit, Moneten, Robux ausgegeben, Wiedergeburten + Supernovas) ohne Fenster; der Server
+  schreibt alle 30 Minuten die Top 10 aus OrderedDataStores als SurfaceGui auf die Teile „Rangliste_<art>“. „Robux
+  ausgegeben“ zählt `ProcessReceipt` mit (`RobuxSpent`).
+- **Portale**: Portalscheibe berühren – eigene Welt teleportiert, sonst fragt `GameUI.Confirm`, ob man sie kaufen will.
+- **Eingänge, Wege, Gassen**: der Eingang liegt direkt vor der Vorderkante jedes Ladens (aus seiner echten Größe
+  berechnet, `frontOf`), mit Fußmatte und zwei Laternen in der Ladenfarbe (`SHOP_TINT`). Von jedem Laden, der
+  Event-Fläche und den Ranglisten führt ein gepflasterter Weg mit Randsteinen und farbigem Band zum Platz (Medaillon am
+  Platzrand). Gassen zwischen den Gebäuden verbinden Platz und Ringstraße (Trittsteine, Laternen, Wimpelketten,
+  Blumenkästen); sie suchen sich selbst die freien Lücken (derzeit bei 45° und 135°).
+- **Lageplan und strenge Ringe**: Insel des Spawns Radius 40 (vorher 32), die Stadt behält ihren Maßstab (S = 4/3).
+  Platz bis 11,3 · Läden-Ring mit acht gleichmäßigen Plätzen (30°/60° nach jedem Boulevard: Eier, Boosts, Robux, Taschen,
+  Verkaufen, Auras, Quests, Event) um 17,3 · Ringstraße 20,8–22,7 · Außenring mit Portal-Hallen (Mitte 30,4) und
+  Ranglisten (315°) · Mauer. Nichts ragt mehr in einen anderen Ring; Event-Fläche ladengroß; Bäume auch im Außenring.
+- **Läden kleiner** (Maßstab 0,95 statt 1,15), Wege und Eingänge passen sich an. Eier-Laden mit aufgebrochener Öffnung
+  vorne (die Eier auf dem Podest sind zu sehen), gezackten Kanten, leuchtendem Riss, mehr Sprenkeln, Schalenstücken am
+  Boden, Licht von innen und aufsteigenden Funken („Eifunken“). Schatztruhe mit gewölbtem Deckel aus Brettern,
+  Goldbändern, roter Samt-Innenseite, Seitenteilen und Scharnieren; Nieten, Füße, großes Schloss, Edelsteine und Licht
+  im Münzberg. Beim Verkaufen klappt der Deckel kurz zu und wieder auf („TruhenDeckel“ um „TruhenScharnier“).
+- **Portal-Hallen**: keine Schilder mehr, bei Planet 1 auch keine Fahnen und Feuerschalen am Eingang (wirkten wie ein
+  Tor); Planet 2 mit kleinerer, detaillierterer Rakete (Streifen, Bullaugen, Booster, Stützbeine). Ranglisten-Tafeln
+  kleiner im Außenring hinter der Ringstraße (315°), mit eigenem Weg.
+- **Aura-Tempel als Galaxie**: dunkle Sternenkuppel, darüber eine drehende Spiralgalaxie mit hellem Kern, kreisende
+  Planeten, Sternenbogen am Eingang; das Fenster mit Nebelwolken, Sternen und einer Spirale hinter der Figur.
+- **Betreten ohne Taste**: am Eingang jedes Ladens liegt eine leuchtende Fläche mit Pfeil („Eingang_<id>“). Wer daraufläuft,
+  betritt den Laden; wer weggeht (4 Studs Spielraum), schließt Fenster und Dialog. Eier-Laden: die Kamera fliegt vor das
+  Ei, die Schale geht auf, dann kommt das Fenster. Boost-Labor: die Kamera fährt ins Labor, Dampfstoß. Robux-Shop: die
+  Händlerin („RobuxNPC“) begrüßt dich und nennt das Top-Angebot. Geht das Fenster zu, fliegt die Kamera zurück.
+- **Kaufen und Öffnen**: Eier 3×/10× öffnen sich nacheinander (schneller) mit Zähler und „Überspringen“, danach eine
+  Ergebnis-Karte mit allen Tieren (seltene zuerst, „NEU“ für neue). Boost-Kauf: die Flasche fliegt zum Mund, Trinken,
+  Funkenstoß, danach Licht und Funken an der Figur, solange der Boost läuft. Aura: „Anprobieren“ zeigt die Aura 10 s
+  an der eigenen Figur in der Welt; beim Kauf steigt eine Lichtsäule auf, Lichtkugeln legen sich um die Figur
+  (`GameUI.TryAura`, `GameUI.AuraCeremony`). Taschen: „Anprobieren“ zeigt die Tasche an einer Figur; die gekaufte Tasche
+  hängt der Server verkleinert an den Rücken („TaschenRuecken“, `SpawnData.BagModel`), beim Kauf mit Funken.
+- **Robux-Käufe**: `productId` je Angebot in `spiel/js/state.js` (Developer Product aus dem Creator Dashboard). Mit Id
+  öffnet „Kaufen“ den Roblox-Kaufdialog. Das Modul `Receipts` (CoinmasterServer) setzt als einziges Skript
+  `ProcessReceipt`, verbucht jede PurchaseId nur einmal (Attribut `Receipts`), zählt `RobuxSpent` und bestätigt erst
+  nach dem Speichern; der Spawn gibt die Belohnung (Moneten, Diamantstaub, Ei, 3 Eier, VIP, alle Boosts 30 Min.), die
+  Garten-Rollen melden sich dort ebenfalls an. Danach feiert `GameUI.RobuxParty` (Bild fliegt ein, Münzregen, Menge
+  zählt hoch). VIP-Pass (Attribut `VIP`): doppelte Moneten aus jedem Verkauf.
+- Läden öffnen sich zusätzlich über die unsichtbaren Anker „Bereich_<id>“ (Werkstatt-Vorschau). Belohnung, Codes, Gruppe und
+  Münzindex gibt es nur noch über die Menü-Knöpfe. Neue gespeicherte Attribute: `Quests`, `Playtime`, `RobuxSpent`,
+  `BoostStock`, `EggsOpened`, `SoldTaler`.
+
+Der Ablauf **Spawn** hat einen Punkt je Gebäude oder Platz im Spawn (Ids `spawn-<bereich>`: Shops, Plätze und Anzeigen,
+Portal-Hallen). Beim Händler und bei der Quest-Geberin läuft in der Vorschau ihr Dialog. Die Kamera fliegt zum Gebäude, darunter läuft die echte
+Spiel-UI (`spiel/js/uiDemo.js`: dieselbe Roblox-ScreenGui wie auf der Seite „Spiel“, mit Beispiel-Spielstand) und öffnet
+das Fenster, das im Spiel an diesem Gebäude aufgeht; Käufe sind dort aus.
+
+**Portale im Spawn** (Werkstatt-Wunsch „jedes Portal verbessern, eigenes Design mit Portalanimation“): jede Welt hat
+ihr eigenes Tor (`welten/js/portalDesigns.js`), etwa 1,3-mal so groß wie vorher, mit drehendem Strudel, pulsierendem
+Leuchtrand, eigener Animation und eigenen Partikeln (z. B. Holztor mit Windmühle bei Normal, U-Bahn-Eingang bei Stadt,
+Minenschacht bei Höhle, Krakententakel beim Tiefseegraben, Pagoden-Tor beim Jadetempel). Die neun Edelstein-Welten haben
+eine eigene Halle **Sternentor** (Bereich `portale-p5`). Bewegte Teile heißen „PFX:<welt>:<art>:…“ (`worldParts.js`);
+das Luau-Modul `PortalFx` (`roblox/js/portalFxLuau.js`, im Spiel das LocalScript CoinmasterPortalFx, in der Werkstatt
+`showPortalFx`) bewegt sie. Gesperrte Welten (nicht im Spieler-Attribut „Worlds“) zeigen das Tor grau mit stillem Strudel
+und Kette mit Schloss.
+Feinschliff (Werkstatt-Wunsch „Details deutlich verbessern“, nur die vorhandenen Teile): echte Roblox-Materialien über
+`material.userData.rbxMaterial` (Holz, Marmor, Metall, Riffelblech, Eis, Glas, Basalt, Sand …; `look()` in
+`worldParts.js` übernimmt sie), Säulen mit Sockel und Kapitell (`pillar`), Strudel aus Lichtbögen mit dickem Kopf und
+dünnem Schweif, heller Kern und gefasster Leuchtrand, weiches An- und Ausblenden (`seq`) und ruhigere Tempi.
+Zweite Runde (Werkstatt-Wunsch „Schild mit Preis anpassen, jedes Portal nochmal verbessern“): jedes Schild im Stil der
+Welt (`sign(y, bg, fg, st)`: Rahmen, Halterung wie Pfosten, Ketten oder Hologramm-Projektor, Verzierungen wie Moos,
+Eiszapfen, Zuckerguss, Runen, Perlen, Lorbeer, Schriftrolle, Warnstreifen), Lauflichter rund um jeden Portalrand
+(`chase`) und je Portal weitere Ausbauten am Tor mit eigener Bewegung.
+Die Schilder hängen auf Spielerhöhe rechts am Rahmen (vom Spieler aus gesehen), auf etwa 55 % verkleinert, mit Haken-Arm
+und Ketten, Pfosten bis zum Boden oder Hologramm-Projektor am Boden (`st.x`, `st.z`, `st.hy`, `st.scale`).
+Saubere Übergänge (Werkstatt-Wunsch „Blockübergänge besser und cleaner“): Ringstücke greifen in Roblox ineinander
+(keine Lücken und Knicke in Bögen), dicke Bögen mit mehr Stücken, verjüngte Teile mit sechs überlappenden Stufen
+(`rbx.smooth`), Tentakel als durchgehende Kette aus Kugeln mit Zwischenstücken (`capsule`), Zuckerstangen als Stange mit
+Bändern, gerade Balken ohne Versatz, Jade-Dach als stetige Kurve, Strudelbögen mit drei Stärken.
+
+Der Ablauf **Portale** hat einen Punkt je Welt (ohne Spawn): Die Ansicht baut den Spawn und fliegt zum Portal der Welt
+(Kamera mit freier Sicht, Hallenteile werden umgangen). „Teleport abspielen“ zeigt die Teleport-Animation aus dem
+Luau-Modul `TeleportFx` (`roblox/js/teleportLuau.js`): Abflug mit Lichtstrudel, eingesaugten Funken, kreisenden
+Strahlen und Lichtblitz am Portal, dann Ankunft auf der Zielinsel mit Lichtsäule, Druckwelle, Funken und aufsteigenden
+Lichtkugeln. Im Spiel spielt `CoinmasterJuice` dieselbe Animation beim Teleport (alter und neuer Ort).
+
+```
+npm i three@0.160.0   # irgendwo, nur für OrbitControls und GLTFLoader
+node tools/werkstatt/build.mjs <zielordner> <pfad-zu-node_modules/three>
+```
+
+Das Skript kopiert die Engine-Module, die Himmelsbilder und die Modell-Bibliothek (als Base64-Text, weil Artifacts
+keine .glb ausliefern) und schreibt `files.json` mit allen Dateien für den Upload.

@@ -138,6 +138,32 @@ function lightFolder(L) {
           value('NumberValue', 'Unten', 0),
           value('BoolValue', 'Sonne', H.sun),
           value('StringValue', 'Dateien', `himmel/${H.id}/seite.jpg, himmel/${H.id}/oben.jpg, himmel/${H.id}/unten.jpg (im Welten-ZIP)`),
+          // Nachtbild für den Tag-Nacht-Wechsel (himmel/<welt>/nacht/…)
+          ...(H.night
+            ? [value('NumberValue', 'NachtSeite', 0), value('NumberValue', 'NachtOben', 0), value('NumberValue', 'NachtUnten', 0), value('StringValue', 'NachtDateien', `himmel/${H.id}/nacht/seite.jpg, himmel/${H.id}/nacht/oben.jpg, himmel/${H.id}/nacht/unten.jpg (im Welten-ZIP)`)]
+            : []),
+        ].join(''),
+      )
+    : '';
+  // Farbstimmung (kräftigere Farben, Farbstich) und Tag-Nacht-Wechsel (Ordner „Nacht“ mit dem Nachtlicht)
+  const farbe = L.farbe
+    ? item('ColorCorrectionEffect', [prop.string('Name', 'Farbe'), prop.float('Saturation', L.farbe.Saturation), prop.float('Contrast', L.farbe.Contrast), prop.float('Brightness', L.farbe.Brightness), prop.color3('TintColor', L.farbe.TintColor)])
+    : '';
+  const N = L.nacht;
+  const nacht = N
+    ? folder(
+        'Nacht',
+        [
+          value('NumberValue', 'Dauer', N.seconds),
+          value('NumberValue', 'Brightness', N.Brightness),
+          value('Color3Value', 'Ambient', N.Ambient),
+          value('Color3Value', 'OutdoorAmbient', N.OutdoorAmbient),
+          value('Color3Value', 'FogColor', N.FogColor),
+          value('Color3Value', 'AtmosphereColor', N.atmosphere.Color),
+          value('Color3Value', 'AtmosphereDecay', N.atmosphere.Decay),
+          value('NumberValue', 'AtmosphereHaze', N.atmosphere.Haze),
+          value('NumberValue', 'BloomIntensity', N.bloom.Intensity),
+          value('NumberValue', 'BloomThreshold', N.bloom.Threshold),
         ].join(''),
       )
     : '';
@@ -145,6 +171,8 @@ function lightFolder(L) {
     'Licht',
     atmosphere +
       bloom +
+      farbe +
+      nacht +
       himmel +
       [
         value('NumberValue', 'ClockTime', L.ClockTime),
@@ -207,20 +235,22 @@ export function worldModel(w, offset = [0, 0, 0]) {
     const pe = item('ParticleEmitter', [
       prop.string('Name', e.name || 'Weltpartikel'),
       prop.colorseq('Color', e.colors.slice(0, 3)),
-      prop.numseq('Size', [[0, e.particleSize], [1, e.particleSize * 0.8]]),
-      prop.numseq('Transparency', [[0, 0.1], [0.8, 0.3], [1, 1]]),
+      prop.numseq('Size', [[0, e.particleSize], [1, e.sizeEnd ?? e.particleSize * 0.8]]),
+      prop.numseq('Transparency', e.transparency || [[0, 0.1], [0.8, 0.3], [1, 1]]),
       prop.range('Lifetime', e.lifetime),
       prop.float('Rate', e.rate),
       prop.range('Speed', e.speed),
       prop.vec2('SpreadAngle', e.spread),
       prop.token('EmissionDirection', NORMAL_ID[e.direction]),
       prop.float('LightEmission', e.lightEmission),
-      prop.range('RotSpeed', [-40, 40]),
-      prop.range('Rotation', [0, 360]),
-      prop.content('Texture', e.squares ? 'rbxasset://textures/particles/sparkles_main.dds' : 'rbxasset://textures/particles/sparkles_main.dds'),
+      prop.range('RotSpeed', e.rotSpeed || [-40, 40]),
+      prop.range('Rotation', e.rotSpeed && e.texture !== 'smoke' ? [0, 0] : [0, 360]),
+      ...(e.drag ? [prop.float('Drag', e.drag)] : []),
+      ...(e.squash ? [prop.numseq('Squash', [[0, e.squash], [1, e.squash]])] : []),
+      prop.content('Texture', (e.texture === 'smoke' ? 'rbxasset://textures/particles/smoke_main.dds' : 'rbxasset://textures/particles/sparkles_main.dds')),
       ...(e.acceleration ? [prop.vec3('Acceleration', e.acceleration)] : []),
     ]);
-    fx += part({ shape: 'Block', name: 'Partikelquelle', pos: e.pos, rot: ID.x, size: e.size, color: '#ffffff', material: 'SmoothPlastic', transparency: 1, canCollide: false, castShadow: false }, offset, pe);
+    fx += part({ shape: 'Block', name: 'Partikelquelle', pos: e.pos, rot: e.rot || ID.x, size: e.size, color: '#ffffff', material: 'SmoothPlastic', transparency: 1, canCollide: false, castShadow: false }, offset, pe);
   }
   const settings = folder(
     'Einstellungen',

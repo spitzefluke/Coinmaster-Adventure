@@ -15,11 +15,16 @@ import { MODEL_WORLDS } from './modelWorlds.js';
 import { SKYBOXES } from './skyboxes.js';
 import { NEW_WORLDS, planet4Before, planet4After } from './planet4.js';
 import { GEM_WORLDS, galaxy2After } from './galaxie2.js';
+import { ribbon } from './detail.js';
 
 const R = 16; // Radius der Insel
 export const ISLAND_RADIUS = R;
+// Der Spawn ist größer: dort treffen sich alle Spieler und brauchen Platz (Fläche gut doppelt so groß)
+export const SPAWN_RADIUS = 40; // Werkstatt-Wunsch „Insel größer“: Platz für Ringstraße und Hallen ohne Überschneidung
+export const islandRadius = (world) => (world?.hub ? SPAWN_RADIUS : R);
 const K = R / 6; // Vergrößerung gegenüber der ersten Fassung (Radius 6)
 const AREA = K * K; // so viel mehr Fläche: Streu-Gegenstände, Münzen und Partikel wachsen mit
+const DEPTH = 5.5 * K; // Tiefe der Felsunterseite: für alle Inseln gleich (das Wolkenmeer liegt darunter)
 
 // ── Zufall mit festem Startwert, damit jede Welt immer gleich aussieht ──
 function seeded(str) {
@@ -199,7 +204,52 @@ export const FX = {
 
 // ── Welt bauen ──────────────────────────────────────────────────────────────
 
+// Lavafluss vom Fuß des Vulkans bis über die Inselkante (dort stürzt er als Lavafall hinab, worldParts.js):
+// dunkle, erkaltete Kruste am Rand, darin die glühende Lava mit hellem Kern und treibenden Krustenschollen.
+// In Roblox zeigen Partikel, dass die Lava fließt: glühende Tropfen treiben mit der Strömung, Funken steigen auf.
+function lavaRiver(ctx, [x0, z0]) {
+  const { height, shared, reserve, rand, rr } = ctx;
+  const a = Math.atan2(z0, x0), r0 = Math.hypot(x0, z0), r1 = R + 0.2;
+  const pts = [];
+  for (let i = 0; i <= 8; i++) {
+    const k = i / 8, r = r0 + (r1 - r0) * k, w = Math.sin(k * Math.PI * 1.6) * 0.18 * (1 - k * 0.5);
+    pts.push(new THREE.Vector3(Math.cos(a + w) * r, 0, Math.sin(a + w) * r));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  ribbon(ctx, curve, { width: 1.35, thick: 0.1, lift: 0.03, segs: 40, material: M('#2a1e1a', { roughness: 1 }), name: 'Lavakruste' });
+  ribbon(ctx, curve, { width: 0.85, thick: 0.08, lift: 0.055, segs: 40, material: E('#ff4a00', 1.1), name: 'Lava' });
+  ribbon(ctx, curve, { width: 0.26, thick: 0.04, lift: 0.07, segs: 40, material: E('#ffc04a', 1.3), name: 'Lava' });
+  for (let i = 0; i <= 30; i++) {
+    const p = curve.getPoint(i / 30);
+    reserve(p.x, p.z, 0.8);
+  }
+  // treibende Krustenschollen auf der Lava
+  for (let i = 0; i < 9; i++) {
+    const k = 0.06 + (i / 9) * 0.86 + rr(-0.03, 0.03), p = curve.getPoint(k), t = curve.getTangent(k);
+    const off = rr(-0.22, 0.22);
+    const x = p.x - t.z * off, z = p.z + t.x * off;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(rr(0.14, 0.26), 0.04, rr(0.18, 0.34)), M('#3a2a24', { roughness: 1 }));
+    m.position.set(x, height(x, z) + 0.085, z);
+    m.rotation.y = rand() * Math.PI;
+    m.userData.rbx = { name: 'Lavakruste' };
+    ctx.root.add(m);
+  }
+  // Partikel: Glut treibt mit der Strömung (Richtung „Back“ = +Z des gedrehten Halters), Funken steigen auf
+  const em = (shared.emitters = shared.emitters || []);
+  for (let i = 0; i < 4; i++) {
+    const k = 0.1 + i * 0.22, p = curve.getPoint(k), t = curve.getTangent(k).setY(0).normalize();
+    const X = new THREE.Vector3(t.z, 0, -t.x); // quer, so dass X × Y = Z (Strömung)
+    const rot = [X.x, 0, t.x, 0, 1, 0, X.z, 0, t.z];
+    em.push({ name: 'Lavafluss', pos: [p.x, height(p.x, p.z) + 0.1, p.z], size: [0.6, 0.05, 0.4], rot, direction: 'Back', colors: ['#ffd27a', '#ff5a12'], particleSize: 0.16, sizeEnd: 0.1, rate: 6, speed: [0.35, 0.5], lifetime: [2.2, 3], spread: [6, 6], lightEmission: 1, transparency: [[0, 1], [0.15, 0], [0.8, 0.2], [1, 1]] });
+    em.push({ name: 'Lavafunken', pos: [p.x, height(p.x, p.z) + 0.15, p.z], size: [0.6, 0.05, 1.2], rot, direction: 'Top', colors: ['#ffd27a', '#ff6a1a'], particleSize: 0.07, sizeEnd: 0.03, rate: 2, speed: [0.6, 1.1], lifetime: [0.8, 1.4], spread: [25, 25], lightEmission: 1, acceleration: [0, -0.4, 0] });
+  }
+  shared.fallAngle = a; // der erste Lavafall liegt am Ende dieses Flusses
+}
+
+
 export function buildWorld(world, { particles: pScale = 1, shadows = false } = {}) {
+  // Inselradius dieser Welt (der Spawn ist größer); die Bausteine außerhalb rechnen weiter mit 16
+  const R = islandRadius(world), K = R / 6, AREA = K * K;
   const rand = seeded(world.id);
   const rr = (a, b) => a + rand() * (b - a);
   const scene = new THREE.Scene();
@@ -281,7 +331,7 @@ export function buildWorld(world, { particles: pScale = 1, shadows = false } = {
   const skirt = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 0.96, 1, 56, 1, true), M(world.side, { side: THREE.DoubleSide }));
   skirt.position.y = -0.5 + 0.0;
   root.add(skirt);
-  const depth = 5.5 * K;
+  const depth = DEPTH;
   const under = jitter(new THREE.ConeGeometry(R * 0.96, depth, 24, 5), rand, 0.9, (x, y) => y > depth / 2 - 0.05);
   under.rotateX(Math.PI);
   const rock = new THREE.Mesh(under, M(world.rock));
@@ -360,7 +410,7 @@ export function buildWorld(world, { particles: pScale = 1, shadows = false } = {
     if ((rMax ?? R) >= R - 2.5) n = Math.round(n * AREA);
     for (let i = 0; i < n; i++) {
       const p = spot(d, rMin, rMax);
-      if (p) put(make(i), p[0], p[1], opts);
+      if (p) put(make(i), p[0], p[1], opts).userData.deko = true; // Streu-Deko: in der Vorschau eigene Ebene
     }
   };
 
@@ -373,7 +423,7 @@ export function buildWorld(world, { particles: pScale = 1, shadows = false } = {
   // Spawn: ein Portal pro Welt, Farbe des Planeten
   if (world.hub) ctx.portals = WORLDS.filter((w) => !w.hub).map((w) => ({ world: w, color: planetById[w.planet].color }));
   ctx.modelWorld = MODEL_WORLDS[world.id] || NEW_WORLDS[world.id] || GEM_WORLDS[world.id] || null;
-  const kit = { M, E, at, group, trunk, pine, roundTree, bush, rockMesh, mushroom, flower, flowerPatch, fern, mossMound, fallenLog, fountain, snowPine, snowDrift, coneFacets, gummyBear, gumdrop, lollipop, crater, rockArch, butte, brainCoral, seaweed, crystal, coral, scallop, conch, starfish, column };
+  const kit = { M, E, at, group, signBoard, trunk, pine, roundTree, bush, rockMesh, mushroom, flower, flowerPatch, fern, mossMound, fallenLog, fountain, snowPine, snowDrift, coneFacets, gummyBear, gumdrop, lollipop, crater, moonRock, strataRock, emberRock, rockArch, butte, brainCoral, seaweed, crystal, coral, scallop, conch, starfish, column };
   LANDMARKS[world.id]?.(ctx); // große Wahrzeichen zuerst, solange Platz ist
   planet1Before(ctx, kit); // Planet 1: Wahrzeichen und Wege mit Münz-Lichtungen
   planet2Before(ctx, kit); // Planet 2 ebenso
@@ -470,7 +520,7 @@ export function buildWorld(world, { particles: pScale = 1, shadows = false } = {
   // ── Partikel ──
   const fxs = [];
   if (pScale > 0 && FX[world.fx]) {
-    const cfg = { ...FX[world.fx] };
+    const cfg = { area: R + 1, ...FX[world.fx] };
     cfg.count = Math.max(8, Math.round(cfg.count * pScale * AREA));
     const p = particles(cfg, rand);
     scene.add(p.object);
@@ -502,6 +552,7 @@ export function buildWorld(world, { particles: pScale = 1, shadows = false } = {
     figureSpot,
     areas: shared.areas || [], // Bereiche zum Anfliegen (Spawn)
     emitters: shared.emitters || [], // zusätzliche Partikel (Leben, Himmelseffekte), Webseiten-Einheiten
+    fallAngle: shared.fallAngle, // Winkel des ersten Wasser-/Lavafalls, wenn ein Fluss dorthin führt
     paint: shared.paint || [], // bemalter Boden (Pfade, Plätze): in Roblox färbt terrainSurface die Dreiecke
     sounds: shared.sounds || [], // Plätze für Klänge mit Vorschlag (SoundId setzt man in Roblox)
     update(t, dt) {
@@ -863,17 +914,108 @@ function gumdrop(c) {
   m.scale.y = 1.3;
   return group(m);
 }
-// Krater: Wall aus zwei schrägen Ringen (außen flach ansteigend, innen steiler abfallend), dunklerer Boden.
-// In Roblox Flächen aus Keilen (vorher Ringe aus Zylindern, die wie Zahnräder aussahen)
+// Krater (Werkstatt-Wunsch „Krater schöner“): unregelmäßiger Wall (außen flach, innen steil), dunklerer Boden,
+// bei großen ein Zentralberg, hellere Auswurf-Strahlen sternförmig nach außen und Brocken auf dem Wall.
+// In Roblox Flächen aus Keilen
 function crater(r, c, rand) {
-  const wall = M(c), inner = M('#' + new THREE.Color(c).offsetHSL(0, 0, -0.06).getHexString());
-  const out = new THREE.Mesh(jitter(new THREE.CylinderGeometry(r * 0.95, r * 1.45, r * 0.16, 10, 1, true), rand, r * 0.06), wall);
-  out.position.y = r * 0.08;
-  const ins = new THREE.Mesh(jitter(new THREE.CylinderGeometry(r * 0.95, r * 0.6, r * 0.16, 10, 1, true), rand, r * 0.05), inner);
-  ins.position.y = r * 0.08;
-  const floor = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.64, r * 0.64, 0.03, 14), M('#' + new THREE.Color(c).offsetHSL(0, 0, -0.1).getHexString()));
+  const col = new THREE.Color(c), tone = (l) => '#' + col.clone().offsetHSL(0, 0, l).getHexString();
+  const wall = M(c), inner = M(tone(-0.07));
+  const out = new THREE.Mesh(jitter(new THREE.CylinderGeometry(r * 0.95, r * 1.5, r * 0.2, 16, 1, true), rand, r * 0.08), wall);
+  out.position.y = r * 0.1;
+  const ins = new THREE.Mesh(jitter(new THREE.CylinderGeometry(r * 0.95, r * 0.55, r * 0.22, 16, 1, true), rand, r * 0.06), inner);
+  ins.position.y = r * 0.09;
+  const floor = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.6, r * 0.6, 0.03, 16), M(tone(-0.12)));
   floor.position.y = 0.01;
-  return group(out, ins, floor);
+  const g = group(out, ins, floor);
+  if (r > 1.4) {
+    const peak = new THREE.Mesh(jitter(new THREE.ConeGeometry(r * 0.2, r * 0.22, 7), rand, r * 0.05), M(tone(-0.04)));
+    peak.position.y = r * 0.1;
+    peak.userData.rbx = { facets: true };
+    g.add(peak);
+  }
+  const rays = 6 + Math.floor(rand() * 3), rayM = M(tone(0.1));
+  for (let i = 0; i < rays; i++) {
+    const a = (i / rays) * Math.PI * 2 + rand() * 0.4, len = r * (0.8 + rand() * 1.0);
+    const ray = new THREE.Mesh(new THREE.BoxGeometry(len, 0.02, r * (0.1 + rand() * 0.08)), rayM);
+    const d = r * 1.45 + len / 2;
+    ray.position.set(Math.cos(a) * d, 0.012, Math.sin(a) * d);
+    ray.rotation.y = -a;
+    g.add(ray);
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = rand() * Math.PI * 2, s = r * (0.08 + rand() * 0.06);
+    const rock = rockMesh(s, tone(-0.02 + rand() * 0.06), rand);
+    rock.position.set(Math.cos(a) * r * 1.15, r * 0.12, Math.sin(a) * r * 1.15);
+    g.add(rock);
+  }
+  return g;
+}
+// Mondfelsen (Werkstatt-Wunsch „Felsen schöner“): kantiger, halb eingesunkener Brocken mit kleinen Einschlagkratern,
+// hellem Staub obendrauf und einem Staubring am Fuß
+function moonRock(s, rand, c = ['#8a8d96', '#9a9da6', '#7f828b'][Math.floor(rand() * 3)], { dust = '#c4c6ce', apron = '#a9abb3', pit = '#5a5d66' } = {}) {
+  const body = new THREE.Mesh(jitter(new THREE.IcosahedronGeometry(s, 1), rand, s * 0.32), M(c));
+  body.scale.set(1, 0.62, 1);
+  body.position.y = s * 0.22;
+  if (s >= 0.4) body.userData.rbx = { facets: true };
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(s * 0.72, 9, 4, 0, Math.PI * 2, 0, Math.PI / 2), M(dust));
+  cap.scale.y = 0.35;
+  cap.position.y = s * 0.5;
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(s * 1.35, s * 1.45, 0.02, 12), M(apron));
+  ring.position.y = 0.01;
+  const g = group(ring, body, cap);
+  const pits = s >= 0.3 ? 2 + Math.floor(rand() * 2) : 0;
+  for (let i = 0; i < pits; i++) {
+    const a = rand() * Math.PI * 2, e = 0.6 + rand() * 0.5;
+    const pm = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.13, s * 0.09, 0.03, 8), M(pit));
+    pm.position.set(Math.cos(a) * Math.sin(e) * s * 0.92, s * 0.22 + Math.cos(e) * s * 0.6, Math.sin(a) * Math.sin(e) * s * 0.92);
+    pm.lookAt(pm.position.x * 2, pm.position.y * 2 - s * 0.22, pm.position.z * 2);
+    pm.rotateX(Math.PI / 2);
+    g.add(pm);
+  }
+  return g;
+}
+// geschichteter Fels (Werkstatt-Wunsch „Deko verbessern“, Mars und Saturn): drei bis vier gegeneinander verschobene
+// Gesteinsschichten in wechselnden Tönen, oben die hellste, dazu ein paar Bruchstücke am Fuß
+function strataRock(s, colors, rand) {
+  const g = new THREE.Group();
+  const n = 3 + Math.floor(rand() * 2);
+  let y = 0;
+  for (let i = 0; i < n; i++) {
+    const w = s * (1 - i * 0.16) * (0.9 + rand() * 0.2), h = s * (0.28 + rand() * 0.14);
+    const m = new THREE.Mesh(jitter(new THREE.CylinderGeometry(w * 0.92, w, h, 7), rand, s * 0.12), M(colors[i % colors.length]));
+    m.position.set((rand() - 0.5) * s * 0.18, y + h / 2, (rand() - 0.5) * s * 0.18);
+    m.rotation.y = rand() * Math.PI;
+    if (s >= 0.4) m.userData.rbx = { facets: true };
+    g.add(m);
+    y += h * 0.92;
+  }
+  for (let k = 0; k < 3; k++) {
+    const a = rand() * Math.PI * 2, f = rockMesh(s * (0.14 + rand() * 0.12), colors[k % colors.length], rand);
+    f.position.set(Math.cos(a) * s * 1.15, 0, Math.sin(a) * s * 1.15);
+    g.add(f);
+  }
+  return g;
+}
+// Glutbrocken (Sonne): dunkler Fels mit glühenden Rissen und Glut am Fuß
+function emberRock(s, rand) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(jitter(new THREE.IcosahedronGeometry(s, 1), rand, s * 0.3), M(['#2a0e06', '#3a1408', '#1e0a04'][Math.floor(rand() * 3)]));
+  body.scale.y = 0.7;
+  body.position.y = s * 0.45;
+  if (s >= 0.4) body.userData.rbx = { facets: true };
+  g.add(body);
+  const glowM = E('#ff8a1a', 1.6);
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + rand() * 0.6;
+    const crack = new THREE.Mesh(new THREE.BoxGeometry(0.04, s * 0.9, 0.04), glowM);
+    crack.position.set(Math.cos(a) * s * 0.9, s * 0.45, Math.sin(a) * s * 0.9);
+    crack.rotation.set((rand() - 0.5) * 0.6, 0, (rand() - 0.5) * 0.6);
+    g.add(crack);
+  }
+  const pool = new THREE.Mesh(new THREE.CylinderGeometry(s * 1.3, s * 1.4, 0.02, 14), E('#ff5a0a', 0.7));
+  pool.position.y = 0.01;
+  g.add(pool);
+  return g;
 }
 function flag(c) {
   const pole = at(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.8, 6), M('#dddddd', { metalness: 0.6 })), 0, 0.9, 0);
@@ -892,7 +1034,7 @@ function planetBackdrop(scene, { color, bands, ring, size = 9, pos = [-22, 10, -
   });
   const mat = emissive ? new THREE.MeshBasicMaterial({ map: tex, fog: false }) : new THREE.MeshStandardMaterial({ map: tex, roughness: 1, fog: false });
   const p = new THREE.Mesh(new THREE.SphereGeometry(size, 40, 24), mat);
-  p.userData.rbx = { color, name: 'Himmelskoerper', sky: true, neon: !!emissive };
+  p.userData.rbx = { color, name: 'Himmelskoerper', sky: true, celestial: true, neon: !!emissive };
   p.position.set(pos[0] * K, pos[1] * K, pos[2] * K);
   p.scale.setScalar(K);
   p.rotation.z = 0.3;
@@ -908,7 +1050,7 @@ function planetBackdrop(scene, { color, bands, ring, size = 9, pos = [-22, 10, -
       }
     });
     const rm = new THREE.Mesh(new THREE.RingGeometry(size * 1.3, size * 2.1, 64), new THREE.MeshBasicMaterial({ map: rt, transparent: true, side: THREE.DoubleSide, fog: false, depthWrite: false }));
-    rm.userData.rbx = { color: `rgb(${ring})`, transparency: 0.4, sky: true };
+    rm.userData.rbx = { color: `rgb(${ring})`, transparency: 0.4, sky: true, celestial: true };
     rm.position.copy(p.position);
     rm.scale.setScalar(K);
     rm.rotation.set(1.2, 0.2, 0.3);
@@ -1723,9 +1865,10 @@ function runeCircle(anims, r = 2.2) {
 
 // Gemeinsames Leben für alle Tiefsee-Welten
 function underwaterLife({ scatter, rand, root, anims }, cols) {
-  scatter(4, (i) => anemone(cols[i % cols.length], rand, anims), 0.45);
-  scatter(1.5, () => kelp(rand() < 0.5 ? '#2f7a4a' : '#3f9a5a', rand, anims), 0.35);
-  scatter(2, () => urchin(rand), 0.35);
+  // feste Anzahlen (vorher mit der Inselfläche etwa siebenfach: rund 50 Anemonen, Seetang und Seeigel)
+  scatter(6, (i) => anemone(cols[i % cols.length], rand, anims), 0.45, 2, R - 2.6);
+  scatter(5, () => kelp(rand() < 0.5 ? '#2f7a4a' : '#3f9a5a', rand, anims), 0.35, 2, R - 2.6);
+  scatter(4, () => urchin(rand), 0.35, 2, R - 2.6);
   const n = Math.round(4 * K);
   for (let i = 0; i < n; i++) root.add(jellyfish(['#ff9ad5', '#b07bff', '#7ae0ff'][i % 3], rand, anims, R));
   for (let i = 0; i < 2; i++) root.add(turtle(rand, anims, R));
@@ -1736,20 +1879,95 @@ function underwaterLife({ scatter, rand, root, anims }, cols) {
 const LANDMARKS = {
   korallenriff({ put, spot, anims }) {
     const w = spot(3.4, 4, 8);
-    if (w) put(shipwreck(anims), w[0], w[1]);
+    if (w) {
+      put(shipwreck(anims), w[0], w[1]);
+      // am Wrack (Werkstatt-Wunsch): offene Schatztruhe mit Goldglanz, Laterne, Anker im Sand
+      const t = new THREE.Group();
+      t.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.35, 0.4), M('#6b4a2e')), 0, 0.18, 0));
+      t.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.06, 0.42), M('#ffcf4a', { metalness: 0.7 })), 0, 0.38, 0));
+      for (let k = 0; k < 6; k++) t.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 10), E('#ffcf4a', 0.8)), -0.2 + k * 0.08, 0.42 + (k % 2) * 0.03, 0));
+      t.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.16), E('#ffd98a', 1.4)), 0.6, 0.2, 0.3));
+      const anchor = at(new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.05, 6, 12, Math.PI), M('#4a4f58', { metalness: 0.5 })), -0.8, 0.3, 0.2);
+      anchor.rotation.z = Math.PI;
+      t.add(anchor, at(new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.7, 0.06), M('#4a4f58', { metalness: 0.5 })), -0.8, 0.5, 0.2));
+      put(t, w[0] + 2.4, w[1] + 0.6);
+      // mehr Details am Wrack: Kanonen im Sand, ein zweiter, gebrochener Mast mit zerrissenem Segel, Seepocken
+      const extra = new THREE.Group();
+      for (let k = 0; k < 3; k++) {
+        const cn = at(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.9, 10), M('#3a3f46', { metalness: 0.5 })), -1.2 + k * 0.5, 0.15, -1.5);
+        cn.rotation.z = Math.PI / 2 + (k - 1) * 0.2;
+        extra.add(cn);
+      }
+      const mast = at(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 2.2, 8), M('#5a4030')), 1.6, 1.0, -1.0);
+      mast.rotation.z = 0.5;
+      extra.add(mast);
+      const sail = at(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.9, 1.1), M('#d8ccb0', { transparent: true, opacity: 0.85 })), 1.95, 1.4, -1.0);
+      sail.rotation.z = 0.5;
+      extra.add(sail);
+      for (let k = 0; k < 10; k++) extra.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 4), M('#d8d0c0')), -1 + (k % 5) * 0.4, 0.3 + Math.floor(k / 5) * 0.25, 1.2));
+      put(extra, w[0], w[1], { rot: false });
+    }
     const c = spot(2.8, 5, 11);
-    if (c) put(coralArch(['#ff7a8a', '#ffb05a', '#b07bff', '#ffe25f']), c[0], c[1]);
+    if (c) {
+      const arch = coralArch(['#ff7a8a', '#ffb05a', '#b07bff', '#ffe25f']);
+      // leuchtende Anemonen und Röhrenschwämme am Bogen
+      for (let k = 0; k < 8; k++) arch.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), E(['#5affd8', '#ff7ae0', '#ffe25f'][k % 3], 1.5)), Math.cos(k * 0.8) * 1.6, 0.2 + (k % 3) * 0.3, Math.sin(k * 0.8) * 0.4));
+      for (let k = 0; k < 4; k++) arch.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.6 + k * 0.15, 8, 1, true), M(['#ff9a5a', '#b07bff'][k % 2], { side: THREE.DoubleSide })), -1.4 + k * 0.25, 0.3, 0.5));
+      put(arch, c[0], c[1]);
+    }
   },
-  muschelland({ put, spot, anims, rand }) {
+  muschelland({ put, spot, anims, rand, root, height }) {
     const h = spot(2.4, 4, 9);
     if (h) {
+      // Muschelhaus (Werkstatt-Wunsch „alles deutlich verbessern“): Tür mit Rundbogen, leuchtende Rundfenster,
+      // Perlen-Schornstein, Vorgarten mit Perlenzaun und Seesternen
       const house = conch('#ffc8a0', rand);
       house.scale.setScalar(4);
       house.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 0.04), M('#8a5a3a')), 0.25, 0.12, 0.25));
+      house.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.015, 4, 12, Math.PI), M('#ffe8f0')), 0.25, 0.21, 0.25));
+      for (const [x, y, z] of [[0.05, 0.3, 0.3], [0.38, 0.38, 0.12], [0.2, 0.55, 0.18]]) house.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 12), E('#ffd6ec', 1.2)), x, y, z)).children.at(-1).rotation.x = Math.PI / 2;
+      house.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), M('#fff6fa', { roughness: 0.2 })), 0.1, 0.8, 0));
       put(house, h[0], h[1]);
+      // mehr Details (Werkstatt-Wunsch „Gebäude deutlich verbessern“): Trittsteine aus Perlmutt, Korallen in
+      // Muschelkübeln, zwei Muschellaternen und ein Briefkasten aus einer Schnecke
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2 + 0.2, x = h[0] + Math.cos(a) * 1.75, z = h[1] + Math.sin(a) * 1.75;
+        const st = at(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.05, 10), M('#f6eef6', { roughness: 0.25, metalness: 0.2 })), x, height(x, z) + 0.03, z);
+        root.add(st);
+        if (k % 2 === 0) {
+          const pot = scallop(['#ffd8b0', '#e8d0ff'][(k / 2) % 2], 0.4);
+          pot.position.set(x * 0.15 + h[0] * 0.85 + Math.cos(a) * 0.55, height(x, z), z * 0.15 + h[1] * 0.85 + Math.sin(a) * 0.55);
+          const c = coral(['#ff7a8a', '#b07bff', '#ffb05a', '#5fd3ff'][k / 2], rand);
+          c.scale.setScalar(0.5);
+          c.position.copy(pot.position);
+          c.position.y += 0.1;
+          root.add(pot, c);
+        }
+        if (k === 1 || k === 5) {
+          root.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.0, 6), M('#e8d8c8')), x * 1.2 - h[0] * 0.2, height(x, z) + 0.5, z * 1.2 - h[1] * 0.2));
+          root.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), E('#fff2fa', 1.5)), x * 1.2 - h[0] * 0.2, height(x, z) + 1.08, z * 1.2 - h[1] * 0.2));
+        }
+      }
+      const mx = h[0] + 1.3, mz = h[1] - 1.3, mail = conch('#ffd8b0', rand);
+      mail.scale.setScalar(0.6);
+      mail.position.set(mx, height(mx, mz) + 0.7, mz);
+      root.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.7, 6), M('#8a5a3a')), mx, height(mx, mz) + 0.35, mz), mail);
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * Math.PI * 2, x = h[0] + Math.cos(a) * 2.2, z = h[1] + Math.sin(a) * 2.2;
+        if (k % 4 === 0) continue;
+        root.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), M('#fff6fa', { roughness: 0.2, metalness: 0.2 })), x, height(x, z) + 0.12, z));
+      }
     }
     const f = spot(1.6, 5, 11);
-    if (f) put(pearlFountain(anims), f[0], f[1]);
+    if (f) {
+      put(pearlFountain(anims), f[0], f[1]);
+      // Perlenlaternen im Kreis um den Brunnen und ein Tor aus zwei Muscheln (Werkstatt-Wunsch)
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2, x = f[0] + Math.cos(a) * 2.0, z = f[1] + Math.sin(a) * 2.0;
+        root.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.1, 6), M('#e8d8c8')), x, height(x, z) + 0.55, z));
+        root.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), E('#fff2fa', 1.5)), x, height(x, z) + 1.2, z));
+      }
+    }
   },
   atlantis({ put, spot, anims, reserve }) {
     // Palast mit Kristallkuppel, Säulenring und vier Türmen
@@ -1757,6 +1975,44 @@ const LANDMARKS = {
     if (!pal) return;
     put(atlantisPalace(anims), pal[0], pal[1], { rot: false });
     put(runeCircle(anims, 4.6), pal[0], pal[1], { rot: false, sink: -0.02, lay: true });
+    // Palastplatz (Werkstatt-Wunsch „detaillierter und schöner“): Leuchtlaternen aus Muscheln auf Säulen im Kreis,
+    // vier Wächterstatuen mit Dreizack, Banner aus Seetang an goldenen Stangen
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + 0.15, x = pal[0] + Math.cos(a) * 5.1, z = pal[1] + Math.sin(a) * 5.1;
+      const lamp = new THREE.Group();
+      lamp.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 1.6, 8), M('#e8eef2')), 0, 0.8, 0));
+      lamp.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), M('#ffcf4a', { metalness: 0.6 })), 0, 1.6, 0));
+      lamp.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), E('#5affd8', 1.6)), 0, 1.72, 0));
+      put(lamp, x, z, { rot: false });
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + 0.78, x = pal[0] + Math.cos(a) * 4.0, z = pal[1] + Math.sin(a) * 4.0;
+      const st = new THREE.Group();
+      st.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.6), M('#e8eef2')), 0, 0.25, 0));
+      st.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 1.0, 10), M('#dfe7ec')), 0, 1.0, 0));
+      st.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), M('#dfe7ec')), 0, 1.65, 0));
+      st.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.0, 6), M('#ffcf4a', { metalness: 0.7 })), 0.3, 1.3, 0));
+      for (const dx of [-0.1, 0, 0.1]) st.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.2, 5), M('#ffcf4a', { metalness: 0.7 })), 0.3 + dx, 2.35, 0));
+      put(st, x, z, { rot: false });
+      st.lookAt(pal[0], st.position.y, pal[1]);
+    }
+    // mehr Details (Werkstatt-Wunsch „Gebäude deutlich verbessern“): Seetang-Banner an goldenen Stangen zwischen
+    // den Laternen, Perlmutt-Fliesen im Muster auf dem Palastplatz
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + 0.5, x = pal[0] + Math.cos(a) * 5.6, z = pal[1] + Math.sin(a) * 5.6;
+      const ban = new THREE.Group();
+      ban.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.6, 8), M('#ffcf4a', { metalness: 0.7, roughness: 0.3 })), 0, 1.3, 0));
+      ban.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), E('#5affd8', 1.4)), 0, 2.65, 0));
+      ban.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.2, 0.03), M('#2f8a6a', { emissive: '#1a6a5a', emissiveIntensity: 0.3 })), 0.27, 1.85, 0));
+      ban.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.035), M('#ffcf4a', { metalness: 0.6 })), 0.27, 2.42, 0));
+      put(ban, x, z, { rot: false });
+      ban.lookAt(pal[0], ban.position.y, pal[1]);
+    }
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2, x = pal[0] + Math.cos(a) * 4.5, z = pal[1] + Math.sin(a) * 4.5;
+      const tile = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.03, 0.3), i % 2 ? M('#e8f8ff', { roughness: 0.2, metalness: 0.2 }) : E('#5affd8', 0.35));
+      put(group(tile), x, z, { rot: false, sink: -0.01 }).rotation.y = -a;
+    }
     // Säulenallee Richtung Inselmitte
     const dir = new THREE.Vector2(-pal[0], -pal[1]).normalize();
     for (let i = 1; i <= 4; i++)
@@ -1820,8 +2076,8 @@ const EXTRAS = {
   },
   candy({ scatter, rand }) {
     const cols = ['#ff9ad5', '#bfe8ff', '#fff2a0', '#c8a2ff', '#a8ffb8'];
-    scatter(5, (i) => cupcake(cols[i % cols.length]), 0.45);
-    scatter(4, (i) => iceCream(cols[(i + 2) % cols.length]), 0.35);
+    scatter(3, (i) => cupcake(cols[i % cols.length]), 0.45, 1, R - 2.6); // feste Anzahl
+    scatter(2, (i) => iceCream(cols[(i + 2) % cols.length]), 0.35, 1, R - 2.6);
   },
   mond({ put, spot, scatter, rand, rr, modelWorld }) {
     const p = spot(0.6);
@@ -1829,7 +2085,7 @@ const EXTRAS = {
     if (!modelWorld) scatter(5, () => rockMesh(rr(0.15, 0.3), '#8a8d96', rand), 0.25);
   },
   neptun({ scatter, rand, anims }) {
-    scatter(4, () => geyser(anims, rand), 0.5);
+    scatter(3, () => geyser(anims, rand), 0.5, 2, R - 2.6); // feste Anzahl (vorher mit der Inselfläche etwa 28)
   },
   mars({ scatter }) {
     scatter(4, () => solarPanel(), 0.6, 2, R - 2.6); // feste Anzahl (vorher mit der Inselfläche vervielfacht: 28 Paneele)
@@ -1842,7 +2098,7 @@ const EXTRAS = {
     scatter(9, (i) => pod(cols[i % 3]), 0.4, 2, R - 2.6);
   },
   sonne({ scatter, rand, anims }) {
-    scatter(3, () => steam(anims, rand), 0.3);
+    scatter(3, () => steam(anims, rand), 0.3, 2, R - 2.6); // feste Anzahl
   },
   korallenriff(ctx) {
     const { put, spot, anims, root, rand } = ctx;
@@ -1858,21 +2114,21 @@ const EXTRAS = {
     underwaterLife(ctx, ['#ff5fb0', '#ffb05a', '#7ae0ff']);
   },
   muschelland(ctx) {
-    const { put, spot, anims, scatter, rand } = ctx;
-    const p = spot(1.1, 1, 3.8);
-    if (p) put(sandcastle(), p[0], p[1]);
-    scatter(4, () => crab(rand, anims), 0.5);
-    scatter(3, (i) => seahorse(['#ffb02e', '#ff8ac8', '#7ae0ff'][i % 3], rand, anims), 0.35);
-    scatter(5, () => {
+    const { anims, scatter, rand } = ctx;
+    // die Sandburg ist weg (Werkstatt-Wunsch „ein kleines Gebäude weniger“); feste Anzahlen statt etwa siebenfach
+    void sandcastle;
+    scatter(4, () => crab(rand, anims), 0.5, 2, R - 2.6);
+    scatter(3, (i) => seahorse(['#ffb02e', '#ff8ac8', '#7ae0ff'][i % 3], rand, anims), 0.35, 2, R - 2.6);
+    scatter(4, () => {
       const d = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 16), M('#f2e0c0'));
       d.position.y = 0.02;
       return group(d);
-    }, 0.25);
+    }, 0.25, 2, R - 2.6);
     underwaterLife(ctx, ['#ff8ac8', '#ffd0e8', '#bff0ff']);
   },
   atlantis(ctx) {
     const { scatter, put, spot, anims, reserve, rand } = ctx;
-    scatter(3, () => archway(), 1.1);
+    scatter(2, () => archway(), 1.1, 2, R - 2.6); // feste Anzahl (vorher etwa 20 Bögen)
     underwaterLife(ctx, ['#7affee', '#ffd76a', '#9ff3f0']);
     for (let i = 0; i < 2; i++) {
       const p = spot(0.6, 2, R - 1.2);
@@ -2234,17 +2490,40 @@ const BUILDERS = {
     return [c1, c2];
   },
 
-  eis({ put, scatter, rand, rr, root, modelWorld }) {
-    const ig = new THREE.Group();
-    const shell = new THREE.Mesh(new THREE.SphereGeometry(1.1, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), M('#ffffff', { roughness: 0.5 }));
-    const door = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.8, 10, 1, false, 0, Math.PI), M('#f2f8ff'));
-    door.rotation.set(0, 0, Math.PI / 2);
-    door.rotation.order = 'ZYX';
-    door.position.set(1.05, 0, 0);
-    const hole = at(new THREE.Mesh(new THREE.CircleGeometry(0.35, 12, 0, Math.PI), M('#2a3a50')), 1.46, 0.02, 0);
-    hole.rotation.y = Math.PI / 2;
-    ig.add(shell, door, hole);
-    put(ig, -1.5, -1, { rot: false });
+  eis({ put, scatter, rand, rr, root, modelWorld, spot, shared }) {
+    // Iglus aus sichtbaren Schneeblöcken mit Eingangstunnel und Laterne (Werkstatt-Wunsch)
+    const igloo = (s) => {
+      const ig = new THREE.Group(), R0 = 1.15, snowA = M('#ffffff', { roughness: 0.55 }), snowB = M('#eef6ff', { roughness: 0.6 });
+      const rings = 5;
+      for (let i = 0; i < rings; i++) {
+        const ph0 = (i / rings) * (Math.PI / 2), ph1 = ((i + 1) / rings) * (Math.PI / 2), ph = (ph0 + ph1) / 2;
+        const r = R0 * Math.cos(ph), y = R0 * Math.sin(ph), n = Math.max(4, Math.round((Math.PI * 2 * r) / 0.42));
+        for (let k = 0; k < n; k++) {
+          const a = ((k + (i % 2) * 0.5) / n) * Math.PI * 2;
+          if (i < 2 && Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.32) continue; // Eingang frei
+          const b = new THREE.Mesh(new THREE.BoxGeometry(((Math.PI * 2 * r) / n) * 0.94, R0 * (ph1 - ph0) * 0.94, 0.26), k % 2 ? snowA : snowB);
+          b.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+          b.rotation.order = 'YXZ';
+          b.rotation.y = -a + Math.PI / 2;
+          b.rotation.x = -ph;
+          ig.add(b);
+        }
+      }
+      ig.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), snowA), 0, R0 - 0.05, 0));
+      // Tunnel aus drei Bögen und dunkler Eingang
+      for (let k = 0; k < 3; k++) {
+        const x = R0 - 0.1 + k * 0.28;
+        for (const [dy, dz, w, h] of [[0.3, 0.42, 0.26, 0.6], [0.3, -0.42, 0.26, 0.6], [0.66, 0, 0.26, 0.16]]) ig.add(at(new THREE.Mesh(new THREE.BoxGeometry(w, h, dz ? 0.18 : 1.0), k % 2 ? snowB : snowA), x, dy, dz));
+      }
+      ig.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.55, 0.66), M('#22324a')), R0 - 0.2, 0.28, 0));
+      // Laterne vor dem Eingang
+      ig.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 6), M('#4a3a2a')), R0 + 0.95, 0.45, 0.55));
+      ig.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.16), E('#ffcf6a', 1.6)), R0 + 0.95, 0.98, 0.55));
+      ig.scale.setScalar(s);
+      return ig;
+    };
+    // keine Iglus mehr (Werkstatt-Wunsch „entferne das Iglu“); igloo() bleibt für später
+    void igloo;
     scatter(9, () => crystal(rr(0.9, 1.6), rand() < 0.5 ? '#8ae6ff' : '#bfe8ff', rand, 0.7), 0.6);
     if (!modelWorld) scatter(7, () => pine(rr(1.6, 2.4), '#e8f4ff', rand), 0.7); // sonst verschneite Modell-Tannen
     // Schneemann
@@ -2260,26 +2539,58 @@ const BUILDERS = {
     put(lake, 1.6, -2, { sink: -0.04, rot: false, lay: true });
   },
 
-  lava({ put, scatter, rand, rr, root, anims, world, modelWorld }) {
+  lava({ put, scatter, rand, rr, root, anims, world, modelWorld, height, shared, reserve }) {
+    // Vulkan (Werkstatt-Wunsch): groß und zerklüftet, Krater mit glühendem Rand und Lavasee, Lavarinnen und
+    // erkaltete Lavaströme an den Flanken, aktiv mit Rauchsäule, Glut und herausfliegenden Lavabrocken
+    const VR = 4.6, VT = 0.95, VH = 7.6, CX = -0.8, CZ = -0.6;
     const vol = new THREE.Group();
-    const cone = new THREE.Mesh(jitter(new THREE.CylinderGeometry(0.7, 2.4, 2.8, 12, 3, true), rand, 0.25, (x, y) => y > 1.3), M('#2a201c'));
-    cone.position.y = 1.4;
-    const lavaTop = at(new THREE.Mesh(new THREE.CircleGeometry(0.72, 14), E('#ff4a00', 1.1)), 0, 2.7, 0);
+    const cone = new THREE.Mesh(jitter(new THREE.CylinderGeometry(VT, VR, VH, 16, 6, true), rand, 0.5, (x, y) => y > VH / 2 - 0.05), M('#2a201c'));
+    cone.position.y = VH / 2;
+    cone.userData.rbx = { facets: true, facetThick: 0.3, name: 'Vulkan' }; // in Roblox Fläche für Fläche (echte Kegelform)
+    const crater = at(new THREE.Mesh(new THREE.CircleGeometry(VT * 0.98, 16), M('#140e0c')), 0, VH - 0.02, 0);
+    crater.rotation.x = -Math.PI / 2;
+    const lavaTop = at(new THREE.Mesh(new THREE.CircleGeometry(VT * 0.62, 16), E('#ff4a00', 1.3)), 0, VH + 0.01, 0);
     lavaTop.rotation.x = -Math.PI / 2;
-    vol.add(cone, lavaTop);
-    // Lavastrom den Hang hinunter
-    const path = new THREE.CatmullRomCurve3([new THREE.Vector3(0.5, 2.75, 0), new THREE.Vector3(1.3, 1.6, 0.4), new THREE.Vector3(2.3, 0.4, 0.2), new THREE.Vector3(3.6, 0.2, -0.6)]);
-    const flow = new THREE.Mesh(new THREE.TubeGeometry(path, 30, 0.18, 6), E('#ff5000', 1));
-    vol.add(flow);
-    put(vol, -0.8, -0.6, { rot: false });
-    const glow = new THREE.PointLight('#ff6a1a', 25, 9 * K, 2);
-    glow.position.set(-0.8, 3.4, -0.6);
+    const rim = at(new THREE.Mesh(new THREE.TorusGeometry(VT * 0.95, 0.09, 6, 28), E('#ff7a1a', 1.4)), 0, VH, 0);
+    rim.rotation.x = Math.PI / 2;
+    vol.add(cone, crater, lavaTop, rim);
+    // Streifen auf der Flanke vom Kraterrand zum Fuß (Stücke als flache Quader, die dem Kegel folgen)
+    const flank = (a, w, mat, t0, t1, lift) => {
+      const pt = (t) => {
+        const r = VT + (VR - VT) * t + lift, y = VH * (1 - t) + 0.02;
+        return new THREE.Vector3(Math.cos(a + Math.sin(t * 5 + a) * 0.06) * r, y, Math.sin(a + Math.sin(t * 5 + a) * 0.06) * r);
+      };
+      for (let k = 0; k < 4; k++) {
+        const p0 = pt(t0 + ((t1 - t0) * k) / 4), p1 = pt(t0 + ((t1 - t0) * (k + 1)) / 4);
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w * (1 + k * 0.15), 0.07, p0.distanceTo(p1) + 0.05), mat);
+        m.position.copy(p0).add(p1).multiplyScalar(0.5);
+        m.lookAt(p1);
+        vol.add(m);
+      }
+    };
+    for (let i = 0; i < 6; i++) flank((i / 6) * Math.PI * 2 + rand() * 0.4, rr(0.12, 0.2), E(i % 2 ? '#ff5a10' : '#ff3a00', 1.1), 0, rr(0.55, 0.95), 0.06);
+    for (let i = 0; i < 5; i++) flank((i / 5) * Math.PI * 2 + 0.6 + rand() * 0.3, rr(0.35, 0.55), M('#161010', { roughness: 0.6 }), rr(0.2, 0.4), 1, 0.04);
+    put(vol, CX, CZ, { rot: false });
+    reserve(CX, CZ, VR + 0.3);
+    lavaRiver({ root, height, shared, reserve, rand, rr }, [CX + VR + 0.2, CZ - 0.6]);
+    const glow = new THREE.PointLight('#ff6a1a', 30, 11 * K, 2);
+    glow.position.set(CX, VH + 0.8, CZ);
     root.add(glow);
+    // aktiv: Rauchsäule, Glut über dem Krater und herausfliegende Lavabrocken (keep: nicht beruhigen)
+    const top = height(CX, CZ) + VH;
+    (shared.emitters = shared.emitters || []).push(
+      // Rauchsäule (Werkstatt-Wunsch „Rauch vom Vulkan verbessern“): weiche Rauchwolken statt Funkeln, unten dicht
+      // und dunkel mit Glutschein, nach oben heller, breiter und langsam vom Wind verweht
+      { name: 'Vulkanrauch', keep: true, texture: 'smoke', pos: [CX, top + 0.3, CZ], size: [1.2, 0.2, 1.2], colors: ['#2a2220', '#4a403c', '#8a827e'], particleSize: 1.6, sizeEnd: 6.5, rate: 9, speed: [0.9, 1.4], lifetime: [7, 10], spread: [8, 8], direction: 'Top', lightEmission: 0, drag: 0.12, rotSpeed: [-25, 25], acceleration: [0.12, 0.05, 0.05], transparency: [[0, 1], [0.08, 0.25], [0.6, 0.55], [1, 1]] },
+      { name: 'Rauchglut', keep: true, texture: 'smoke', pos: [CX, top + 0.2, CZ], size: [1.0, 0.1, 1.0], colors: ['#ff7a2a', '#a8381a'], particleSize: 1.2, sizeEnd: 2.4, rate: 5, speed: [0.6, 1], lifetime: [1.4, 2.2], spread: [6, 6], direction: 'Top', lightEmission: 0.7, rotSpeed: [-30, 30], transparency: [[0, 1], [0.15, 0.45], [1, 1]] },
+      { name: 'Kraterglut', keep: true, pos: [CX, top + 0.2, CZ], size: [1.6, 0.1, 1.6], colors: ['#ffd27a', '#ff5a12'], particleSize: 0.12, sizeEnd: 0.04, rate: 10, speed: [0.8, 1.8], lifetime: [0.8, 1.6], spread: [20, 20], direction: 'Top', lightEmission: 1 },
+      { name: 'Lavabrocken', keep: true, pos: [CX, top + 0.2, CZ], size: [0.8, 0.1, 0.8], colors: ['#ffb02e', '#ff4a00'], particleSize: 0.26, sizeEnd: 0.2, rate: 1.5, speed: [3.4, 5], lifetime: [1.8, 2.6], spread: [28, 28], direction: 'Top', lightEmission: 1, acceleration: [0, -3.6, 0] },
+    );
     const pools = [];
     for (let i = 0; i < 4; i++) {
       const pool = new THREE.Mesh(new THREE.CircleGeometry(rr(0.4, 0.8), 14), E('#ff3a00', 1));
       pool.rotation.x = -Math.PI / 2;
-      const p = [[2.8, 2.2], [-3, 2.4], [1.2, -3.4], [-3.6, -1.6]][i];
+      const p = [[4.8, 3.4], [-4.4, 4.2], [1.4, -6], [-6.4, -3.4]][i]; // außerhalb des größeren Vulkans
       put(pool, p[0], p[1], { sink: -0.03, rot: false, lay: true });
       pools.push(pool);
     }
@@ -2309,19 +2620,19 @@ const BUILDERS = {
     }
     const colors = ['#b07bff', '#6ae8ff', '#ff7ae0'];
     const cr = [];
-    scatter(11, (i) => {
-      const c = crystal(rr(0.8, 1.7), colors[i % 3], rand, 1.4);
+    scatter(7, (i) => {
+      const c = crystal(rr(0.9, 1.8), colors[i % 3], rand, 1.6);
       cr.push(c);
       return c;
     }, 0.55);
-    scatter(8, () => {
+    scatter(5, () => {
       const s = new THREE.Mesh(new THREE.ConeGeometry(rr(0.15, 0.3), rr(0.6, 1.4), 6), M('#4a4458'));
       s.position.y = 0.3;
       return group(s);
     }, 0.35);
     scatter(4, () => mushroom(rr(0.35, 0.6), '#6ae8ff', rand, true), 0.3);
     // Sinterstufen: flache, übereinanderliegende Kalkpolster (wie in Tropfsteinhöhlen)
-    scatter(5, () => {
+    scatter(3, () => {
       const g = new THREE.Group();
       for (let i = 0; i < 3; i++) {
         const s = rr(0.55, 0.85) * (1 - i * 0.25);
@@ -2348,10 +2659,13 @@ const BUILDERS = {
 
   candy({ put, scatter, rand, rr, modelWorld }) {
     const cols = ['#ff5fb0', '#5fd3ff', '#ffe25f', '#7aff8a', '#b07bff', '#ff8a3d'];
-    scatter(4, (i) => lollipop(cols[i % cols.length], rand), 0.8, 1, R - 1);
-    scatter(4, () => candyCane(), 0.7);
-    scatter(4, () => donut(['#ff9ad5', '#7a4a2a', '#bfe8ff'][Math.floor(rand() * 3)]), 0.6);
-    scatter(12, (i) => gumdrop(cols[i % cols.length]), 0.3);
+    // deutlich weniger Süßigkeiten verstreut (Werkstatt-Wunsch „Deko verringern“)
+    // feste Anzahl (rMax unter R - 2.5: nicht mit der Inselfläche vervielfachen, sonst etwa das Siebenfache)
+    const rm = R - 2.6;
+    scatter(3, (i) => lollipop(cols[i % cols.length], rand), 0.8, 1, rm);
+    scatter(2, () => candyCane(), 0.7, 1, rm);
+    scatter(2, () => donut(['#ff9ad5', '#7a4a2a', '#bfe8ff'][Math.floor(rand() * 3)]), 0.6, 1, rm);
+    scatter(4, (i) => gumdrop(cols[i % cols.length]), 0.3, 1, rm);
     if (!modelWorld) scatter(5, () => {
       // Zuckerwatte-Baum (sonst Bäume als Modelle in Zuckerfarben)
       return roundTree(rr(1.4, 2), ['#ffc2e2', '#c2e8ff', '#e2c2ff'][Math.floor(rand() * 3)], rand);
@@ -2361,12 +2675,12 @@ const BUILDERS = {
   mond({ put, scatter, spot, rand, rr, scene, modelWorld }) {
     planetBackdrop(scene, { color: '#2a6ad1', bands: ['#3fae5a', '#ffffff55', '#2f8a4a', '#ffffff40'], size: 6, pos: [-20, 5, -32], glow: '#4a8aff' });
     // wenige, dafür große Krater (feste Anzahl: nicht mit der Inselfläche vervielfachen)
-    for (let i = 0; i < 9; i++) {
-      const r = rr(0.9, 2), p = spot(r * 1.4, 2, R - 2.6);
+    for (let i = 0; i < 7; i++) {
+      const r = rr(1.0, 2.2), p = spot(r * 1.5, 2, R - 2.8);
       if (p) put(crater(r, '#a0a3ac', rand), p[0], p[1], { lay: true, sink: 0.02 });
     }
     put(flag('#ffd76a'), 0.6, 0.4);
-    if (!modelWorld) scatter(8, () => rockMesh(rr(0.2, 0.45), '#9a9da6', rand), 0.35);
+    if (!modelWorld) scatter(8, () => moonRock(rr(0.2, 0.45), rand), 0.35);
     // Mondlandefähre
     const lander = new THREE.Group();
     lander.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.6, 0.6, 8), M('#e8c86a', { metalness: 0.5, roughness: 0.4 })), 0, 0.8, 0));
@@ -2382,28 +2696,81 @@ const BUILDERS = {
 
   neptun({ scatter, rand, rr, scene, anims, put, modelWorld }) {
     planetBackdrop(scene, { color: '#2a5ad8', bands: ['#4a8aff', '#1a3a9a', '#6aa8ff', '#2a4ab8', '#8ac8ff'], size: 10, pos: [24, 8, -38], glow: '#3a7aff' });
-    scatter(10, () => crystal(rr(1.2, 2.6), rand() < 0.5 ? '#3a9aff' : '#6ac8ff', rand, 1), 0.7);
+    // Eiskristall-Gruppen (Werkstatt-Wunsch „Deko verbessern und etwas verringern“): feste Anzahl statt etwa 70
+    // einzelner Kristalle; je Gruppe ein Reifhügel, ein großer Kristall mit kleineren drumherum und Eissplitter
+    scatter(7, () => {
+      const g = new THREE.Group();
+      const mound = new THREE.Mesh(jitter(new THREE.IcosahedronGeometry(0.75, 1), rand, 0.18), M('#dcefff', { roughness: 0.6 }));
+      mound.scale.set(1, 0.3, 1);
+      mound.position.y = 0.05;
+      mound.userData.rbx = { facets: true };
+      g.add(mound);
+      const c = rand() < 0.5 ? '#3a9aff' : '#6ac8ff';
+      const big = crystal(rr(1.6, 2.6), c, rand, 1.3);
+      big.position.y = 0.12;
+      g.add(big);
+      // Runde 2 (Werkstatt-Wunsch „Kristalle schöner“): leuchtender Kern im Fuß und Eiszapfen am Reifhügel
+      g.add(at(new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), E('#e8f8ff', 2.2)), 0, 0.35, 0));
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * Math.PI * 2 + rand(), ic = new THREE.Mesh(new THREE.ConeGeometry(0.06, rr(0.25, 0.45), 5), M('#e8f6ff', { transparent: true, opacity: 0.85, roughness: 0.1 }));
+        ic.position.set(Math.cos(a) * 0.72, 0.16, Math.sin(a) * 0.72);
+        ic.rotation.set(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5);
+        g.add(ic);
+      }
+      for (let k = 0; k < 3; k++) {
+        const a = rand() * Math.PI * 2, sm = crystal(rr(0.5, 0.9), k % 2 ? '#9fd8ff' : c, rand, 0.9);
+        sm.position.set(Math.cos(a) * 0.65, 0.05, Math.sin(a) * 0.65);
+        sm.rotation.set(Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35);
+        g.add(sm);
+      }
+      return g;
+    }, 1.1, 2, R - 2.6);
     if (!modelWorld) scatter(8, () => rockMesh(rr(0.3, 0.6), '#2a4fa0', rand), 0.45);
-    // Sturmwirbel in der Mitte
-    const vortex = new THREE.Group();
-    for (let i = 0; i < 4; i++) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.4 + i * 0.25, 0.04, 6, 30), E('#9fd8ff', 1.2, { transparent: true, opacity: 0.6 }));
-      ring.rotation.x = Math.PI / 2;
-      ring.position.y = 0.3 + i * 0.5;
-      vortex.add(ring);
-    }
-    put(vortex, 0, 0, { rot: false });
-    anims.push((t) => vortex.children.forEach((r, i) => (r.rotation.z = t * (1 + i * 0.4))));
+    // (Sturmwirbel in der Mitte entfernt, Werkstatt-Wunsch)
   },
 
   mars({ put, scatter, rand, rr, scene, modelWorld }) {
     planetBackdrop(scene, { color: '#d8743a', bands: ['#b0502a', '#e8a070'], size: 4, pos: [20, 16, -40], glow: '#ff9a5a' }); // Phobos-ähnlicher Mond
     put(rover(), 1.6, 1.2);
+    // Forschungsstation mit Glaskuppeln (Werkstatt-Wunsch „Glasgebäude verbessern“): drei Kuppeln mit Glas,
+    // Rahmenrippen und Sockelring, innen Pflanzenbeete unter warmem Licht, verbunden durch Röhrengänge mit
+    // Fensterreihe, Luftschleuse mit Warnlicht, Antenne und Wassertank
     const base = new THREE.Group();
-    base.add(dome(1, '#cfe8ff', '#e0e0e0'));
-    const tunnel = at(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.2, 10), M('#e0e0e0')), 1.4, 0.3, 0);
-    tunnel.rotation.z = Math.PI / 2;
-    base.add(tunnel, at(dome(0.6, '#cfe8ff', '#e0e0e0'), 2.2, 0, 0));
+    const frame = M('#d8dce4', { metalness: 0.5, roughness: 0.35 }), glassM = M('#cfe8ff', { roughness: 0.05, transparent: true, opacity: 0.45, metalness: 0.1 });
+    const glassDome = (r, x, z) => {
+      base.add(at(new THREE.Mesh(new THREE.CylinderGeometry(r + 0.08, r + 0.12, 0.22, 24), frame), x, 0.11, z));
+      base.add(at(new THREE.Mesh(new THREE.SphereGeometry(r, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), glassM), x, 0.2, z));
+      for (let i = 0; i < 6; i++) {
+        const rib = at(new THREE.Mesh(new THREE.TorusGeometry(r + 0.01, 0.035, 4, 24, Math.PI), frame), x, 0.2, z);
+        rib.rotation.y = (i / 6) * Math.PI;
+        base.add(rib);
+      }
+      const ringH = at(new THREE.Mesh(new THREE.TorusGeometry(r * 0.72, 0.03, 4, 28), frame), x, 0.2 + r * 0.69, z);
+      ringH.rotation.x = Math.PI / 2;
+      base.add(ringH);
+      base.add(at(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.7, r * 0.7, 0.12, 16), M('#6a4a2a')), x, 0.28, z));
+      for (let k = 0; k < 5; k++) base.add(at(new THREE.Mesh(new THREE.SphereGeometry(r * 0.12, 8, 6), M(['#4f9a3f', '#6fbf4f', '#3f8a46'][k % 3])), x + Math.cos(k * 1.3) * r * 0.4, 0.4, z + Math.sin(k * 1.3) * r * 0.4));
+      base.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), E('#ffe2a0', 1.6)), x, 0.2 + r * 0.85, z));
+    };
+    glassDome(1.25, 0, 0);
+    glassDome(0.8, 2.6, 0.2);
+    glassDome(0.7, -0.4, 2.3);
+    const tube = (x0, z0, x1, z1) => {
+      const len = Math.hypot(x1 - x0, z1 - z0), t = at(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, len, 12), frame), (x0 + x1) / 2, 0.36, (z0 + z1) / 2);
+      t.rotation.set(0, -Math.atan2(z1 - z0, x1 - x0), Math.PI / 2);
+      base.add(t);
+      for (let k = 1; k < 4; k++) base.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.05), E('#9fd8ff', 1)), x0 + ((x1 - x0) * k) / 4, 0.44, z0 + ((z1 - z0) * k) / 4 + 0.27));
+    };
+    tube(1.2, 0.05, 1.85, 0.15);
+    tube(-0.1, 1.2, -0.3, 1.65);
+    // Luftschleuse mit Warnlicht
+    base.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 0.6), frame), -1.5, 0.35, -0.3));
+    base.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.5, 0.04), M('#4a4f58')), -1.81, 0.3, -0.3));
+    base.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), E('#ffb02e', 2)), -1.5, 0.78, -0.3));
+    // Antenne und Wassertank
+    base.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.6, 6), frame), 2.6, 1.6, 0.2));
+    base.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 4), E('#ff3a4a', 2)), 2.6, 2.42, 0.2));
+    base.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.9, 12), M('#c8c8cc', { metalness: 0.5 })), 1.4, 0.45, -1.4));
     put(base, -2.6, -1);
     if (!modelWorld) scatter(12, () => rockMesh(rr(0.25, 0.7), ['#8a3a1e', '#a0482a', '#6a2a16'][Math.floor(rand() * 3)], rand), 0.5);
     put(flag('#ffd76a'), 0.4, -2.8);
@@ -2411,26 +2778,24 @@ const BUILDERS = {
 
   saturn({ root, scatter, rand, rr, anims, scene, modelWorld }) {
     planetBackdrop(scene, { color: '#d8b880', bands: ['#c8a060', '#e8d0a0', '#b08850', '#f0dcb0'], size: 6, pos: [-30, 3, -44], ring: '220, 190, 140', glow: '#ffd8a0' });
-    // Ring um die Insel
-    const rt = canvasTex(256, 256, (g) => {
-      for (let r = 128; r > 80; r -= 3) {
-        g.strokeStyle = `rgba(255, ${200 + ((r * 13) % 50)}, ${140 + ((r * 7) % 60)}, ${0.35 + ((r * 7) % 10) / 18})`;
-        g.lineWidth = 2.5;
-        g.beginPath();
-        g.arc(128, 128, r, 0, Math.PI * 2);
-        g.stroke();
-      }
-    });
-    const ring = new THREE.Mesh(new THREE.RingGeometry(R + 1.2, R + 3.8, 80), new THREE.MeshBasicMaterial({ map: rt, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
-    ring.userData.rbx = { color: '#e8d0a0', transparency: 0.35 };
-    ring.rotation.x = -Math.PI / 2 + 0.25;
+    // Ring um die Insel (Werkstatt-Wunsch „prächtiger“): mehrere Bänder in Ocker- und Goldtönen mit einer dunklen
+    // Lücke (wie die Cassini-Teilung), darin viele Brocken und glitzernde Eisstückchen, leicht geneigt
+    const ring = new THREE.Group();
+    const bands = [[R + 1.0, R + 1.7, '#c8a060', 0.25], [R + 1.75, R + 2.6, '#e8d0a0', 0.2], [R + 2.6, R + 2.85, '#5a4a32', 0.6], [R + 2.85, R + 3.9, '#d8b880', 0.25], [R + 3.95, R + 4.6, '#b08850', 0.45]];
+    for (const [r0, r1, c, tr] of bands) {
+      const b = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 96), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 1 - tr, side: THREE.DoubleSide, depthWrite: false }));
+      b.userData.rbx = { color: c, transparency: tr };
+      b.rotation.x = -Math.PI / 2;
+      ring.add(b);
+    }
+    ring.rotation.x = 0.25;
     ring.position.y = 0.4;
     root.add(ring);
     const chunks = new THREE.Group();
-    for (let i = 0; i < 24; i++) {
-      const s = rr(0.08, 0.28);
-      const c = new THREE.Mesh(jitter(new THREE.DodecahedronGeometry(s, 0), rand, s * 0.4), M('#c8a870'));
-      const a = (i / 24) * Math.PI * 2 + rand() * 0.2, r = rr(R + 1.5, R + 3.4);
+    for (let i = 0; i < 70; i++) {
+      const ice = i % 5 === 0, s = ice ? rr(0.06, 0.14) : rr(0.08, 0.32);
+      const c = new THREE.Mesh(jitter(new THREE.DodecahedronGeometry(s, 0), rand, s * 0.4), ice ? E('#fff2c8', 0.9) : M(['#c8a870', '#a88a5a', '#e0c890'][i % 3]));
+      const a = (i / 70) * Math.PI * 2 + rand() * 0.2, r = rr(R + 1.1, R + 4.5);
       c.position.set(Math.cos(a) * r, rr(-0.15, 0.15), Math.sin(a) * r);
       chunks.add(c);
     }
@@ -2439,17 +2804,42 @@ const BUILDERS = {
     root.add(chunks);
     anims.push((t) => {
       chunks.rotation.y = t * 0.1;
-      ring.rotation.z = t * 0.05;
+      ring.rotation.y = t * 0.05;
     });
     if (!modelWorld) scatter(9, () => rockMesh(rr(0.3, 0.7), '#b0905a', rand), 0.5);
-    scatter(6, () => crystal(rr(0.6, 1.1), '#ffe2a0', rand, 0.8), 0.5);
+    // goldene Kristallgruppen auf Sandhügeln (Werkstatt-Wunsch „Deko verbessern“): feste Anzahl statt etwa 40 Einzelkristalle
+    scatter(5, () => {
+      const g = new THREE.Group();
+      const mound = new THREE.Mesh(jitter(new THREE.IcosahedronGeometry(0.6, 1), rand, 0.14), M('#d8b070'));
+      mound.scale.set(1, 0.28, 1);
+      g.add(mound);
+      g.add(at(crystal(rr(0.9, 1.4), '#ffe2a0', rand, 0.9), 0, 0.08, 0));
+      for (let k = 0; k < 2; k++) g.add(at(crystal(rr(0.4, 0.6), '#ffc86a', rand, 0.8), Math.cos(k * 3) * 0.5, 0.04, Math.sin(k * 3) * 0.5));
+      return g;
+    }, 0.8, 2, R - 2.6);
   },
 
   alien({ put, scatter, rand, rr, root, anims, scene, modelWorld }) {
     planetBackdrop(scene, { color: '#5a1a8a', bands: ['#7a2ab0', '#3a0a60', '#9a4ad0'], size: 7, pos: [22, 12, -36], glow: '#b07bff' });
     // feste Anzahl (vorher mit der Inselfläche vervielfacht: rund 100 Pflanzen, die Insel war zugewachsen)
-    scatter(36, (i) => alienPlant(['#3a8a4a', '#2a6a7a'][i % 2], ['#7aff5a', '#5affd8', '#ff7ae0'][i % 3], rand), 0.5, 2, R - 2.6);
-    scatter(10, () => mushroom(rr(0.5, 0.9), '#5affd8', rand, true), 0.4, 2, R - 2.6);
+    // Leuchtpflanzen in Gruppen um einen leuchtenden Tümpel (Werkstatt-Wunsch „Deko deutlich verbessern“):
+    // 9 Gruppen statt 36 einzelner Pflanzen, Pilze zu dritt
+    scatter(9, (i) => {
+      const g = new THREE.Group(), glow = ['#7aff5a', '#5affd8', '#ff7ae0'][i % 3];
+      g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.55, 0.02, 16), E(glow, 0.5, { transparent: true, opacity: 0.75 })), 0, 0.01, 0));
+      for (let k = 0; k < 3; k++) {
+        const a = (k / 3) * Math.PI * 2 + rand(), p = alienPlant(['#3a8a4a', '#2a6a7a'][k % 2], glow, rand);
+        p.position.set(Math.cos(a) * 0.45, 0, Math.sin(a) * 0.45);
+        p.scale.setScalar(k ? 0.75 : 1.1);
+        g.add(p);
+      }
+      return g;
+    }, 0.9, 2, R - 2.6);
+    scatter(4, () => {
+      const g = new THREE.Group();
+      for (let k = 0; k < 3; k++) g.add(at(mushroom(rr(0.4, 0.9) * (k ? 0.7 : 1), ['#5affd8', '#d97aff', '#7aff5a'][k], rand, true), Math.cos(k * 2.1) * 0.3, 0, Math.sin(k * 2.1) * 0.3));
+      return g;
+    }, 0.6, 2, R - 2.6);
     if (!modelWorld) scatter(5, () => rockMesh(rr(0.3, 0.6), '#3a1a60', rand), 0.4);
     // UFO
     const ufo = new THREE.Group();
@@ -2491,7 +2881,7 @@ const BUILDERS = {
       sunBall.rotation.y = t * 0.03;
     });
     if (!modelWorld) scatter(10, () => rockMesh(rr(0.25, 0.6), '#a02a08', rand, E('#c83a08', 0.6)), 0.45);
-    scatter(6, () => crystal(rr(0.8, 1.4), '#ffc83a', rand, 1.4), 0.5);
+    scatter(4, () => crystal(rr(0.9, 1.5), '#ffc83a', rand, 1.4), 0.5, 2, R - 2.6); // feste Anzahl (vorher etwa 40)
     const glow = new THREE.PointLight('#ffb02e', 30, 14 * K, 2);
     glow.position.set(0, 3, 0);
     root.add(glow);
@@ -2501,10 +2891,27 @@ const BUILDERS = {
     lightRays(scene, anims, '#bff8ff', rand);
     const cols = ['#ff7a8a', '#ffb05a', '#ff5fb0', '#b07bff', '#ffe25f'];
     // feste Anzahl: die Korallen wachsen vor allem auf den Riffstöcken (modelWorlds.js), nicht gleichmäßig verstreut
-    scatter(18, (i) => coral(cols[i % cols.length], rand), 0.6, 2, R - 2.6);
-    scatter(10, (i) => brainCoral(['#ff9a7a', '#d87aff', '#7ad8a0'][i % 3], rand), 0.55, 2, R - 2.6);
-    scatter(5, () => seaweed(rand() < 0.5 ? '#2f8a5a' : '#4aa86a', rand, anims), 0.3);
-    scatter(4, () => rockMesh(rr(0.3, 0.55), '#8a7050', rand), 0.4);
+    // weniger, dafür in Korallengärten (Werkstatt-Wunsch „Deko deutlich verbessern, etwas weniger“):
+    // je Garten eine große Koralle, eine Hirnkoralle, eine Anemone mit Leuchtspitzen und ein paar Seegräser
+    scatter(5, (i) => {
+      const g = new THREE.Group();
+      g.add(coral(cols[i % cols.length], rand));
+      g.add(at(brainCoral(['#ff9a7a', '#d87aff', '#7ad8a0'][i % 3], rand), 0.7, 0, 0.2));
+      const fan = at(new THREE.Mesh(new THREE.CircleGeometry(0.55, 10, 0, Math.PI), M(cols[(i + 2) % cols.length], { side: THREE.DoubleSide })), -0.55, 0.02, -0.2);
+      fan.rotation.y = rand() * Math.PI;
+      g.add(fan);
+      for (let k = 0; k < 4; k++) g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 4), E(['#5affd8', '#ff7ae0', '#ffe25f'][k % 3], 1.5)), Math.cos(k * 1.6) * 0.45, 0.08, Math.sin(k * 1.6) * 0.45 + 0.4));
+      return g;
+    }, 1.0, 2, R - 2.6);
+    scatter(4, (i) => coral(cols[(i + 3) % cols.length], rand), 0.6, 2, R - 2.6);
+    scatter(4, () => seaweed(rand() < 0.5 ? '#2f8a5a' : '#4aa86a', rand, anims), 0.3, 2, R - 2.6);
+    // Riesenmuscheln mit leuchtender Perle
+    scatter(3, () => {
+      const g = new THREE.Group();
+      g.add(scallop(['#c8e8ff', '#ffd8e8', '#e8d0ff'][Math.floor(rand() * 3)], 0.8));
+      g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 8), E('#fff6fa', 1.6)), 0, 0.22, 0));
+      return g;
+    }, 0.6, 2, R - 2.6);
     fishSchool(root, anims, rand, ['#ffb02e', '#5fd3ff', '#ff5fb0', '#ffe25f'], 9);
   },
 
@@ -2512,10 +2919,17 @@ const BUILDERS = {
     lightRays(scene, anims, '#e0fbff', rand);
     put(scallop('#ffc8d8', 1.2), -1.2, -0.6);
     // feste Anzahl (vorher mit der Inselfläche vervielfacht: über 120 Muscheln und Seesterne)
-    scatter(10, (i) => scallop(['#ffd8b0', '#ffe8f0', '#e8d0ff'][i % 3], rr(0.45, 0.7)), 0.8, 2, R - 2.6);
-    scatter(14, (i) => conch(['#ffb08a', '#f2d0b0', '#ffc8e0'][i % 3], rand), 0.55, 2, R - 2.6);
-    scatter(16, (i) => starfish(['#ff7a4a', '#ff5f8a', '#ffb02e'][i % 3]), 0.4, 2, R - 2.6);
-    scatter(3, () => seaweed('#3a9a6a', rand, anims), 0.3);
+    // weniger, dafür in kleinen Gruppen (Werkstatt-Wunsch „Deko deutlich verbessern“): je eine Muschel, eine
+    // Schnecke und zwei Seesterne auf einem hellen Sandfleck
+    scatter(7, (i) => {
+      const g = new THREE.Group();
+      g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.75, 0.02, 16), M('#fbeedc')), 0, 0.01, 0));
+      g.add(at(scallop(['#ffd8b0', '#ffe8f0', '#e8d0ff'][i % 3], rr(0.5, 0.7)), 0, 0, 0));
+      g.add(at(conch(['#ffb08a', '#f2d0b0', '#ffc8e0'][i % 3], rand), 0.5, 0, 0.3));
+      for (let k = 0; k < 2; k++) g.add(at(starfish(['#ff7a4a', '#ff5f8a', '#ffb02e'][(i + k) % 3]), -0.45 + k * 0.2, 0.02, -0.35 + k * 0.6));
+      return g;
+    }, 1.0, 2, R - 2.6);
+    scatter(4, () => seaweed('#3a9a6a', rand, anims), 0.3, 2, R - 2.6);
     fishSchool(root, anims, rand, ['#ffd0e8', '#bff0ff', '#ffe25f'], 6);
   },
 
@@ -2533,6 +2947,21 @@ const BUILDERS = {
     roof.scale.set(1, 1, 0.5);
     roof.position.y = 2.9;
     temple.add(roof);
+    // Schmuck (Werkstatt-Wunsch „alles verbessern“): goldene Dachkante, Statuen an den Ecken, leuchtende Stufen
+    temple.add(at(new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.08, 2.2), M('#ffcf4a', { metalness: 0.7, roughness: 0.3 })), 0, 2.58, 0));
+    // mehr Details (Werkstatt-Wunsch): Cella mit leuchtender Tür zwischen den Säulen, drei Stufen davor,
+    // goldene Spitzen auf den Giebeln, Fries mit leuchtenden Runen
+    temple.add(at(new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.6, 0.9), M('#e2eaee')), 0, 1.25, 0));
+    temple.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.0, 0.04), E('#5affd8', 1.0)), 0, 0.95, 0.47));
+    for (let k = 0; k < 3; k++) temple.add(at(new THREE.Mesh(new THREE.BoxGeometry(1.6 - k * 0.3, 0.12, 0.3), M('#f2f6f8')), 0, 0.06 + k * 0.12, 1.25 - k * 0.15));
+    for (const x of [-1.45, 0, 1.45]) temple.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.35, 6), M('#ffcf4a', { metalness: 0.7 })), x, x ? 2.75 : 3.55, 0));
+    for (let k = 0; k < 9; k++) temple.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.03), E('#7affee', 0.9)), -1.2 + k * 0.3, 2.45, 1.06));
+    for (const [x, z] of [[-1.35, 1.0], [1.35, 1.0]]) {
+      temple.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.3, 0.35), M('#e8eef2')), x, 0.6, z + 0.3));
+      temple.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.6, 8), M('#f2f6f8')), x, 1.05, z + 0.3));
+      temple.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), M('#f2f6f8')), x, 1.45, z + 0.3));
+    }
+    temple.add(at(new THREE.Mesh(new THREE.BoxGeometry(2.72, 0.04, 0.06), E('#5affd8', 1.2)), 0, 0.46, 0.96));
     reserve(-1.4, -1.6, 1.9);
     put(temple, -1.4, -1.6, { rot: false });
     temple.rotation.y = 0.5;
@@ -2540,17 +2969,23 @@ const BUILDERS = {
     const d = dome(1.1, '#9ff3f0', '#c8a040');
     const spire = at(new THREE.Mesh(new THREE.ConeGeometry(0.18, 1.3, 8), E('#ffd76a', 1.2, { metalness: 0.8 })), 0, 0.65, 0);
     d.add(spire);
-    reserve(2.2, 1.4, 1.2);
-    put(d, 2.2, 1.4, { rot: false });
+    reserve(2.2, 1.4, 1.6);
+    // Säulentrommel unter der Kuppel
+    const drum = new THREE.Group();
+    drum.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.4, 0.25, 20), M('#e8eef2')), 0, 0.12, 0));
+    for (let k = 0; k < 8; k++) drum.add(at(column(1.1, '#f2f6f8'), Math.cos((k / 8) * Math.PI * 2) * 1.15, 0.25, Math.sin((k / 8) * Math.PI * 2) * 1.15));
+    drum.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.2, 20), M('#e8eef2')), 0, 1.45, 0));
+    put(drum, 2.2, 1.4, { rot: false });
+    put(d, 2.2, 1.4, { rot: false, sink: -1.55 });
     anims.push((t) => (spire.material.emissiveIntensity = 1 + Math.sin(t * 2) * 0.5));
     // feste Anzahl (vorher mit der Inselfläche vervielfacht: ein Wald aus Säulenstümpfen)
-    scatter(8, () => {
+    scatter(5, () => {
       const c = column(rr(0.5, 1.3), '#e8eef2', true);
       c.rotation.z = (rand() - 0.5) * 0.3;
       return c;
     }, 0.5, 2, R - 2.6);
-    scatter(8, () => seaweed('#2f8a6a', rand, anims), 0.3, 2, R - 2.6);
-    scatter(8, (i) => coral(['#ff7a8a', '#ffb05a'][i % 2], rand), 0.5, 2, R - 2.6);
+    scatter(5, () => seaweed('#2f8a6a', rand, anims), 0.3, 2, R - 2.6);
+    scatter(5, (i) => coral(['#ff7a8a', '#ffb05a'][i % 2], rand), 0.5, 2, R - 2.6);
     fishSchool(root, anims, rand, ['#ffd76a', '#9ff3f0'], 6);
   },
 };
