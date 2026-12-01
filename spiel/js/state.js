@@ -172,16 +172,24 @@ export const prestigeMultiplier = (s) => rebirthMultiplier(s.rebirths) * superno
 // ── Boosts ───────────────────────────────────────────────────────────────────
 
 export const BOOSTS = [
-  { id: 'glueck', name: 'Glückstrank', minutes: 5, price: 600, text: 'Seltene Münzen werden doppelt so wahrscheinlich.', icon: 'clover' },
-  { id: 'xp', name: 'Weisheitsrolle', minutes: 10, price: 350, text: 'Doppelte Erfahrung für jeden Fund.', icon: 'star' },
-  { id: 'wetter', name: 'Wetterglocke', minutes: 5, price: 1200, text: 'Doppelte Mutationschance während des Wetters.', icon: 'cloud' },
+  { id: 'glueck', name: 'Glückstrank', minutes: 5, price: 600, text: 'Seltene Münzen werden doppelt so wahrscheinlich.', icon: 'clover', effect: ['Glück', '1×', '2×'] },
+  { id: 'xp', name: 'Weisheitsrolle', minutes: 10, price: 350, text: 'Doppelte Erfahrung für jeden Fund.', icon: 'star', effect: ['Erfahrung', '1×', '2×'] },
+  { id: 'wetter', name: 'Wetterglocke', minutes: 5, price: 1200, text: 'Doppelte Mutationschance während des Wetters.', icon: 'cloud', effect: ['Mutationen', '1×', '2×'] },
 ];
-// Robux-Angebote im Shop (im Spiel über Developer Products)
+// Robux-Angebote im Shop (im Spiel über Developer Products); kind: Bereich im Robux-Shop (moneten = Währung, eier,
+// paesse), top: großes Banner oben, ends: Ende des Angebots (Countdown), amount/currency: für „Bester Wert“,
+// model: Bild im Shop und Belohnung (beutel/truhe/schatz = Moneten, staub = Diamantstaub, ei = dieses Ei, eier = 3 Eier
+// aus der aktuellen Auswahl, pass = VIP, boosts = alle Boosts 30 Minuten). productId: Developer Product aus dem
+// Creator Dashboard (0 = noch keins, dann ist der Kauf aus)
 export const ROBUX = [
-  { id: 'taler-s', name: 'Beutel Moneten', text: '5.000 Moneten', robux: 49 },
-  { id: 'taler-m', name: 'Truhe Moneten', text: '30.000 Moneten', robux: 249, badge: 'Beliebt' },
-  { id: 'release', name: 'Release Egg', text: 'Nur zum Release des Spiels', robux: 199, badge: 'Limitiert' },
-  { id: 'vip', name: 'VIP-Pass', text: 'Doppelte Moneten aus Verkäufen, für immer', robux: 499 },
+  { id: 'taler-s', productId: 0, name: 'Beutel Moneten', text: '5.000 Moneten', robux: 49, kind: 'moneten', amount: 5000, currency: 'Moneten', model: 'beutel', content: 'Ein Beutel mit 5.000 Moneten, sofort auf deinem Konto.' },
+  { id: 'taler-m', productId: 0, name: 'Truhe Moneten', text: '30.000 Moneten', robux: 249, badge: 'Beliebt', kind: 'moneten', amount: 30000, currency: 'Moneten', model: 'truhe', content: 'Eine ganze Truhe: 30.000 Moneten, sofort auf deinem Konto.' },
+  { id: 'taler-l', productId: 0, name: 'Schatzkammer', text: '100.000 Moneten', robux: 699, kind: 'moneten', amount: 100000, currency: 'Moneten', model: 'schatz', content: 'Ein Berg aus Gold: 100.000 Moneten, sofort auf deinem Konto.' },
+  { id: 'staub-s', productId: 0, name: 'Diamantstaub-Säckchen', text: '1.000 Diamantstaub', robux: 149, kind: 'moneten', amount: 1000, currency: 'Diamantstaub', model: 'staub', content: '1.000 Diamantstaub für Taschen und Welten im Juwelnebel.' },
+  { id: 'release', productId: 0, name: 'Release Egg', text: 'Nur zum Release des Spiels', robux: 199, badge: 'Limitiert', kind: 'eier', top: true, ends: '2027-01-31T23:59:59Z', model: 'ei', content: 'Ein Release Egg für dein Inventar. Gibt es nur zum Start des Spiels.' },
+  { id: 'eier-paket', productId: 0, name: 'Eier-Paket', text: '3 Eier aus der aktuellen Auswahl', robux: 299, kind: 'eier', model: 'eier', content: 'Drei zufällige Eier aus der aktuellen Auswahl im Eier-Laden.' },
+  { id: 'vip', productId: 0, name: 'VIP-Pass', text: 'Doppelte Moneten aus Verkäufen, für immer', robux: 499, kind: 'paesse', model: 'pass', content: 'Für immer: doppelte Moneten aus jedem Verkauf und ein goldener Name.' },
+  { id: 'boost-paket', productId: 0, name: 'Boost-Paket', text: 'Alle Boosts für je 30 Minuten', robux: 149, kind: 'paesse', model: 'boosts', content: 'Glückstrank, Weisheitsrolle und Wetterglocke laufen je 30 Minuten.' },
 ];
 
 // Server-Boosts für alle (Admin Panel, in Roblox ServerBoost_<id> an ReplicatedStorage): Ende in ms
