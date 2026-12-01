@@ -4,7 +4,7 @@
 
 import { COINS, TIERS, tierById, nextTier, coinWeight, coinBaseValue, rollCoin, glitchValue } from '../../muenzen/js/coins.js';
 import { rollMutations, mutationsMultiplier, weathersAt } from '../../muenzen/js/mutations.js';
-import { SKILLS, skillById } from './skills.js';
+import { skillById, effect as skillEffect, canLearn as skillCanLearn, parseLevels, formatLevels, afterRebirth, afterSupernova, REWARDS, CURRENCIES } from './skills.js';
 import { auraById, auraBoost } from '../../auren/js/auras.js';
 import { PLANETS, planetById, worldById, playable, REBIRTH, rebirthMultiplier, SUPERNOVA, supernovaMultiplier, galaxyById, galaxyOfWorld, currencyOfWorld } from '../../welten/js/worlds.js';
 import { GEMS, gemById, gemBaseValue, GEM_BAGS, gemBagByNr, TIERS as GEM_TIERS, tierById as gemTierById } from '../../edelsteine/js/gems.js';
@@ -19,13 +19,9 @@ export const BASE_SLOTS = 30;
 
 // Erfahrung, die man von Level n auf n+1 braucht
 export const xpForLevel = (n) => Math.round(40 * Math.pow(n, 1.45));
-// Jedes Level gibt 1 Skillpunkt, jedes fünfte einen zusätzlichen
-export const pointsForLevel = (n) => (n % 5 === 0 ? 2 : 1);
-export const totalPointsUpTo = (level) => {
-  let p = 0;
-  for (let n = 2; n <= level; n++) p += pointsForLevel(n);
-  return p;
-};
+// Skillpunkte gibt es nicht mehr: Skills kosten Moneten und die Währungen der Skilltrees (skills.js).
+// pointsForLevel bleibt für ältere Aufrufer und liefert 0.
+export const pointsForLevel = () => 0;
 
 // ── Spielstand ───────────────────────────────────────────────────────────────
 
@@ -38,7 +34,10 @@ function sampleState() {
     taler: 1250,
     level: 4,
     xp: 60,
-    skills: { kern: 1, glueckspilz: 1, beutel: 1 },
+    skills: { kern: 1 },
+    skillsV: 2, // Skilltree-Version: 2 = Zauberwald mit vier Portal-Bäumen
+    // Währungen der Skilltrees (Moneten = taler)
+    essenz: 0, tokens: 0, sporen: 0, schuppen: 0, federn: 0, sternenstaub: 0,
     inventory: [
       pick('Glutfunke'), pick('Glutfunke', 'nass'), pick('Rostanker'), pick('Würfelglück'),
       pick('Laternentaler'), pick('Sturmfalke'), pick('Mondsplitter', 'disco'), pick('Silberkompass'),
@@ -65,7 +64,13 @@ function sampleState() {
 export function loadState() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && typeof s.taler === 'number') return { ...sampleState(), ...s };
+    if (s && typeof s.taler === 'number') {
+      const st = { ...sampleState(), ...s };
+      // alter Skilltree (Skillpunkte): neu anfangen
+      st.skills = st.skillsV === 2 ? parseLevels(formatLevels(st.skills || {})) : { kern: 1 };
+      st.skillsV = 2;
+      return st;
+    }
   } catch {}
   return sampleState();
 }
@@ -79,21 +84,23 @@ export const freshState = sampleState;
 // ── Skills ───────────────────────────────────────────────────────────────────
 
 export const skillLevel = (s, id) => s.skills[id] | 0;
-export const effect = (s, id) => skillLevel(s, id) * skillById[id].per;
-export const spentPoints = (s) => SKILLS.reduce((sum, k) => sum + skillLevel(s, k.id) * k.cost, 0);
-export const freePoints = (s) => totalPointsUpTo(s.level) + 1 - spentPoints(s); // +1: Startpunkt
-
-// Kann diese Stufe gelernt werden? Gibt einen Grund zurück, wenn nicht.
-export function canLearn(s, id) {
-  const k = skillById[id];
-  if (skillLevel(s, id) >= k.max) return 'Höchste Stufe erreicht';
-  if (k.req && skillLevel(s, k.req) < 1) return `Erst „${skillById[k.req].name}“ lernen`;
-  if (freePoints(s) < k.cost) return `Braucht ${k.cost} Skillpunkt${k.cost > 1 ? 'e' : ''}`;
-  return null;
+// Wirkung eines Effekt-Schlüssels aus allen Skilltrees (z. B. 'coin' = +Anteil Moneten, siehe skills.js)
+export const effect = (s, key) => skillEffect(s.skills, key);
+// Kontostand einer Skill-Währung
+export const skillWallet = (s, cur) => (cur === 'moneten' ? s.taler : s[cur] || 0);
+export function paySkill(s, cur, n) {
+  if (cur === 'moneten') s.taler = Math.round((s.taler - n) * 100) / 100;
+  else s[cur] = Math.round(((s[cur] || 0) - n) * 100) / 100;
 }
+// Kann diese Stufe gelernt werden? Gibt einen Grund zurück, wenn nicht.
+export const canLearn = (s, id) => skillCanLearn(s.skills, s.rebirths, (cur) => skillWallet(s, cur), id);
+export { CURRENCIES as SKILL_CURRENCIES };
 
-export const slots = (s) => BASE_SLOTS + effect(s, 'beutel');
-export const eggPrice = (s, base) => Math.round(base * (1 - effect(s, 'feilscher') / 100));
+// Inventarplätze: Grundplätze × Taschen-Skills; die Unendliche Tasche hebt die Grenze auf
+export const slots = (s) => (effect(s, 'bag') > 5 ? 999999 : Math.round(BASE_SLOTS * (1 + effect(s, 'bag'))));
+export const eggPrice = (s, base) => Math.round(base);
+// Shop-Rabatt: Chance auf 20 % Rabatt beim Eierkauf
+export const rollEggDiscount = (s, random = Math.random) => random() < effect(s, 'rabatt');
 
 // ── Welten, Portale, Wiedergeburt ────────────────────────────────────────────
 
@@ -145,12 +152,20 @@ export function canOpenPortal(s, planetId) {
   return miss ? `Fehlt: ${miss[0]}` : null;
 }
 
-export const rebirthCost = (s) => REBIRTH.cost(s.rebirths);
+export const rebirthCost = (s) => Math.round(REBIRTH.cost(s.rebirths) * (1 - Math.min(0.6, effect(s, 'rbreq'))));
 export const canRebirth = (s) => (s.taler >= rebirthCost(s) ? null : 'Zu wenig Moneten');
+// Wiedergeburt: Tokens für den Rebirth-Zweig; der Zauberwald setzt sich zurück (Rebirth-Zweig und Portale bleiben)
 export function rebirth(s) {
-  s.taler = 0;
+  const tokens = REWARDS.rebirthTokens(s.rebirths, s.skills);
+  const start = Math.round(effect(s, 'start') + s.taler * Math.min(0.5, effect(s, 'keepcoin')));
+  s.tokens = (s.tokens || 0) + tokens;
+  s.skills = afterRebirth(s.skills);
+  s.taler = start;
   s.rebirths++;
+  return tokens;
 }
+// Rebirth-Multiplikator mit Skills (+x % auf den Wiedergeburts-Bonus)
+const skillRebirthMultiplier = (s) => 1 + (rebirthMultiplier(s.rebirths) - 1) * (1 + effect(s, 'rbmul'));
 export { rebirthMultiplier, supernovaMultiplier };
 
 // Supernova: ab 100 Wiedergeburten, einmal pro weiterer Galaxie. Moneten und Wiedergeburten gehen auf 0.
@@ -160,14 +175,20 @@ export function canSupernova(s) {
   return null;
 }
 export function supernova(s) {
+  const dust = REWARDS.supernovaDust(s.rebirths, s.skills);
+  const keep = Math.min(s.rebirths, Math.round(effect(s, 'keeprb')));
+  s.sternenstaub = (s.sternenstaub || 0) + dust;
+  s.skills = afterSupernova(s.skills);
+  for (const k of ['essenz', 'tokens', 'sporen', 'schuppen', 'federn']) s[k] = 0;
   s.taler = 0;
-  s.rebirths = 0;
+  s.rebirths = keep;
   s.supernovas = (s.supernovas | 0) + 1;
+  return dust;
 }
 // Galaxie, die die nächste Supernova öffnet
 export const nextGalaxy = (s) => Object.values(galaxyById).find((g) => g.supernovas === (s.supernovas | 0) + 1) || null;
 // Wert-Faktor aus Wiedergeburten und Supernovas zusammen
-export const prestigeMultiplier = (s) => rebirthMultiplier(s.rebirths) * supernovaMultiplier(s.supernovas | 0);
+export const prestigeMultiplier = (s) => skillRebirthMultiplier(s) * supernovaMultiplier(s.supernovas | 0);
 
 // ── Boosts ───────────────────────────────────────────────────────────────────
 
@@ -215,9 +236,9 @@ export function coinValue(entry) {
 }
 
 // tiers: Münzen (mit Premium) oder Edelsteine (gems.js, ohne Premium); index/rank kommen aus tierById
-function rollTier(s, random, tiers = TIERS, byId = tierById) {
+function rollTier(s, random, tiers = TIERS, byId = tierById, skillLuck = effect(s, 'rare')) {
   // Glück verschiebt Chance von „Normal“ zu den seltenen Stufen
-  const luck = effect(s, 'glueckspilz') / 100 + auraBonus(s, 'glueck') / 100 + (boostActive(s, 'glueck') ? 1 : 0) + currentWorld(s).luck;
+  const luck = skillLuck + auraBonus(s, 'glueck') / 100 + (boostActive(s, 'glueck') ? 1 : 0) + currentWorld(s).luck;
   const weights = tiers.map((t, i) => (i === 0 ? t.chance : t.chance * (1 + luck)));
   const total = weights.reduce((a, b) => a + b, 0);
   let r = random() * total;
@@ -227,12 +248,7 @@ function rollTier(s, random, tiers = TIERS, byId = tierById) {
 // weatherIds: alle laufenden Wetter (Haupt- und Nebenwetter), je eins kann seine Mutation geben
 export function findCoin(s, random = Math.random, weatherIds = weathersAt().map((e) => e.w.id)) {
   let tier = rollTier(s, random);
-  // Goldene Hand: eine Stufe höher (nur auf der Leiter Normal … Unerreichbar)
-  let upgraded = false;
-  if (random() * 100 < effect(s, 'goldhand') && nextTier(tier.id)) {
-    tier = nextTier(tier.id);
-    upgraded = true;
-  }
+  const upgraded = false;
   // innerhalb der Stufe nach Gewicht (Premium-Münzen sind unterschiedlich häufig)
   const pool = COINS.map((c, i) => [c, i]).filter(([c]) => c.tier === tier.id);
   let w = random() * pool.reduce((a, [c]) => a + coinWeight(c), 0);
@@ -246,30 +262,34 @@ export function findCoin(s, random = Math.random, weatherIds = weathersAt().map(
     tier = tierById[coin.tier];
   }
   const glitch = coin.special === 'glitch' ? glitchValue(random) : undefined;
-  const bonus = effect(s, 'wetter') * (boostActive(s, 'wetter') ? 2 : 1);
+  // Mutationschance: Skills (Prozentpunkte), Wetterglocke verdoppelt
+  const bonus = (effect(s, 'mutch') + effect(s, 'weather')) * 100 * (boostActive(s, 'wetter') ? 2 : 1);
   const mutation = rollMutations([].concat(weatherIds), random, bonus);
-  const count = random() * 100 < effect(s, 'doppel') ? 2 : 1;
+  const count = random() < effect(s, 'crit') ? 2 : 1;
+  // Federn (Himmelstempel): selten zusätzlich zur Münze
+  const feathers = random() < REWARDS.featherChance ? REWARDS.feathersPerFind(s.skills) : 0;
   const xp = Math.round((5 + tier.rank * tier.rank * 4) * count * (boostActive(s, 'xp') ? 2 : 1) * (1 + auraBonus(s, 'ep') / 100));
-  // Wert: Skill „Wertvoller Fund“ × Aura × Welt × Wiedergeburten × Supernova
-  const value = findBonus(s);
-  return { id, mutation: mutation || null, count, xp, upgraded, mystery, glitch, bonus: Math.round(value * 1000) / 1000 };
+  // Wert: Skills (Moneten, auf alles, mutierte Münzen) × Aura × Welt × Wiedergeburten × Supernova
+  const value = findBonus(s) * (mutation ? (1 + effect(s, 'mutmul')) * (1 + effect(s, 'mutval')) : 1);
+  return { id, mutation: mutation || null, count, xp, upgraded, mystery, glitch, feathers, bonus: Math.round(value * 1000) / 1000 };
 }
-const findBonus = (s) => (1 + effect(s, 'wert') / 100) * (1 + auraBonus(s, 'wert') / 100) * currentWorld(s).value * prestigeMultiplier(s);
+const findBonus = (s) => (1 + effect(s, 'coin')) * (1 + effect(s, 'all')) * (1 + auraBonus(s, 'wert') / 100) * currentWorld(s).value * prestigeMultiplier(s);
 
 // Findet man hier Edelsteine statt Münzen? (Juwelnebel)
 export const findsGems = (s) => galaxyOfWorld(currentWorld(s)).find === 'gems';
 
 // Edelstein finden: dieselben Stufen, dasselbe Glück und dieselben Skills wie bei Münzen (ohne Mutation)
 export function findGem(s, random = Math.random) {
-  let tier = rollTier(s, random, GEM_TIERS, gemTierById);
+  let tier = rollTier(s, random, GEM_TIERS, gemTierById, effect(s, 'gem') + effect(s, 'stone'));
   let upgraded = false;
-  if (random() * 100 < effect(s, 'goldhand') && tier.index < GEM_TIERS.length - 1) {
+  // Gramm-Chance: der Stein ist eine Stufe größer
+  if (random() < effect(s, 'gramm') && tier.index < GEM_TIERS.length - 1) {
     tier = gemTierById[GEM_TIERS[tier.index + 1].id];
     upgraded = true;
   }
   const pool = GEMS.filter((g) => g.tier === tier.id);
   const gem = pool[Math.floor(random() * pool.length)];
-  const count = random() * 100 < effect(s, 'doppel') ? 2 : 1;
+  const count = (random() < effect(s, 'crit') ? 2 : 1) + Math.round(effect(s, 'gemn'));
   const xp = Math.round((5 + tier.index * tier.index * 4) * count * (boostActive(s, 'xp') ? 2 : 1) * (1 + auraBonus(s, 'ep') / 100));
   const value = Math.round(gemBaseValue(gem) * findBonus(s) * 100) / 100;
   return { gem: gem.id, count, xp, upgraded, value };

@@ -13,12 +13,13 @@ import { RARITIES as GARDEN_RARITIES, TREES, TOOLS, FENCES, GARDEN } from '../..
 import { PLANETS, WORLDS, REBIRTH } from '../../welten/js/worlds.js';
 import { AURAS, RARITIES, THEMES, BONUSES } from '../../auren/js/auras.js';
 import { PETS } from '../../haustiere/js/pets.js';
-import { BOOSTS, ROBUX, pointsForLevel } from '../../spiel/js/state.js';
-import { BRANCHES, SKILLS } from '../../spiel/js/skills.js';
+import { BOOSTS, ROBUX } from '../../spiel/js/state.js';
+import { TREES as SKILL_TREES, BRANCHES, SKILLS, CURRENCIES as SKILL_CURRENCIES } from '../../spiel/js/skills.js';
 import { DAILY, WHEEL, GROUP_BONUS, BOARDS, CODES } from '../../spiel/js/rewards.js';
 import { moduleSources, installerSource } from './luau.js';
 import { makeZip } from './zip.js';
 import { buildIconSheet, ICON_NAMES } from './iconSheet.js';
+import { buildSkillIconSheet, skillIconsOf, SKILL_SHEETS } from './skillIcons.js';
 
 const CODE_HASH = 'c3b410ec23ada5956961769cb9d1ff25d6b73d2842551e78da41bf602425868b';
 const UNLOCK_KEY = 'coinmaster.roblox.unlocked';
@@ -85,7 +86,7 @@ document.getElementById('lock-btn').addEventListener('click', () => {
 
 // ── Export ───────────────────────────────────────────────────────────────────
 
-const data = { TIERS, COINS, MUTATIONS, WEATHER, WEATHER_RARITIES, WEATHER_BLOCK, WEATHER_WARN, EGGS, ROLLS, GARDEN_RARITIES, TREES, TOOLS, FENCES, GARDEN, PLANETS, WORLDS, REBIRTH, AURAS, RARITIES, THEMES, BONUSES, PETS, BOOSTS, ROBUX, BRANCHES, SKILLS, pointsForLevel, DAILY, WHEEL, GROUP_BONUS, BOARDS, CODES };
+const data = { TIERS, COINS, MUTATIONS, WEATHER, WEATHER_RARITIES, WEATHER_BLOCK, WEATHER_WARN, EGGS, ROLLS, GARDEN_RARITIES, TREES, TOOLS, FENCES, GARDEN, PLANETS, WORLDS, REBIRTH, AURAS, RARITIES, THEMES, BONUSES, PETS, BOOSTS, ROBUX, SKILL_TREES, BRANCHES, SKILLS, SKILL_CURRENCIES, DAILY, WHEEL, GROUP_BONUS, BOARDS, CODES };
 let built = null;
 
 function unlock() {
@@ -180,6 +181,18 @@ document.getElementById('download-icons').addEventListener('click', async (e) =>
   document.getElementById('icon-status').textContent = `${ICON_NAMES.length} Icons, ${canvas.width} × ${canvas.height}`;
   btn.disabled = false;
 });
+
+// Skill-Icons: ein Bild pro Baum für UITheme.SkillIconSheets
+document.querySelectorAll('[data-skill-sheet]').forEach((btn) =>
+  btn.addEventListener('click', async () => {
+    const tree = btn.dataset.skillSheet;
+    btn.disabled = true;
+    const canvas = await buildSkillIconSheet(tree);
+    download(await new Promise((r) => canvas.toBlob(r, 'image/png')), SKILL_SHEETS[tree].file);
+    document.getElementById('skill-icon-status').textContent = `${SKILL_SHEETS[tree].name}: ${skillIconsOf(tree).length} Icons, ${canvas.width} × ${canvas.height}`;
+    btn.disabled = false;
+  }),
+);
 
 // Welten als Roblox-Modelle (.rbxmx) in einem ZIP
 document.getElementById('download-worlds').addEventListener('click', async (e) => {

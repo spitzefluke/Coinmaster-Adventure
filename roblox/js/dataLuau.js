@@ -31,6 +31,7 @@ PlayerData.LOCK_TIMEOUT = 900 -- Sekunden
 -- Attribute, die gespeichert werden (dazu alle mit Egg_, Boost_ und Set_ am Anfang). Garden: Münzbaumgarten als JSON
 local KEEP = {
 	"Level", "XP", "World", "Worlds", "Portals", "Rebirths", "Supernovas", "Diamantstaub", "GemBag", "Pets", "Aura", "OwnedAuras", "Skills",
+	"Essenz", "Tokens", "Sporen", "Schuppen", "Federn", "Sternenstaub", -- Währungen der Skilltrees
 	"DailyDay", "DailyStreak", "WheelDay", "Group", "Codes", "CoinsFound", "Garden",
 	-- Spawn: Quests, Ranglisten (Spielzeit, Robux ausgegeben), Boost-Vorrat, Zähler für Quests
 	"Quests", "Playtime", "RobuxSpent", "BoostStock", "EggsOpened", "SoldTaler",
@@ -42,7 +43,7 @@ local KEEP_PREFIX = { "Egg_", "Boost_", "Set_", "Gem_", "GemValue_" } -- Gem_: E
 -- Startwerte für neue Spieler
 local DEFAULTS = {
 	Level = 1, XP = 0, World = "spawn", Worlds = "normal", Portals = "p1", Rebirths = 0, Supernovas = 0, GemBag = 1, Skills = "kern:1",
-	CoinsFound = 0,
+	CoinsFound = 0, Essenz = 0, Tokens = 0, Sporen = 0, Schuppen = 0, Federn = 0, Sternenstaub = 0,
 }
 
 -- Neues Profil
@@ -209,7 +210,8 @@ local function coinCount(profile)
 	return n
 end
 
--- Werte, die sich aus anderen ergeben: EP bis zum nächsten Level, Skillpunkte, Plätze, Eier-Rabatt
+-- Werte, die sich aus anderen ergeben: EP bis zum nächsten Level, Plätze und die Skill-Wirkungen als Attribute
+-- (Skill_<Schlüssel>, z. B. Skill_walk = +Anteil Laufgeschwindigkeit) für Welt-Skripte wie Laufen, Springen, Magnet
 local SkillData
 local function derived(player)
 	local profile = profiles[player]
@@ -227,10 +229,15 @@ local function derived(player)
 	if xp ~= player:GetAttribute("XP") then player:SetAttribute("XP", xp) end
 	player:SetAttribute("XPMax", need)
 	local levels = SkillData.Parse(player:GetAttribute("Skills") or "kern:1")
-	player:SetAttribute("Points", math.max(0, SkillData.FreePoints(levels, level)))
-	local slots = 30 + SkillData.Effect(levels, "beutel")
+	player:SetAttribute("Points", 0) -- Skillpunkte gibt es nicht mehr, Skills kosten Moneten
+	local bag = SkillData.Effect(levels, "bag")
+	local slots = bag > 5 and 999999 or math.floor(30 * (1 + bag) + 0.5)
 	player:SetAttribute("Slots", slots)
-	player:SetAttribute("EggDiscount", SkillData.Effect(levels, "feilscher"))
+	player:SetAttribute("EggDiscount", 0)
+	for _, key in ipairs({ "rare", "coin", "crit", "mutch", "weather", "spawn", "radius", "vis", "walk", "jump", "height", "travel", "islands", "autosell", "auto", "spd", "slots", "petstr", "rarepet", "polish", "gramm", "grow", "fru" }) do
+		local v = SkillData.Effect(levels, key)
+		player:SetAttribute("Skill_" .. key, v > 0 and math.floor(v * 1000 + 0.5) / 1000 or nil)
+	end
 	player:SetAttribute("InventoryFull", coinCount(profile) >= slots)
 end
 
@@ -248,7 +255,7 @@ local function apply(player, profile)
 	derived(player)
 	local busy = false
 	player.AttributeChanged:Connect(function(name)
-		if busy or (name ~= "Level" and name ~= "XP" and name ~= "Skills") then return end
+		if busy or (name ~= "Level" and name ~= "XP" and name ~= "Skills" and name ~= "Rebirths") then return end
 		busy = true
 		derived(player)
 		busy = false

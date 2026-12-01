@@ -15,8 +15,8 @@ import { skillDataSource, rewardDataSource } from '../../roblox/js/uiMoreLuau.js
 import { EGGS } from '../../eier/js/eggs.js';
 import { MUTATIONS, WEATHER, WEATHER_RARITIES, WEATHER_BLOCK, WEATHER_WARN } from '../../muenzen/js/mutations.js';
 import { AURAS, RARITIES, THEMES, BONUSES } from '../../auren/js/auras.js';
-import { BOOSTS, ROBUX, pointsForLevel } from './state.js';
-import { BRANCHES, SKILLS } from './skills.js';
+import { BOOSTS, ROBUX } from './state.js';
+import { TREES as SKILL_TREES, BRANCHES, SKILLS, CURRENCIES as SKILL_CURRENCIES } from './skills.js';
 import { DAILY, WHEEL, GROUP_BONUS, BOARDS } from './rewards.js';
 import { TIERS, COINS } from '../../muenzen/js/coins.js';
 import { PLANETS, WORLDS, REBIRTH } from '../../welten/js/worlds.js';
@@ -46,7 +46,7 @@ export async function createRobloxUi(host, { onAction, onInvoke, onQuery, onSoun
   lua.call('__addModule', 'AuraData', auraDataSource({ AURAS, RARITIES, THEMES, BONUSES }));
   lua.call('__addModule', 'AuraFx', AURA_FX); // Aura-Vorschau im Aura-Tempel
   lua.call('__addModule', 'ShopData', shopDataSource({ BOOSTS, ROBUX }));
-  lua.call('__addModule', 'SkillData', skillDataSource({ BRANCHES, SKILLS, pointsForLevel }));
+  lua.call('__addModule', 'SkillData', skillDataSource({ SKILL_TREES, BRANCHES, SKILLS, SKILL_CURRENCIES }));
   lua.call('__addModule', 'RewardData', rewardDataSource({ DAILY, WHEEL, GROUP_BONUS, BOARDS }));
   lua.call('__addModule', 'WeatherFx', WEATHER_FX);
   // für 3D-Vorschauen in den Fenstern (ViewportFrame)

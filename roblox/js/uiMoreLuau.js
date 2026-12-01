@@ -1,4 +1,4 @@
-// Spiel-Oberfläche für Roblox (Etappe 3): Daten für Skilltree und Belohnungen, die Fenster Skilltree,
+// Spiel-Oberfläche für Roblox (Etappe 3): Daten für die Skilltrees und Belohnungen, die Fenster Skilltree,
 // Einstellungen, Wetter, Belohnungen, Codes und Ranglisten (Teil von GameUI) und das Server-Skript dazu.
 // Reiner Text wie luau.js, damit es auch in Node prüfbar ist.
 
@@ -11,101 +11,217 @@ const HEADER = (title) => `-- Coinmaster Adventure · ${title}
 `;
 
 
-export function skillDataSource({ BRANCHES, SKILLS, pointsForLevel }) {
-  const branches = BRANCHES.map((b) => `{ Id = ${str(b.id)}, Name = ${str(b.name)}, Color = ${color(b.color)}, Text = ${str(b.text)} }`);
-  const skills = SKILLS.map((k) => {
-    const effects = Array.from({ length: k.max }, (_, i) => str(k.format((i + 1) * k.per)));
-    return `{ Id = ${str(k.id)}, Branch = ${k.branch ? str(k.branch) : 'nil'}, Name = ${str(k.name)}, Max = ${num(k.max)}, Cost = ${num(k.cost)}, X = ${num(k.x)}, Y = ${num(k.y)}, Req = ${k.req ? str(k.req) : 'nil'}, Per = ${num(k.per)}, Icon = ${str(k.icon || 'star')}, Text = ${str(k.text)}, Effects = { ${effects.join(', ')} } }`;
-  });
-  // Punkte je Level als Tabelle bis Level 200 prüfen: die Regel steht hier als Funktion
-  const every5 = pointsForLevel(5), normal = pointsForLevel(2);
-  return `${HEADER('Skilltree')}
--- Jeder Skill hat Stufen; eine Stufe kostet Cost Skillpunkte. Lernbar erst, wenn der Vorgänger (Req)
--- mindestens Stufe 1 hat. Per = Wirkung pro Stufe, Effects[n] = Text für Stufe n, Icon = Name in UITheme.Icons.
--- X, Y: Platz im Baum (Kern bei 0, 0). Am Spieler stehen die Stufen im Attribut Skills ("kern:1,beutel:2").
+export function skillDataSource({ SKILL_TREES, BRANCHES, SKILLS, SKILL_CURRENCIES }) {
+  const opt = (v) => (v ? str(v) : 'nil');
+  const list = (a) => `{ ${a.map(num).join(', ')} }`;
+  const currencies = Object.values(SKILL_CURRENCIES).map((c) => `${c.id} = { Id = ${str(c.id)}, Name = ${str(c.name)}, Emoji = ${str(c.emoji)}, Attr = ${str(c.attr)} }`);
+  const trees = SKILL_TREES.map((t) => `{ Id = ${str(t.id)}, Name = ${str(t.name)}, Emoji = ${str(t.emoji)}, Color = ${color(t.color)}, Currency = ${str(t.currency)}, Portal = ${opt(t.portal)}, Text = ${str(t.text)} }`);
+  const branches = BRANCHES.map((b) => `{ Id = ${str(b.id)}, Tree = ${str(b.tree)}, Name = ${str(b.name)}, Color = ${color(b.color)} }`);
+  const secret = (s) => (s ? `{ Rebirths = ${num(s.rebirths || 0)}, Need = { ${s.need.map(([id, n]) => `{ ${str(id)}, ${num(n)} }`).join(', ')} } }` : 'nil');
+  const skills = SKILLS.map((k) => `{ Id = ${str(k.id)}, Tree = ${str(k.tree)}, Branch = ${opt(k.branch)}, Type = ${str(k.type)}, Name = ${str(k.name)}, Emoji = ${str(k.emoji)}, Max = ${num(k.max)}, Currency = ${str(k.currency)}, Costs = ${list(k.costs)}, Req = ${opt(k.req)}, Rq = ${list(k.rq)}, Choice = ${opt(k.choice)}, Portal = ${opt(k.portal)}, Secret = ${secret(k.secret)}, Fx = ${opt(k.fx)}, Fv = ${num(k.fv)}, Fx2 = ${opt(k.fx2)}, Fv2 = ${num(k.fv2 || 0)}, Per = ${str(k.per)}, Total = ${str(k.total)}, X = ${num(k.x)}, Y = ${num(k.y)} }`);
+  return `${HEADER('Skilltrees')}
+-- Fünf Skilltrees: Zauberwald (Haupttree) und hinter Portal-Skills Pilzhain, Drachenhort, Himmelstempel, Supernova.
+-- Stufe n eines Skills kostet Costs[n] in Currency (Moneten aus leaderstats, alle anderen als Attribut am Spieler,
+-- siehe Currencies). Lernbar, wenn der Baum offen ist, der Vorgänger (Req) Stufe 1 hat, genug Wiedergeburten da
+-- sind (Rq[n]), keine andere Wahl (Choice) gelernt ist und ein Secret Skill schon aufgetaucht ist (Secret).
+-- Wirkung: Fx × Fv pro Stufe (Fx2/Fv2: zweite Wirkung), Per/Total = Texte. Zweig-Verstärker b_<Zweig>, b_all
+-- (Zauberwald) und b_sub (Zwischen-Bäume) erhöhen Wirkungen, disc_<Zweig>/disc_all senken Zauberwald-Preise.
+-- X, Y: Platz im Baum (Mitte bei 0, 0). Am Spieler stehen die Stufen im Attribut Skills ("kern:1,magnet:2").
 
 local SkillData = {}
 
+SkillData.Currencies = {
+	${currencies.join(',\n\t')},
+}
+SkillData.Trees = {
+	${trees.join(',\n\t')},
+}
 SkillData.Branches = {
 	${branches.join(',\n\t')},
 }
-
 SkillData.Skills = {
 	${skills.join(',\n\t')},
 }
+-- Seltenheit eines Haustiers als Zahl (für Essenz und Schuppen beim Schlüpfen)
+SkillData.RarityIndex = { Common = 0, Uncommon = 1, Rare = 2, Epic = 3, Legendary = 4, Mythic = 5, Divine = 6, Celestial = 7, Secret = 8 }
 
-SkillData.ById = {}
-for _, k in ipairs(SkillData.Skills) do
-	SkillData.ById[k.Id] = k
-end
-SkillData.BranchById = {}
-for _, b in ipairs(SkillData.Branches) do
-	SkillData.BranchById[b.Id] = b
-end
+SkillData.ById, SkillData.TreeById, SkillData.BranchById = {}, {}, {}
+for _, k in ipairs(SkillData.Skills) do SkillData.ById[k.Id] = k end
+for _, t in ipairs(SkillData.Trees) do SkillData.TreeById[t.Id] = t end
+for _, b in ipairs(SkillData.Branches) do SkillData.BranchById[b.Id] = b end
 
--- Skillpunkte: jedes Level einer, jedes fünfte mehr; dazu ein Startpunkt
-function SkillData.PointsForLevel(n)
-	return n % 5 == 0 and ${num(every5)} or ${num(normal)}
-end
-function SkillData.PointsUpTo(level)
-	local p = 0
-	for n = 2, level do
-		p = p + SkillData.PointsForLevel(n)
-	end
-	return p
-end
+local function lv(levels, id) return levels[id] or 0 end
 
 function SkillData.Parse(text)
 	local levels = {}
-	for id, n in string.gmatch(text or "", "([%w_]+):(%d+)") do
-		levels[id] = tonumber(n)
+	for id, n in string.gmatch(text or "", "([%w%-]+):(%d+)") do
+		local k = SkillData.ById[id]
+		if k then levels[id] = math.clamp(tonumber(n) or 0, 0, k.Max) end
 	end
+	if lv(levels, "kern") < 1 then levels.kern = 1 end
 	return levels
 end
 function SkillData.Format(levels)
-	local out = {}
+	local parts = {}
 	for _, k in ipairs(SkillData.Skills) do
-		if (levels[k.Id] or 0) > 0 then table.insert(out, k.Id .. ":" .. levels[k.Id]) end
+		if lv(levels, k.Id) > 0 then table.insert(parts, k.Id .. ":" .. levels[k.Id]) end
 	end
-	return table.concat(out, ",")
+	return table.concat(parts, ",")
 end
 
-function SkillData.Spent(levels)
-	local sum = 0
-	for _, k in ipairs(SkillData.Skills) do
-		sum = sum + (levels[k.Id] or 0) * k.Cost
+function SkillData.TreeOpen(levels, treeId)
+	if treeId == "main" then return true end
+	return lv(levels, SkillData.TreeById[treeId].Portal) > 0
+end
+-- Secret Skills tauchen erst auf, wenn ihre Bedingung erfüllt ist
+function SkillData.SecretShown(levels, rebirths, k)
+	if not k.Secret or lv(levels, k.Id) > 0 then return true end
+	if (rebirths or 0) < (k.Secret.Rebirths or 0) then return false end
+	for _, need in ipairs(k.Secret.Need) do
+		if lv(levels, need[1]) < need[2] then return false end
 	end
-	return sum
+	return true
 end
-function SkillData.FreePoints(levels, level)
-	return SkillData.PointsUpTo(level) + 1 - SkillData.Spent(levels)
-end
--- Wirkung eines Skills (Stufe × Per)
-function SkillData.Effect(levels, id)
-	return (levels[id] or 0) * SkillData.ById[id].Per
-end
-
--- Grund, warum die nächste Stufe nicht geht, sonst nil
-function SkillData.CanLearn(levels, level, id)
-	local k = SkillData.ById[id]
-	if not k then return "Diesen Skill gibt es nicht" end
-	if (levels[id] or 0) >= k.Max then return "Höchste Stufe erreicht" end
-	if k.Req and (levels[k.Req] or 0) < 1 then return "Erst „" .. SkillData.ById[k.Req].Name .. "“ lernen" end
-	if SkillData.FreePoints(levels, level) < k.Cost then
-		return "Braucht " .. k.Cost .. " Skillpunkt" .. (k.Cost > 1 and "e" or "")
+function SkillData.ChoiceTaken(levels, k)
+	if not k.Choice then return nil end
+	for _, o in ipairs(SkillData.Skills) do
+		if o ~= k and o.Choice == k.Choice and lv(levels, o.Id) > 0 then return o end
 	end
 	return nil
 end
+function SkillData.NextRebirths(levels, k)
+	return k.Rq[math.min(lv(levels, k.Id) + 1, k.Max)] or 0
+end
 
--- Sichtbar: Kern, gelernt oder Vorgänger gelernt
-function SkillData.IsVisible(levels, id)
+-- Wirkung eines Schlüssels aus allen gelernten Stufen, mit Zweig-Verstärkern
+local sum
+local function boostOf(levels, k, memo)
+	if k.Tree == "main" then return 1 + sum(levels, "b_" .. tostring(k.Branch), memo) + sum(levels, "b_all", memo) end
+	if k.Tree == "nova" then return 1 end
+	return 1 + sum(levels, "b_sub", memo)
+end
+sum = function(levels, key, memo)
+	if memo[key] ~= nil then return memo[key] end
+	memo[key] = 0
+	local total = 0
+	for _, k in ipairs(SkillData.Skills) do
+		local n = lv(levels, k.Id)
+		if n > 0 and (k.Fx == key or k.Fx2 == key) then
+			local b = boostOf(levels, k, memo)
+			if k.Fx == key then total = total + n * k.Fv * b end
+			if k.Fx2 == key then total = total + n * k.Fv2 * b end
+		end
+	end
+	memo[key] = total
+	return total
+end
+function SkillData.Effect(levels, key) return sum(levels, key, {}) end
+-- Verstärkung eines Skills durch andere Bäume (1 = keine)
+function SkillData.Boost(levels, k)
+	if not k.Fx then return 1 end
+	return boostOf(levels, k, {})
+end
+-- Preis der nächsten Stufe (stage = jetzige Stufe) mit Rabatten
+function SkillData.Cost(levels, id, stage)
 	local k = SkillData.ById[id]
-	return not k.Req or (levels[id] or 0) > 0 or (levels[k.Req] or 0) > 0
+	stage = stage or lv(levels, id)
+	local base = k.Costs[math.min(stage + 1, k.Max)]
+	local disc = 0
+	if k.Tree == "main" and k.Currency ~= "tokens" then
+		local memo = {}
+		disc = math.min(0.6, sum(levels, "disc_" .. tostring(k.Branch), memo) + sum(levels, "disc_all", memo))
+	end
+	return math.max(1, math.floor(base * (1 - disc) + 0.5))
+end
+
+-- own (gelernt), secret (unsichtbar), locked (Baum zu oder Vorgänger fehlt), taken (andere Wahl),
+-- rebirth (braucht mehr Wiedergeburten), open (lernbar)
+function SkillData.State(levels, rebirths, id)
+	local k = SkillData.ById[id]
+	if lv(levels, id) > 0 then return "own" end
+	if not SkillData.SecretShown(levels, rebirths, k) then return "secret" end
+	if not SkillData.TreeOpen(levels, k.Tree) or (k.Req and lv(levels, k.Req) < 1) then return "locked" end
+	if SkillData.ChoiceTaken(levels, k) then return "taken" end
+	if (rebirths or 0) < SkillData.NextRebirths(levels, k) then return "rebirth" end
+	return "open"
+end
+-- Grund, warum die nächste Stufe nicht geht, oder nil. wallet(currencyId) = Kontostand
+function SkillData.CanLearn(levels, rebirths, wallet, id)
+	local k = SkillData.ById[id]
+	if not k then return "Diesen Skill gibt es nicht" end
+	if lv(levels, id) >= k.Max then return "Höchste Stufe erreicht" end
+	if not SkillData.SecretShown(levels, rebirths, k) then return "Dieser Skill ist noch geheim" end
+	if not SkillData.TreeOpen(levels, k.Tree) then return "Erst das Portal zum " .. SkillData.TreeById[k.Tree].Name .. " öffnen" end
+	if k.Req and lv(levels, k.Req) < 1 then return "Erst „" .. SkillData.ById[k.Req].Name .. "“ lernen" end
+	local other = SkillData.ChoiceTaken(levels, k)
+	if other then return "Du hast schon „" .. other.Name .. "“ gewählt" end
+	local rq = SkillData.NextRebirths(levels, k)
+	if (rebirths or 0) < rq then return "Braucht " .. rq .. " Wiedergeburt" .. (rq > 1 and "en" or "") end
+	if wallet(k.Currency) < SkillData.Cost(levels, id) then return "Zu wenig " .. SkillData.Currencies[k.Currency].Name end
+	return nil
+end
+
+-- Kontostand und Bezahlen (Moneten in leaderstats, sonst Attribut)
+local function monetenOf(player)
+	local stats = player:FindFirstChild("leaderstats")
+	return stats and stats:FindFirstChild("Moneten")
+end
+function SkillData.Wallet(player, cur)
+	if cur == "moneten" then
+		local t = monetenOf(player)
+		return t and t.Value or (player:GetAttribute("Moneten") or 0)
+	end
+	return player:GetAttribute(SkillData.Currencies[cur].Attr) or 0
+end
+function SkillData.Give(player, cur, n)
+	if cur == "moneten" then
+		local t = monetenOf(player)
+		if t then t.Value = t.Value + n end
+	else
+		local a = SkillData.Currencies[cur].Attr
+		player:SetAttribute(a, math.floor(((player:GetAttribute(a) or 0) + n) * 100 + 0.5) / 100)
+	end
+end
+function SkillData.Pay(player, cur, n) SkillData.Give(player, cur, -n) end
+
+-- Wiedergeburt: Rebirth-Zweig (ohne Wahl), Portale und die anderen Bäume bleiben.
+-- Supernova: nur der Supernova-Baum, der Kern und das Supernova-Portal bleiben.
+function SkillData.AfterRebirth(levels)
+	local keep = {}
+	for _, k in ipairs(SkillData.Skills) do
+		local n = lv(levels, k.Id)
+		if n > 0 and (k.Tree ~= "main" or k.Id == "kern" or k.Portal or (k.Branch == "rb" and not k.Choice)) then keep[k.Id] = n end
+	end
+	return keep
+end
+function SkillData.AfterSupernova(levels)
+	local keep = { kern = 1 }
+	if lv(levels, "supernova") > 0 then keep.supernova = levels.supernova end
+	for _, k in ipairs(SkillData.Skills) do
+		if k.Tree == "nova" and lv(levels, k.Id) > 0 then keep[k.Id] = levels[k.Id] end
+	end
+	return keep
+end
+
+-- Belohnungen (dieselben Zahlen wie im Web-Spiel)
+function SkillData.RebirthTokens(rebirths, levels) return 2 + rebirths + math.floor(SkillData.Effect(levels, "tok") + 0.5) end
+function SkillData.SupernovaDust(rebirths, levels) return math.floor(rebirths * 10 * (1 + SkillData.Effect(levels, "dust")) + 0.5) end
+function SkillData.HatchEssence(rarityIndex, levels)
+	return math.floor(10 * (rarityIndex + 1) ^ 2 * (1 + SkillData.Effect(levels, "ess") + SkillData.Effect(levels, "res")) + 0.5)
+end
+function SkillData.HatchScales(rarityIndex) return math.min(5, 1 + math.floor(rarityIndex / 2)) end
+function SkillData.SporesPerCoin(mutations, levels)
+	return math.min(5, mutations) * (1 + SkillData.Effect(levels, "mut") + SkillData.Effect(levels, "res"))
+end
+SkillData.FeatherChance = 0.02 -- je Fund (für das Welt-Skript, das Münzen einsammelt)
+function SkillData.FeathersPerFind(levels)
+	return (lv(levels, "fliegende-inseln") > 0 and 2 or 1) * (1 + SkillData.Effect(levels, "featherx"))
 end
 
 return SkillData
 `;
 }
+
 
 const prize = (p) =>
   '{ ' +
@@ -295,15 +411,19 @@ remote.OnServerInvoke = function(player, action, a, b)
 	if action == "board" then
 		return board(player, tostring(a))
 	elseif action == "learn" then
+		-- Skill lernen: kostet Moneten oder die Währung des Baums (SkillData.Currencies)
 		local levels = SkillData.Parse(player:GetAttribute("Skills") or "kern:1")
-		local why = SkillData.CanLearn(levels, player:GetAttribute("Level") or 1, tostring(a))
+		local id = tostring(a)
+		local why = SkillData.CanLearn(levels, player:GetAttribute("Rebirths") or 0, function(cur) return SkillData.Wallet(player, cur) end, id)
 		if why then return false, why end
-		levels[a] = (levels[a] or 0) + 1
+		local k = SkillData.ById[id]
+		SkillData.Pay(player, k.Currency, SkillData.Cost(levels, id))
+		levels[id] = (levels[id] or 0) + 1
 		player:SetAttribute("Skills", SkillData.Format(levels))
-		return true, SkillData.ById[a].Name .. " auf Stufe " .. levels[a]
+		if k.Portal and levels[id] == 1 then return true, k.Name .. " geöffnet! Der neue Skilltree wartet" end
+		return true, k.Name .. " auf Stufe " .. levels[id]
 	elseif action == "resetSkills" then
-		player:SetAttribute("Skills", "kern:1")
-		return true, "Alle Skillpunkte zurückerstattet"
+		return false, "Skills werden mit Moneten gekauft und lassen sich nicht zurücksetzen"
 	elseif action == "daily" then
 		local st = RewardData.DailyStatus(player:GetAttribute("DailyDay"), player:GetAttribute("DailyStreak"))
 		if st.ClaimedToday then return false, "Heute schon abgeholt" end
@@ -407,112 +527,130 @@ do
 	end
 
 	-- ── Skilltree ──
-	ui.skillSel = "kern"
+	-- Fünf Bäume als Reiter: Zauberwald und die Bäume hinter Portalen. Geheime Skills bleiben unsichtbar,
+	-- Skills ohne Vorgänger zeigen nur „???“.
+	ui.skillTree = "main"
+	ui.skillSel = {}
 	ui.skillZoom = 1
 	local ZOOMS = { 1, 1.5, 2, 2.6 }
+	local BLUE = Color3.fromHex("#7fd8ff")
+	local function wallet(cur)
+		if cur == "moneten" then return taler() end
+		return attr(SkillData.Currencies[cur].Attr, 0)
+	end
+	local function money(cur)
+		local c = SkillData.Currencies[cur]
+		return c.Emoji .. " " .. GameUI.Format(math.floor(wallet(cur)))
+	end
 
 	local function fillSkills(w)
 		clear(w.body)
 		clear(w.tools)
-		local lv, level = levels(), attr("Level", 1)
-		w.sub.Text = SkillData.FreePoints(lv, level) .. " Skillpunkte frei · Level " .. level
-		toolButton(w.tools, armed("skillReset") and "Wirklich? Nochmal" or "Zurücksetzen", 1, SkillData.Spent(lv) > 0, function()
-			if not armed("skillReset") then return arm("skillReset", "skills") end
-			ui.skillReset = nil
-			result(options.Invoke("resetSkills"))
-		end)
-		if not SkillData.IsVisible(lv, ui.skillSel) then ui.skillSel = "kern" end
-
-		-- Baum: Flächen und Linien in Anteilen einer Fläche mit festem Seitenverhältnis
-		local area = new("Frame", { Name = "Baum", Size = UDim2.new(1, -290, 1, 0), BackgroundColor3 = C.deep, ClipsDescendants = true, Parent = w.body }, {
-			corner(R.L),
-			stroke(C.line, 2),
-		})
-		local vis, hidden = {}, 0
-		local minX, maxX, minY, maxY = 0, 0, 0, 0
-		for _, k in ipairs(SkillData.Skills) do
-			if SkillData.IsVisible(lv, k.Id) then
-				table.insert(vis, k)
-				minX, maxX = math.min(minX, k.X), math.max(maxX, k.X)
-				minY, maxY = math.min(minY, k.Y), math.max(maxY, k.Y)
-			else
-				hidden = hidden + 1
+		local lv, rebirths = levels(), attr("Rebirths", 0)
+		local tree = SkillData.TreeById[ui.skillTree] or SkillData.TreeById.main
+		local open = SkillData.TreeOpen(lv, tree.Id)
+		-- Kopfzeile: Währung des Baums (im Zauberwald alle drei, die er braucht)
+		if tree.Id == "main" then
+			w.sub.Text = money("moneten") .. "  " .. money("essenz") .. "  " .. money("tokens") .. "  ♻️ " .. rebirths
+		else
+			w.sub.Text = money(tree.Currency) .. " " .. SkillData.Currencies[tree.Currency].Name .. "  ♻️ " .. rebirths .. (open and "" or "  🔒")
+		end
+		-- Reiter: ein Knopf pro Baum; verschlossene zeigen nur „🔒“ und sind schmal
+		local toolsW = 0
+		for i, t in ipairs(SkillData.Trees) do
+			local tOpen = SkillData.TreeOpen(lv, t.Id)
+			local b = toolButton(w.tools, tOpen and (t.Emoji .. " " .. t.Name) or "🔒", i, true, function()
+				ui.skillTree = t.Id
+				GameUI.Refresh("skills")
+			end)
+			local bw = tOpen and 124 or 52
+			b.Size = UDim2.new(0, bw, 1, 0)
+			toolsW = toolsW + bw + (i > 1 and 8 or 0)
+			if t.Id == tree.Id then
+				b.BackgroundColor3 = t.Color
+				b.TextColor3 = C.goldInk
 			end
 		end
-		minX, maxX, minY, maxY = minX - 2.2, maxX + 2.2, minY - 0.9, maxY + 0.9
+
+		-- Kopfzeile nur bis zu den Reitern; zu langer Text wird kleiner statt darunter zu laufen
+		w.tools.Size = UDim2.new(0, toolsW, 0, 38)
+		w.sub.Size = UDim2.new(1, -(70 + 58 + toolsW + 12), 0, 18)
+		w.sub.TextScaled = true
+
+		-- sichtbare Skills des Baums
+		local vis, secret = {}, 0
+		local minX, maxX, minY, maxY = 0, 0, 0, 0
+		for _, k in ipairs(SkillData.Skills) do
+			if k.Tree == tree.Id then
+				if SkillData.State(lv, rebirths, k.Id) == "secret" then
+					secret = secret + 1
+				else
+					table.insert(vis, k)
+					minX, maxX = math.min(minX, k.X), math.max(maxX, k.X)
+					minY, maxY = math.min(minY, k.Y), math.max(maxY, k.Y)
+				end
+			end
+		end
+		local sel = SkillData.ById[ui.skillSel[tree.Id] or ""]
+		if not sel or sel.Tree ~= tree.Id or SkillData.State(lv, rebirths, sel.Id) == "secret" then sel = vis[1] end
+		ui.skillSel[tree.Id] = sel.Id
+
+		local area = new("Frame", { Name = "Baum", Size = UDim2.new(1, -290, 1, 0), BackgroundColor3 = C.deep, ClipsDescendants = true, Parent = w.body }, {
+			corner(R.L),
+			stroke(tree.Color, 2),
+		})
+		minX, maxX, minY, maxY = minX - 1.2, maxX + 1.2, minY - 1.2, maxY + 1.2
 		local spanX, spanY = maxX - minX, maxY - minY
 		local aspect = spanX / spanY
 		local function fx(x) return (x - minX) / spanX end
 		local function fy(y) return (y - minY) / spanY end
-		local sel = SkillData.ById[ui.skillSel]
 		local z = ui.skillZoom
-		local tree = new("Frame", { Name = "Flaeche", Size = UDim2.new(z, 0, z, 0), Position = UDim2.new(0.5, 0, 0.5, 0), AnchorPoint = z > 1 and Vector2.new(fx(sel.X), fy(sel.Y)) or Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Parent = area }, {
+		local plane = new("Frame", { Name = "Flaeche", Size = UDim2.new(z, 0, z, 0), Position = UDim2.new(0.5, 0, 0.5, 0), AnchorPoint = z > 1 and Vector2.new(fx(sel.X), fy(sel.Y)) or Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Parent = area }, {
 			new("UIAspectRatioConstraint", { AspectRatio = aspect }),
 		})
-		local ns = 0.62 / spanX -- Knotengröße als Anteil der Breite
-		-- Linien
+		local ns = 1.05 / spanX -- Knotengröße als Anteil der Breite
+		local function branchColor(k)
+			local b = k.Branch and SkillData.BranchById[k.Branch]
+			return b and b.Color or tree.Color
+		end
+		-- Äste
 		for _, k in ipairs(vis) do
-			if k.Req then
-				local r = SkillData.ById[k.Req]
+			local r = k.Req and SkillData.ById[k.Req]
+			if r and r.Tree == tree.Id and SkillData.State(lv, rebirths, r.Id) ~= "secret" then
 				local x1, y1, x2, y2 = fx(r.X), fy(r.Y), fx(k.X), fy(k.Y)
 				local dx, dy = x2 - x1, (y2 - y1) / aspect
-				local branch = k.Branch and SkillData.BranchById[k.Branch]
-				local on, open = (lv[k.Id] or 0) > 0, (lv[k.Req] or 0) > 0
-				new("Frame", { Name = "Linie", Size = UDim2.new(math.sqrt(dx * dx + dy * dy), 0, 0, on and 6 or 4), Position = UDim2.new((x1 + x2) / 2, 0, (y1 + y2) / 2, 0), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = math.deg(math.atan2(dy, dx)), BackgroundColor3 = (on or open) and branch.Color or C.line, BackgroundTransparency = on and 0 or (open and 0.5 or 0.2), BorderSizePixel = 0, Parent = tree })
-			end
-		end
-		-- Ast-Namen außen hinter der sichtbaren Spitze
-		for _, b in ipairs(SkillData.Branches) do
-			local first
-			for _, k in ipairs(SkillData.Skills) do
-				if k.Branch == b.Id and k.Req == "kern" then first = k end
-			end
-			local dx, dy = first.X > 0 and 1 or (first.X < 0 and -1 or 0), first.Y > 0 and 1 or (first.Y < 0 and -1 or 0)
-			local far, sum, n = -math.huge, 0, 0
-			for _, k in ipairs(vis) do
-				if k.Branch == b.Id then far = math.max(far, k.X * dx + k.Y * dy) end
-			end
-			for _, k in ipairs(vis) do
-				if k.Branch == b.Id and k.X * dx + k.Y * dy > far - 0.01 then
-					sum, n = sum + (dx ~= 0 and k.Y or k.X), n + 1
-				end
-			end
-			if n > 0 then
-				local across = sum / n
-				local x, y, ax, ay, align
-				if dx ~= 0 then
-					x, y, ax, ay = far * dx + 0.5 * dx, across, dx > 0 and 0 or 1, 0.5
-					align = dx > 0 and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right
-				else
-					x, y, ax, ay = across, far * dy + 0.62 * dy, 0.5, dy > 0 and 0 or 1
-					align = Enum.TextXAlignment.Center
-				end
-				label({ Name = "Ast", Size = UDim2.new(0, 150, 0, 20), Position = UDim2.new(fx(x), 0, fy(y), 0), AnchorPoint = Vector2.new(ax, ay), Text = b.Name, Font = FONT, TextSize = T.Body, TextColor3 = b.Color, TextXAlignment = align, ZIndex = 2, Parent = tree })
+				local on, reach = (lv[k.Id] or 0) > 0, (lv[r.Id] or 0) > 0
+				new("Frame", { Name = "Ast", Size = UDim2.new(math.sqrt(dx * dx + dy * dy), 0, 0, on and 6 or 3), Position = UDim2.new((x1 + x2) / 2, 0, (y1 + y2) / 2, 0), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = math.deg(math.atan2(dy, dx)), BackgroundColor3 = (on or reach) and branchColor(k) or C.line, BackgroundTransparency = on and 0 or (reach and 0.45 or 0.3), BorderSizePixel = 0, Parent = plane })
 			end
 		end
 		-- Knoten
 		for _, k in ipairs(vis) do
 			local n = lv[k.Id] or 0
-			local branch = k.Branch and SkillData.BranchById[k.Branch]
-			local col = branch and branch.Color or C.gold
-			local locked = k.Req ~= nil and (lv[k.Req] or 0) < 1
-			local learnable = k.Cost > 0 and SkillData.CanLearn(lv, level, k.Id) == nil
-			local selected = k.Id == ui.skillSel
-			local node = new("TextButton", { Name = k.Id, Size = UDim2.new(ns, 0, ns * aspect, 0), Position = UDim2.new(fx(k.X), 0, fy(k.Y), 0), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = n >= k.Max and col or (n > 0 and col:Lerp(C.bg2, 0.55) or C.bg2), Text = "", AutoButtonColor = false, ZIndex = 3, Parent = tree }, {
+			local st = SkillData.State(lv, rebirths, k.Id)
+			local col = branchColor(k)
+			local selected = k.Id == sel.Id
+			local learnable = n < k.Max and SkillData.CanLearn(lv, rebirths, wallet, k.Id) == nil
+			local size = ns * (k.Type == "K" and 1.35 or (k.Type == "S" and 1 or 1.15))
+			local node = new("TextButton", { Name = k.Id, Size = UDim2.new(size, 0, size * aspect, 0), Position = UDim2.new(fx(k.X), 0, fy(k.Y), 0), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = n >= k.Max and col or (n > 0 and col:Lerp(C.bg2, 0.5) or C.bg2), Text = "", AutoButtonColor = false, ZIndex = 3, Parent = plane }, {
 				corner(R.Round),
-				stroke(selected and C.goldHi or (learnable and C.green or col), selected and 4 or 3),
+				stroke(selected and C.goldHi or (learnable and C.green or (st == "rebirth" and BLUE or (k.Secret and Color3.fromHex("#b9a4ff") or col))), selected and 4 or 3),
 			})
-			if locked and n == 0 then node.BackgroundTransparency = 0.3 end
-			icon((locked and n == 0) and "lock" or k.Icon, { Size = UDim2.new(0.62, 0, 0.62, 0), Position = UDim2.new(0.5, 0, 0.5, 0), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 3, Parent = node })
-			label({ Size = UDim2.new(2, 0, 0, 16), Position = UDim2.new(0.5, 0, 1, 4), AnchorPoint = Vector2.new(0.5, 0), Text = n .. "/" .. k.Max, TextSize = T.Tiny, Font = MONO, TextColor3 = n > 0 and C.ink or C.muted, ZIndex = 3, Parent = node })
+			if st == "locked" then
+				node.BackgroundTransparency = 0.3
+				label({ Size = UDim2.new(1, 0, 1, 0), Text = "???", Font = FONT, TextScaled = true, TextColor3 = C.muted, ZIndex = 3, Parent = node })
+			else
+				local ic = GameUI.SkillIcon(k.Id, { Size = UDim2.new(0.78, 0, 0.78, 0), Position = UDim2.new(0.5, 0, 0.5, 0), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 3, Parent = node })
+				if n == 0 and st ~= "open" then
+					if ic:IsA("ImageLabel") then ic.ImageTransparency = 0.55 else ic.TextTransparency = 0.55 end
+				end
+				label({ Size = UDim2.new(2, 0, 0, 14), Position = UDim2.new(0.5, 0, 1, 2), AnchorPoint = Vector2.new(0.5, 0), Text = st == "rebirth" and ("♻️" .. SkillData.NextRebirths(lv, k)) or (st == "taken" and "✖" or (n .. "/" .. k.Max)), TextSize = T.Tiny, Font = MONO, TextColor3 = n > 0 and C.ink or (st == "rebirth" and BLUE or C.muted), ZIndex = 3, Parent = node })
+			end
 			pressable(node, function()
-				ui.skillSel = k.Id
+				ui.skillSel[tree.Id] = k.Id
 				GameUI.Refresh("skills")
 			end)
 		end
-		if hidden > 0 then
-			label({ Size = UDim2.new(0, 240, 0, 18), Position = UDim2.new(0, 14, 1, -28), Text = hidden .. " Skill" .. (hidden > 1 and "s" or "") .. " noch verborgen", TextSize = T.Tiny, TextColor3 = C.muted, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4, Parent = area })
-		end
+		label({ Size = UDim2.new(1, -70, 0, 32), Position = UDim2.new(0, 14, 1, -40), Text = tree.Text .. (secret > 0 and ("  ·  🤫 " .. secret .. " geheime" .. (secret > 1 and " Skills" or "r Skill")) or ""), TextSize = T.Tiny, TextWrapped = true, TextColor3 = C.muted, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4, Parent = area })
 		-- Zoom: vergrößert um den gewählten Skill
 		local zoom = new("Frame", { Name = "Zoom", Size = UDim2.new(0, 38, 0, 128), Position = UDim2.new(1, -12, 0, 12), AnchorPoint = Vector2.new(1, 0), BackgroundTransparency = 1, ZIndex = 4, Parent = area }, {
 			new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
@@ -533,35 +671,69 @@ do
 
 		-- Details zum gewählten Skill
 		local k, n = sel, lv[sel.Id] or 0
+		local st = SkillData.State(lv, rebirths, k.Id)
+		local hidden = st == "locked"
+		local col = branchColor(k)
 		local branch = k.Branch and SkillData.BranchById[k.Branch]
-		local col = branch and branch.Color or C.gold
 		local side = new("Frame", { Name = "Details", Size = UDim2.new(0, 276, 1, 0), Position = UDim2.new(1, -276, 0, 0), BackgroundColor3 = C.bg2, Parent = w.body }, {
 			corner(R.L),
 			stroke(C.line, 2),
 			new("UIPadding", { PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16), PaddingTop = UDim.new(0, 16), PaddingBottom = UDim.new(0, 16) }),
 		})
-		label({ Size = UDim2.new(1, 0, 0, 14), Text = GameUI.Upper(branch and branch.Name or "Kern"), TextSize = T.Tiny, Font = MONO, TextColor3 = col, TextXAlignment = Enum.TextXAlignment.Left, Parent = side })
-		icon(k.Icon, { Size = UDim2.new(0, 28, 0, 28), Position = UDim2.new(0, 0, 0, 17), Parent = side })
-		label({ Size = UDim2.new(1, -36, 0, 30), Position = UDim2.new(0, 36, 0, 16), Text = k.Name, Font = FONT, TextSize = T.Big, TextXAlignment = Enum.TextXAlignment.Left, Parent = side })
-		label({ Size = UDim2.new(1, 0, 0, 36), Position = UDim2.new(0, 0, 0, 48), Text = k.Text, TextSize = T.Small, TextWrapped = true, TextColor3 = C.muted, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Font = TEXT, Parent = side })
-		local pips = new("Frame", { Name = "Stufen", Size = UDim2.new(1, 0, 0, 10), Position = UDim2.new(0, 0, 0, 92), BackgroundTransparency = 1, Parent = side }, {
-			new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
+		label({ Size = UDim2.new(1, 0, 0, 14), Text = GameUI.Upper(branch and branch.Name or (tree.Emoji .. " " .. tree.Name)), TextSize = T.Tiny, Font = MONO, TextColor3 = col, TextXAlignment = Enum.TextXAlignment.Left, Parent = side })
+		if hidden then
+			label({ Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 0, 16), Text = "⛓️ ???", Font = FONT, TextSize = T.Big, TextXAlignment = Enum.TextXAlignment.Left, Parent = side })
+		else
+			GameUI.SkillIcon(k.Id, { Size = UDim2.new(0, 30, 0, 30), Position = UDim2.new(0, 0, 0, 16), Parent = side })
+			label({ Size = UDim2.new(1, -38, 0, 30), Position = UDim2.new(0, 38, 0, 16), Text = k.Name, Font = FONT, TextSize = T.Big, TextScaled = #k.Name > 16, TextXAlignment = Enum.TextXAlignment.Left, Parent = side })
+		end
+		local boost = SkillData.Boost(lv, k)
+		local text = hidden and "Dieser Skill ist noch verborgen." or (k.Max > 1 and (k.Per .. " je Stufe · gesamt " .. k.Total) or k.Per)
+		if not hidden and boost > 1.001 then text = text .. string.format(" (verstärkt ×%.2f)", boost) end
+		label({ Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 0, 50), Text = text, TextSize = T.Small, TextWrapped = true, TextColor3 = C.muted, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Font = TEXT, Parent = side })
+		local pips = new("Frame", { Name = "Stufen", Size = UDim2.new(1, 0, 0, 10), Position = UDim2.new(0, 0, 0, 96), BackgroundTransparency = 1, Parent = side }, {
+			new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }),
 		})
 		for i = 1, k.Max do
-			new("Frame", { Size = UDim2.new(0, 30, 1, 0), BackgroundColor3 = i <= n and col or C.line, LayoutOrder = i, Parent = pips }, { corner(R.Round) })
+			new("Frame", { Size = UDim2.new(0, math.min(30, math.floor(236 / k.Max) - 5), 1, 0), BackgroundColor3 = i <= n and col or C.line, LayoutOrder = i, Parent = pips }, { corner(R.Round) })
 		end
-		local facts = { { "Jetzt", n > 0 and k.Effects[n] or "Noch nicht gelernt" } }
-		if n < k.Max then table.insert(facts, { "Nächste Stufe", k.Effects[n + 1] }) end
-		if k.Cost > 0 then table.insert(facts, { "Kosten", k.Cost .. " Skillpunkt" .. (k.Cost > 1 and "e" or "") .. " pro Stufe" }) end
-		if k.Req then table.insert(facts, { "Braucht", SkillData.ById[k.Req].Name }) end
+		local facts = { { "Stufe", n .. " / " .. k.Max } }
+		if n < k.Max then
+			local c = SkillData.Currencies[k.Currency]
+			table.insert(facts, { "Nächste Stufe kostet", c.Emoji .. " " .. GameUI.Format(SkillData.Cost(lv, k.Id)) .. " " .. c.Name })
+		end
+		if hidden then
+			if not open then table.insert(facts, { "Braucht", "Das Portal zum " .. tree.Name })
+			elseif k.Req then
+				local r = SkillData.ById[k.Req]
+				table.insert(facts, { "Braucht", SkillData.State(lv, rebirths, r.Id) == "locked" and "???" or r.Name })
+			end
+		else
+			local rq = SkillData.NextRebirths(lv, k)
+			if rq > 0 then table.insert(facts, { "Wiedergeburten", rq .. " (du hast " .. rebirths .. ")" }) end
+			if k.Choice then
+				local names = {}
+				for _, o in ipairs(SkillData.Skills) do
+					if o ~= k and o.Choice == k.Choice then table.insert(names, o.Name) end
+				end
+				table.insert(facts, { "⚔️ Wahl", "entweder das oder " .. table.concat(names, ", ") })
+			end
+			if k.Secret then table.insert(facts, { "🤫 Geheimer Skill", "Aufgetaucht!" }) end
+		end
 		for i, f in ipairs(facts) do
-			local y = 112 + (i - 1) * 42
+			local y = 114 + (i - 1) * 40
 			label({ Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 0, y), Text = f[1], TextSize = T.Tiny, TextColor3 = C.muted, TextXAlignment = Enum.TextXAlignment.Left, Parent = side })
 			label({ Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(0, 0, 0, y + 15), Text = f[2], TextSize = T.Small, TextXAlignment = Enum.TextXAlignment.Left, TextScaled = #f[2] > 30, Parent = side })
 		end
-		if k.Cost > 0 then
-			local why = SkillData.CanLearn(lv, level, k.Id)
-			local b = actionButton(side, why or ("Lernen · " .. k.Cost .. " Punkt" .. (k.Cost > 1 and "e" or "")), C.green, why == nil, function()
+		if k.Portal and n > 0 then
+			actionButton(side, "Baum öffnen: " .. SkillData.TreeById[k.Portal].Name, SkillData.TreeById[k.Portal].Color, true, function()
+				ui.skillTree = k.Portal
+				GameUI.Refresh("skills")
+			end)
+		elseif n < k.Max then
+			local why = SkillData.CanLearn(lv, rebirths, wallet, k.Id)
+			local c = SkillData.Currencies[k.Currency]
+			local b = actionButton(side, why or ((n > 0 and "Stufe " .. (n + 1) or "Lernen") .. " · " .. c.Emoji .. " " .. GameUI.Format(SkillData.Cost(lv, k.Id))), C.green, why == nil, function()
 				result(options.Invoke("learn", k.Id), nil, col)
 			end)
 			b.TextScaled = why ~= nil
