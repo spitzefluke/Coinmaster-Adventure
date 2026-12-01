@@ -21,9 +21,11 @@ Roblox-Engine (`js/rbx/`):
 - Grenzen: Die Teilchenbilder (`rbxasset://…`) sind nachgezeichnet, weil die Originale nur in Studio
   liegen. Neon leuchtet ohne Bloom. Die Vorschau rechnet mit 8 Punktlichtern gleichzeitig.
 
-Umgestellt sind bisher Auras, Welten, das Wetter in den Welten, der Spiel-Hintergrund, Münzrollen, der Münzbaumgarten und alle Münzen
+Umgestellt sind bisher Welten, das Wetter in den Welten, der Spiel-Hintergrund, Münzrollen, der Münzbaumgarten und alle Münzen
 (Münzindex mit Entdeckungs-Animation, Wetter-Seite), Eier mit Schlüpfen
-und die ganze Spiel-Oberfläche: HUD, Menü und alle Fenster. Haustiere und Taschen sind vorerst reine Listen.
+und die ganze Spiel-Oberfläche: HUD, Menü und alle Fenster. Haustiere sind vorerst eine reine Liste. Die Taschen haben eine
+eigene 3D-Vorschau mit Three.js (noch nicht mit der Roblox-Engine), ebenso der Aura-Shop. Die Auras selbst zeigt
+das Spiel weiter mit der Roblox-Engine.
 
 | Bereich | Ordner | Status |
 |---|---|---|
@@ -33,12 +35,15 @@ und die ganze Spiel-Oberfläche: HUD, Menü und alle Fenster. Haustiere und Tasc
 | Münzrollen | `rollen/` | Vorschau |
 | Münzbaumgarten | `garten/` | Vorschau |
 | Haustiere | `haustiere/` | Liste |
-| Taschen | `taschen/` | Liste |
-| Edelsteine | `edelsteine/` | Liste |
+| Taschen | `taschen/` | Vorschau |
+| Edelsteine | `edelsteine/` | Vorschau |
+| Edelstein-Schleiferei | `schleiferei/` | Vorschau |
 | Auras | `auren/` | Vorschau |
 | Welten | `welten/` | Vorschau |
 | Wetter | `wetter/` | Vorschau |
 | Spiel-Oberfläche | `spiel/` | Vorschau |
+| Event-Läden | `eventlaeden/` | Vorschau, Zeiträume in Supabase (`eventlaeden/supabase.sql`) |
+| Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
 | Nach Roblox Studio übertragen | `roblox/` | nur mit Code |
 
 ## Online stellen (GitHub Pages)
@@ -245,13 +250,24 @@ Das Glücks-Item zum Aufreißen (`rollen/`): Papierrollen mit einem Schatz für 
 
 | Rolle | Stufe | Inhalt | Glück | Mindestens | Preis (Vorschlag) |
 |---|---|---|---|---|---|
-| Kupferrolle | Normal | 1 | ×1 | Gewöhnlich | 300 Moneten |
-| Silberrolle | Selten | 1 | ×1,6 | Selten | 3.000 Moneten |
-| Goldrolle | Episch | 1 | ×2,5 | Episch | 20.000 Moneten |
-| Juwelenrolle | Mystisch | 1 | ×4 | Legendär | 120.000 Moneten |
-| Sternenrolle (Robux-Rolle) | Limitiert | 1 | ×6 | Legendär | R$ 99 |
+| Kupferrolle | Normal | 1 | ×1,5 | Gewöhnlich | 300 Moneten |
+| Silberrolle | Selten | 1 | ×2,2 | Selten | 3.000 Moneten |
+| Goldrolle | Episch | 1 | ×3,5 | Episch | 20.000 Moneten |
+| Juwelenrolle | Mystisch | 1 | ×6 | Legendär | 120.000 Moneten |
+| Sternenrolle (Robux-Rolle) | Limitiert | 1 | ×10 | Mythisch | R$ 99 |
+| Wunschrolle | Wunsch | 1 aus selbst gewählten | ×3 | Gewöhnlich | 20.000 Moneten |
 
-- **Was in den Rollen steckt:** Unter den Rollen zeigt die Seite alle 18 Schätze (9 Münzbäume, 9 Werkzeuge) als
+- **Aufgewertet:** Jede Rolle hat ein eigenes Gartenmotiv (`RollBuilder.Build`): Kupfer mit Bindfaden und Keimling,
+  Silber mit blauer Schleife und Raureif, Gold mit Kranz aus Goldlaub, Juwelen mit kreisenden Blütenblättern,
+  Sterne mit Komet.
+- **Wunschrolle:** Glaspapier mit schwebenden Samen. „Inhalt wählen“ öffnet das Wunsch-Inventar mit allen Schätzen
+  (Filter Aus der Galerie, Samen, Werkzeug, Zäune; Zahl = schon im Garten). Mindestens 3 Schätze, der Preis bleibt
+  immer 20.000 Moneten. Gewürfelt wird nur unter den Seltenheiten, die im Inhalt vorkommen. Ohne Wahl: die 12
+  Galerie-Bäume. Die Wahl liegt im Browser (`coinmaster.wunschpool`), in Roblox im Garten (`Garden.WishPool`,
+  Server-Aktion `setWishPool` mit einer Liste von Ids). Das Rollband zeigt nur Sachen aus dem Inhalt
+  (`RollFx.Play(…, { Pool = … })`).
+
+- **Was in den Rollen steckt:** Unter den Rollen zeigt die Seite alle 61 Schätze (29 Münzbäume, 11 Werkzeuge, 21 Zäune) als
   drehbare 3D-Vorschau aus `LootBuilder`, mit Seltenheit, Ertrag oder Wirkung. Ein Filter je Rolle zeigt die Chance
   jedes Schatzes (Chance der Seltenheit geteilt durch die Anzahl Schätze dieser Seltenheit) und graut aus, was in
   der Rolle nicht vorkommt.
@@ -310,6 +326,33 @@ im Browser.
 | Engelsbaum | Himmlisch | Flügel | 2 h | Engelsfeige (alle 3 min 40 s) | 1.200.000 | 30× |
 | Regenbogenbaum | ??? | Regenbogen-Etagen | 3 h | Regenbogenfrucht (alle 4 min) | 5.000.000 | 40× |
 
+**Bäume aus der Vorschau-Galerie** (`gallery: true`): Seltenheit aus der Galerie übertragen (Common → Gewöhnlich …
+Secret → ???), Werte wie die anderen Bäume derselben Stufe. Jeder hat eine eigene Krone und Frucht in `LootBuilder`.
+
+| Münzbaum | Seltenheit | Form | Wachsen | Frucht | Grundpreis | Ernten |
+|---|---|---|---|---|---|---|
+| Eis-Kirschbaum | Gewöhnlich | Schneekappe, Eiszapfen | 1 min 20 s | Eis-Kirsche | 55 | 6× |
+| Feuer-Apfelbaum | Selten | brennende Krone | 4 min 20 s | Feuer-Apfel | 360 | 8× |
+| Candy-Baum | Selten | Zuckerwatte, Lolli, Streusel | 4 min 10 s | Zucker-Erdbeere | 340 | 8× |
+| Gold-Palme | Episch | goldene Palme | 10 min 20 s | Gold-Kokosnuss | 1.450 | 10× |
+| Atlantis-Korallenbaum | Episch | Korallen, Blasen | 9 min 40 s | Atlantis-Perle | 1.400 | 10× |
+| Drachenbaum | Legendär | Stacheln, Schwingen, Flamme | 20 min 50 s | Drachenherz | 6.200 | 12× |
+| Galaxie-Orangenbaum | Mythisch | Sterne, Ring, Mond | 41 min 40 s | Galaxie-Orange | 26.000 | 15× |
+| Blitz-Eiche | Mythisch | Gewitterwolke mit Blitzen | 40 min 50 s | Blitz-Banane | 25.000 | 15× |
+| Kristall-Birnbaum | Göttlich | rosa Kristalle | 1 h | Kristall-Birne | 118.000 | 20× |
+| Prismenbaum | Kosmisch | sechs Farben, Regenbogen | 1 h 30 min | Regenbogen-Kristall | 400.000 | 25× |
+| Seraphenbaum | Himmlisch | vier Flügel, Heiligenschein | 2 h | Engels-Zitrone | 1.200.000 | 30× |
+| Void-Baum | ??? | schwarzes Loch | 3 h | Void-Melone | 5.000.000 | 40× |
+
+**Baum-Stufen 1–3:** Ein ausgewachsener Baum lässt sich aufwerten (`upgrade`-Aktion, `Plot.Level`).
+
+| Stufe | Kosten | Wirkung |
+|---|---|---|
+| Stufe 2 | 3 Früchte des Baums + Grundpreis × 2 Moneten (mind. 1.000) | ×1,5 Früchte je Ernte, 25 % mehr Ernten, 10 % größer, goldener Ring am Stamm |
+| Stufe 3 | 6 Früchte + Grundpreis × 5 Moneten (mind. 5.000) | ×2 Früchte, 50 % mehr Ernten, 20 % größer, Lichtkranz über der Krone |
+
+Alle Bäume haben dichteres Laub, Grasbüschel, kleine Blumen und (bei Laubbäumen) Laub am Boden um den Stamm.
+
 | Werkzeug & mehr | Seltenheit | Wirkung |
 |---|---|---|
 | Monetenbeutel | Gewöhnlich | +750 Moneten |
@@ -330,18 +373,35 @@ ausgerissen (sonst ließe sich die Grenze umgehen). Im Spielstand zählt `Plot.C
 **Zäune zum Personalisieren:** kommen aus den Münzrollen, bleiben im Inventar und lassen sich jederzeit anbringen
 (`fence`-Aktion, `Garden.Fence`). Der Holzzaun ist immer da.
 
-| Zaun | Seltenheit | Aussehen |
-|---|---|---|
-| Holzzaun | Standard | Pfosten mit zwei Latten |
-| Weißer Lattenzaun | Gewöhnlich | spitze weiße Latten, Kugeln auf den Pfosten |
-| Steinmauer | Selten | Feldsteine in zwei Reihen, Säulen, Moos obenauf |
-| Bambuszaun | Selten | Bambusrohre mit Knoten, Schnur |
-| Eisengitter | Episch | schwarze Stäbe mit goldenen Spitzen, Laternen |
-| Kristallzaun | Legendär | Kristallpfosten mit Leuchtkern, Lichtbänder, Funkeln |
-| Lavazaun | Mythisch | Basalt mit Glutadern, Lavamauer, Feuer |
-| Sternenzaun | Göttlich | nachtblaue Pfosten mit Sternen, farbige Lichtbänder |
-| Wolkenzaun | Himmlisch | goldene Pfosten, schwebende Wolken |
-| Regenbogenzaun | ??? | Glaspfosten, sechs Bänder in Regenbogenfarben |
+| Zaun | Seltenheit | Aussehen | Tor |
+|---|---|---|---|
+| Holzzaun | Standard | Galerie-Look: helle spitze Latten vor zwei Querlatten | schwingt auf |
+| Weißer Lattenzaun | Gewöhnlich | spitze weiße Latten, Kugeln auf den Pfosten | schwingt auf |
+| Baumstamm-Zaun | Gewöhnlich | Stämme mit Jahresringen, Rundhölzer | schwingt auf |
+| Hecke | Gewöhnlich | geschnittene Hecke mit Blüten | gleitet zur Seite |
+| Steinmauer | Selten | Galerie-Look: vier Reihen versetzter Steine, Deckstein, Moos | gleitet zur Seite |
+| Bambuszaun | Selten | Bambusrohre mit Knoten, Schnur | gleitet zur Seite |
+| Neon-Zaun | Selten | Neonröhren in Cyan, Pink, Grün | verblasst |
+| Candy-Zaun | Selten | Zuckerstangen, Lollis | schwingt auf |
+| Eis-Zaun | Selten | Eiszapfen im Schnee | versinkt |
+| Eisengitter | Episch | Galerie-Look: Stäbe mit goldenen Spitzen, goldene Kugeln | schwingt auf |
+| Atlantis-Zaun | Episch | Säulen mit Korallen, Seetang, Blasen | versinkt |
+| Roboter-Zaun | Episch | Metallschienen, Leuchtplatten, Zahnrad, Augen | gleitet zur Seite |
+| Kristallzaun | Legendär | Galerie-Look: rosa und violette Kristalle | versinkt |
+| Blitz-Zaun | Legendär | Blitze zwischen den Pfosten | verblasst |
+| Lavazaun | Mythisch | Galerie-Look: glühende Lavastäbe, Feuer | versinkt |
+| Geister-Zaun | Mythisch | Knochen, Geisterflammen, Schädel | verblasst |
+| Sternenzaun | Göttlich | nachtblaue Pfosten mit Sternen, farbige Lichtbänder | verblasst |
+| Schatz-Zaun | Göttlich | Münzstapel, Edelsteine | schwingt auf |
+| Galaxie-Zaun | Kosmisch | kreisende Planeten, Sterne | schwebt hoch |
+| Wolkenzaun | Himmlisch | Galerie-Look: Wolkentürme mit Regenbögen | schwebt hoch |
+| Engel-Zaun | Himmlisch | Federn auf Wolken, Heiligenscheine | schwebt hoch |
+| Regenbogenzaun | ??? | Glaspfosten, sechs Bänder in Regenbogenfarben | verblasst |
+
+**Tor:** Vorne am Weg hat jeder Zaun zwei Torflügel in seinem Stil (`LootBuilder.GateLeaf`, Art aus
+`LootBuilder.GateStyle`). Es geht auf, solange das Attribut `TorOffen` am Garten gesetzt ist oder ein Spieler näher
+als 10 Studs am Eingang steht (`GardenBuilder.Animate`). Auf der Gartenseite öffnet es sich, wenn die Maus über dem
+Garten ist (am Handy nach Antippen für 4 Sekunden).
 
 **Baum-Design (Low-Poly):** Stamm in zwei Stücken mit Rindenstreifen, Wurzeln, die schräg aus der Erde ragen,
 Äste in die Krone, facettierte Laubbüschel in mehreren Farbtönen (oben heller, unten dunkler). Früchte hängen an
@@ -374,7 +434,8 @@ In Roblox baut `LootBuilder.FenceRun` den Zaun im gewählten Stil (Pfosten und F
   und dann ein Beet antippen, Monetenbeutel und Spaten direkt benutzen) und *Rollen* (kaufen und öffnen). Nach dem
   Öffnen spielt `GameUI.PlayRoll` die Animation `RollFx` vor dem Spieler. „🚪 Zum Garten“ teleportiert zum Garten.
 - **Server** (`ServerScriptService > CoinmasterGarden`): RemoteFunction `GardenRemote` mit `openRoll` und den
-  Garten-Aktionen aus `GardenData.Act` (buyGarden, buyBed, plant, use, harvest, dig, fence, sell, seed). Der Server würfelt, prüft
+  Garten-Aktionen aus `GardenData.Act` (buyGarden, buyBed, plant, use, harvest, dig, fence, sell, seed, upgrade) sowie
+  `setWishPool` (Inhalt der Wunschrolle). Der Server würfelt, prüft
   Moneten, Beete und Inventar und schreibt den Stand als JSON ins Attribut `Garden`. Mindestens 0,2 s zwischen
   zwei Aufrufen.
 - **Speichern:** mit dem ganzen Spielstand über `PlayerData` (Attribut `Garden`, siehe „Speichern in Roblox“).
@@ -444,12 +505,33 @@ Beschreibung, Preis und Kapazität (wie viele Münzen man gleichzeitig tragen ka
 
 Die Preise verdoppeln sich etwa alle 4 bis 6 Taschen, die Kapazität wächst etwas langsamer. Ab Gold sind es nicht
 mehr nur Taschen, sondern auch Rüstungen, Flügel, Türme und Kreaturen. Daten: `taschen/js/bags.js`
-(`BAG_TIERS`, `BAGS`, `fmtCoins`). Noch nicht im Spiel: Die Taschen haben noch keine 3D-Modelle und sind
-noch nicht mit dem Inventar verbunden.
+(`BAG_TIERS`, `BAGS`, `fmtCoins`).
+
+**3D-Vorschau:** Oben auf der Seite steht jede Tasche als 3D-Modell auf dem Rücken einer Spielfigur; auf jeder Karte
+öffnet „3D ansehen“ die Tasche dort (Adresse `taschen/#t07` für Nr. 7). Die Modelle stammen aus der Taschen-Werkstatt,
+in der die Admins jede Tasche einzeln überarbeitet haben.
+
+- **Bauen:** Die Tasche entsteht Teil für Teil, rechts oben steht die Zahl der Bauteile. „Alle nacheinander bauen“
+  geht alle 99 durch. Ziehen dreht die Ansicht, das Mausrad zoomt.
+- **Geradeaus laufen:** Die Figur läuft (Arme, Beine, Wippen), der Boden zieht nach hinten weg, die Tasche schwingt
+  nach. Manche Taschen reagieren darauf: Münzen in den Gläsern wackeln, der Umhang weht, der Kometenschweif wächst.
+- **Füllstand:** Regler, „Münzen sammeln“ (Münzen fliegen hinein), „Voll machen“ und „Leeren“. Ist die Tasche voll,
+  erscheint „VOLL!“, Münzen quellen heraus, und jede Tasche hat einen eigenen Text, was passiert, wenn sie voll ist.
+  Nr. 99 wird nie voll.
+- **Dateien:** `taschen/js/3d/` sind klassische Skripte und werden der Reihe nach vor `js/vorschau.js` geladen:
+  `01-core.js` (Baukasten: Materialien mit Strukturen, abgerundete Blöcke, Münzen, Edelsteine, Nähte, Schnallen,
+  Federn, Leuchten, `makeBuilder`, `buildItem`, `WALK`), `02` bis `12` die Grundformen (Beutel, Rucksack, Truhe,
+  Flügel, Kreaturen, Rüstungen, Kanonen …; spätere Dateien ersetzen oder erweitern frühere), `13-recipes.js`
+  (`RECIPES`: Grundform und Einstellungen je Tasche) und `14-fulltext.js` (`FULL_TEXT`: Text bei voller Tasche).
+  `js/vorschau.js` baut Bühne, Figur, Laufen und Füllstand; Three.js r128 kommt von cdnjs. Gestaltung:
+  `taschen/css/vorschau.css`.
+- Noch nicht im Spiel: Die Modelle gibt es nur in der Vorschau (Three.js), noch nicht in Roblox, und die Taschen sind
+  noch nicht mit dem Inventar verbunden.
 
 ## Edelsteine
 
-`edelsteine/` zeigt die 20 Edelsteine aus dem Juwelnebel (Galaxie 2, nach der Supernova). Dort findet man
+`edelsteine/` zeigt die Edelsteine aus dem Juwelnebel (Galaxie 2, nach der Supernova) in 3D: die 20 Steine aus dem
+Spiel, die 23 neuen Vorschlag-Steine und den ?-Stein, dazu die Mutationen und die Edelstein-Taschen. Im Juwelnebel findet man
 Edelsteine statt Münzen. Sie haben dieselben 10 Seltenheitsstufen und Drop-Chancen wie die Münzen, je zwei
 Steine pro Stufe. Edelsteine bringen eine eigene Währung, **Diamantstaub** (zehnmal so viel, wie eine Münze derselben
 Stufe an Moneten bringt, `GEM_FACTOR`). Mit Diamantstaub kauft man die Welten des Juwelnebels und die Edelstein-Taschen.
@@ -482,6 +564,33 @@ Im HUD steht er unter den Moneten, sobald man eine Supernova hatte (Attribut `Di
 - **Roblox:** Modul `GemData`. Am Spieler `Gem_<id>` (Anzahl) und `GemValue_<id>` (Gesamtwert), beide werden
   gespeichert. Ein Fund-Skript auf dem Server schreibt sie über das BindableEvent `GemFound`
   (`GemFound:Fire(player, gemId, anzahl, wertProStein)`), verkauft wird über `ShopRemote` (`sellGem`, `sellGems`).
+
+## Edelsteine in 3D und Edelstein-Schleiferei
+
+Vorschau für eine neue Edelstein-Mechanik im Juwelnebel, verteilt auf zwei Seiten. Sie nutzt eigene Daten und ändert
+`edelsteine/js/gems.js` und den Roblox-Export (noch) nicht.
+
+- **`edelsteine/`:** Schleiftisch mit 3D-Bühne (antippen zum Polieren), Steckbrief mit Gewichtstabelle und
+  Mutationsvorschau, Werkbank für eigene Steine (gibt einen Eintrag für `gems.js` aus), Vitrine aller 43 Steine nach
+  Stufe und die Liste der Mutationen mit 3D-Vorschaubild. Ein Stein lässt sich direkt verlinken (`edelsteine/#rubin`).
+- **`schleiferei/`:** nur das Öffnen der ?-Steine, ohne Insel und Einsammeln, beliebig viele hintereinander. Erst 6 bis 9
+  Mal klicken (oder Leertaste) zum Zerbrechen, dann durch Reiben polieren. Bis 85 % reibt man an einem Rohklumpen, der
+  bei jedem Stein gleich aussieht; erst dann zeigt sich der Kristall. Die Polierzeit ist für jeden Stein ungefähr gleich
+  und verrät nichts. „Im Steckbrief ansehen“ springt zum Fund auf der Edelsteine-Seite.
+- **Code:** `edelsteine/js/kristalle.js` ist der gemeinsame Kern (Daten, Schliffe, Materialien, Mutationen,
+  Einschlüsse, Klänge, Fundliste), `edelsteine/js/vitrine3d.js` die Edelsteine-Seite, `schleiferei/js/main.js` der
+  Schleiftisch. Gestaltung in `edelsteine/css/kristalle.css`. Mutationen wirken über `mutHooks` live auf dem Schleiftisch.
+- **42 Kristalle:** die 20 bekannten, 20 neue und 2 Premium-Kristalle (Prismaherz, Mondtränen-Perle in einer
+  Perlmuttmuschel). Jeder hat einen eigenen Schliff, ein eigenes Material und oft einen eigenen Effekt, eine eigene Chance
+  im ?-Stein (Summe 100 %) und einen eigenen Gewichtsbereich in Gramm.
+- **Gewicht:** erst die Klasse (Splitter 50 %, Klein 28 %, Mittel 13 %, Groß 6 %, Riesig 2,5 %, Gigantisch 0,5 %), dann
+  ein Wert im Bereich des Kristalls. Diamantstaub = Grundwert × Klassen-Multiplikator (×1 bis ×100).
+- **12 Mutationen:** beim Öffnen viermal verdeckt gewürfelt, höchstens 2 pro Kristall, sichtbar erst nach dem Polieren:
+  Rissig, Glänzend, Einschluss (eigener Wurf für den Inhalt vom Erdklumpen bis zum Dino-Ei, ×1 bis ×20), Magmakern,
+  Giftkristall, Eisherz, Blitzkristall, Blütenkristall, Regenbogen, Riesenkristall und die Premium-Mutationen Phoenix
+  und Dimensionsriss. Jede hat eigene 3D-Effekte, einen eigenen Auftritt und Klang. Im Steckbrief lässt sich jede
+  Mutation live in 3D auf jeden Kristall setzen.
+- Funde und Diamantstaub merkt sich der Browser (`localStorage`), beide Seiten teilen sie. Läuft mit three.js 0.170 (Dispersion).
 
 ## Welten
 
@@ -873,14 +982,27 @@ alle Spieler gleich), mit derselben Ganzzahl-Rechnung in JS (`weatherAt`, `nextW
 
 ## Auras
 
-`auren/` zeigt 50 Auras, die um die Spielerfigur leuchten, als Galerie mit Filtern nach Thema und
-Seltenheit und einer drehbaren Detailansicht (`auren/js/auras.js` für die Daten). Jede Vorschau führt die
-Roblox-Module `AuraData` und `AuraFx` aus und zeigt die Aura an einer Roblox-Figur auf einer Baseplate,
-genau wie nach `/aura <id>` in Studio (`auren/js/auraRoblox.js`).
+`auren/` ist der Aura-Shop: 100 Auras an einer Roblox-Figur in 3D, mit Filtern nach Thema, Seltenheit und
+Sammlung (erste 50, neue 50) und einer drehbaren Detailansicht (`auren/js/auras.js` für die Daten,
+`auren/js/main.js` für Galerie und 3D-Vorschau mit three.js). Die Vorschau zeigt die Auras mit allen
+Verbesserungen; in Roblox baut `AuraFx` sie aus demselben `look`, aber ohne die Zusatzeffekte (siehe unten).
 
-- **Themen:** Elemente, Münzen & Schätze, Weltraum & Magie, Lustig & Glitch (je 12 bis 13 Auras).
-- **Seltenheit, Preis und Bonus:** Gewöhnlich (ab 1.000 Moneten, +1 bis 3 %) bis Göttlich (bis 1 Mrd. Moneten,
-  +18 bis 25 %). Jede Aura verbessert genau eine Sache: Glück, Münzwert, Erfahrung oder Tempo.
+- **Themen:** Elemente, Münzen & Schätze, Weltraum & Magie, Lustig & Glitch, Natur & Tiere, Schatten & Spuk,
+  Technik & Zukunft.
+- **Seltenheit, Preis und Boosts:** Gewöhnlich (ab 1.500 Moneten, ein Boost) bis Göttlich (bis 3 Mrd. Moneten,
+  drei Boosts bis +50 %). Preise steigen mit der Seltenheit um ×1,5 bis ×3, Boosts um ×1 bis ×2 (`priceMult`,
+  `boostMult` in `RARITIES`). Ab Episch gibt es einen Zusatz-Boost je Thema, ab Mythisch zwei. Boostarten:
+  Glück, Münzwert, Erfahrung, Tempo, Ei-Glück, Edelstein-Chance.
+- **Verbesserungen (Vorschau):** drei Pfade mit je fünf Stufen: Stärke (+20 % Boosts je Stufe), Glanz (mehr
+  Teilchen, Stufe 5 goldener Umriss) und eine Fähigkeit je Thema (`PERK`, z. B. Münzmagnet, Brutnest,
+  Auto-Sammler). Kosten richten sich nach dem Preis. Im Spiel sind sie noch nicht eingebaut.
+- **Zusatzeffekte (nur Vorschau):** jede Aura hat drei (`sig`), z. B. Komet mit Schweif, Lichtband über dem
+  Kopf, leuchtende Augen, Rauch, Wellenringe; ab Legendär kommen Teile nach Seltenheit dazu (`extras`:
+  Heiligenschein, Lichtsäule, Flügel, Krone). Die Optik ist nach Seltenheit gestaffelt (mehr Teilchen, mehr
+  Leuchtkraft, größere Begleiter).
+- **Abfrage und Feinschliff:** in jeder Detailansicht Bewertung, Wünsche, Notiz, eigener Preis und Regler für
+  Teilchenmenge, Leuchtkraft, Größe, Tempo und Farbton sowie Effekte zum An- und Abschalten. Gespeichert im
+  Browser; „Preise exportieren“ gibt die Preise als JSON aus.
 - **Grundpaket je Seltenheit** (addiert sich nach oben, so erkennt man die Stufe sofort): Gewöhnlich
   Bodenleuchten und Licht · Selten leuchtender Umriss · Episch Pulswellen und Glimmer · Legendär
   Lichtstrahlen und Funkelsterne · Mythisch zwei Energieringe mit Lichtläufern · Göttlich Strahlenkranz,
@@ -890,13 +1012,16 @@ genau wie nach `/aura <id>` in Studio (`auren/js/auraRoblox.js`).
   Lichtbänder, Blitze und Glitch-Flackern. Was eine Aura zeigt, steht in ihrem `look`; gebaut wird sie von
   `AuraFx` in `roblox/js/auraLuau.js`.
 - **Spiel:** Shop-Reiter „Auras“ mit 3D-Vorschau. Kaufen legt die Aura gleich an; man trägt immer eine.
-  Glück, Münzwert und Erfahrung wirken schon beim simulierten Fund, Tempo erst im Roblox-Spiel.
-- **Roblox:** Module `AuraData` und `AuraFx`, das Skript `CoinmasterAuras` (Server, prüft Kaufen und
+  Glück, Münzwert und Erfahrung wirken schon beim simulierten Fund (alle Boosts einer Art zusammen), Tempo
+  erst im Roblox-Spiel; Ei-Glück und Edelstein-Chance sind noch ohne Wirkung.
+- **Roblox:** Module `AuraData` (mit `Boosts` je Aura; `AuraData.Bonus` zählt alle Boosts einer Art
+  zusammen) und `AuraFx`. Neue Begleiter (Schmetterling, Fledermaus, Fisch, Geist, Drohne, Zahnrad,
+  Goldbarren, Ente) zeichnet `AuraFx` noch als einfache Kugel. Dazu das Skript `CoinmasterAuras` (Server, prüft Kaufen und
   Anlegen über die RemoteFunction `AuraRemote`, Moneten aus `leaderstats.Moneten`) und `CoinmasterAuraClient`
   (zeichnet die Aura jedes Spielers aus ParticleEmittern, Beams, Trails, Neon-Teilen, Highlight und Licht,
   samt Grundpaket je Seltenheit). Roblox zeigt höchstens 31 Highlights gleichzeitig; im Showcase fehlen
   Umriss und Glitch-Flackern deshalb. Dazu
-  `Workspace › CoinmasterAuraShowcase` mit allen 50 Auras an Figuren. Zum Testen in Studio Play drücken
+  `Workspace › CoinmasterAuraShowcase` mit allen 100 Auras an Figuren. Zum Testen in Studio Play drücken
   und im Chat `/aura krone` schreiben. Gekaufte Auras werden noch nicht gespeichert (DataStore fehlt).
   Eigene Teilchenbilder (Münze, Herz, Note …) als Decal-IDs in `AuraData.Textures` eintragen.
 
@@ -1106,6 +1231,43 @@ Neugierige ab, ist aber kein echter Zugriffsschutz, weil die Seite komplett im B
 
 Ändern sich Münzen, Mutationen, Eier oder Welten auf der Webseite, einfach neu exportieren.
 
+## Spawn-Event-Zentrale
+
+`eventzentrale/` zeigt den Spawn 1:1 wie in Roblox (`welten/js/robloxWorld.js`, Wetter aus `WeatherFx`) und darin, was
+gerade im Spawn läuft. Alle sehen dasselbe: Die Seite lädt den Stand alle 4 Sekunden aus Supabase. Steuern dürfen nur
+Admins; sie melden sich mit ihrem Code aus der Checkliste an (Knopf **Admin-Anmeldung**, danach **Admin-Panel** oder **F2**).
+
+**Für Spieler:** Ansagen als Spiel-Benachrichtigung (Bereich mit Icon, Stil, Admin, Zeit, Knopf „Hinfliegen“, Ton je
+Stil), Abfragen mit Laufzeit, Live-Ergebnis und Gewinner, Geschenk-Fenster mit „Abholen“, Event-Shop mit Bestand,
+seltene Münze im Spawn (wer sie zuerst anklickt, bekommt sie), Countdown, Feuerwerk, Hinweise auf Wetter und
+Server-Boosts. Rucksack und Name liegen nur im Browser (wie in der Spiel-Vorschau).
+
+| Reiter | Was geht |
+|---|---|
+| Ansagen | Bereich des Spawns mit Vorlagen, Stil (Info, Event, Gold, Warnung), Dauer, Abfrage mit 2 bis 4 Antworten und Laufzeit; laufende Ansagen entfernen, Abfragen früher beenden |
+| Server | jedes Wetter aus `muenzen/js/mutations.js` erzwingen (danach Zeitplan), Uhrzeit für alle (aus `spiel/js/admin.js`), Server-Boosts aus `spiel/js/state.js` starten, verlängern, beenden |
+| Geschenke & Shop | Items an alle verschenken (Moneten, Boosts, Eier, Auras, Edelsteine, Münzen, eigene Items), Event-Shop einzeln oder ganz auffüllen |
+| Spektakel | seltene Münze (echte Münzen ab Legendär) zufällig oder bei einem Bereich verstecken, Countdown, Feuerwerk, alle Events beenden (zweimal tippen) |
+| Befehle | Befehlszeile, z. B. `/ansage gold Text`, `/umfrage Frage \| A \| B`, `/wetter goldregen 10`, `/uhrzeit nacht`, `/boost glueck 30`, `/geschenk ei:admin 1 Danke!`, `/restock`, `/muenze marktplatz`, `/countdown 5 Text`, `/feuerwerk`, `/reset`, `/hilfe` |
+| Einstellungen | welche Geschenke im Menü stehen, eigene Items, Waren und Höchstbestand des Event-Shops, angebotene Zeiten, welche Befehle gelten; „Zurücksetzen“ holt die Vorgaben aus dem Spiel zurück |
+| Protokoll | die letzten 40 Aktionen aller Admins |
+
+- **Daten:** Was das Panel anbietet, kommt aus `eventzentrale/js/katalog.js`, und das liest die Daten des Spiels. Neue
+  Eier, Auras, Wetter oder Boosts erscheinen also von selbst. Die Einstellungen der Admins liegen in Supabase und gelten
+  für alle Admins.
+- **Einrichten (einmalig):** In Supabase → SQL Editor → `eventzentrale/supabase.sql` einfügen → Run (nach
+  `checkliste/supabase.sql`). Mehrfach ausführen ist ungefährlich. Ohne diesen Schritt läuft die Seite als Vorschau nur im
+  eigenen Browser („Vorschau ohne Server als Admin öffnen“ im Anmeldefenster).
+- **Sicherheit:** Die Tabellen haben Row Level Security ohne Regeln. `eventzentrale_setzen` prüft den Admin-Code
+  (`checkliste_admin`, mit Sperre nach zu vielen falschen Codes) und nimmt nur die Bereiche `live` und `einstellungen` mit
+  begrenzter Größe an; es ersetzt nur die geschickten Felder. Spieler können nur abstimmen (eine Stimme je Gerät und
+  Abfrage, nur solange sie läuft, nur gültige Antworten), die Münze finden (nur der Erste, Name bereinigt, höchstens
+  20 Zeichen) und im Event-Shop holen (nur solange Bestand da ist).
+- **Roblox:** Die Zentrale ist eine Vorschau auf der Webseite. Im Spiel laufen Ansagen, Wetter, Uhrzeit und Boosts über
+  das Admin Panel (`CoinmasterAdmin`); die Werte und Namen sind dieselben.
+- Getestet ist das SQL in Postgres 16 mit nachgebauten Supabase-Rollen, die Seite mit einem Admin- und einem
+  Spieler-Browser gegen diese Datenbank.
+
 ## Checkliste (für Admins)
 
 `checkliste/` ist eine gemeinsame Arbeitsliste für die beiden Admins (spitzefluke und Axseleins): was schon
@@ -1168,18 +1330,23 @@ Dann <http://localhost:8000> öffnen.
 
 ## Aufbau
 
-- `index.html`, `css/start.css`, `js/start.js` – Startseite (aus Claude Design „Startseite v3“: Himmelsbild hinter dem Kopf, schimmernder Titel, hochzählende Zahlen, Goldfunken, Suche über alle Bereiche mit Taste „/“, Kacheln mit Lichtfleck)
+- `index.html`, `css/start.css`, `js/start.js` – Startseite (aus Claude Design „Startseite v3“: Himmelsbild hinter dem Kopf, schimmernder Titel, hochzählende Zahlen, Goldfunken, Suche über alle Bereiche mit Taste „/“, Kacheln mit Lichtfleck; Filter-Chips je Gruppe mit eigener Farbe (Auswahl wird gemerkt), „Zuletzt geöffnet“ mit den letzten drei Bereichen, Pfeiltasten zwischen den Kacheln, auf dem Handy kompaktere Kacheln)
 - `js/settings.js` – gemeinsame Einstellungen (Ton, Grafik, Animationen, Zahlenformat)
 - `haustiere/` – Haustiere: `js/pets.js` (Seltenheiten, Eier, 99 Pets, `rollPet`), `js/main.js` (Liste)
-- `taschen/` – Taschen: `js/bags.js` (Stufen, 99 Rücken-Items), `js/main.js` (Liste)
-- `edelsteine/` – Edelsteine: `js/gems.js` (20 Steine, Werte), `js/main.js` (Liste)
+- `taschen/` – Taschen: `js/bags.js` (Stufen, 99 Rücken-Items), `js/main.js` (Liste), `js/vorschau.js` (3D-Vorschau),
+  `js/3d/` (Modelle, Rezepte, Voll-Texte), `css/vorschau.css`
+- `edelsteine/` – Edelsteine: `js/gems.js` (20 Steine, Werte, Taschen fürs Spiel), `js/kristalle.js` (gemeinsamer 3D-Kern),
+  `js/vitrine3d.js` (Schleiftisch, Vitrine, Mutationen), `js/main.js` (Edelstein-Taschen), `css/kristalle.css`
+- `schleiferei/` – Edelstein-Schleiferei: ?-Steine aufbrechen und polieren, `js/main.js`
 - `css/liste.css` – gemeinsame Gestaltung der Listen-Seiten (Haustiere, Taschen)
-- `auren/` – Auras: `js/auras.js` (Daten, Preise, Boni, Grundpaket), `js/auraRoblox.js` (Vorschau mit AuraFx), `js/main.js` (Galerie)
+- `auren/` – Auras: `js/auras.js` (Daten, Preise, Boosts, Zusatzeffekte, Grundpaket), `js/main.js` (Aura-Shop mit 3D-Vorschau, Abfrage und Feinschliff)
 - `js/rbx/` – Roblox-Engine und Luau im Browser für die 1:1-Vorschau
 - `welten/` – Weltkarte: `js/worlds.js` (Galaxien, Planeten, Welten, Wiedergeburt, Supernova), `js/worldFactory.js` (3D-Inseln), `js/galaxie2.js` (Welten des Juwelnebels), `js/thumbs.js` (Vorschaubilder)
 - `spiel/` – Spiel-Oberfläche: `js/skills.js` (Skilltree-Daten), `js/state.js` (Spielstand, Level, Effekte), `js/rewards.js` (Belohnungen, Codes, Ranglisten), `js/admin.js` (Admins und Zeiten fürs Admin Panel), `js/robloxUi.js` (Roblox-Oberfläche GameUI); Luau des Admin Panels in `roblox/js/adminLuau.js`
 - `js/nav.js` – gemeinsame Navigation (klebende Leiste mit gleitender Messing-Markierung und Münz-Klang, auf dem Handy ausklappbares Menü) und „Nach oben“-Knopf für alle Seiten
 - `roblox/` – Export nach Roblox Studio: `js/luau.js` (Luau-Code), `js/auraLuau.js` (Auras), `js/zip.js` (ZIP), `js/main.js` (Sperre, Downloads)
+- `eventzentrale/` – Spawn-Event-Zentrale: `js/katalog.js` (Angebot des Admin-Panels aus den Spieldaten, Befehle, Vorgaben), `js/main.js` (Spawn in 3D, Ansagen, Abfragen, Geschenke, Shop, Münze, Admin-Panel), `supabase.sql`
+- `galerie/` – Roblox Vorschau-Galerie: `js/galerie.js` (Zäune, Tore, Bäume, Früchte, Pet-Labor, Spieler-Hand, Ernte-Simulator als 3D-Kacheln auf einem gemeinsamen Canvas; Früchte mit echten Formen in `FR`, Effekte in `FX2`)
 - `js/bereiche.js` – Liste der Bereiche auf der Startseite
 - `css/theme.css` – gemeinsame Farben, Schriften und Grundlayout
 - `eier/` – Eierhalle: `js/eggs.js` (Daten, Preise), `js/eggRoblox.js` (Eier und Schlüpfen über Luau), `js/hatch.js` (Schlüpf-Ansicht); Luau in `roblox/js/eggLuau.js`

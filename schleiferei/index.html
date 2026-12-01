@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Edelstein-Schleiferei · Coinmaster Adventure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Grenze+Gotisch:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Marcellus+SC&display=swap">
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="stylesheet" href="../edelsteine/css/kristalle.css">
+</head>
+<body>
+<div class="page">
+  <header>
+    <p class="eyebrow"><a class="back" href="../">← Coinmaster Adventure</a> · Juwelnebel</p>
+    <h1>Edelstein-Schleiferei</h1>
+    <p class="lede">Hier liegt ein <b>?-Stein</b> auf dem Schleiftisch. Zerbrich ihn mit ein paar Schlägen und polier den Rohklumpen darin frei. Erst kurz vor Schluss siehst du, welcher der <b>42 Kristalle</b> darin steckt, wie schwer er ist und ob beim Polieren Mutationen entstanden sind. Alle Kristalle und Mutationen in 3D findest du bei den <a href="../edelsteine/">Edelsteinen</a>.</p>
+  </header>
+
+  <section class="hunt" aria-label="Schleiftisch" style="display:grid;gap:14px">
+    <div class="hunt-stage open-stage" id="hunt">
+      <canvas id="hunt-view" tabindex="0" aria-label="Schleiftisch mit einem ?-Stein. Klicken oder Leertaste zum Zerbrechen, gedrückt halten und reiben zum Polieren."></canvas>
+      <div class="hud"><div class="hud-l"><span class="pill" id="opened">Geöffnet 0</span><span class="pill" id="h-finds">Funde 0</span></div><span class="pill" id="h-dust">◆ 0</span></div>
+      <div class="open-ui" id="open-ui">
+        <div class="open-top">
+          <span class="step" id="o-step">1 · Zerbrechen</span>
+          <p class="open-help" id="o-help">Klicke auf den Stein, bis er zerbricht.</p>
+          <div class="bar" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100"><span id="o-bar"></span></div>
+          <div class="mut-chips" id="o-muts"></div>
+        </div>
+        <div class="reveal" id="o-reveal" aria-live="polite"></div>
+        <div class="open-bottom">
+          <button class="btn" id="sound" type="button" aria-pressed="true">Ton: an</button>
+          <button class="btn" id="o-view" type="button" hidden>Im Steckbrief ansehen</button>
+          <button class="btn primary" id="o-next" type="button" hidden>Nächsten ?-Stein öffnen</button>
+        </div>
+      </div>
+      <div class="hunt-fallback" id="h-fallback" hidden>Dein Browser kann gerade kein WebGL anzeigen, deshalb läuft die Schleiferei hier nicht.</div>
+    </div>
+  </section>
+
+  <div class="sch-side">
+    <section class="sch-box" aria-labelledby="finds-title">
+      <h2 id="finds-title">Deine Funde</h2>
+      <p id="finds-empty">Noch nichts gefunden. Öffne deinen ersten ?-Stein.</p>
+      <div style="display:grid;gap:8px" id="finds-wrap" hidden>
+        <ul class="findlog" id="findlog"></ul>
+        <p class="record" id="record"></p>
+      </div>
+    </section>
+    <section class="sch-box" aria-labelledby="how-title">
+      <h2 id="how-title">So geht’s</h2>
+      <ol class="steps">
+        <li><b>Zerbrechen:</b> Klick ein paar Mal auf den ?-Stein, bis die Schale platzt.</li>
+        <li><b>Polieren:</b> Halte gedrückt und reib über den Rohklumpen. Die Kruste bricht auf, dann polierst du den Kristall blank.</li>
+        <li><b>Mutationen:</b> Verdeckt wird viermal gewürfelt, höchstens 2 pro Kristall. Ob eine dabei ist, siehst du erst, wenn der Kristall blank ist.</li>
+      </ol>
+      <p>Jeder Kristall hat eine eigene Chance im ?-Stein und einen eigenen Gewichtsbereich. <a href="../edelsteine/#mutationen">Alle Mutationen ansehen</a></p>
+    </section>
+  </div>
+
+  <footer>Wert in Diamantstaub: Grundwert des Kristalls mal Gewichtsklasse (Klein ×2, Mittel ×4, Groß ×8, Riesig ×20, Gigantisch ×100) mal Mutationen. Funde und Diamantstaub bleiben in deinem Browser. Die ?-Steine und Mutationen sind ein Vorschlag und noch nicht im Spiel.</footer>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="js/main.js"></script>
+<script type="module" src="../js/nav.js"></script>
+</body>
+</html>

@@ -10,7 +10,7 @@ import { worldThumb } from './thumbs.js';
 import { pixelRatio, loadSettings, skipAnimations } from '../../js/settings.js';
 import { STUDS, FIGURE_STUDS } from './character.js';
 import { buildRobloxWorld, showWeather, showWorldFx, showPortalFx, worldLua, addFigure } from './robloxWorld.js';
-import { WEATHER, weatherAt } from '../../muenzen/js/mutations.js';
+import { WEATHER, weatherAt, mutationForWeather, fmtMultiplier } from '../../muenzen/js/mutations.js';
 
 // Kameraabstände wachsen mit der Inselgröße (Werte unten gelten für Radius 10, mal 8 für Studs)
 const CS = (ISLAND_RADIUS / 10) * STUDS;
@@ -202,8 +202,12 @@ function applyWeather() {
     if (built !== mine) return;
   });
   const w = WEATHER.find((x) => x.id === wfxId);
-  $('weather-live').hidden = weatherMode !== 'live';
-  $('weather-live').textContent = `Gerade: ${w.name}`;
+  // Mutation des Wetters und die Chance, dass eine gefundene Münze sie bekommt
+  const m = mutationForWeather(wfxId);
+  const mut = m ? `${m.name} ${fmtMultiplier(m)} · ${m.chance.toLocaleString('de-DE')} % Chance pro Münze` : '';
+  const text = weatherMode === 'live' ? `Gerade: ${w.name}${mut ? ` · ${mut}` : ' · keine Mutation'}` : mut;
+  $('weather-live').hidden = !text;
+  $('weather-live').textContent = text;
 }
 pick.addEventListener('change', () => {
   weatherMode = pick.value;
