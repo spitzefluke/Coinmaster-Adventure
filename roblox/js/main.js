@@ -13,8 +13,8 @@ import { RARITIES as GARDEN_RARITIES, TREES, TOOLS, FENCES, GARDEN } from '../..
 import { PLANETS, WORLDS, REBIRTH } from '../../welten/js/worlds.js';
 import { AURAS, RARITIES, THEMES, BONUSES } from '../../auren/js/auras.js';
 import { PETS } from '../../haustiere/js/pets.js';
-import { BOOSTS, ROBUX, pointsForLevel } from '../../spiel/js/state.js';
-import { BRANCHES, SKILLS } from '../../spiel/js/skills.js';
+import { BOOSTS, ROBUX } from '../../spiel/js/state.js';
+import { TREES as SKILL_TREES, BRANCHES, SKILLS, CURRENCIES as SKILL_CURRENCIES } from '../../spiel/js/skills.js';
 import { DAILY, WHEEL, GROUP_BONUS, BOARDS, CODES } from '../../spiel/js/rewards.js';
 import { moduleSources, installerSource } from './luau.js';
 import { makeZip } from './zip.js';
@@ -86,7 +86,7 @@ document.getElementById('lock-btn').addEventListener('click', () => {
 
 // ── Export ───────────────────────────────────────────────────────────────────
 
-const data = { TIERS, COINS, MUTATIONS, WEATHER, WEATHER_RARITIES, WEATHER_BLOCK, WEATHER_WARN, EGGS, ROLLS, GARDEN_RARITIES, TREES, TOOLS, FENCES, GARDEN, PLANETS, WORLDS, REBIRTH, AURAS, RARITIES, THEMES, BONUSES, PETS, BOOSTS, ROBUX, BRANCHES, SKILLS, pointsForLevel, DAILY, WHEEL, GROUP_BONUS, BOARDS, CODES };
+const data = { TIERS, COINS, MUTATIONS, WEATHER, WEATHER_RARITIES, WEATHER_BLOCK, WEATHER_WARN, EGGS, ROLLS, GARDEN_RARITIES, TREES, TOOLS, FENCES, GARDEN, PLANETS, WORLDS, REBIRTH, AURAS, RARITIES, THEMES, BONUSES, PETS, BOOSTS, ROBUX, SKILL_TREES, BRANCHES, SKILLS, SKILL_CURRENCIES, DAILY, WHEEL, GROUP_BONUS, BOARDS, CODES };
 let built = null;
 
 function unlock() {

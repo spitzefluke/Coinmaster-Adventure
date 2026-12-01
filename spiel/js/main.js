@@ -5,10 +5,10 @@
 
 import { COINS, tierById } from '../../muenzen/js/coins.js';
 import { weatherAt, sideWeatherAt, weatherById, mutationForWeather, forecast, nextWeather, WEATHER, WEATHER_WARN } from '../../muenzen/js/mutations.js';
-import { loadState, saveState, loadSettings, saveSettings, DEFAULT_SETTINGS, freshState, xpForLevel, pointsForLevel, freePoints, findCoin, addXp, slots, coinValue, BOOSTS, boostActive, serverBoosts, fmtNumber, currentWorld, ownsWorld, eggPrice, effect, canBuyWorld, canOpenPortal, canRebirth, rebirth, rebirthMultiplier, canLearn, skillLevel, canSupernova, supernova, supernovaMultiplier, nextGalaxy, wallet, spend, findsGems, findGem, addGems, takeGems, gemCount, gemCapacity, canBuyGemBag } from './state.js';
+import { loadState, saveState, loadSettings, saveSettings, DEFAULT_SETTINGS, freshState, xpForLevel, findCoin, addXp, slots, coinValue, BOOSTS, boostActive, serverBoosts, fmtNumber, currentWorld, ownsWorld, eggPrice, effect, canBuyWorld, canOpenPortal, canRebirth, rebirth, rebirthMultiplier, canLearn, skillLevel, skillWallet, paySkill, rollEggDiscount, canSupernova, supernova, supernovaMultiplier, nextGalaxy, wallet, spend, findsGems, findGem, addGems, takeGems, gemCount, gemCapacity, canBuyGemBag } from './state.js';
 import { GEMS, gemById, GEM_BAGS } from '../../edelsteine/js/gems.js';
-import { rollPet, petById, FRUIT_XP, feedPetXp, PET_MAX_LEVEL } from '../../haustiere/js/pets.js';
-import { skillById } from './skills.js';
+import { rollPet, petById, rarityById, FRUIT_XP, feedPetXp, PET_MAX_LEVEL } from '../../haustiere/js/pets.js';
+import { skillById, skillCost, REWARDS, CURRENCIES } from './skills.js';
 import { claimDaily, spinWheel, joinGroup, redeem, prizeText, board, CODES } from './rewards.js';
 import { createRobloxUi } from './robloxUi.js';
 import { EGGS } from '../../eier/js/eggs.js';
@@ -69,7 +69,9 @@ function renderHud() {
   set('Level', state.level);
   set('XP', Math.floor(state.xp));
   set('XPMax', xpForLevel(state.level));
-  set('Points', Math.max(0, freePoints(state)));
+  set('Points', 0); // Skillpunkte gibt es nicht mehr
+  // Währungen der Skilltrees (in Roblox Attribute am Spieler)
+  for (const c of Object.values(CURRENCIES)) if (c.id !== 'moneten') set(c.attr, Math.floor(state[c.id] || 0));
   set('InventoryFull', state.inventory.length >= slots(state));
   set('WorldName', w.hub ? 'Spawn' : w.name);
   set('WorldPlanet', w.hub ? 'Treffpunkt' : p.name);
@@ -77,7 +79,7 @@ function renderHud() {
   set('FindGems', !w.hub && findsGems(state));
   set('Aura', state.aura || '');
   set('OwnedAuras', (state.auras || []).join(','));
-  set('EggDiscount', effect(state, 'feilscher'));
+  set('EggDiscount', 0);
   for (const e of EGGS) set('Egg_' + e.id, state.eggs[e.id] || 0);
   for (const b of BOOSTS) set('Boost_' + b.id, boostActive(state, b.id) ? Math.round(state.boosts[b.id] / 1000) : 0);
   // Inventar und Welten (in Roblox schreibt das der Server)
@@ -235,7 +237,7 @@ function find() {
     return;
   }
   if (state.inventory.length >= slots(state)) {
-    toast('Inventar voll. Verkaufe Münzen oder lerne „Großer Beutel“.', '#ff8a96');
+    toast('Inventar voll. Verkaufe Münzen oder lerne Taschen-Skills im Skilltree.', '#ff8a96');
     return;
   }
   if (findsGems(state)) return findGemHere();
@@ -250,6 +252,11 @@ function find() {
   renderHud();
   sound(1 + tier.rank * 0.05);
   if (r.mystery) toast(`Mystery-Münze! Darin steckte: ${COINS[r.id].name}`, '#b450ff');
+  if (r.feathers) {
+    state.federn = (state.federn || 0) + r.feathers;
+    toast(`🪶 +${r.feathers} Feder${r.feathers > 1 ? 'n' : ''} gefunden!`, '#9fd3ff');
+    save();
+  }
 
   const value = coinValue({ id: r.id, mutation: r.mutation, bonus: r.bonus, glitch: r.glitch });
   // Effekte je nach Seltenheit zeigt die Roblox-Oberfläche (GameUI.Found)
@@ -279,10 +286,8 @@ function findGemHere() {
 
 // ── Level-Aufstieg ──
 function levelUp(from, to) {
-  let pts = 0;
-  for (let n = from + 1; n <= to; n++) pts += pointsForLevel(n);
   $('levelup-level').textContent = `Level ${to}`;
-  $('levelup-points').textContent = `+${pts} Skillpunkt${pts > 1 ? 'e' : ''}`;
+  $('levelup-points').textContent = 'Skills kaufst du mit Moneten';
   const el = $('levelup');
   el.hidden = false;
   el.classList.remove('is-in');
@@ -409,9 +414,10 @@ function invoke(action, a, b) {
   if (action === 'buyEgg') {
     const e = EGGS.find((x) => x.id === a);
     if (!e?.price || e.price.currency !== 'muenzen') return [false, 'Dieses Ei gibt es nicht für Moneten'];
-    if (!pay(eggPrice(state, e.price.amount))) return [false, 'Zu wenig Moneten'];
+    const deal = rollEggDiscount(state);
+    if (!pay(Math.round(eggPrice(state, e.price.amount) * (deal ? 0.8 : 1)))) return [false, 'Zu wenig Moneten'];
     state.eggs[e.id] = (state.eggs[e.id] || 0) + 1;
-    return done(`${e.name} gekauft`);
+    return done(`${e.name} gekauft${deal ? ' · 🏷️ 20 % Rabatt!' : ''}`);
   }
   if (action === 'buyBoost') {
     const bo = BOOSTS.find((x) => x.id === a);
@@ -468,16 +474,20 @@ function invoke(action, a, b) {
       let left = Math.max(1, Math.floor(Number(b) || 1));
       state.inventory.forEach((e, i) => coinKey(e) === a && left-- > 0 && pick.add(i));
     }
-    let total = 0, count = 0;
+    let total = 0, count = 0, spores = 0;
     state.inventory = state.inventory.filter((e, i) => {
       if (!pick.has(i)) return true;
       total += coinValue(e);
       count++;
+      // Pilzhain: Sporen für jede mutierte Münze
+      if (e.mutation) spores += REWARDS.sporesPerCoin(String(e.mutation).split(',').length, state.skills);
       return false;
     });
     if (!count) return [false, 'Keine Münze gewählt'];
+    total *= 1 + effect(state, 'sell'); // Händler: höherer Verkaufspreis
     state.taler = Math.round((state.taler + total) * 100) / 100;
-    return done(`${count} Münze${count > 1 ? 'n' : ''} für ${fmtNumber(Math.round(total * 100) / 100, settings.shortNumbers)} Moneten verkauft`);
+    if (spores) state.sporen = Math.round(((state.sporen || 0) + spores) * 100) / 100;
+    return done(`${count} Münze${count > 1 ? 'n' : ''} für ${fmtNumber(Math.round(total * 100) / 100, settings.shortNumbers)} Moneten verkauft${spores ? ` · +${fmtNumber(Math.floor(spores))} 🍄 Sporen` : ''}`);
   }
   // Welten, Portale, Wiedergeburt
   if (action === 'buyWorld') {
@@ -523,15 +533,28 @@ function invoke(action, a, b) {
     if (!(state.eggs[a] > 0)) return [false, 'Dieses Ei hast du nicht'];
     const pet = rollPet(a);
     if (!pet) return [false, 'Aus diesem Ei schlüpft noch nichts'];
-    state.eggs[a]--;
+    // Doppel-Egg: zwei Eier auf einmal, wenn man zwei hat
+    const hatched = [pet];
+    if (effect(state, 'eggs') >= 1 && state.eggs[a] >= 2) hatched.push(rollPet(a));
     state.pets ||= [];
-    const u = (state.pets.reduce((m, p) => Math.max(m, p.u), 0) || 0) + 1;
-    state.pets.push({ u, id: pet.id, lvl: 1, xp: 0 });
+    let essence = 0, scales = 0;
+    for (const pt of hatched) {
+      state.eggs[a]--;
+      const u = (state.pets.reduce((m, p) => Math.max(m, p.u), 0) || 0) + 1;
+      state.pets.push({ u, id: pt.id, lvl: 1, xp: 0 });
+      // Essenz (Pets-Zweig) und Schuppen (Drachenhort) je nach Seltenheit
+      const ri = rarityById[pt.rarity]?.index || 0;
+      essence += REWARDS.hatchEssence(ri, state.skills);
+      scales += REWARDS.hatchScales(ri);
+    }
+    state.essenz = (state.essenz || 0) + essence;
+    state.schuppen = (state.schuppen || 0) + scales;
     flash(pet.glow);
     sound(1.6);
     save();
     renderHud();
-    return [true, `${pet.name} geschlüpft! (${pet.rarityName})`, pet.id];
+    const extra = hatched.length > 1 ? ` und ${hatched[1].name} (${hatched[1].rarityName})` : '';
+    return [true, `${pet.name} geschlüpft! (${pet.rarityName})${extra} · +${essence} 🧬 +${scales} 🐉`, pet.id];
   }
   if (action === 'feedPet') {
     const pet = (state.pets || []).find((p) => p.u === Number(a));
@@ -544,7 +567,7 @@ function invoke(action, a, b) {
     const n = Math.min(have, Math.max(1, Math.floor(Number(n0) || 1)));
     state.garden.Fruits[treeId] = have - n;
     if (state.garden.Fruits[treeId] <= 0) delete state.garden.Fruits[treeId];
-    const xp = (FRUIT_XP[tree.rarity] || 1) * n;
+    const xp = Math.round((FRUIT_XP[tree.rarity] || 1) * n * (1 + effect(state, 'petxp')));
     const ups = feedPetXp(pet, xp);
     const name = petById[pet.id]?.name || 'Haustier';
     if (ups) flash('#9be8b5');
@@ -564,10 +587,10 @@ function invoke(action, a, b) {
     const why = canSupernova(state);
     if (why) return [false, why];
     const g = nextGalaxy(state);
-    supernova(state);
+    const dust = supernova(state);
     flash('#ff5fd2');
     sound(1.8);
-    return done(`SUPERNOVA! ${g ? g.name + ' ist offen. ' : ''}Alles ist jetzt ×${supernovaMultiplier(state.supernovas).toLocaleString('de-DE')} wert`);
+    return done(`SUPERNOVA! ${g ? g.name + ' ist offen. ' : ''}Alles ist jetzt ×${supernovaMultiplier(state.supernovas).toLocaleString('de-DE')} wert · +${fmtNumber(dust)} ✴️ Sternenstaub`);
   }
   // nur Vorschau: zehn Wiedergeburten auf einmal, um die Supernova auszuprobieren
   if (action === 'testRebirths') {
@@ -576,15 +599,19 @@ function invoke(action, a, b) {
   }
   if (action === 'rebirth') {
     if (canRebirth(state)) return [false, 'Zu wenig Moneten'];
-    rebirth(state);
+    const tokens = rebirth(state);
     flash('#ffd76a');
     sound(1.5);
-    return done(`Wiedergeburt ${state.rebirths}! Münzwert jetzt ×${rebirthMultiplier(state.rebirths).toLocaleString('de-DE')}`);
+    return done(`Wiedergeburt ${state.rebirths}! Münzwert jetzt ×${rebirthMultiplier(state.rebirths).toLocaleString('de-DE')} · +${tokens} 🔄 Tokens`);
   }
   // nur Vorschau: Moneten verzehnfachen, um spätere Welten auszuprobieren
   if (action === 'testTaler') {
     state.taler = Math.max(1e6, Math.round(state.taler * 10));
     if (state.supernovas) state.staub = Math.max(1e4, Math.round((state.staub || 0) * 10));
+    // Skilltree-Währungen zum Ausprobieren
+    for (const k of ['essenz', 'sporen', 'schuppen', 'federn']) state[k] = Math.max(1000, Math.round((state[k] || 0) * 10));
+    state.tokens = Math.max(20, (state.tokens || 0) * 2);
+    state.sternenstaub = Math.max(100, (state.sternenstaub || 0) * 2);
     return done(`Test: ${fmtNumber(state.taler, true)} Moneten${state.supernovas ? ` · ${fmtNumber(state.staub, true)} Diamantstaub` : ''}`);
   }
   // Skills
@@ -592,14 +619,14 @@ function invoke(action, a, b) {
     const k = skillById[a];
     const why = k ? canLearn(state, a) : 'Diesen Skill gibt es nicht';
     if (why) return [false, why];
+    paySkill(state, k.currency, skillCost(state.skills, k.id));
+    const first = !skillLevel(state, k.id);
     state.skills[k.id] = skillLevel(state, k.id) + 1;
     sound(1.2);
-    return done(`${k.name} auf Stufe ${state.skills[k.id]}`);
+    if (first && k.portal) flash('#c58cff');
+    return done(first && k.portal ? `${k.name} geöffnet! Der neue Skilltree wartet` : `${k.name} auf Stufe ${state.skills[k.id]}`);
   }
-  if (action === 'resetSkills') {
-    state.skills = { kern: 1 };
-    return done('Alle Skillpunkte zurückerstattet');
-  }
+  if (action === 'resetSkills') return [false, 'Skills werden mit Moneten gekauft und lassen sich nicht zurücksetzen'];
   // Belohnungen und Codes (rewards.js)
   if (action === 'daily') {
     const r = claimDaily(state);

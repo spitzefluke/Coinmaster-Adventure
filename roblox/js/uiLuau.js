@@ -2395,7 +2395,7 @@ function Juice.levelUp(level)
 	if ui.levelBadge then
 		Juice.rays(centerOf(ui.levelBadge), C.goldHi, 220, 1.2)
 	end
-	if options.LevelBanner ~= false then banner("LEVEL " .. level .. "!", "Neue Skillpunkte warten", C.goldHi, 1.8) end
+	if options.LevelBanner ~= false then banner("LEVEL " .. level .. "!", "Weiter so!", C.goldHi, 1.8) end
 end
 
 -- Fund anzeigen: je seltener, desto größer
@@ -3124,6 +3124,7 @@ local WorldData = require(root:WaitForChild("WorldData"))
 local GemData = require(root:WaitForChild("GemData"))
 local PetData = require(root:WaitForChild("PetData"))
 local GardenData = require(root:WaitForChild("GardenData"))
+local SkillData = require(root:WaitForChild("SkillData"))
 local PlayerData = require(game:GetService("ServerScriptService"):WaitForChild("CoinmasterServer"):WaitForChild("PlayerData"))
 
 local remote = root:FindFirstChild("ShopRemote")
@@ -3231,16 +3232,26 @@ sellCoins = function(player, action, key, count)
 	else
 		picks[key] = math.max(1, math.floor(tonumber(count) or 1))
 	end
-	local total, n = 0, 0
+	local levels = SkillData.Parse(player:GetAttribute("Skills") or "kern:1")
+	local coins = PlayerData.Coins(player)
+	local total, n, spores = 0, 0, 0
 	for k, c in pairs(picks) do
+		local st = coins[k]
 		local took, value = PlayerData.TakeCoins(player, k, c)
 		n, total = n + took, total + value
+		-- Pilzhain: Sporen für jede mutierte Münze (1 je Mutation, höchstens 5)
+		if st and st.m and took > 0 then
+			local _, count = string.gsub(tostring(st.m), "[^,]+", "")
+			spores = spores + SkillData.SporesPerCoin(count, levels) * took
+		end
 	end
 	if n == 0 then return false, "Keine Münze gewählt" end
 	local taler = talerOf(player)
 	if not taler then return false, "Keine Moneten gefunden (leaderstats.Moneten fehlt)" end
+	total = total * (1 + SkillData.Effect(levels, "sell")) -- Händler: höherer Verkaufspreis
 	taler.Value = taler.Value + total
-	return true, n .. " Münze" .. (n > 1 and "n" or "") .. " für " .. math.floor(total + 0.5) .. " Moneten verkauft"
+	if spores > 0 then SkillData.Give(player, "sporen", spores) end
+	return true, n .. " Münze" .. (n > 1 and "n" or "") .. " für " .. math.floor(total + 0.5) .. " Moneten verkauft" .. (spores > 0 and (" · +" .. math.floor(spores) .. " Sporen") or "")
 end
 
 remote.OnServerInvoke = function(player, action, id, extra)
@@ -3259,11 +3270,13 @@ remote.OnServerInvoke = function(player, action, id, extra)
 		if not egg or not egg.Price or egg.Price.Currency ~= "Coins" then
 			return false, "Dieses Ei gibt es nicht für Moneten"
 		end
-		local discount = math.clamp(player:GetAttribute("EggDiscount") or 0, 0, 90)
-		local ok, err = pay(player, math.floor(egg.Price.Amount * (1 - discount / 100) + 0.5))
+		-- Shop-Rabatt (Skill): Chance auf 20 % Rabatt
+		local levels = SkillData.Parse(player:GetAttribute("Skills") or "kern:1")
+		local deal = math.random() < SkillData.Effect(levels, "rabatt")
+		local ok, err = pay(player, math.floor(egg.Price.Amount * (deal and 0.8 or 1) + 0.5))
 		if not ok then return false, err end
 		player:SetAttribute("Egg_" .. id, (player:GetAttribute("Egg_" .. id) or 0) + 1)
-		return true, egg.Name .. " gekauft"
+		return true, egg.Name .. " gekauft" .. (deal and " · 20 % Rabatt!" or "")
 	elseif action == "buyBoost" then
 		local boost = ShopData.BoostById[id]
 		if not boost then
@@ -3321,16 +3334,31 @@ remote.OnServerInvoke = function(player, action, id, extra)
 		-- Ei aus dem Inventar schlüpfen lassen: Haustier in die Liste Pets (JSON)
 		local n = player:GetAttribute("Egg_" .. id) or 0
 		if n <= 0 then return false, "Dieses Ei hast du nicht" end
-		local pet = PetData.Roll(id, Random.new())
+		local rng = Random.new()
+		local pet = PetData.Roll(id, rng)
 		if not pet then return false, "Aus diesem Ei schlüpft noch nichts" end
+		local levels = SkillData.Parse(player:GetAttribute("Skills") or "kern:1")
+		-- Doppel-Egg (Skill): zwei Eier auf einmal, wenn man zwei hat
+		local hatched = { pet }
+		if SkillData.Effect(levels, "eggs") >= 1 and n >= 2 then table.insert(hatched, PetData.Roll(id, rng)) end
 		local ok, pets = pcall(function() return HttpService:JSONDecode(player:GetAttribute("Pets") or "[]") end)
 		pets = ok and type(pets) == "table" and pets or {}
 		local u = 0
 		for _, p in ipairs(pets) do u = math.max(u, p.U or 0) end
-		table.insert(pets, { U = u + 1, Id = pet.Id, L = 1, X = 0 })
-		player:SetAttribute("Egg_" .. id, n - 1)
+		local essence, scales = 0, 0
+		for i, pt in ipairs(hatched) do
+			table.insert(pets, { U = u + i, Id = pt.Id, L = 1, X = 0 })
+			-- Essenz (Pets-Zweig) und Schuppen (Drachenhort) je Seltenheit
+			local ri = SkillData.RarityIndex[pt.Rarity] or 0
+			essence = essence + SkillData.HatchEssence(ri, levels)
+			scales = scales + SkillData.HatchScales(ri)
+		end
+		player:SetAttribute("Egg_" .. id, n - #hatched)
 		player:SetAttribute("Pets", HttpService:JSONEncode(pets))
-		return true, pet.Name .. " geschlüpft! (" .. pet.Rarity .. ")", pet.Id
+		SkillData.Give(player, "essenz", essence)
+		SkillData.Give(player, "schuppen", scales)
+		local extra = hatched[2] and (" und " .. hatched[2].Name .. " (" .. hatched[2].Rarity .. ")") or ""
+		return true, pet.Name .. " geschlüpft! (" .. pet.Rarity .. ")" .. extra .. " · +" .. essence .. " Essenz +" .. scales .. " Schuppen", pet.Id
 	elseif action == "feedPet" then
 		-- Haustier mit Früchten aus dem Garten füttern: extra = "<Baum-Id>|<Anzahl>"
 		local treeId, count = string.match(tostring(extra or ""), "^([%w_%-]+)|(%d+)$")
@@ -3373,19 +3401,34 @@ remote.OnServerInvoke = function(player, action, id, extra)
 		local galaxy = WorldData.NextGalaxy(state)
 		local taler = talerOf(player)
 		if taler then taler.Value = 0 end
-		player:SetAttribute("Rebirths", 0)
+		-- Skilltrees: Sternenstaub; nur der Supernova-Baum bleibt, Zwischen-Währungen gehen auf 0
+		local levels = SkillData.Parse(player:GetAttribute("Skills") or "kern:1")
+		local rebirths = player:GetAttribute("Rebirths") or 0
+		local dust = SkillData.SupernovaDust(rebirths, levels)
+		local keep = math.min(rebirths, math.floor(SkillData.Effect(levels, "keeprb") + 0.5))
+		SkillData.Give(player, "sternenstaub", dust)
+		for _, cur in ipairs({ "essenz", "tokens", "sporen", "schuppen", "federn" }) do
+			player:SetAttribute(SkillData.Currencies[cur].Attr, 0)
+		end
+		player:SetAttribute("Skills", SkillData.Format(SkillData.AfterSupernova(levels)))
+		player:SetAttribute("Rebirths", keep)
 		player:SetAttribute("Supernovas", state.Supernovas + 1)
-		return true, "SUPERNOVA! " .. (galaxy and (galaxy.Name .. " ist offen. ") or "") .. "Alles ist jetzt ×" .. WorldData.SupernovaMultiplier(state.Supernovas + 1) .. " wert"
+		return true, "SUPERNOVA! " .. (galaxy and (galaxy.Name .. " ist offen. ") or "") .. "Alles ist jetzt ×" .. WorldData.SupernovaMultiplier(state.Supernovas + 1) .. " wert · +" .. dust .. " Sternenstaub"
 	elseif action == "rebirth" then
 		local n = player:GetAttribute("Rebirths") or 0
 		local taler = talerOf(player)
-		local cost = WorldData.RebirthCost(n)
+		local levels = SkillData.Parse(player:GetAttribute("Skills") or "kern:1")
+		local cost = math.floor(WorldData.RebirthCost(n) * (1 - math.min(0.6, SkillData.Effect(levels, "rbreq"))) + 0.5)
 		if not taler or taler.Value < cost then
 			return false, "Zu wenig Moneten"
 		end
-		taler.Value = 0
+		-- Skilltrees: Tokens für den Rebirth-Zweig, Start-Moneten; der Zauberwald setzt sich zurück
+		local tokens = SkillData.RebirthTokens(n, levels)
+		taler.Value = math.floor(SkillData.Effect(levels, "start") + taler.Value * math.min(0.5, SkillData.Effect(levels, "keepcoin")) + 0.5)
+		SkillData.Give(player, "tokens", tokens)
+		player:SetAttribute("Skills", SkillData.Format(SkillData.AfterRebirth(levels)))
 		player:SetAttribute("Rebirths", n + 1)
-		return true, "Wiedergeburt " .. (n + 1) .. "! Münzwert jetzt ×" .. WorldData.RebirthMultiplier(n + 1)
+		return true, "Wiedergeburt " .. (n + 1) .. "! Münzwert jetzt ×" .. WorldData.RebirthMultiplier(n + 1) .. " · +" .. tokens .. " Tokens"
 	end
 	return false, "Ungültig"
 end
