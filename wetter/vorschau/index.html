@@ -9520,7 +9520,8 @@ function setHudMin(min) {
   try { localStorage.setItem("wetter-hud-min", min ? "1" : "0"); } catch (e) { /* storage blocked */ }
 }
 $("b-collapse").onclick = () => setHudMin(!document.body.classList.contains("hud-min"));
-try { if (localStorage.getItem("wetter-hud-min") === "1") setHudMin(true); } catch (e) { /* storage blocked */ }
+{ let saved = null; try { saved = localStorage.getItem("wetter-hud-min"); } catch (e) { /* storage blocked */ }
+  if (saved === "1" || (saved === null && window.self !== window.top)) setHudMin(true); } // eingebettet in die Wetterseite: Leiste eingeklappt, damit das Wetter zu sehen ist
 $("b-pause").onclick = e => { paused = !paused; e.target.textContent = paused ? "Weiter" : "Pause"; };
 $("b-sound").onclick = e => {
   if (!actx) startAudio();
