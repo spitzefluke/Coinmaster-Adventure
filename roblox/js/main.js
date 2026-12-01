@@ -19,6 +19,7 @@ import { DAILY, WHEEL, GROUP_BONUS, BOARDS, CODES } from '../../spiel/js/rewards
 import { moduleSources, installerSource } from './luau.js';
 import { makeZip } from './zip.js';
 import { buildIconSheet, ICON_NAMES } from './iconSheet.js';
+import { buildSkillIconSheet, SKILL_ICONS } from './skillIcons.js';
 
 const CODE_HASH = 'c3b410ec23ada5956961769cb9d1ff25d6b73d2842551e78da41bf602425868b';
 const UNLOCK_KEY = 'coinmaster.roblox.unlocked';
@@ -178,6 +179,16 @@ document.getElementById('download-icons').addEventListener('click', async (e) =>
   const canvas = await buildIconSheet();
   download(await new Promise((r) => canvas.toBlob(r, 'image/png')), 'Icons.png');
   document.getElementById('icon-status').textContent = `${ICON_NAMES.length} Icons, ${canvas.width} × ${canvas.height}`;
+  btn.disabled = false;
+});
+
+// Skill-Icons für UITheme.SkillIconSheet
+document.getElementById('download-skill-icons').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  btn.disabled = true;
+  const canvas = await buildSkillIconSheet();
+  download(await new Promise((r) => canvas.toBlob(r, 'image/png')), 'SkillIcons.png');
+  document.getElementById('skill-icon-status').textContent = `${SKILL_ICONS.length} Skill-Icons, ${canvas.width} × ${canvas.height}`;
   btn.disabled = false;
 });
 

@@ -1,0 +1,239 @@
+// Skill-Icons für Roblox: alle Skills des Zauberwald-Skilltrees auf einem Bild (SkillIcons.png),
+// 8 pro Zeile, je 128 × 128 Pixel. In Roblox schneidet ImageRectOffset/ImageRectSize ein Icon heraus.
+// Solange das Bild nicht hochgeladen ist (UITheme.SkillIconSheet leer), zeigt GameUI.SkillIcon ein Emoji.
+//
+// Aufbau eines Icons: ein Haupt-Symbol (Linien im 24er-Raster wie spiel/js/icons.js), optional ein
+// kleines Abzeichen unten rechts (Kleeblatt = Luck, Plus = mehr, Pfeil = Steigerung …). Die Farbe kommt
+// vom Zweig, Portale tragen einen gestrichelten Ring, geheime Skills einen violetten Geheim-Rahmen.
+
+import { ICON_PATHS as P } from '../../spiel/js/icons.js';
+
+export const SKILL_ICON_CELL = 128;
+export const SKILL_ICON_COLS = 8;
+
+// Farben je Zweig: hell, mittel, dunkel
+const TINT = {
+  kern: ['#fff3c4', '#f3d77a', '#b8862b'],
+  coins: ['#fff0b0', '#f2c14e', '#b07a1c'],
+  taschen: ['#ffe0c2', '#e09a5a', '#9a5a24'],
+  garten: ['#e2ffc4', '#8fd65a', '#3f8f2a'],
+  mut: ['#f3dcff', '#c98aff', '#7a3fb8'],
+  pets: ['#d4fff0', '#4fd6a6', '#1f8a64'],
+  edel: ['#e0f7ff', '#7fd8ff', '#2a86b8'],
+  welten: ['#e4e8ff', '#8f9cff', '#4250c0'],
+  rb: ['#d8ffff', '#46d6d6', '#147f86'],
+  secret: ['#ffffff', '#e0c8ff', '#9a6af0'],
+};
+
+// Eigene Symbole (24er-Raster)
+const G = {
+  seed: '<path d="M12 6.5c3 2.8 3.6 7 0 12.5-3.6-5.5-3-9.7 0-12.5Z"/><path d="M12 10v6"/><path d="M12 2v2M5 4.5l1.3 1.3M19 4.5l-1.3 1.3M2.5 11.5h2M19.5 11.5h2"/>',
+  coinSearch: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/><circle cx="10.5" cy="10.5" r="3"/><path d="M10.5 9.2v2.6"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.6"/><path d="M12 10.6v2.8"/>',
+  coinRain: '<circle cx="8" cy="16.5" r="4"/><circle cx="16.5" cy="13.5" r="4"/><path d="M8 15v3M16.5 12v3M5.5 3v4M11.5 2v5M18 3.5v4"/>',
+  moneyBag: '<path d="M9 6h6l-1.5-2.5h-3L9 6Z"/><path d="M9 6c-4 2.5-5.5 6.5-5 9.5.4 3 3 5 8 5s7.6-2 8-5c.5-3-1-7-5-9.5"/><path d="M12 9.5v8M14 11.5c-.5-.8-1.2-1.1-2-1.1-1.2 0-2 .6-2 1.6 0 2.2 4 1.2 4 3.4 0 1-.9 1.6-2 1.6-.9 0-1.7-.4-2.2-1.2"/>',
+  mushroom: '<path d="M3.5 12a8.5 7.5 0 0 1 17 0Z"/><path d="M9.5 12v6a2.5 2.5 0 0 0 5 0v-6"/><circle cx="9" cy="8.5" r="1.2"/><circle cx="14.8" cy="7.6" r="1"/>',
+  backpack: '<rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/><path d="M8 13.5h8v4H8z"/><path d="M12 13.5v1.5"/>',
+  hourglass: '<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/><path d="M9.5 18.5h5"/>',
+  balance: '<path d="M12 4v15M8 20h8M4.5 7h15"/><path d="M4.5 7 2 13a2.5 2.5 0 0 0 5 0L4.5 7ZM19.5 7 17 13a2.5 2.5 0 0 0 5 0l-2.5-6Z"/><circle cx="12" cy="4" r="1"/>',
+  weight: '<path d="M7.5 9h9l3 11h-15l3-11Z"/><circle cx="12" cy="6" r="2.6"/><path d="M10 15.5h4"/>',
+  leaf: '<path d="M5 19C5 10 10 5 19 5c0 9-5 14-14 14Z"/><path d="M5 19l8-8"/>',
+  plantFast: '<path d="M14 21v-9"/><path d="M14 12c0-4-3-6.5-7-6.5 0 4 3 6.5 7 6.5Z"/><path d="M14 14c0-3.5 2.5-6 6.5-6 0 3.5-2.5 6-6.5 6Z"/><path d="M9 21h10"/><path d="M1.5 12h3M2 15.5h3M1.5 19h3"/>',
+  wateringCan: '<path d="M5 9h9v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9Z"/><path d="M14 11.5l5-4.5 1.5 1.5M5 11H3.5a1.5 1.5 0 0 0 0 3H5"/><path d="M7 9V7.5a2.5 2.5 0 0 1 5 0V9"/><path d="M20.5 10.5v1.2M19 12.5v1.2"/>',
+  sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+  flask: '<path d="M9.5 3h5M10.5 3v6L5 18.5A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.5-2.5L13.5 9V3"/><path d="M7.5 15h9"/><circle cx="11" cy="17.8" r=".7" fill="currentColor"/><circle cx="14" cy="18.6" r=".7" fill="currentColor"/>',
+  flasks: '<path d="M4.5 3.5h5M5.5 3.5v12a1.5 1.5 0 0 0 3 0v-12M14.5 3.5h5M15.5 3.5v12a1.5 1.5 0 0 0 3 0v-12"/><path d="M5.5 10h3M15.5 8h3"/><path d="M3 20.5h18"/>',
+  dna: '<path d="M7 3c0 5 10 4 10 9s-10 4-10 9M17 3c0 5-10 4-10 9s10 4 10 9"/><path d="M8.6 6.5h6.8M8.6 17.5h6.8"/>',
+  cloudBolt: '<path d="M7 14h10a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 6.6 5.2 4.4 4.4 0 0 0 7 14Z"/><path d="m13 14-3 4h3l-2 3.5"/>',
+  collar: '<ellipse cx="12" cy="9.5" rx="8" ry="3.5"/><path d="M4 9.5v2c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5v-2"/><path d="M12 15v2"/><circle cx="12" cy="19.2" r="2.2"/>',
+  apple: '<path d="M12 7.5c-1.5-1-5-1.5-6.5 1.5S5 17 8 19.5c1.5 1.2 2.8.8 4 .3 1.2.5 2.5.9 4-.3 3-2.5 4-7.5 2.5-10.5S13.5 6.5 12 7.5Z"/><path d="M12 7.5c0-2 1-3.5 3-4.5"/>',
+  wolf: '<path d="M5 3l3 5h8l3-5 1 9-3 4-5 5-5-5-3-4 1-9Z"/><path d="M9.3 12.2h.01M14.7 12.2h.01"/><path d="M11 16h2l-1 1.5-1-1.5Z"/>',
+  owl: '<path d="M6 4l2 2.5h8L18 4v10a6 6 0 0 1-12 0V4Z"/><circle cx="9.5" cy="10.5" r="2"/><circle cx="14.5" cy="10.5" r="2"/><path d="M11.3 13.5 12 15l.7-1.5"/><path d="M9 21l1-2M15 21l-1-2"/>',
+  dragon: '<path d="M4 18c0-6 3-11 9-11l3-3 1 3.5L20 9l-2 2 2 3-4-.5c-1 3-3.5 4.5-7 4.5"/><path d="M4 18h5"/><circle cx="14" cy="10.5" r=".8" fill="currentColor"/><path d="M8 7 6 4M11 6.5 10 3.5"/>',
+  wingedBoot: '<path d="M4 4h4.5v7l5.5 3a2.2 2.2 0 0 1 1.2 2V17H4V4Z"/><path d="M4 17v2.5h12V17"/><path d="M11 6c2-2 5-3 9-2.5-1 2-3 3.3-5 3.8 1.5.2 3 .8 4 1.8-2 .8-4 .8-6 .2"/>',
+  sneaker: '<path d="M4 16.5c0-2 .5-6 2-8l3 2c1.5 1 3 1 4 0l1.5 2.5L19.5 14c1.3.5 1.8 1.5 1.8 2.5v1H4v-1Z"/><path d="M4 19.5h17.3"/><path d="M9.5 11.5l1.2 1.5M12 12.5l1 1.5"/><path d="M.8 10h2.4M.5 13h2.2"/>',
+  island: '<path d="M3.5 12h17l-3 4.5-5.5 5-5.5-5-3-4.5Z"/><path d="M8 16.5h8M10 19h4"/><path d="M12 12V7.5M12 7.5c-1.5-2-4-2.2-5.8-1.2M12 7.5c1.5-2 4-2.2 5.8-1.2M12 7.5c0-1.8 1-3.3 2.8-3.8"/><path d="M1.5 20h3M19.5 20h3"/>',
+  torii: '<path d="M2.5 5c3 1 16 1 19 0M4 9h16M7 6v15M17 6v15M12 9V6"/>',
+  ember: '<path d="M5 18c0-3 3-5 7-5s7 2 7 5-3 3-7 3-7 0-7-3Z"/><path d="m9 17 2 1.5 2-2 2 1.5"/><path d="M8 10l1-2M12 9.5V6M16 10l-1-2"/>',
+  seedSprout: '<path d="M12 21c-3 0-5-1.5-5-3.5S9 14 12 14s5 1.5 5 3.5-2 3.5-5 3.5Z"/><path d="M12 14V9.5"/><path d="M12 9.5c0-3-2-5-5-5 0 3 2 5 5 5ZM12 10.5c0-2.5 2-4.5 5-4.5 0 2.5-2 4.5-5 4.5Z"/>',
+  chest: '<path d="M3 10.5a4.5 4.5 0 0 1 4.5-4.5h9a4.5 4.5 0 0 1 4.5 4.5v.5H3v-.5Z"/><rect x="3" y="11" width="18" height="9" rx="1"/><path d="M10.5 11v3h3v-3"/>',
+  phoenix: '<path d="M12 21c-1-3-1-5 0-7"/><path d="M12 14c-3 0-6-2-8.5-6 2 0 4 .5 5.5 1.5C8.5 7 8 5 8.5 3c2 1.5 3 3.5 3.5 6 .5-2.5 1.5-4.5 3.5-6 .5 2-.5 4-1 6.5 1.5-1 3.5-1.5 5.5-1.5-2.5 4-5.5 6-8.5 6Z"/><path d="M9 21c1-1.5 2-2 3-2s2 .5 3 2"/>',
+  torch: '<path d="M10 12h4l-1 9h-2l-1-9Z"/><path d="M8.5 12h7"/><path d="M12 11c2 0 3-1.5 3-3.5 0-2-1.5-3-2-5-1 1-1 2-1.5 2.5C11 4 10.5 3.5 10 3c-1 1.5-1 3-1 4.5C9 9.5 10 11 12 11Z"/>',
+  clock: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l3 2"/><path d="M5 4.5 7.5 6M19 4.5 16.5 6"/>',
+  nova: '<path d="m12 2.5 1.8 5.7 5.7-1.8-3.4 4.9 4.9 2.2-5.8.8.8 5.9-4-4.4-4 4.4.8-5.9-5.8-.8 4.9-2.2-3.4-4.9 5.7 1.8L12 2.5Z"/><circle cx="12" cy="12" r="2.2"/>',
+  ring: '<circle cx="12" cy="12" r="10.6" stroke-dasharray="2.6 2.2"/>',
+};
+
+// Abzeichen unten rechts
+const B = {
+  clover: '<g fill="currentColor"><path d="M12 11c-3.2-1.3-4.6-6.8-1.6-7.3 1-.2 1.4.4 1.6 1 .2-.6.6-1.2 1.6-1 3 .5 1.6 6-1.6 7.3Z"/><path d="M13 12c1.3-3.2 6.8-4.6 7.3-1.6.2 1-.4 1.4-1 1.6.6.2 1.2.6 1 1.6-.5 3-6 1.6-7.3-1.6Z"/><path d="M12 13c3.2 1.3 4.6 6.8 1.6 7.3-1 .2-1.4-.4-1.6-1-.2.6-.6 1.2-1.6 1-3-.5-1.6-6 1.6-7.3Z"/><path d="M11 12c-1.3 3.2-6.8 4.6-7.3 1.6-.2-1 .4-1.4 1-1.6-.6-.2-1.2-.6-1-1.6.5-3 6-1.6 7.3 1.6Z"/></g>',
+  plus: '<path d="M12 4v16M4 12h16"/>',
+  up: '<path d="M12 20V5M5.5 11.5 12 5l6.5 6.5"/>',
+  times: '<path d="M6 6l12 12M18 6 6 18"/>',
+  star: P.star,
+  bolt: P.bolt,
+  sparkle: P.sparkle,
+  coin: P.coin,
+  infinity: '<path d="M12 12c-2.2-3.2-8-3.2-8 0s5.8 3.2 8 0 8-3.2 8 0-5.8 3.2-8 0Z"/>',
+  percent: '<circle cx="7" cy="7" r="2.6"/><circle cx="17" cy="17" r="2.6"/><path d="M18.5 5.5 5.5 18.5"/>',
+  crown: '<path d="M3.5 18h17l1-11-5.5 4.5L12 4.5 8 11.5 2.5 7l1 11Z"/>',
+  loop: P.auto,
+};
+
+// Alle Skills des Zauberwalds in Baum-Reihenfolge.
+// id = Skill-ID im Spiel, br = Zweig (Farbe), g = Haupt-Symbol, b = Abzeichen, portal / secret = Sonderrahmen
+export const SKILL_ICONS = [
+  { id: 'kern', name: 'Kern', br: 'kern', g: G.seed, emoji: '✨' },
+  // Coins
+  { id: 'coins', name: 'Coins', br: 'coins', g: P.coins, emoji: '🪙' },
+  { id: 'coin-luck', name: 'Coin-Luck', br: 'coins', g: P.coin, b: 'clover', emoji: '🍀' },
+  { id: 'muenzfund', name: 'Münzfund', br: 'coins', g: G.coinSearch, emoji: '🔍' },
+  { id: 'muenzsicht', name: 'Münzsicht', br: 'coins', g: G.eye, emoji: '👀' },
+  { id: 'mehr-coins', name: 'Mehr Coins', br: 'coins', g: G.coinRain, emoji: '🌧️' },
+  { id: 'magnet', name: 'Magnet', br: 'coins', g: P.magnet, emoji: '🧲' },
+  { id: 'gier', name: 'Gier', br: 'coins', g: G.moneyBag, emoji: '💰' },
+  { id: 'glueckspilz', name: 'Glückspilz', br: 'coins', g: G.mushroom, b: 'clover', emoji: '🍄' },
+  // Taschen
+  { id: 'taschen', name: 'Taschen', br: 'taschen', g: G.backpack, emoji: '🎒' },
+  { id: 'platz', name: 'Platz', br: 'taschen', g: P.bag, b: 'plus', emoji: '📦' },
+  { id: 'unendliche-tasche', name: 'Unendliche Tasche', br: 'taschen', g: P.bag, b: 'infinity', secret: true, emoji: '♾️' },
+  { id: 'shop', name: 'Shop', br: 'taschen', g: P.shop, emoji: '🛒' },
+  { id: 'rabatt', name: 'Rabatt', br: 'taschen', g: P.tag, b: 'percent', emoji: '🏷️' },
+  { id: 'autosell', name: 'Autosell', br: 'taschen', g: G.hourglass, b: 'coin', emoji: '⏳' },
+  { id: 'haendler', name: 'Händler', br: 'taschen', g: G.balance, b: 'coin', emoji: '⚖️' },
+  // Garten
+  { id: 'garten', name: 'Garten', br: 'garten', g: P.sprout, emoji: '🌱' },
+  { id: 'wachstum', name: 'Wachstum', br: 'garten', g: G.leaf, b: 'up', emoji: '🌿' },
+  { id: 'schnellwuchs', name: 'Schnellwuchs', br: 'garten', g: G.plantFast, emoji: '⏩' },
+  { id: 'garten-luck', name: 'Garten-Luck', br: 'garten', g: G.wateringCan, b: 'clover', emoji: '🍀' },
+  { id: 'sonnenpfad', name: 'Sonnenpfad', br: 'garten', g: G.sun, emoji: '🌞' },
+  { id: 'mondpfad', name: 'Mondpfad', br: 'garten', g: P.moon, b: 'sparkle', emoji: '🌙' },
+  // Mutationen
+  { id: 'mutationen', name: 'Mutationen', br: 'mut', g: G.flask, emoji: '🧪' },
+  { id: 'mut-luck', name: 'Mut-Luck', br: 'mut', g: G.flask, b: 'clover', emoji: '🍀' },
+  { id: 'mut-multi', name: 'Mut-Multi', br: 'mut', g: G.flask, b: 'times', emoji: '✖️' },
+  { id: 'stapeln', name: 'Stapeln', br: 'mut', g: G.flasks, emoji: '📚' },
+  { id: 'stapel', name: 'Stapel', br: 'mut', g: G.dna, emoji: '🧬' },
+  { id: 'wetterfuehler', name: 'Wetterfühler', br: 'mut', g: G.cloudBolt, emoji: '🌦️' },
+  { id: 'pilzhain', name: 'Portal Pilzhain', br: 'mut', g: G.mushroom, portal: true, emoji: '🍄' },
+  // Pets
+  { id: 'pets', name: 'Pets', br: 'pets', g: P.paw, emoji: '🐾' },
+  { id: 'ausruestung', name: 'Ausrüstung', br: 'pets', g: G.collar, emoji: '🎽' },
+  { id: 'pet-slots', name: 'Pet-Slots', br: 'pets', g: P.paw, b: 'plus', emoji: '🐾' },
+  { id: 'frucht-xp', name: 'Frucht-XP', br: 'pets', g: G.apple, b: 'star', emoji: '🍎' },
+  { id: 'eier', name: 'Eier', br: 'pets', g: P.egg, emoji: '🥚' },
+  { id: 'egg-luck', name: 'Egg-Luck', br: 'pets', g: P.egg, b: 'clover', emoji: '🍀' },
+  { id: 'doppel-egg', name: 'Doppel-Egg', br: 'pets', g: P.eggs, emoji: '👯' },
+  { id: 'rudel', name: 'Rudel', br: 'pets', g: G.wolf, emoji: '🐺' },
+  { id: 'weisheit', name: 'Weisheit', br: 'pets', g: G.owl, emoji: '🦉' },
+  // Edelsteine
+  { id: 'edelsteine', name: 'Edelsteine', br: 'edel', g: P.gem, emoji: '💎' },
+  { id: 'polieren', name: 'Polieren', br: 'edel', g: P.gem, b: 'sparkle', emoji: '✨' },
+  { id: 'poliertempo', name: 'Poliertempo', br: 'edel', g: P.gem, b: 'bolt', emoji: '⚡' },
+  { id: 'stein-luck', name: 'Stein-Luck', br: 'edel', g: P.gem, b: 'clover', emoji: '🍀' },
+  { id: 'gramm', name: 'Gramm', br: 'edel', g: G.weight, emoji: '⚖️' },
+  { id: 'gramm-chance', name: 'Gramm-Chance', br: 'edel', g: G.weight, b: 'up', emoji: '📈' },
+  { id: 'drachenhort', name: 'Portal Drachenhort', br: 'edel', g: G.dragon, portal: true, emoji: '🐉' },
+  // Welten
+  { id: 'welten', name: 'Welten', br: 'welten', g: P.globe, emoji: '🌍' },
+  { id: 'springen', name: 'Springen', br: 'welten', g: P.jump, emoji: '🦘' },
+  { id: 'sprungkraft', name: 'Sprungkraft', br: 'welten', g: G.wingedBoot, emoji: '🪽' },
+  { id: 'reisen', name: 'Reisen', br: 'welten', g: P.compass, emoji: '🧭' },
+  { id: 'fast-travel', name: 'Fast Travel', br: 'welten', g: P.pin, b: 'bolt', emoji: '📍' },
+  { id: 'tempo', name: 'Tempo', br: 'welten', g: G.sneaker, emoji: '👟' },
+  { id: 'fliegende-inseln', name: 'Fliegende Inseln', br: 'welten', g: G.island, secret: true, emoji: '🏝️' },
+  { id: 'himmelstempel', name: 'Portal Himmelstempel', br: 'welten', g: G.torii, portal: true, emoji: '⛩️' },
+  // Rebirth
+  { id: 'wiedergeburt', name: 'Wiedergeburt', br: 'rb', g: P.rebirth, emoji: '🔄' },
+  { id: 'ur-kraft', name: 'Ur-Kraft', br: 'rb', g: P.flame, emoji: '🔥' },
+  { id: 'urfeuer', name: 'Urfeuer', br: 'rb', g: P.flame, b: 'crown', emoji: '🔥' },
+  { id: 'glut', name: 'Glut', br: 'rb', g: G.ember, emoji: '🔥' },
+  { id: 'saat', name: 'Saat', br: 'rb', g: G.seedSprout, emoji: '🌱' },
+  { id: 'erbe', name: 'Erbe', br: 'rb', g: G.chest, emoji: '🎁' },
+  { id: 'startkapital', name: 'Startkapital', br: 'rb', g: G.chest, b: 'coin', emoji: '💵' },
+  { id: 'phoenix', name: 'Phoenix', br: 'rb', g: G.phoenix, emoji: '🦅' },
+  { id: 'ew-flamme', name: 'Ew. Flamme', br: 'rb', g: G.torch, emoji: '♾️' },
+  { id: 'zeitschleife', name: 'Zeitschleife', br: 'rb', g: G.clock, b: 'loop', emoji: '⏳' },
+  { id: 'supernova', name: 'Portal Supernova', br: 'rb', g: G.nova, portal: true, emoji: '🌌' },
+];
+
+export const SKILL_ICON_IDS = SKILL_ICONS.map((s) => s.id);
+
+export const skillIconOffset = (id) => {
+  const i = SKILL_ICON_IDS.indexOf(id);
+  return i < 0 ? null : [(i % SKILL_ICON_COLS) * SKILL_ICON_CELL, Math.floor(i / SKILL_ICON_COLS) * SKILL_ICON_CELL];
+};
+
+// Lua-Tabellen für UITheme
+export function skillIconLua() {
+  const cells = SKILL_ICONS.map((s) => {
+    const [x, y] = skillIconOffset(s.id);
+    return `["${s.id}"] = Vector2.new(${x}, ${y})`;
+  });
+  const emoji = SKILL_ICONS.map((s) => `["${s.id}"] = ${JSON.stringify(s.emoji)}`);
+  return { cells: cells.join(', '), emoji: emoji.join(', ') };
+}
+
+// Zwei Strichlagen: dunkler Rand unter farbigem Strich, damit das Icon auf jedem Grund lesbar ist
+const layers = (path, grad, w = 1) =>
+  `<g stroke="#20160a" stroke-width="${3.6 * w}">${path}</g><g stroke="url(#${grad})" stroke-width="${1.9 * w}">${path.replace(/fill="currentColor"/g, `fill="url(#${grad})"`)}</g>`;
+
+// Ein Icon als SVG (128 × 128)
+export function skillIconSvg(s) {
+  const [hi, mid, lo] = TINT[s.secret ? 'secret' : s.br];
+  const grad = (id, a, b, c) =>
+    `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="22"><stop offset="0" stop-color="${a}"/><stop offset="0.55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+  let back = '';
+  let scale = 1;
+  if (s.portal) {
+    // Ring außen, Symbol kleiner in der Mitte
+    back = `<circle cx="12" cy="12" r="10.6" fill="${lo}" fill-opacity="0.28"/>`;
+  }
+  if (s.secret) {
+    // Geheim-Rahmen: violetter Grund, goldener Punktring, vier Funken
+    back = `<circle cx="12" cy="12" r="11.2" fill="#2b1658"/><circle cx="12" cy="12" r="10.4" fill="none" stroke="#f3d77a" stroke-width="0.7" stroke-dasharray="0.6 1.4" stroke-linecap="round"/>${[[3, 3], [21, 3], [3, 21], [21, 21]]
+      .map(([x, y]) => `<path d="M${x} ${y - 1.6}L${x + 0.45} ${y - 0.45}L${x + 1.6} ${y}L${x + 0.45} ${y + 0.45}L${x} ${y + 1.6}L${x - 0.45} ${y + 0.45}L${x - 1.6} ${y}L${x - 0.45} ${y - 0.45}Z" fill="#f3d77a"/>`)
+      .join('')}`;
+    scale = 0.8;
+  }
+  const inner = s.portal
+    ? `<g transform="translate(5.4 5.4) scale(0.55)">${layers(s.g, 'g', 1 / 0.55)}</g>${layers(G.ring, 'g')}`
+    : layers(s.g, 'g');
+  let badge = '';
+  if (s.b) {
+    const k = 0.42;
+    badge = `<circle cx="18.4" cy="18.4" r="5.4" fill="#20160a"/><circle cx="18.4" cy="18.4" r="4.7" fill="${lo}" fill-opacity="0.55"/><g transform="translate(${18.4 - 12 * k} ${18.4 - 12 * k}) scale(${k})">${layers(B[s.b], 'gb', 0.8 / k)}</g>`;
+  }
+  const off = (24 - 24 * scale * 0.9) / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${SKILL_ICON_CELL}" height="${SKILL_ICON_CELL}">
+  <defs>${grad('g', hi, mid, lo)}${grad('gb', '#fff6d6', '#f3d77a', '#b8862b')}</defs>
+  ${back}
+  <g transform="translate(${off} ${off}) scale(${scale * 0.9})" fill="none" stroke-linecap="round" stroke-linejoin="round">${inner}</g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">${badge}</g>
+</svg>`;
+}
+
+// Das ganze Bild im Browser zeichnen (Canvas)
+export async function buildSkillIconSheet() {
+  const rows = Math.ceil(SKILL_ICONS.length / SKILL_ICON_COLS);
+  const canvas = document.createElement('canvas');
+  canvas.width = SKILL_ICON_COLS * SKILL_ICON_CELL;
+  canvas.height = rows * SKILL_ICON_CELL;
+  const g = canvas.getContext('2d');
+  await Promise.all(
+    SKILL_ICONS.map(
+      (s) =>
+        new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const [x, y] = skillIconOffset(s.id);
+            g.drawImage(img, x, y, SKILL_ICON_CELL, SKILL_ICON_CELL);
+            resolve();
+          };
+          img.onerror = resolve;
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(skillIconSvg(s));
+        }),
+    ),
+  );
+  return canvas;
+}

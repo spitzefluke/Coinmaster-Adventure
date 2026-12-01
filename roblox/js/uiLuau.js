@@ -5,8 +5,10 @@
 import { GAME_UI_MORE } from './uiMoreLuau.js';
 import { GAME_UI_ADMIN } from './adminLuau.js';
 import { iconLua, ICON_CELL } from './iconSheet.js';
+import { skillIconLua, SKILL_ICON_CELL } from './skillIcons.js';
 
 const ICONS = iconLua();
+const SKILL_ICONS = skillIconLua();
 
 const str = (s) => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n') + '"';
 const num = (n) => String(Math.round(n * 1000) / 1000);
@@ -120,6 +122,13 @@ UITheme.IconCell = Vector2.new(${ICON_CELL}, ${ICON_CELL})
 UITheme.Icons = { ${ICONS.cells} }
 UITheme.Emoji = { ${ICONS.emoji} }
 
+-- Skill-Icons: eigenes Bild für den Zauberwald-Skilltree (Datei SkillIcons.png von der Webseite, 8 pro Zeile, je ${SKILL_ICON_CELL} Pixel).
+-- Nach dem Hochladen die Bild-Id eintragen. Solange das Feld leer ist, zeigt GameUI.SkillIcon ein Emoji.
+UITheme.SkillIconSheet = ""
+UITheme.SkillIconCell = Vector2.new(${SKILL_ICON_CELL}, ${SKILL_ICON_CELL})
+UITheme.SkillIcons = { ${SKILL_ICONS.cells} }
+UITheme.SkillEmoji = { ${SKILL_ICONS.emoji} }
+
 local TweenService = game:GetService("TweenService")
 -- Kurzform: UITheme.Tween(objekt, "Normal", { Eigenschaft = Ziel })
 function UITheme.Tween(object, kind, goal)
@@ -222,6 +231,23 @@ local function icon(name, props)
 	return new(class, base)
 end
 GameUI.Icon = icon
+
+-- Skill-Icon aus dem Skill-Bild (UITheme.SkillIconSheet), z. B. GameUI.SkillIcon("magnet"); ohne Bild das Emoji
+local function skillIcon(id, props)
+	local cell = Theme.SkillIcons[id]
+	local base
+	local class
+	if Theme.SkillIconSheet ~= "" and cell then
+		class = "ImageLabel"
+		base = { Name = "SkillIcon", BackgroundTransparency = 1, Image = Theme.SkillIconSheet, ImageRectOffset = cell, ImageRectSize = Theme.SkillIconCell, ScaleType = Enum.ScaleType.Fit }
+	else
+		class = "TextLabel"
+		base = { Name = "SkillIcon", BackgroundTransparency = 1, Text = Theme.SkillEmoji[id] or "•", Font = Enum.Font.SourceSans, TextScaled = true, TextColor3 = Color3.new(1, 1, 1) }
+	end
+	for k, v in pairs(props or {}) do base[k] = v end
+	return new(class, base)
+end
+GameUI.SkillIcon = skillIcon
 
 local function gradient(top, bottom)
 	return new("UIGradient", { Rotation = 90, Color = ColorSequence.new(top, bottom) })
