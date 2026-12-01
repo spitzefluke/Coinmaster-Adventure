@@ -555,19 +555,27 @@ do
 		else
 			w.sub.Text = money(tree.Currency) .. " " .. SkillData.Currencies[tree.Currency].Name .. "  ♻️ " .. rebirths .. (open and "" or "  🔒")
 		end
-		-- Reiter: ein Knopf pro Baum; verschlossene zeigen „???“
+		-- Reiter: ein Knopf pro Baum; verschlossene zeigen nur „🔒“ und sind schmal
+		local toolsW = 0
 		for i, t in ipairs(SkillData.Trees) do
 			local tOpen = SkillData.TreeOpen(lv, t.Id)
-			local b = toolButton(w.tools, tOpen and (t.Emoji .. " " .. t.Name) or "🔒 ???", i, true, function()
+			local b = toolButton(w.tools, tOpen and (t.Emoji .. " " .. t.Name) or "🔒", i, true, function()
 				ui.skillTree = t.Id
 				GameUI.Refresh("skills")
 			end)
-			b.Size = UDim2.new(0, 124, 1, 0)
+			local bw = tOpen and 124 or 52
+			b.Size = UDim2.new(0, bw, 1, 0)
+			toolsW = toolsW + bw + (i > 1 and 8 or 0)
 			if t.Id == tree.Id then
 				b.BackgroundColor3 = t.Color
 				b.TextColor3 = C.goldInk
 			end
 		end
+
+		-- Kopfzeile nur bis zu den Reitern; zu langer Text wird kleiner statt darunter zu laufen
+		w.tools.Size = UDim2.new(0, toolsW, 0, 38)
+		w.sub.Size = UDim2.new(1, -(70 + 58 + toolsW + 12), 0, 18)
+		w.sub.TextScaled = true
 
 		-- sichtbare Skills des Baums
 		local vis, secret = {}, 0
