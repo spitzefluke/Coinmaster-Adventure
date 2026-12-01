@@ -90,10 +90,10 @@ export function buildSpawnTown(ctx, K) {
   const planetColor = {};
   for (const p of ctx.portals || []) planetColor[p.world.planet] ??= p.color;
   const BLVD = [
-    { name: 'Sternentor', sub: 'Juwelnebel', glow: planetColor.p5 || '#c98bff' },
-    { name: 'Heimat-Tor', sub: 'Planet 1', glow: planetColor.p1 || '#5fd38d' },
-    { name: 'Raketenstart', sub: 'Planet 2', glow: planetColor.p2 || '#8a9cff' },
-    { name: 'Tiefsee & Himmel', sub: 'Planet 3 und 4', glow: planetColor.p3 || '#5ad1ff' },
+    { name: 'Sternentor', sub: 'Planet 5–7 · nach der Supernova', glow: planetColor.p5 || '#c98bff', planet: 'gem' },
+    { name: 'Heimatplanet', sub: 'Planet 1 · 7 Welten · mit Moneten', glow: planetColor.p1 || '#5fd38d', planet: 'earth' },
+    { name: 'Raketenstart', sub: 'Planet 2 · ab 1 Wiedergeburt', glow: planetColor.p2 || '#8a9cff', planet: 'ringed' },
+    { name: 'Tiefsee & Himmel', sub: 'Planet 3 ab 3 · Planet 4 ab 6 Wiedergeburten', glow: planetColor.p3 || '#5ad1ff', planet: 'water' },
   ];
   function roadDecor(a, r0, len, mid, k) {
     const ca = Math.cos(a), sa = Math.sin(a);
@@ -116,20 +116,46 @@ export function buildSpawnTown(ctx, K) {
       lampMats.push(g);
       for (const sg of [-1, 1]) flat(len - 0.6, 0.09, 0.1, g, mid, sg * 0.75, 0.045);
     }
-    // Wegweiser am Platzrand
-    const [px, pz] = at2(PLAZA + 0.5, ROAD_W / 2 + 0.75);
+    // Großer Wegweiser am Platzrand (Werkstatt-Wunsch: statt der Schilder an den Hallen): Steinsockel, zwei Pfosten, große
+    // Tafel in der Planetenfarbe mit Name und Bedingung, darüber der Planet als Kugel, Pfeil zur Halle
+    const [px, pz] = at2(PLAZA + 0.7, ROAD_W / 2 + 1.0);
     const post = new THREE.Group();
-    post.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 2.2, 8), M('#6b4a2e')), 0, 1.1, 0));
-    const sign = signBoard(b.name, { w: 1.8, h: 0.5, bg: '#2a2232', fg: b.glow || '#ffe7a8', sub: b.sub });
-    sign.position.set(0, 2.0, 0.05);
+    const glowC = b.glow || '#ffe7a8';
+    post.add(at(new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.3, 0.7), M('#a89e8c')), 0, 0.15, 0));
+    post.add(at(new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.12, 0.5), M('#c8bca4')), 0, 0.36, 0));
+    for (const sxp of [-1, 1]) post.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.2, 0.14), M('#5a3a22')), sxp * 0.95, 1.4, 0));
+    const frame = at(new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.95, 0.1), M(glowC, { roughness: 0.5 })), 0, 1.85, 0);
+    post.add(frame);
+    const sign = signBoard(b.name, { w: 2.1, h: 0.75, bg: '#221a2c', fg: glowC, sub: b.sub });
+    sign.position.set(0, 1.85, 0.07);
     post.add(sign);
-    const arrow = at(new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.36, 4), M(b.glow || '#ffe7a8')), 1.05, 2.0, 0.05);
+    const back = signBoard(b.name, { w: 2.1, h: 0.75, bg: '#221a2c', fg: glowC, sub: b.sub });
+    back.position.set(0, 1.85, -0.07);
+    back.rotation.y = Math.PI;
+    post.add(back);
+    // Planet obendrauf
+    const pm = M(glowC, { roughness: 0.4, emissive: glowC, emissiveIntensity: 0.35 });
+    const planet = at(new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 10), pm), 0, 2.72, 0);
+    post.add(planet);
+    if (b.planet === 'ringed') post.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 6, 20), M('#ffe7a8')), 0, 2.72, 0)).children.at(-1).rotation.x = 1.2;
+    if (b.planet === 'earth') post.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), M('#3a8fd1')), 0.12, 2.8, 0.18));
+    if (b.planet === 'water') post.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), M('#ffffff', { roughness: 1 })), -0.16, 2.86, 0.16));
+    if (b.planet === 'gem') {
+      planet.geometry = new THREE.OctahedronGeometry(0.36, 0);
+      planet.userData.rbx = { facets: true };
+    }
+    post.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.3, 6), M('#5a3a22')), 0, 2.4, 0));
+    // Pfeil zur Halle (seitlich, zeigt den Boulevard entlang)
+    const arrow = at(new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 4), E(glowC, 1.1)), 1.35, 1.85, 0);
     arrow.rotation.z = -Math.PI / 2;
     post.add(arrow);
+    const sl = E(glowC, 1.2);
+    lampMats.push(sl);
+    for (const sxp of [-1, 1]) post.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), sl), sxp * 0.95, 2.58, 0));
     post.position.set(px, y0, pz);
-    post.rotation.y = Math.atan2(-ca, -sa); // Schild zum Platz
+    post.rotation.y = Math.atan2(-ca, -sa); // Tafel zum Platz, Pfeil zeigt nach außen
     root.add(post);
-    reserve(px, pz, 0.4);
+    reserve(px, pz, 1.2);
   }
 
   // vier Boulevards: zu den vier Portal-Hallen (Sternentor statt Obby-Turm)
@@ -936,12 +962,7 @@ export function buildSpawnTown(ctx, K) {
   };
   const portalsOut = [];  // Heimat-Tor (Planet 1)
   hall('p1', 90, (g) => {
-    // (Steintor entfernt: Werkstatt-Wunsch „Tor entfernen“); das Schild steht flach am Eingang
-    const sg = signBoard('Heimatplanet', { w: 3.4, h: 0.7, bg: '#2f6a3a', fg: '#ffffff', sub: '7 Welten · mit Moneten kaufen' });
-    sg.position.set(0, 0.9, 4.4);
-    sg.rotation.x = -0.3;
-    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.1), M('#4a4458')), 0, 0.45, 4.35));
-    g.add(sg);
+    // (Steintor und Schild entfernt: Werkstatt-Wünsche; Name und Bedingung stehen auf dem Wegweiser am Platz)
     // (Fahnenmasten und Feuerschalen am Eingang entfernt: Werkstatt-Wunsch „Tor entfernen“, sie wirkten wie ein Tor)
     for (const [x, z] of [[-6.2, 2.2], [6.2, 2.2]]) g.add(at(roundTree(1.6, '#4f9a3f', rand), x, 0, z));
   }, { noGate: true });

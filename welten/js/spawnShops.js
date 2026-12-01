@@ -90,7 +90,7 @@ function marker(parent, name, x, y, z) {
 }
 
 export function eggShop(k) {
-  const { M, E, add, box, cyl, sph, grp, half, anim, sign, gold, rand, eggIcon } = k;
+  const { M, E, add, box, cyl, sph, tor, grp, half, anim, sign, gold, rand, eggIcon } = k;
   const g = new THREE.Group();
   const shell = M('#ffe6bc', { roughness: 0.55 }), spot = M('#f4c88a', { roughness: 0.6 }), straw = M('#d8b05a', { roughness: 1 });
   const R = 2.0, SY = 1.3, Y = 0.5; // Ei: Radius, Streckung nach oben, Höhe der Mitte über dem Nest
@@ -157,22 +157,76 @@ export function eggShop(k) {
     d.scale.set(1, 1, 0.35);
     d.lookAt(lid.localToWorld(new THREE.Vector3(Math.cos(a) * r * 3, h, R + Math.sin(a) * r * 3)));
   }
+  // Innenwand (Werkstatt-Wunsch „Ladeninneres verbessern“): warm leuchtende Innenseite der Schale und eine Lichterkette
+  // an der Rückwand; beides gehört zur Schale und hebt sich mit ihr
+  const warm = E('#ffd890', 0.45, { roughness: 0.8 });
+  const inner = (geo) => {
+    const m = add(lid, new THREE.Mesh(geo, warm), 0, 0, R);
+    m.scale.y = SY;
+    m.userData.rbx = { facets: true, facetsAll: true };
+  };
+  inner(new THREE.SphereGeometry(R * 0.93, 12, 4, 0, TAU, 0, TH));
+  inner(new THREE.SphereGeometry(R * 0.93, 12, 3, Math.PI / 2 + GAP, TAU - 2 * GAP, TH, Math.PI / 2 - TH));
+  const bulbCols = ['#ff5f8f', '#ffd23f', '#5ad1ff', '#8cff7a', '#ffffff'];
+  for (let i = 0; i < 13; i++) {
+    const phi = Math.PI / 2 + GAP + 0.25 + (i / 12) * (TAU - 2 * GAP - 0.5);
+    const v = onShell(phi, 1.05 + Math.sin(i * 1.3) * 0.06, 0.88);
+    const b = sph(lid, 0.055, E(bulbCols[i % 5], 2), v.x, v.y, v.z, 6);
+    if (i % 3 === 0) anim(b, 'pulse', { speed: 2.5, amp: 0.6 });
+  }
   // alle Teile der Schale heißen „EiDeckel“, der unsichtbare Drehpunkt „EiScharnier“ sitzt hinten am Riss
   lid.traverse((o) => o.isMesh && (o.userData.rbx = { ...(o.userData.rbx || {}), name: 'EiDeckel' }));
   marker(lid, 'EiScharnier', 0, 0, 0);
-  // Innen: Podest mit vier Eiern (die aktuelle Auswahl) und die Timer-Tafel
-  cyl(g, 1.1, 1.2, 0.3, gold(), 0, Y + 0.15, -0.2, 20);
+  // Innen (Werkstatt-Wunsch „Ladeninneres verbessern“): Stroh-Polster am Boden, Prunk-Podest in zwei Stufen mit
+  // drehendem Teller, darauf die vier Eier der Auswahl auf kleinen Säulen unter Lichtkegeln, goldene Timer-Tafel mit Uhr,
+  // Küken-Händler am Podest
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * TAU;
+    cyl(g, 0.09, 0.09, 0.6, straw, Math.cos(a) * 1.62, Y + 0.08, -0.15 + Math.sin(a) * 1.5, 6, Math.PI / 2, -a + (i % 2 ? 0.4 : -0.4), 0);
+  }
+  cyl(g, 1.25, 1.32, 0.16, M('#f4ead8', { roughness: 0.5 }), 0, Y + 0.08, -0.2, 24);
+  cyl(g, 1.0, 1.05, 0.16, gold(), 0, Y + 0.24, -0.2, 24);
+  tor(g, 1.28, 0.035, E('#ffcf4a', 1.2), 0, Y + 0.17, -0.2, TAU, 24, Math.PI / 2, 0, 0);
+  const plate = grp(g, 0, Y + 0.32, -0.2);
+  cyl(plate, 0.9, 0.9, 0.05, M('#c8302a', { roughness: 0.7 }), 0, 0, 0, 24);
   ['#ffd89a', '#9ff0ff', '#b49cff', '#ff4058'].forEach((c, i) => {
+    const a = (i / 4) * TAU + 0.4, x = Math.cos(a) * 0.58, z = Math.sin(a) * 0.58;
+    cyl(plate, 0.07, 0.09, 0.32, gold(), x, 0.18, z, 10);
+    cyl(plate, 0.13, 0.13, 0.04, gold(), x, 0.35, z, 10);
     const e = eggIcon(c);
-    e.scale.setScalar(0.5);
-    const a = (i / 4) * TAU + 0.4;
-    e.position.set(Math.cos(a) * 0.62, Y + 0.3, -0.2 + Math.sin(a) * 0.5);
-    g.add(e);
-    anim(e, 'bob', { speed: 1.2 + i * 0.2, amp: 0.06 });
+    e.scale.setScalar(0.42);
+    e.position.set(x, 0.38, z);
+    plate.add(e);
+    const beam = add(plate, new THREE.Mesh(new THREE.ConeGeometry(0.26, 1.0, 12, 1, true), E(c, 0.9, { transparent: true, opacity: 0.18 })), x, 0.95, z);
+    beam.userData.rbx = { noCollide: true };
   });
-  const timer = box(g, 1.2, 0.5, 0.08, E('#1a1420', 0.2), 0, Y + 1.25, -1.15);
+  anim(plate, 'spin', { speed: 0.35, axis: [0, 1, 0] });
+  // Timer-Tafel: goldener Rahmen mit Krone, dunkle Anzeige („EierTimer“, im Spiel steht dort der Countdown), Uhr darüber
+  box(g, 1.5, 0.72, 0.08, gold(), 0, Y + 1.3, -1.25);
+  const timer = box(g, 1.32, 0.56, 0.06, E('#1a1420', 0.25), 0, Y + 1.3, -1.2);
   timer.userData.rbx = { name: 'EierTimer' };
-  box(g, 1.3, 0.6, 0.06, gold(), 0, Y + 1.25, -1.2);
+  cyl(g, 0.26, 0.26, 0.06, gold(), 0, Y + 1.85, -1.24, 16, Math.PI / 2, 0, 0);
+  cyl(g, 0.21, 0.21, 0.065, M('#fff8e8'), 0, Y + 1.85, -1.22, 16, Math.PI / 2, 0, 0);
+  const hand = grp(g, 0, Y + 1.85, -1.18);
+  box(hand, 0.03, 0.16, 0.02, M('#1a1410'), 0, 0.07, 0);
+  anim(hand, 'spin', { speed: 1.2, axis: [0, 0, 1] });
+  box(g, 0.025, 0.11, 0.02, M('#1a1410'), 0, Y + 1.89, -1.185);
+  for (let i = 0; i < 5; i++) cyl(g, 0.04, 0.06, 0.14, gold(), -0.2 + i * 0.1, Y + 1.72, -1.25, 6);
+  // Küken-Händler mit Schürze
+  const chick = grp(g, 1.15, Y + 0.08, 0.55);
+  chick.rotation.y = -0.9;
+  const yellow = M('#ffd23f', { roughness: 0.7 });
+  sph(chick, 0.3, yellow, 0, 0.3, 0, 12);
+  sph(chick, 0.22, yellow, 0, 0.7, 0.04, 12);
+  cyl(chick, 0.01, 0.07, 0.14, M('#ff8a2a'), 0, 0.68, 0.26, 6, Math.PI / 2, 0, 0);
+  for (const sx of [-1, 1]) {
+    sph(chick, 0.035, M('#141018'), sx * 0.08, 0.76, 0.19, 6);
+    sph(chick, 0.1, yellow, sx * 0.28, 0.33, 0, 8).scale.set(0.5, 1, 1.2);
+    cyl(chick, 0.02, 0.02, 0.14, M('#ff8a2a'), sx * 0.1, 0.02, 0.02, 6);
+  }
+  box(chick, 0.34, 0.26, 0.04, M('#ffffff'), 0, 0.26, 0.27);
+  sph(chick, 0.06, yellow, 0, 0.94, -0.02, 6).scale.set(0.6, 1.4, 0.6);
+  anim(chick, 'bob', { speed: 2, amp: 0.03 });
   // Leuchten aus dem Inneren (Werkstatt-Wunsch „Leuchten und Effekte“): warmes Licht hinter der Öffnung, darüber steigen
   // im Spiel Funken auf (Teilchen „Eifunken“)
   const glow = sph(g, 1.25, E('#ffcf6a', 1.0, { transparent: true, opacity: 0.22 }), 0, Y + 0.9, -0.15, 14);
@@ -440,9 +494,10 @@ export function chestShop(k) {
   // Seitenteile, rote Samt-Innenseite, Scharniere hinten; weit nach hinten geklappt. Im Spiel bewegt er sich beim
   // Verkaufen („TruhenDeckel“ um „TruhenScharnier“).
   const lid = grp(g, 0, H, -D / 2);
-  lid.rotation.x = -1.9;
-  const r = D / 2, N = 8;
-  const chord = 2 * r * Math.sin(Math.PI / (2 * N)) + 0.02;
+  const OPEN = 1.75; // gut 100° offen, schräg nach hinten (Werkstatt-Wunsch „weniger weit offen“)
+  lid.rotation.x = -OPEN;
+  const r = D / 2, N = 14; // mehr, schmalere Bretter: runder Bogen ohne Lücken
+  const chord = 2 * r * Math.sin(Math.PI / (2 * N)) + 0.05;
   for (let i = 0; i < N; i++) {
     const th = ((i + 0.5) / N) * Math.PI;
     const y = Math.sin(th) * r, z = r + Math.cos(th) * r;
@@ -462,8 +517,38 @@ export function chestShop(k) {
   }
   // Griff vorne am Deckel
   tor(lid, 0.18, 0.035, gold(), 0, 0.05, 2 * r + 0.08, Math.PI, 10, 0, 0, Math.PI);
+  // goldene Verzierung: Eckbeschläge an der Vorderkante, Ornament mit Edelstein oben in der Mitte des Bogens
+  for (const sx of [-1, 1]) {
+    box(lid, 0.34, 0.16, 0.34, gold(), sx * (W / 2 - 0.12), 0.06, 2 * r - 0.1);
+    box(lid, 0.34, 0.16, 0.34, gold(), sx * (W / 2 - 0.12), 0.06, 0.1);
+    box(lid, 0.3, 0.3, 0.06, gold(), sx * (W / 2 - 0.12), r * 0.75, r, 0, 0, 0).rotation.y = Math.PI / 2;
+  }
+  cyl(lid, 0.32, 0.32, 0.06, gold(), 0, r + 0.12, r, 16);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TAU;
+    box(lid, 0.12, 0.05, 0.12, gold(), Math.cos(a) * 0.4, r + 0.11, r + Math.sin(a) * 0.4, 0, a + Math.PI / 4, 0);
+  }
+  const jewel = add(lid, new THREE.Mesh(new THREE.OctahedronGeometry(0.17, 0), E('#ff4058', 1.1)), 0, r + 0.24, r);
+  jewel.scale.set(1, 0.7, 1);
+  jewel.userData.rbx = { facets: true };
   lid.traverse((o) => o.isMesh && (o.userData.rbx = { ...(o.userData.rbx || {}), name: 'TruhenDeckel' }));
   marker(lid, 'TruhenScharnier', 0, 0, 0);
+  // Ketten halten den offenen Deckel: von der Vorderkante des Deckels zur Seitenwand der Truhe
+  for (const sx of [-1, 1]) {
+    const x = sx * (W / 2 - 0.05);
+    const P = new THREE.Vector3(x, H + 2 * r * Math.sin(OPEN), -D / 2 + 2 * r * Math.cos(OPEN));
+    const A = new THREE.Vector3(sx * (W / 2 + 0.04), H - 0.15, -D / 2 + 0.75);
+    const n = 9;
+    for (let i = 0; i <= n; i++) {
+      const q = A.clone().lerp(P, i / n);
+      q.y -= Math.sin((i / n) * Math.PI) * 0.12; // leicht durchhängend
+      const link = add(g, new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.018, 4, 8), iron), q.x, q.y, q.z);
+      link.lookAt(g.localToWorld(P.clone()));
+      if (i % 2) link.rotateZ(Math.PI / 2);
+      link.userData.rbx = { segs: 8 };
+    }
+    sph(g, 0.06, iron, A.x, A.y, A.z, 6);
+  }
   // Glitzern über den Münzen
   for (let i = 0; i < 5; i++) {
     const s = sph(g, 0.06, E('#fff6c0', 2), -1.5 + i * 0.75, H + 0.75, (i % 2) * 0.4 - 0.2, 6);
