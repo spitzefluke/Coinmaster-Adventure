@@ -667,19 +667,31 @@ end
 local shopRemote = root:WaitForChild("ShopRemote", 10)
 local questRemote = root:WaitForChild("QuestRemote", 10)
 
--- ── Händler: Dialog ──
+-- ── Händler „Goldbart“: Dialog mit wechselnden Begrüßungen, Wert gleich im ersten Satz ──
+local GREETINGS = {
+	"Ahoi, Abenteurer! Goldbart kauft alles, was glänzt.",
+	"Na, was klimpert denn da in deinen Taschen?",
+	"Willkommen an meiner Truhe! Hier wird ehrlich gewogen.",
+	"Münzen? Edelsteine? Zeig her, zeig her!",
+}
+local THANKS = { "Ein feines Geschäft!", "Hervorragend, die Truhe freut sich.", "Pfui, wie das glänzt – wunderbar!" }
 local function trader()
-	GameUI.Dialog("Händler", "Willkommen, Abenteurer! Was darf es sein?", {
-		{ "Alles verkaufen", function()
+	local greet = GREETINGS[math.random(1, #GREETINGS)]
+	GameUI.Dialog("Goldbart, der Händler", greet .. " " .. GameUI.InventoryWorth(), {
+		{ "💰 Alle normalen Münzen verkaufen", function()
 			local ok, text = shopRemote:InvokeServer("sellNormal")
-			GameUI.Toast(text or (ok and "Verkauft" or "Nichts zu verkaufen"), ok and Color3.fromRGB(255, 207, 74) or Color3.fromRGB(255, 90, 90))
-			if ok then coinsToChest(14) end
+			if ok then
+				coinsToChest(14)
+				GameUI.Dialog("Goldbart, der Händler", THANKS[math.random(1, #THANKS)] .. " " .. (text or ""), { { "Danke!" } })
+			else
+				GameUI.Toast(text or "Nichts zu verkaufen", Color3.fromRGB(255, 90, 90))
+			end
 		end },
-		{ "Bestimmte Münzen verkaufen", function()
+		{ "🔍 Bestimmte Münzen auswählen", function()
 			GameUI.OpenInventory("muenzen")
 		end },
-		{ "Was ist mein Zeug wert?", function()
-			GameUI.Dialog("Händler", GameUI.InventoryWorth(), { { "Danke!", function() end } })
+		{ "⚖ Was ist mein Zeug wert?", function()
+			GameUI.Dialog("Goldbart, der Händler", "*legt die Münzen auf die Waage* " .. GameUI.InventoryWorth(), { { "Danke!" } })
 		end },
 		{ "Tschüss", function() end },
 	})

@@ -25,10 +25,10 @@ const DEMO_QUESTS = `{ Story = { Nr = 2, Of = 10, Text = "Finde 100 Münzen", Pr
             { Text = "Öffne 3 Eier", Progress = 1, Goal = 3, Reward = 2000, Done = false },
             { Text = "Spiele 15 Minuten", Progress = 15, Goal = 15, Reward = 1000, Done = true } }, ResetIn = 30000 }`;
 export const AREA_LUA = {
-  verkaufen: `__GameUI.Dialog("Händler", "Willkommen, Abenteurer! Was darf es sein?", {
-    { "Alle normalen Münzen verkaufen", function() __GameUI.Toast("In der Werkstatt-Vorschau sind Verkäufe aus") end },
-    { "Bestimmte Münzen auswählen", function() __GameUI.Open("inventar", "muenzen") end },
-    { "Was sind meine Münzen wert?", function() __GameUI.Dialog("Händler", __GameUI.InventoryWorth(), { { "Danke!" } }) end },
+  verkaufen: `__GameUI.Dialog("Goldbart, der Händler", "Ahoi, Abenteurer! Goldbart kauft alles, was glänzt. " .. __GameUI.InventoryWorth(), {
+    { "💰 Alle normalen Münzen verkaufen", function() __GameUI.Toast("In der Werkstatt-Vorschau sind Verkäufe aus") end },
+    { "🔍 Bestimmte Münzen auswählen", function() __GameUI.Open("inventar", "muenzen") end },
+    { "⚖ Was ist mein Zeug wert?", function() __GameUI.Dialog("Goldbart, der Händler", "*legt die Münzen auf die Waage* " .. __GameUI.InventoryWorth(), { { "Danke!" } }) end },
     { "Tschüss" } })`,
   quests: `__GameUI.Dialog("Quest-Meisterin", "Hallo! Ich habe Aufgaben für dich. Für jede gibt es Moneten!", {
     { "Zeig mir die Quests", function() local st = ${DEMO_QUESTS}

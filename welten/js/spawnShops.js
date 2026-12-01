@@ -456,6 +456,98 @@ export function bagShop(k) {
 }
 
 // ── Verkaufen: Schatztruhe mit Händler ──
+// Händler „Goldbart“ vor der Schatztruhe (Werkstatt-Wunsch „Verkaufen-NPC verbessern“): Figur im Roblox-Stil, aber mit
+// eigenem Gesicht (Augen, Brauen, Nase, grauer Vollbart und Schnurrbart, goldenes Monokel), Dreispitz mit Feder,
+// weißes Hemd, rote Weste mit Goldknöpfen, Gürtel mit Münzbeutel, Stiefel; eine Hand hält eine Goldmünze hoch, die
+// andere winkt. Davor ein kleiner Verkaufsstand mit Goldwaage, Münzstapeln und Rechnungsbuch.
+function traderNpc(k) {
+  const { M, E, add, box, cyl, sph, grp, anim, gold } = k;
+  const g = new THREE.Group();
+  const skin = M('#f2c8a0'), shirt = M('#f4f0e6'), vest = M('#a8242a', { roughness: 0.7 }), pants = M('#2a2f40'), boot = M('#3a2416', { roughness: 0.6 });
+  const beard = M('#c8c4bc', { roughness: 1 }), hat = M('#2a1e18', { roughness: 0.8 });
+  // Beine und Stiefel
+  for (const x of [-0.13, 0.13]) {
+    box(g, 0.24, 0.42, 0.24, pants, x, 0.43, 0);
+    box(g, 0.27, 0.2, 0.32, boot, x, 0.1, 0.03);
+    box(g, 0.29, 0.06, 0.3, boot, x, 0.22, 0);
+  }
+  // Rumpf: Hemd, Weste, Knöpfe, Gürtel mit Schnalle und Münzbeutel
+  box(g, 0.52, 0.56, 0.27, shirt, 0, 0.92, 0);
+  for (const sx of [-1, 1]) box(g, 0.2, 0.54, 0.29, vest, sx * 0.16, 0.93, 0);
+  for (let i = 0; i < 3; i++) sph(g, 0.022, gold(), 0.07, 1.08 - i * 0.12, 0.15, 6);
+  box(g, 0.54, 0.08, 0.3, M('#3a2416'), 0, 0.68, 0);
+  box(g, 0.1, 0.09, 0.02, gold(), 0, 0.68, 0.16);
+  const pouch = sph(g, 0.1, M('#8a5a32', { roughness: 0.9 }), 0.2, 0.6, 0.14, 8);
+  pouch.scale.set(1, 1.2, 0.8);
+  cyl(g, 0.035, 0.05, 0.05, gold(), 0.2, 0.73, 0.14, 6);
+  // Arme: links winkt (schwingt), rechts hält eine Goldmünze hoch
+  const armL = grp(g, -0.38, 1.17, 0);
+  box(armL, 0.22, 0.4, 0.22, shirt, 0, -0.17, 0);
+  box(armL, 0.2, 0.14, 0.2, skin, 0, -0.42, 0);
+  armL.rotation.z = -2.5;
+  anim(armL, 'sway', { speed: 3, amp: 0.35, axis: [0, 0, 1] });
+  const armR = grp(g, 0.38, 1.17, 0);
+  box(armR, 0.22, 0.4, 0.22, shirt, 0, -0.17, 0);
+  box(armR, 0.2, 0.14, 0.2, skin, 0, -0.42, 0);
+  armR.rotation.x = -1.1;
+  const coin = cyl(armR, 0.11, 0.11, 0.025, gold(), 0, -0.55, 0.02, 14, Math.PI / 2, 0, 0);
+  anim(coin, 'spin', { speed: 2, axis: [0, 1, 0] });
+  // Kopf mit Gesicht, Bart und Monokel
+  const head = grp(g, 0, 1.38, 0);
+  box(head, 0.38, 0.36, 0.34, skin, 0, 0, 0);
+  box(head, 0.08, 0.1, 0.08, M('#e8b088'), 0, -0.01, 0.2);
+  for (const sx of [-1, 1]) {
+    box(head, 0.06, 0.07, 0.02, M('#141018'), sx * 0.09, 0.06, 0.175);
+    box(head, 0.11, 0.025, 0.02, beard, sx * 0.09, 0.12, 0.175, 0, 0, -sx * 0.15);
+    box(head, 0.12, 0.04, 0.03, beard, sx * 0.06, -0.08, 0.185, 0, 0, sx * 0.25); // Schnurrbart
+  }
+  box(head, 0.4, 0.2, 0.12, beard, 0, -0.2, 0.14);
+  box(head, 0.28, 0.14, 0.1, beard, 0, -0.33, 0.13);
+  box(head, 0.14, 0.08, 0.08, beard, 0, -0.42, 0.12);
+  const mono = add(head, new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.012, 6, 14), gold()), 0.09, 0.06, 0.19);
+  mono.userData.rbx = { segs: 12 };
+  box(head, 0.006, 0.18, 0.006, gold(), 0.14, -0.05, 0.19);
+  // Dreispitz mit Goldrand und Feder
+  cyl(head, 0.3, 0.32, 0.06, hat, 0, 0.21, 0, 3);
+  cyl(head, 0.32, 0.33, 0.02, gold(), 0, 0.185, 0, 3);
+  cyl(head, 0.17, 0.2, 0.2, hat, 0, 0.32, 0, 12);
+  const feather = grp(head, -0.12, 0.38, -0.05);
+  const fe = box(feather, 0.05, 0.32, 0.02, M('#ff4058'), 0, 0.16, 0);
+  fe.rotation.z = 0.5;
+  anim(feather, 'sway', { speed: 1.6, amp: 0.2, axis: [0, 0, 1] });
+  anim(head, 'sway', { speed: 0.9, amp: 0.08, axis: [0, 1, 0] });
+  g.scale.setScalar(1.25);
+  return g;
+}
+
+// Verkaufsstand vor dem Händler: Tisch, Goldwaage mit zwei Schalen, Münzstapel, aufgeschlagenes Rechnungsbuch
+function traderStand(k) {
+  const { M, box, cyl, sph, gold } = k;
+  const g = new THREE.Group();
+  const wood = M('#7a4a26', { roughness: 0.9 });
+  box(g, 1.3, 0.06, 0.55, wood, 0, 0.7, 0);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(g, 0.06, 0.7, 0.06, wood, sx * 0.58, 0.35, sz * 0.22);
+  box(g, 1.32, 0.18, 0.04, M('#a8302a'), 0, 0.6, 0.27);
+  // Goldwaage
+  cyl(g, 0.12, 0.15, 0.04, gold(), -0.3, 0.75, 0, 12);
+  cyl(g, 0.02, 0.02, 0.38, gold(), -0.3, 0.94, 0, 6);
+  box(g, 0.5, 0.025, 0.025, gold(), -0.3, 1.12, 0, 0, 0, 0.12);
+  for (const [x, y] of [[-0.54, 1.06], [-0.06, 1.15]]) {
+    cyl(g, 0.006, 0.006, 0.12, gold(), x, y - 0.06, 0, 4);
+    cyl(g, 0.1, 0.07, 0.03, gold(), x, y - 0.13, 0, 12);
+  }
+  sph(g, 0.04, gold(), -0.54, 0.95, 0, 6);
+  // Münzstapel
+  [[0.1, 4], [0.24, 6], [0.38, 3]].forEach(([x, n]) => {
+    for (let i = 0; i < n; i++) cyl(g, 0.06, 0.06, 0.02, gold(), x, 0.745 + i * 0.022, 0.08, 10);
+  });
+  // Rechnungsbuch mit Feder
+  box(g, 0.3, 0.03, 0.22, M('#5a2a1a'), 0.3, 0.75, -0.1, 0, 0.2, 0);
+  box(g, 0.27, 0.01, 0.2, M('#f4ead0'), 0.3, 0.77, -0.1, 0, 0.2, 0);
+  box(g, 0.012, 0.012, 0.22, M('#ffffff'), 0.38, 0.8, -0.12, 0.5, 0.6, 0);
+  return g;
+}
+
 export function chestShop(k) {
   const { M, E, add, box, cyl, sph, tor, grp, anim, sign, gold, npc, rand } = k;
   const g = new THREE.Group();
@@ -554,10 +646,17 @@ export function chestShop(k) {
     const s = sph(g, 0.06, E('#fff6c0', 2), -1.5 + i * 0.75, H + 0.75, (i % 2) * 0.4 - 0.2, 6);
     anim(s, 'pulse', { speed: 2.2 + i * 0.3, amp: 0.7 });
   }
-  // Händler vor der Truhe, auf einem kleinen Teppich
-  box(g, 1.6, 0.03, 1.0, M('#a8302a'), 0, 0.02, D / 2 + 1.05);
-  const n = npc('#c8701a');
-  n.position.set(0, 0, D / 2 + 0.95);
+  // Händler „Goldbart“ vor der Truhe, auf einem Teppich mit Goldrand, davor sein Verkaufsstand (etwas seitlich, damit
+  // der Weg zur Truhe frei bleibt)
+  box(g, 2.0, 0.03, 1.3, M('#a8302a'), 0.3, 0.02, D / 2 + 1.0);
+  box(g, 2.1, 0.02, 1.4, gold(), 0.3, 0.01, D / 2 + 1.0);
+  const n = traderNpc(k);
+  n.position.set(-0.55, 0, D / 2 + 0.75);
+  n.rotation.y = 0.25;
+  const stand = traderStand(k);
+  stand.position.set(0.75, 0, D / 2 + 1.05);
+  stand.rotation.y = -0.15;
+  g.add(stand);
   n.name = 'HaendlerNPC';
   n.traverse((o) => o.isMesh && (o.userData.rbx = { ...(o.userData.rbx || {}), name: 'HaendlerNPC' }));
   g.add(n);
