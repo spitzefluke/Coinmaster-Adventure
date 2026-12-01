@@ -19,7 +19,7 @@ import { DAILY, WHEEL, GROUP_BONUS, BOARDS, CODES } from '../../spiel/js/rewards
 import { moduleSources, installerSource } from './luau.js';
 import { makeZip } from './zip.js';
 import { buildIconSheet, ICON_NAMES } from './iconSheet.js';
-import { buildSkillIconSheet, SKILL_ICONS } from './skillIcons.js';
+import { buildSkillIconSheet, skillIconsOf, SKILL_SHEETS } from './skillIcons.js';
 
 const CODE_HASH = 'c3b410ec23ada5956961769cb9d1ff25d6b73d2842551e78da41bf602425868b';
 const UNLOCK_KEY = 'coinmaster.roblox.unlocked';
@@ -182,15 +182,17 @@ document.getElementById('download-icons').addEventListener('click', async (e) =>
   btn.disabled = false;
 });
 
-// Skill-Icons für UITheme.SkillIconSheet
-document.getElementById('download-skill-icons').addEventListener('click', async (e) => {
-  const btn = e.currentTarget;
-  btn.disabled = true;
-  const canvas = await buildSkillIconSheet();
-  download(await new Promise((r) => canvas.toBlob(r, 'image/png')), 'SkillIcons.png');
-  document.getElementById('skill-icon-status').textContent = `${SKILL_ICONS.length} Skill-Icons, ${canvas.width} × ${canvas.height}`;
-  btn.disabled = false;
-});
+// Skill-Icons: ein Bild pro Baum für UITheme.SkillIconSheets
+document.querySelectorAll('[data-skill-sheet]').forEach((btn) =>
+  btn.addEventListener('click', async () => {
+    const tree = btn.dataset.skillSheet;
+    btn.disabled = true;
+    const canvas = await buildSkillIconSheet(tree);
+    download(await new Promise((r) => canvas.toBlob(r, 'image/png')), SKILL_SHEETS[tree].file);
+    document.getElementById('skill-icon-status').textContent = `${SKILL_SHEETS[tree].name}: ${skillIconsOf(tree).length} Icons, ${canvas.width} × ${canvas.height}`;
+    btn.disabled = false;
+  }),
+);
 
 // Welten als Roblox-Modelle (.rbxmx) in einem ZIP
 document.getElementById('download-worlds').addEventListener('click', async (e) => {

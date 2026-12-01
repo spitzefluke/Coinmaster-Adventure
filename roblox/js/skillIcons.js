@@ -1,6 +1,7 @@
-// Skill-Icons für Roblox: alle Skills des Zauberwald-Skilltrees auf einem Bild (SkillIcons.png),
-// 8 pro Zeile, je 128 × 128 Pixel. In Roblox schneidet ImageRectOffset/ImageRectSize ein Icon heraus.
-// Solange das Bild nicht hochgeladen ist (UITheme.SkillIconSheet leer), zeigt GameUI.SkillIcon ein Emoji.
+// Skill-Icons für Roblox: ein Bild pro Skilltree (z. B. SkillIcons-Zauberwald.png), 8 pro Zeile,
+// je 128 × 128 Pixel, höchstens 1024 × 1024 (größere Bilder verkleinert Roblox). In Roblox schneidet
+// ImageRectOffset/ImageRectSize ein Icon heraus. Solange ein Bild nicht hochgeladen ist
+// (Eintrag in UITheme.SkillIconSheets leer), zeigt GameUI.SkillIcon ein Emoji.
 //
 // Aufbau eines Icons: ein Haupt-Symbol (Linien im 24er-Raster wie spiel/js/icons.js), optional ein
 // kleines Abzeichen unten rechts (Kleeblatt = Luck, Plus = mehr, Pfeil = Steigerung …). Die Farbe kommt
@@ -10,6 +11,12 @@ import { ICON_PATHS as P } from '../../spiel/js/icons.js';
 
 export const SKILL_ICON_CELL = 128;
 export const SKILL_ICON_COLS = 8;
+
+// Ein Bild pro Baum: Datei und Name in UITheme.SkillIconSheets
+export const SKILL_SHEETS = {
+  main: { file: 'SkillIcons-Zauberwald.png', lua: 'Zauberwald', name: '🌳 Zauberwald' },
+  pilz: { file: 'SkillIcons-Pilzhain.png', lua: 'Pilzhain', name: '🍄 Pilzhain' },
+};
 
 // Farben je Zweig: hell, mittel, dunkel
 const TINT = {
@@ -22,6 +29,11 @@ const TINT = {
   edel: ['#e0f7ff', '#7fd8ff', '#2a86b8'],
   welten: ['#e4e8ff', '#8f9cff', '#4250c0'],
   rb: ['#d8ffff', '#46d6d6', '#147f86'],
+  pilz: ['#fff0d6', '#f0c27a', '#a8742a'],
+  wurzel: ['#e6ffc8', '#9fe36b', '#4a8f2a'],
+  gift: ['#f6e0ff', '#d79bff', '#8a46c0'],
+  sporen: ['#dcfff6', '#7ef0d0', '#21957a'],
+  myzel: ['#fff4d0', '#d8c27a', '#8f7428'],
   secret: ['#ffffff', '#e0c8ff', '#9a6af0'],
 };
 
@@ -62,6 +74,25 @@ const G = {
   clock: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l3 2"/><path d="M5 4.5 7.5 6M19 4.5 16.5 6"/>',
   nova: '<path d="m12 2.5 1.8 5.7 5.7-1.8-3.4 4.9 4.9 2.2-5.8.8.8 5.9-4-4.4-4 4.4.8-5.9-5.8-.8 4.9-2.2-3.4-4.9 5.7 1.8L12 2.5Z"/><circle cx="12" cy="12" r="2.2"/>',
   ring: '<circle cx="12" cy="12" r="10.6" stroke-dasharray="2.6 2.2"/>',
+  // Pilzhain
+  fairyRing: '<path d="M6 11.5a6 5.5 0 0 1 12 0Z"/><path d="M10 11.5v4a2 2 0 0 0 4 0v-4"/><circle cx="10" cy="8.7" r=".9" fill="currentColor"/><circle cx="14" cy="8.2" r=".8" fill="currentColor"/><ellipse cx="12" cy="18.5" rx="9.5" ry="3" stroke-dasharray="0.8 2.4"/>',
+  roots: '<path d="M8 3h8M12 3v7M12 10c-1 3-4 4-7 5M12 10c1 3 4 4 7 5M12 10v5c0 2-1 4-3 6M12 15c0 2 1 4 3 6M5 15l-2 3M19 15l2 3"/>',
+  dewLeaf: '<path d="M3 21C3 13 7.5 8.5 15.5 8.5c0 8-4.5 12.5-12.5 12.5Z"/><path d="M3 21l7-7"/><path d="M18.5 2.5c-1.5 2-2.5 3.2-2.5 4.5a2.5 2.5 0 0 0 5 0c0-1.3-1-2.5-2.5-4.5Z"/>',
+  flower: '<circle cx="12" cy="5.2" r="2.6"/><circle cx="15.6" cy="8.2" r="2.6"/><circle cx="14.2" cy="12.4" r="2.6"/><circle cx="9.8" cy="12.4" r="2.6"/><circle cx="8.4" cy="8.2" r="2.6"/><circle cx="12" cy="9.4" r="1.4" fill="currentColor"/><path d="M12 15.5V21M12 18.5c1.8-1.8 3.6-2 5-1.2"/>',
+  oldTree: '<path d="M12 21v-6M12 15c-3 0-7-1.5-7-5 0-2.5 2-3.5 3-3.5C8 4 10 2.5 12 2.5S16 4 16 6.5c1 0 3 1 3 3.5 0 3.5-4 5-7 5Z"/><path d="M12 18l-3.5 3M12 18l3.5 3M12 12.5l-2-2M12 13.5l2-2"/>',
+  honey: '<path d="M6 9h12v8a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9Z"/><path d="M5 9h14M8 9V6.5h8V9"/><path d="M14 12v3a1.5 1.5 0 0 0 3 0v-3"/><path d="M11 2.5v2"/>',
+  poison: '<path d="M12 3c-3 4.5-6 7.5-6 11a6 6 0 0 0 12 0c0-3.5-3-6.5-6-11Z"/><path d="M9.6 14.6h.01M14.4 14.6h.01M10.4 17.8h3.2"/>',
+  cauldron: '<path d="M3.5 10h17M5 10c0 6 3 10 7 10s7-4 7-10"/><path d="M7.5 19.5 6 22M16.5 19.5 18 22"/><circle cx="9.5" cy="6.5" r="1.6"/><circle cx="14.5" cy="4.2" r="1.2"/><circle cx="13" cy="7.5" r="1"/>',
+  skullBottle: '<path d="M10 3h4M10.5 3v4L7 10v9.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5V10l-3.5-3V3"/><circle cx="12" cy="13.8" r="2.6"/><path d="M11 17.6h2M11.1 13.6h.01M12.9 13.6h.01"/>',
+  sporeCloud: '<path d="M7 14.5h10a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 6.6 5.7 4.4 4.4 0 0 0 7 14.5Z"/><circle cx="7.5" cy="18.3" r=".9" fill="currentColor"/><circle cx="12" cy="20.3" r=".9" fill="currentColor"/><circle cx="16.5" cy="18.3" r=".9" fill="currentColor"/><circle cx="9.8" cy="22" r=".7" fill="currentColor"/><circle cx="14.2" cy="22" r=".7" fill="currentColor"/>',
+  network: '<circle cx="12" cy="12" r="2.2"/><circle cx="5" cy="5.5" r="1.7"/><circle cx="19" cy="5.5" r="1.7"/><circle cx="5" cy="18.5" r="1.7"/><circle cx="19" cy="18.5" r="1.7"/><path d="M10.4 10.5 6.3 6.8M13.6 10.5l4.1-3.7M10.4 13.5l-4.1 3.7M13.6 13.5l4.1 3.7M5 7.2v9.6M19 7.2v9.6"/>',
+  humus: '<path d="M3 20.5c1-4 4.5-6 9-6s8 2 9 6Z"/><path d="M12 14.5V9.5M12 9.5c0-2.5-2-4-4.5-4 0 2.5 2 4 4.5 4ZM12 10.5c0-2 1.8-3.5 4-3.5 0 2-1.8 3.5-4 3.5Z"/><circle cx="8" cy="18.3" r=".7" fill="currentColor"/><circle cx="15.5" cy="17.8" r=".7" fill="currentColor"/>',
+  spirit: '<path d="M5.5 20.5V11a6.5 6.5 0 0 1 13 0v9.5l-2.2-1.6-2.1 1.6-2.2-1.6-2.2 1.6-2.1-1.6-2.2 1.6Z"/><circle cx="9.8" cy="11.5" r="1" fill="currentColor"/><circle cx="14.2" cy="11.5" r="1" fill="currentColor"/><path d="M15 4.5c1-2 3-2.6 5.2-2.2-.5 2-2 3.5-4.6 3.6"/>',
+  magicCircle: [0, 72, 144, 216, 288].map((a) => {
+    const x = (12 + 7.6 * Math.sin((a * Math.PI) / 180)).toFixed(1);
+    const y = (12.5 - 7.6 * Math.cos((a * Math.PI) / 180)).toFixed(1);
+    return `<path d="M${(x - 2.6).toFixed(1)} ${y}a2.6 2.3 0 0 1 5.2 0Z"/><path d="M${x} ${y}v2"/>`;
+  }).join('') + '<path d="M12 9.8v5.4M9.3 12.5h5.4"/>',
 };
 
 // Abzeichen unten rechts
@@ -78,6 +109,7 @@ const B = {
   percent: '<circle cx="7" cy="7" r="2.6"/><circle cx="17" cy="17" r="2.6"/><path d="M18.5 5.5 5.5 18.5"/>',
   crown: '<path d="M3.5 18h17l1-11-5.5 4.5L12 4.5 8 11.5 2.5 7l1 11Z"/>',
   loop: P.auto,
+  rainbow: '<path d="M2.5 18a9.5 9.5 0 0 1 19 0M6.5 18a5.5 5.5 0 0 1 11 0"/>',
 };
 
 // Alle Skills des Zauberwalds in Baum-Reihenfolge.
@@ -155,23 +187,45 @@ export const SKILL_ICONS = [
   { id: 'ew-flamme', name: 'Ew. Flamme', br: 'rb', g: G.torch, emoji: '♾️' },
   { id: 'zeitschleife', name: 'Zeitschleife', br: 'rb', g: G.clock, b: 'loop', emoji: '⏳' },
   { id: 'supernova', name: 'Portal Supernova', br: 'rb', g: G.nova, portal: true, emoji: '🌌' },
-];
+  // ── 🍄 Pilzhain (eigenes Bild) ──
+  { tree: 'pilz', id: 'pilzring', name: 'Pilzring', br: 'pilz', g: G.fairyRing, emoji: '🍄' },
+  { tree: 'pilz', id: 'wurzelgeflecht', name: 'Wurzelgeflecht', br: 'wurzel', g: G.roots, emoji: '🌱' },
+  { tree: 'pilz', id: 'morgentau', name: 'Morgentau', br: 'wurzel', g: G.dewLeaf, emoji: '💧' },
+  { tree: 'pilz', id: 'bluetezeit', name: 'Blütezeit', br: 'wurzel', g: G.flower, b: 'percent', emoji: '🌻' },
+  { tree: 'pilz', id: 'uralter-baum', name: 'Uralter Baum', br: 'wurzel', g: G.oldTree, emoji: '🌳' },
+  { tree: 'pilz', id: 'nektar', name: 'Nektar', br: 'wurzel', g: G.honey, emoji: '🍯' },
+  { tree: 'pilz', id: 'giftdruese', name: 'Giftdrüse', br: 'gift', g: G.poison, emoji: '🧪' },
+  { tree: 'pilz', id: 'mutagen-quelle', name: 'Mutagen-Quelle', br: 'gift', g: G.cauldron, emoji: '🧬' },
+  { tree: 'pilz', id: 'toxin', name: 'Toxin', br: 'gift', g: G.skullBottle, b: 'percent', emoji: '☠️' },
+  { tree: 'pilz', id: 'mutantenkoenig', name: 'Mutantenkönig', br: 'gift', g: G.mushroom, b: 'crown', emoji: '🦠' },
+  { tree: 'pilz', id: 'sporenwolke', name: 'Sporenwolke', br: 'sporen', g: G.sporeCloud, emoji: '🌫️' },
+  { tree: 'pilz', id: 'riesenpilz', name: 'Riesenpilz', br: 'sporen', g: G.mushroom, b: 'coin', emoji: '🍄' },
+  { tree: 'pilz', id: 'regenbogenpilz', name: 'Regenbogenpilz', br: 'sporen', g: G.mushroom, b: 'rainbow', emoji: '🌈' },
+  { tree: 'pilz', id: 'myzelnetz', name: 'Myzelnetz', br: 'myzel', g: G.network, emoji: '🕸️' },
+  { tree: 'pilz', id: 'humus', name: 'Humus', br: 'myzel', g: G.humus, emoji: '🍂' },
+  { tree: 'pilz', id: 'waldgeist', name: 'Waldgeist', br: 'myzel', g: G.spirit, emoji: '👻' },
+  { tree: 'pilz', id: 'zauberpilz-kreis', name: 'Zauberpilz-Kreis', br: 'pilz', g: G.magicCircle, secret: true, emoji: '✨' },
+].map((s) => ({ tree: 'main', ...s }));
 
-export const SKILL_ICON_IDS = SKILL_ICONS.map((s) => s.id);
+export const skillIconsOf = (tree) => SKILL_ICONS.filter((s) => s.tree === tree);
 
+// Position im Bild des eigenen Baums
 export const skillIconOffset = (id) => {
-  const i = SKILL_ICON_IDS.indexOf(id);
-  return i < 0 ? null : [(i % SKILL_ICON_COLS) * SKILL_ICON_CELL, Math.floor(i / SKILL_ICON_COLS) * SKILL_ICON_CELL];
+  const s = SKILL_ICONS.find((x) => x.id === id);
+  if (!s) return null;
+  const i = skillIconsOf(s.tree).indexOf(s);
+  return [(i % SKILL_ICON_COLS) * SKILL_ICON_CELL, Math.floor(i / SKILL_ICON_COLS) * SKILL_ICON_CELL];
 };
 
 // Lua-Tabellen für UITheme
 export function skillIconLua() {
+  const sheets = Object.values(SKILL_SHEETS).map((t) => `${t.lua} = ""`);
   const cells = SKILL_ICONS.map((s) => {
     const [x, y] = skillIconOffset(s.id);
-    return `["${s.id}"] = Vector2.new(${x}, ${y})`;
+    return `["${s.id}"] = { "${SKILL_SHEETS[s.tree].lua}", Vector2.new(${x}, ${y}) }`;
   });
   const emoji = SKILL_ICONS.map((s) => `["${s.id}"] = ${JSON.stringify(s.emoji)}`);
-  return { cells: cells.join(', '), emoji: emoji.join(', ') };
+  return { sheets: sheets.join(', '), cells: cells.join(', '), emoji: emoji.join(', ') };
 }
 
 // Zwei Strichlagen: dunkler Rand unter farbigem Strich, damit das Icon auf jedem Grund lesbar ist
@@ -213,15 +267,16 @@ export function skillIconSvg(s) {
 </svg>`;
 }
 
-// Das ganze Bild im Browser zeichnen (Canvas)
-export async function buildSkillIconSheet() {
-  const rows = Math.ceil(SKILL_ICONS.length / SKILL_ICON_COLS);
+// Das Bild eines Baums im Browser zeichnen (Canvas)
+export async function buildSkillIconSheet(tree = 'main') {
+  const list = skillIconsOf(tree);
+  const rows = Math.ceil(list.length / SKILL_ICON_COLS);
   const canvas = document.createElement('canvas');
   canvas.width = SKILL_ICON_COLS * SKILL_ICON_CELL;
   canvas.height = rows * SKILL_ICON_CELL;
   const g = canvas.getContext('2d');
   await Promise.all(
-    SKILL_ICONS.map(
+    list.map(
       (s) =>
         new Promise((resolve) => {
           const img = new Image();

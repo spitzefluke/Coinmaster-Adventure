@@ -122,10 +122,12 @@ UITheme.IconCell = Vector2.new(${ICON_CELL}, ${ICON_CELL})
 UITheme.Icons = { ${ICONS.cells} }
 UITheme.Emoji = { ${ICONS.emoji} }
 
--- Skill-Icons: eigenes Bild für den Zauberwald-Skilltree (Datei SkillIcons.png von der Webseite, 8 pro Zeile, je ${SKILL_ICON_CELL} Pixel).
--- Nach dem Hochladen die Bild-Id eintragen. Solange das Feld leer ist, zeigt GameUI.SkillIcon ein Emoji.
-UITheme.SkillIconSheet = ""
+-- Skill-Icons: ein Bild pro Skilltree (Dateien SkillIcons-….png von der Webseite, 8 pro Zeile, je ${SKILL_ICON_CELL} Pixel).
+-- Nach dem Hochladen die Bild-Id beim passenden Baum eintragen, z. B. Zauberwald = "rbxassetid://1234567890".
+-- Solange ein Feld leer ist, zeigt GameUI.SkillIcon für diesen Baum Emojis.
+UITheme.SkillIconSheets = { ${SKILL_ICONS.sheets} }
 UITheme.SkillIconCell = Vector2.new(${SKILL_ICON_CELL}, ${SKILL_ICON_CELL})
+-- Skill-ID = { Bild, Position im Bild }
 UITheme.SkillIcons = { ${SKILL_ICONS.cells} }
 UITheme.SkillEmoji = { ${SKILL_ICONS.emoji} }
 
@@ -232,14 +234,15 @@ local function icon(name, props)
 end
 GameUI.Icon = icon
 
--- Skill-Icon aus dem Skill-Bild (UITheme.SkillIconSheet), z. B. GameUI.SkillIcon("magnet"); ohne Bild das Emoji
+-- Skill-Icon aus dem Bild seines Baums (UITheme.SkillIconSheets), z. B. GameUI.SkillIcon("magnet"); ohne Bild das Emoji
 local function skillIcon(id, props)
-	local cell = Theme.SkillIcons[id]
+	local entry = Theme.SkillIcons[id]
+	local sheet = entry and Theme.SkillIconSheets[entry[1]] or ""
 	local base
 	local class
-	if Theme.SkillIconSheet ~= "" and cell then
+	if sheet ~= "" then
 		class = "ImageLabel"
-		base = { Name = "SkillIcon", BackgroundTransparency = 1, Image = Theme.SkillIconSheet, ImageRectOffset = cell, ImageRectSize = Theme.SkillIconCell, ScaleType = Enum.ScaleType.Fit }
+		base = { Name = "SkillIcon", BackgroundTransparency = 1, Image = sheet, ImageRectOffset = entry[2], ImageRectSize = Theme.SkillIconCell, ScaleType = Enum.ScaleType.Fit }
 	else
 		class = "TextLabel"
 		base = { Name = "SkillIcon", BackgroundTransparency = 1, Text = Theme.SkillEmoji[id] or "•", Font = Enum.Font.SourceSans, TextScaled = true, TextColor3 = Color3.new(1, 1, 1) }
