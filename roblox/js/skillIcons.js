@@ -16,6 +16,7 @@ export const SKILL_ICON_COLS = 8;
 export const SKILL_SHEETS = {
   main: { file: 'SkillIcons-Zauberwald.png', lua: 'Zauberwald', name: '🌳 Zauberwald' },
   pilz: { file: 'SkillIcons-Pilzhain.png', lua: 'Pilzhain', name: '🍄 Pilzhain' },
+  drache: { file: 'SkillIcons-Drachenhort.png', lua: 'Drachenhort', name: '🐉 Drachenhort' },
 };
 
 // Farben je Zweig: hell, mittel, dunkel
@@ -34,6 +35,11 @@ const TINT = {
   gift: ['#f6e0ff', '#d79bff', '#8a46c0'],
   sporen: ['#dcfff6', '#7ef0d0', '#21957a'],
   myzel: ['#fff4d0', '#d8c27a', '#8f7428'],
+  drache: ['#ffe2c8', '#ff9a5c', '#b8481a'],
+  brut: ['#d8fff0', '#4fd6a6', '#1f8a64'],
+  schatz: ['#e4f8ff', '#7fd8ff', '#2a86b8'],
+  feuer: ['#ffe0c8', '#ff7a45', '#b0301a'],
+  schwingen: ['#ffe4ec', '#ff9fb0', '#b8466a'],
   secret: ['#ffffff', '#e0c8ff', '#9a6af0'],
 };
 
@@ -88,6 +94,17 @@ const G = {
   network: '<circle cx="12" cy="12" r="2.2"/><circle cx="5" cy="5.5" r="1.7"/><circle cx="19" cy="5.5" r="1.7"/><circle cx="5" cy="18.5" r="1.7"/><circle cx="19" cy="18.5" r="1.7"/><path d="M10.4 10.5 6.3 6.8M13.6 10.5l4.1-3.7M10.4 13.5l-4.1 3.7M13.6 13.5l4.1 3.7M5 7.2v9.6M19 7.2v9.6"/>',
   humus: '<path d="M3 20.5c1-4 4.5-6 9-6s8 2 9 6Z"/><path d="M12 14.5V9.5M12 9.5c0-2.5-2-4-4.5-4 0 2.5 2 4 4.5 4ZM12 10.5c0-2 1.8-3.5 4-3.5 0 2-1.8 3.5-4 3.5Z"/><circle cx="8" cy="18.3" r=".7" fill="currentColor"/><circle cx="15.5" cy="17.8" r=".7" fill="currentColor"/>',
   spirit: '<path d="M5.5 20.5V11a6.5 6.5 0 0 1 13 0v9.5l-2.2-1.6-2.1 1.6-2.2-1.6-2.2 1.6-2.1-1.6-2.2 1.6Z"/><circle cx="9.8" cy="11.5" r="1" fill="currentColor"/><circle cx="14.2" cy="11.5" r="1" fill="currentColor"/><path d="M15 4.5c1-2 3-2.6 5.2-2.2-.5 2-2 3.5-4.6 3.6"/>',
+  // Drachenhort
+  dragonEgg: '<path d="M12 3c3.8 0 7 6 7 10.5A7 7 0 0 1 5 13.5C5 9 8.2 3 12 3Z"/><path d="M8.5 10.5c1 1 2.5 1 3.5 0 1 1 2.5 1 3.5 0M7.3 14.5c1.2 1.2 3.2 1.2 4.7 0 1.5 1.2 3.5 1.2 4.7 0M9 18c1 .8 2 .8 3 0 1 .8 2 .8 3 0"/>',
+  hatchling: '<path d="M4 15h16l-2 4.5a2 2 0 0 1-1.8 1.5H7.8A2 2 0 0 1 6 19.5L4 15Z"/><path d="m4 15 2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2"/><path d="M8.5 13V9a3.5 3.5 0 0 1 7 0v4"/><path d="M10 5.7 9 3M14 5.7l1-2.7"/><circle cx="10.6" cy="9" r=".8" fill="currentColor"/><circle cx="13.4" cy="9" r=".8" fill="currentColor"/>',
+  drumstick: '<path d="M14.5 3.5a5.5 5.5 0 0 1 4 9.5c-1.5 1.5-4 2-6 1l-3.5 3.5a2 2 0 1 1-2.5 2.5 2 2 0 1 1-2.5-2.5L8 14c-1-2-.5-4.5 1-6a5.5 5.5 0 0 1 5.5-4.5Z"/>',
+  hoard: '<path d="M3 20.5c1.5-4 4-6.5 9-6.5s7.5 2.5 9 6.5Z"/><circle cx="8.8" cy="11.2" r="2.4"/><circle cx="15" cy="10" r="2.4"/><circle cx="12" cy="5.6" r="2"/><path d="M7 18h.01M12 17h.01M16.8 18.3h.01"/>',
+  gemBed: '<path d="M3 17c0-2 4-3 9-3s9 1 9 3-4 3.5-9 3.5S3 19 3 17Z"/><path d="M8.5 4.5h7L18 8.5l-6 6-6-6 2.5-4Z"/><path d="M6 8.5h12M10.5 4.5 12 14.5l1.5-10"/>',
+  anvil: '<path d="M3.5 9.5h12c0 3-2 4.5-4 5V17h3v3.5H5.5V17h3v-2.5c-3-.5-5-2-5-5Z"/><path d="M15.5 9.5h4"/><path d="m15 2.5 4 4M17 4.5 12.5 9"/>',
+  crownBig: '<path d="M3 17.5h18l1.5-11-6 4.5L12 3.5l-4.5 7.5-6-4.5L3 17.5Z"/><path d="M3 21h18"/><circle cx="12" cy="13.3" r="1.5"/>',
+  volcano: '<path d="M2.5 20.5 8.5 9h7l6 11.5Z"/><path d="M8.5 9c1 2 2.2 1.5 3.5 0 1.3 1.5 2.5 2 3.5 0"/><path d="M10.5 6c0-2 .8-3 1.8-3.5M14 5.8c.5-1.5 1.5-2.1 2.6-2.1"/>',
+  wing: '<path d="M3 20.5c0-9 5-15 18-16-1.5 3-3.5 5-6 6 2 0 3.5.5 4.5 1.5-2 1.5-4.5 2-7 2 1.5.5 2.5 1.5 3 2.5-4 1-8 .5-12.5 4Z"/><path d="M8 15.5c2-3 4.5-5 8-6.5"/>',
+  dragonBlood: '<path d="M12 2.5c-3.5 5-7 8.5-7 12.5a7 7 0 0 0 14 0c0-4-3.5-7.5-7-12.5Z"/><path d="M8.5 13.5c1 1 2.5 1 3.5 0 1 1 2.5 1 3.5 0M9.5 17.3c.8.8 1.8.8 2.5 0 .7.8 1.7.8 2.5 0"/>',
   magicCircle: [0, 72, 144, 216, 288].map((a) => {
     const x = (12 + 7.6 * Math.sin((a * Math.PI) / 180)).toFixed(1);
     const y = (12.5 - 7.6 * Math.cos((a * Math.PI) / 180)).toFixed(1);
@@ -110,6 +127,10 @@ const B = {
   crown: '<path d="M3.5 18h17l1-11-5.5 4.5L12 4.5 8 11.5 2.5 7l1 11Z"/>',
   loop: P.auto,
   rainbow: '<path d="M2.5 18a9.5 9.5 0 0 1 19 0M6.5 18a5.5 5.5 0 0 1 11 0"/>',
+  heart: '<path d="M12 20s-7.5-4.5-7.5-10A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.4C19.5 15.5 12 20 12 20Z"/>',
+  gem: P.gem,
+  double: P.double,
+  wind: P.wind,
 };
 
 // Alle Skills des Zauberwalds in Baum-Reihenfolge.
@@ -205,6 +226,24 @@ export const SKILL_ICONS = [
   { tree: 'pilz', id: 'humus', name: 'Humus', br: 'myzel', g: G.humus, emoji: '🍂' },
   { tree: 'pilz', id: 'waldgeist', name: 'Waldgeist', br: 'myzel', g: G.spirit, emoji: '👻' },
   { tree: 'pilz', id: 'zauberpilz-kreis', name: 'Zauberpilz-Kreis', br: 'pilz', g: G.magicCircle, secret: true, emoji: '✨' },
+  // ── 🐉 Drachenhort (eigenes Bild) ──
+  { tree: 'drache', id: 'drachenei', name: 'Drachenei', br: 'drache', g: G.dragonEgg, emoji: '🥚' },
+  { tree: 'drache', id: 'drachenjunges', name: 'Drachenjunges', br: 'brut', g: G.hatchling, emoji: '🐲' },
+  { tree: 'drache', id: 'fuetterung', name: 'Fütterung', br: 'brut', g: G.drumstick, emoji: '🍖' },
+  { tree: 'drache', id: 'brutstaette', name: 'Brutstätte', br: 'brut', g: P.nest, b: 'percent', emoji: '🪺' },
+  { tree: 'drache', id: 'drachenmutter', name: 'Drachenmutter', br: 'brut', g: G.dragon, b: 'heart', emoji: '🐉' },
+  { tree: 'drache', id: 'hort', name: 'Hort', br: 'schatz', g: G.hoard, emoji: '💰' },
+  { tree: 'drache', id: 'juwelenbett', name: 'Juwelenbett', br: 'schatz', g: G.gemBed, emoji: '💎' },
+  { tree: 'drache', id: 'drachenschmiede', name: 'Drachenschmiede', br: 'schatz', g: G.anvil, b: 'percent', emoji: '⚒️' },
+  { tree: 'drache', id: 'krone', name: 'Krone', br: 'schatz', g: G.crownBig, b: 'gem', emoji: '👑' },
+  { tree: 'drache', id: 'feueratem', name: 'Feueratem', br: 'feuer', g: P.flame, b: 'coin', emoji: '🔥' },
+  { tree: 'drache', id: 'lava', name: 'Lava', br: 'feuer', g: G.volcano, b: 'bolt', emoji: '🌋' },
+  { tree: 'drache', id: 'inferno', name: 'Inferno', br: 'feuer', g: P.flame, b: 'double', emoji: '☄️' },
+  { tree: 'drache', id: 'fluegelschlag', name: 'Flügelschlag', br: 'schwingen', g: G.wing, emoji: '🪽' },
+  { tree: 'drache', id: 'sturmflug', name: 'Sturmflug', br: 'schwingen', g: G.wing, b: 'wind', emoji: '🌪️' },
+  { tree: 'drache', id: 'drachenkoenig', name: 'Drachenkönig', br: 'schwingen', g: G.dragon, b: 'crown', emoji: '🐲' },
+  { tree: 'drache', id: 'drachenpanzer', name: 'Drachenpanzer', br: 'schwingen', g: P.shield, b: 'coin', emoji: '🛡️' },
+  { tree: 'drache', id: 'drachenblut', name: 'Drachenblut', br: 'drache', g: G.dragonBlood, secret: true, emoji: '🩸' },
 ].map((s) => ({ tree: 'main', ...s }));
 
 export const skillIconsOf = (tree) => SKILL_ICONS.filter((s) => s.tree === tree);
