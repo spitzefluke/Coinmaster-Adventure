@@ -23,14 +23,18 @@ const polar = (a, r) => [Math.cos(a) * r, Math.sin(a) * r];
 
 // Maße der Stadt bei Inselradius 24; buildSpawnTown rückt sie mit der Insel nach außen (S = R / 24),
 // die Gebäude selbst behalten ihre Größe: eine größere Insel gibt mehr Freiraum dazwischen
-const BASE = { PLAZA: 8.5, SHOP_R: 12, RING_IN: 14.8, RING_OUT: 16.4, OUTER_R: 19, HALL_R: 18.6, WALK_PLAZA: 7.1 };
+// Strenge Ringe (Werkstatt-Wunsch, Lageplan): Platz bis 11,3 · Läden-Ring 12,3–19,7 (Mitte 17,3, mittig zwischen Platz
+// und Ringstraße) · Ringstraße 20,8–22,7 ·
+// Außenring ab 23,5 mit Portal-Hallen (Mitte 30,4) und Ranglisten · Mauer bei R − 0,9 (Werte × S = 4/3)
+const BASE = { PLAZA: 8.5, SHOP_R: 13, RING_IN: 15.6, RING_OUT: 17.0, OUTER_R: 23.0, HALL_R: 23.25, WALK_PLAZA: 7.1 };
 const ROAD_W = 3.0; // Breite der Boulevards
 
 export function buildSpawnTown(ctx, K) {
   const { put, reserve, free, root, anims, rand, rr, scatter, height, shared, scene, lights, R } = ctx;
   const { M, E, at, signBoard, column, lamp, chest, bench, roundTree, bush, flowerPatch, crystal, portalArch, leaderboard, rankRows, coinStatue, indexBook, codesTerminal, eggIcon, potionIcon, canvasTex, dotTex } = K;
   const y0 = height(0, 0);
-  const S = R / 24;
+  // Maßstab der Stadt bleibt bei Radius 32 (S = 4/3): die größere Insel (40) gibt dem Außenring mehr Platz
+  const S = Math.min(R / 24, 4 / 3);
   const PLAZA = BASE.PLAZA * S; // Radius des Marktplatzes
   const SHOP_R = BASE.SHOP_R * S; // Mitte der Läden
   const RING_IN = BASE.RING_IN * S, RING_OUT = RING_IN + (BASE.RING_OUT - BASE.RING_IN) * Math.min(S, 1.25), RING_MID = (RING_IN + RING_OUT) / 2; // Ringstraße
@@ -635,7 +639,7 @@ export function buildSpawnTown(ctx, K) {
     for (let d = r0; d <= rDoor; d += 0.6) reserve(ca * d, sa * d, W / 2 + 0.2);
     shopPaths.push(a);
   };
-  const SHOPS = [[eggShop, 30, 'eier', 'Eier-Laden'], [potionShop, 60, 'boosts', 'Boost-Labor'], [robuxShop, 120, 'robux', 'Robux-Shop'], [bagShop, 150, 'taschen', 'Taschen-Laden'], [chestShop, 210, 'verkaufen', 'Verkaufen'], [auraShop, 257, 'auras', 'Aura-Tempel']];
+  const SHOPS = [[eggShop, 30, 'eier', 'Eier-Laden'], [potionShop, 60, 'boosts', 'Boost-Labor'], [robuxShop, 120, 'robux', 'Robux-Shop'], [bagShop, 150, 'taschen', 'Taschen-Laden'], [chestShop, 210, 'verkaufen', 'Verkaufen'], [auraShop, 240, 'auras', 'Aura-Tempel']]; // gleichmäßige Plätze: je zwei Bereiche pro Viertel bei 30°/60° nach jedem Boulevard
   for (const [make, d, id, name] of SHOPS) {
     const house = make(SK);
     house.scale.setScalar(0.95); // Werkstatt-Wunsch „alle Läden kleiner“ (vorher 1,15)
@@ -662,10 +666,11 @@ export function buildSpawnTown(ctx, K) {
   // Event-Baufläche (Werkstatt-Wunsch „einfach nur ein leerer Baubereich mit dem Schild“)
   {
     const ev = eventSpot(SK);
-    shopPath('event', deg(300), frontOf(ev, SHOP_R));
-    const o = placeAt(ev, deg(300), SHOP_R, 2.8);
+    ev.scale.setScalar(0.62); // so groß wie ein Laden (Werkstatt-Wunsch „Event kleiner im Läden-Ring“)
+    shopPath('event', deg(330), frontOf(ev, SHOP_R));
+    const o = placeAt(ev, deg(330), SHOP_R, 2.8);
     o.userData.area = 'event';
-    addArea('event', 'Event-Baufläche', ...polar(deg(300), SHOP_R - 2.8));
+    addArea('event', 'Event-Baufläche', ...polar(deg(330), SHOP_R - 2.8));
   }
   function marketHall(list) {
     const g = new THREE.Group();
@@ -789,11 +794,11 @@ export function buildSpawnTown(ctx, K) {
   {
     const qs = questSpot(SK);
     const qFront = frontOf(qs, SHOP_R);
-    const o = placeAt(qs, deg(234), SHOP_R, 3.0);
-    entrance('quests', deg(234), qFront - 0.75);
-    shopPath('quests', deg(234), qFront - 0.75);
+    const o = placeAt(qs, deg(300), SHOP_R, 3.0);
+    entrance('quests', deg(300), qFront - 0.75);
+    shopPath('quests', deg(300), qFront - 0.75);
     o.userData.area = 'quests';
-    addArea('quests', 'Quests', ...polar(deg(234), SHOP_R - 2.4));
+    addArea('quests', 'Quests', ...polar(deg(300), SHOP_R - 2.4));
   }
 
   // ── Gassen (Werkstatt-Wunsch „Wege verbessern, Gassen hinzufügen“): schmale Pflastergassen zwischen den Gebäuden vom
@@ -1283,5 +1288,5 @@ export function buildSpawnTown(ctx, K) {
   // äußerer Ring: zwischen den Spielbereichen (rMax unter R - 2,5, sonst vervielfacht scatter die Anzahl)
   scatter(Math.round(22 * S * S), () => bush(rr(0.25, 0.4), '#4a9a44', rand), 0.35, RING_OUT + 0.4, R - 2.6);
   scatter(Math.round(14 * S * S), () => flowerPatch(['#ff7a9a', '#ffe25f', '#ffffff', '#b07bff'], rand), 0.45, RING_OUT + 0.4, R - 2.6);
-  if (!ctx.modelWorld) scatter(Math.round(18 * S * S), () => roundTree(rr(1.3, 2.0), ['#4f9a3f', '#5fae4f'][Math.floor(rand() * 2)], rand), 0.9, OUTER_R + 1.4, R - 2.6); // sonst Bäume als Modelle
+  if (!ctx.modelWorld) scatter(Math.round(18 * S * S), () => roundTree(rr(1.3, 2.0), ['#4f9a3f', '#5fae4f'][Math.floor(rand() * 2)], rand), 0.9, RING_OUT + 1.2, R - 2.6); // sonst Bäume als Modelle
 }

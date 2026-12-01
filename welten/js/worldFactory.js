@@ -20,7 +20,7 @@ import { ribbon } from './detail.js';
 const R = 16; // Radius der Insel
 export const ISLAND_RADIUS = R;
 // Der Spawn ist größer: dort treffen sich alle Spieler und brauchen Platz (Fläche gut doppelt so groß)
-export const SPAWN_RADIUS = 32;
+export const SPAWN_RADIUS = 40; // Werkstatt-Wunsch „Insel größer“: Platz für Ringstraße und Hallen ohne Überschneidung
 export const islandRadius = (world) => (world?.hub ? SPAWN_RADIUS : R);
 const K = R / 6; // Vergrößerung gegenüber der ersten Fassung (Radius 6)
 const AREA = K * K; // so viel mehr Fläche: Streu-Gegenstände, Münzen und Partikel wachsen mit

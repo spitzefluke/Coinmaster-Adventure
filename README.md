@@ -1282,6 +1282,10 @@ Unterwasser-Kuppel mit Wolkentreppe, der Brunnen ist ausgebaut (Mosaik, Löwenk�
   Event-Fläche und den Ranglisten führt ein gepflasterter Weg mit Randsteinen und farbigem Band zum Platz (Medaillon am
   Platzrand). Gassen zwischen den Gebäuden verbinden Platz und Ringstraße (Trittsteine, Laternen, Wimpelketten,
   Blumenkästen); sie suchen sich selbst die freien Lücken (derzeit bei 45° und 135°).
+- **Lageplan und strenge Ringe**: Insel des Spawns Radius 40 (vorher 32), die Stadt behält ihren Maßstab (S = 4/3).
+  Platz bis 11,3 · Läden-Ring mit acht gleichmäßigen Plätzen (30°/60° nach jedem Boulevard: Eier, Boosts, Robux, Taschen,
+  Verkaufen, Auras, Quests, Event) um 17,3 · Ringstraße 20,8–22,7 · Außenring mit Portal-Hallen (Mitte 30,4) und
+  Ranglisten (315°) · Mauer. Nichts ragt mehr in einen anderen Ring; Event-Fläche ladengroß; Bäume auch im Außenring.
 - **Läden kleiner** (Maßstab 0,95 statt 1,15), Wege und Eingänge passen sich an. Eier-Laden mit aufgebrochener Öffnung
   vorne (die Eier auf dem Podest sind zu sehen), gezackten Kanten, leuchtendem Riss, mehr Sprenkeln, Schalenstücken am
   Boden, Licht von innen und aufsteigenden Funken („Eifunken“). Schatztruhe mit gewölbtem Deckel aus Brettern,
