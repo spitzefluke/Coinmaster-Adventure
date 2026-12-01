@@ -17,6 +17,7 @@ export const SKILL_SHEETS = {
   main: { file: 'SkillIcons-Zauberwald.png', lua: 'Zauberwald', name: '🌳 Zauberwald' },
   pilz: { file: 'SkillIcons-Pilzhain.png', lua: 'Pilzhain', name: '🍄 Pilzhain' },
   drache: { file: 'SkillIcons-Drachenhort.png', lua: 'Drachenhort', name: '🐉 Drachenhort' },
+  himmel: { file: 'SkillIcons-Himmelstempel.png', lua: 'Himmelstempel', name: '⛩️ Himmelstempel' },
 };
 
 // Farben je Zweig: hell, mittel, dunkel
@@ -40,6 +41,11 @@ const TINT = {
   schatz: ['#e4f8ff', '#7fd8ff', '#2a86b8'],
   feuer: ['#ffe0c8', '#ff7a45', '#b0301a'],
   schwingen: ['#ffe4ec', '#ff9fb0', '#b8466a'],
+  himmel: ['#e6f4ff', '#9fd3ff', '#3f7ab8'],
+  pilger: ['#e4e8ff', '#8f9cff', '#4250c0'],
+  gebet: ['#fff6d6', '#ffe08a', '#b8862b'],
+  opfer: ['#ffe8d0', '#e0a060', '#9a5a24'],
+  bluete: ['#ffe8f2', '#ffb3d1', '#c0507e'],
   secret: ['#ffffff', '#e0c8ff', '#9a6af0'],
 };
 
@@ -105,6 +111,16 @@ const G = {
   volcano: '<path d="M2.5 20.5 8.5 9h7l6 11.5Z"/><path d="M8.5 9c1 2 2.2 1.5 3.5 0 1.3 1.5 2.5 2 3.5 0"/><path d="M10.5 6c0-2 .8-3 1.8-3.5M14 5.8c.5-1.5 1.5-2.1 2.6-2.1"/>',
   wing: '<path d="M3 20.5c0-9 5-15 18-16-1.5 3-3.5 5-6 6 2 0 3.5.5 4.5 1.5-2 1.5-4.5 2-7 2 1.5.5 2.5 1.5 3 2.5-4 1-8 .5-12.5 4Z"/><path d="M8 15.5c2-3 4.5-5 8-6.5"/>',
   dragonBlood: '<path d="M12 2.5c-3.5 5-7 8.5-7 12.5a7 7 0 0 0 14 0c0-4-3.5-7.5-7-12.5Z"/><path d="M8.5 13.5c1 1 2.5 1 3.5 0 1 1 2.5 1 3.5 0M9.5 17.3c.8.8 1.8.8 2.5 0 .7.8 1.7.8 2.5 0"/>',
+  // Himmelstempel
+  route: '<path d="M4 20c4 0 6-3 6-6s3-4.5 6.5-4.5" stroke-dasharray="2 2.6"/><path d="M17 2.5c2.2 0 4 1.8 4 4 0 3-4 6.5-4 6.5s-4-3.5-4-6.5c0-2.2 1.8-4 4-4Z"/><circle cx="17" cy="6.5" r="1.2"/><circle cx="4" cy="20" r="1.4"/>',
+  starMap: '<path d="m3 6 6-2.5L15 6l6-2.5V18L15 20.5 9 18l-6 2.5Z"/><path d="M9 3.5V18M15 6v14.5"/>',
+  prayer: '<path d="M12 21V9c0-2-1-4-2.5-5.5L8 5c-1 1-1.5 2.5-1.5 4v5l-2 3 3.5 4H12Z"/><path d="M12 21V9c0-2 1-4 2.5-5.5L16 5c1 1 1.5 2.5 1.5 4v5l2 3-3.5 4H12Z"/>',
+  bell: '<path d="M6 17v-6a6 6 0 0 1 12 0v6l1.5 2h-15L6 17Z"/><path d="M10 21a2 2 0 0 0 4 0"/><path d="M12 3v2"/>',
+  lotus: '<path d="M12 18c-2-2-3-5-3-8 0-2 1.2-4 3-6 1.8 2 3 4 3 6 0 3-1 6-3 8Z"/><path d="M12 18c-3 0-6.5-1.5-8-5 2-.7 4.2-.6 6 .3M12 18c3 0 6.5-1.5 8-5-2-.7-4.2-.6-6 .3"/><path d="M4 21h16"/>',
+  candle: '<rect x="9" y="10" width="6" height="11" rx="1"/><path d="M12 10V8.2"/><path d="M12 7.6c1.5 0 2.3-1 2.3-2.4 0-1.3-1-2.1-2.3-3.6-1.3 1.5-2.3 2.3-2.3 3.6 0 1.4.8 2.4 2.3 2.4Z"/><path d="M6.5 21h11"/>',
+  offering: '<path d="M3 13h18c0 4-4 7.5-9 7.5S3 17 3 13Z"/><circle cx="12" cy="7.8" r="4"/><path d="M12 6.3v3"/>',
+  blossom: [0, 72, 144, 216, 288].map((a) => `<path transform="rotate(${a} 12 11)" d="M12 11c-2-1.6-2.4-4.6-1-6.8l1 1 1-1c1.4 2.2 1 5.2-1 6.8Z"/>`).join('') + '<circle cx="12" cy="11" r="1.3" fill="currentColor"/><path d="M5 19.5l1 1M18 18.5l1 1M11.5 21.5l1 .5"/>',
+  ladder: '<path d="M8 21V8M16 21V8M8 18h8M8 14.5h8M8 11h8"/><path d="M5 8.5h14a3 3 0 0 0 .3-6A4 4 0 0 0 12 3 3.5 3.5 0 0 0 5 8.5Z"/>',
   magicCircle: [0, 72, 144, 216, 288].map((a) => {
     const x = (12 + 7.6 * Math.sin((a * Math.PI) / 180)).toFixed(1);
     const y = (12.5 - 7.6 * Math.cos((a * Math.PI) / 180)).toFixed(1);
@@ -244,6 +260,24 @@ export const SKILL_ICONS = [
   { tree: 'drache', id: 'drachenkoenig', name: 'Drachenkönig', br: 'schwingen', g: G.dragon, b: 'crown', emoji: '🐲' },
   { tree: 'drache', id: 'drachenpanzer', name: 'Drachenpanzer', br: 'schwingen', g: P.shield, b: 'coin', emoji: '🛡️' },
   { tree: 'drache', id: 'drachenblut', name: 'Drachenblut', br: 'drache', g: G.dragonBlood, secret: true, emoji: '🩸' },
+  // ── ⛩️ Himmelstempel (eigenes Bild) ──
+  { tree: 'himmel', id: 'tempeltor', name: 'Tempeltor', br: 'himmel', g: G.torii, emoji: '⛩️' },
+  { tree: 'himmel', id: 'pilgerpfad', name: 'Pilgerpfad', br: 'pilger', g: G.route, emoji: '🧭' },
+  { tree: 'himmel', id: 'himmelsinsel', name: 'Himmelsinsel', br: 'pilger', g: G.island, b: 'gem', emoji: '🏝️' },
+  { tree: 'himmel', id: 'sternenkarte', name: 'Sternenkarte', br: 'pilger', g: G.starMap, b: 'percent', emoji: '🗺️' },
+  { tree: 'himmel', id: 'wolkensprung', name: 'Wolkensprung', br: 'pilger', g: P.cloud, b: 'up', emoji: '☁️' },
+  { tree: 'himmel', id: 'andacht', name: 'Andacht', br: 'gebet', g: G.prayer, emoji: '🙏' },
+  { tree: 'himmel', id: 'tempelglocke', name: 'Tempelglocke', br: 'gebet', g: G.bell, emoji: '🔔' },
+  { tree: 'himmel', id: 'erleuchtung', name: 'Erleuchtung', br: 'gebet', g: G.lotus, emoji: '🪷' },
+  { tree: 'himmel', id: 'ewiges-licht', name: 'Ewiges Licht', br: 'gebet', g: G.candle, emoji: '🕯️' },
+  { tree: 'himmel', id: 'opfermuenze', name: 'Opfermünze', br: 'opfer', g: G.offering, emoji: '🪙' },
+  { tree: 'himmel', id: 'pilgertasche', name: 'Pilgertasche', br: 'opfer', g: P.bag, b: 'up', emoji: '🎒' },
+  { tree: 'himmel', id: 'tempelmarkt', name: 'Tempelmarkt', br: 'opfer', g: P.shop, b: 'percent', emoji: '🏷️' },
+  { tree: 'himmel', id: 'bluetenregen', name: 'Blütenregen', br: 'bluete', g: G.blossom, emoji: '🌸' },
+  { tree: 'himmel', id: 'sanduhr', name: 'Sanduhr', br: 'bluete', g: G.hourglass, emoji: '⏳' },
+  { tree: 'himmel', id: 'zeitfluss', name: 'Zeitfluss', br: 'bluete', g: P.auto, b: 'up', emoji: '🌀' },
+  { tree: 'himmel', id: 'donnerschlag', name: 'Donnerschlag', br: 'bluete', g: P.bolt, b: 'double', emoji: '⚡' },
+  { tree: 'himmel', id: 'himmelsleiter', name: 'Himmelsleiter', br: 'himmel', g: G.ladder, secret: true, emoji: '🪜' },
 ].map((s) => ({ tree: 'main', ...s }));
 
 export const skillIconsOf = (tree) => SKILL_ICONS.filter((s) => s.tree === tree);
