@@ -21,8 +21,8 @@ const mmss = (ms) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 const pct = (v) => `${(Math.round(v * 100) / 100).toLocaleString('de-DE')} %`;
-// Skill „Wettergespür“ auf voller Stufe; die Boost „Wetterglocke“ verdoppelt diesen Bonus
-const SKILL = skillById.wetter, SKILL_MAX = SKILL.max * SKILL.per;
+// Skill „Wetterfühler“ auf voller Stufe (Prozentpunkte wie in spiel/js/state.js); die Boost „Wetterglocke“ verdoppelt diesen Bonus
+const SKILL = skillById.wetterfuehler, SKILL_MAX = SKILL.max * SKILL.fv * 100;
 const hhmm = (t) => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
 let selected = weatherById[location.hash.slice(1)] ? location.hash.slice(1) : weatherAt().w.id;

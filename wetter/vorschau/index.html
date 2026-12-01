@@ -9780,7 +9780,7 @@ import { skillById } from "../../spiel/js/skills.js";
 // Vorschau-Ids, die im Spiel anders heißen
 const GAME_ID = { schnee: "schneesturm", disco: "disconacht", neon: "neonsturm", muenzen: "goldregen", daten: "datensturm" };
 const pct = (v) => (Math.round(v * 100) / 100).toLocaleString("de-DE") + " %";
-const skill = skillById.wetter, skillMax = skill.max * skill.per; // Wettergespür auf voller Stufe
+const skill = skillById.wetterfuehler, skillMax = skill.max * skill.fv * 100; // Wetterfühler auf voller Stufe, Prozentpunkte wie in spiel/js/state.js
 const box = document.getElementById("mut");
 function render(id) {
   if (!id || id === "klar") { box.hidden = true; return; }
