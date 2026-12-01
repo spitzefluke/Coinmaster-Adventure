@@ -9776,11 +9776,13 @@ requestAnimationFrame(frame);
 // Mutations-Anzeige: welche Mutation das Wetter im Spiel bringt und wie groß die Chance ist,
 // dass eine gefundene Münze sie bekommt. Werte aus muenzen/js/mutations.js und spiel/js/skills.js.
 import { weatherById, mutationForWeather, fmtMultiplier } from "../../muenzen/js/mutations.js";
-import { skillById } from "../../spiel/js/skills.js";
+import * as Skills from "../../spiel/js/skills.js";
 // Vorschau-Ids, die im Spiel anders heißen
 const GAME_ID = { schnee: "schneesturm", disco: "disconacht", neon: "neonsturm", muenzen: "goldregen", daten: "datensturm" };
 const pct = (v) => (Math.round(v * 100) / 100).toLocaleString("de-DE") + " %";
-const skill = skillById.wetter, skillMax = skill.max * skill.per; // Wettergespür auf voller Stufe
+// höchster Skill-Bonus (alle Mutations-Skills voll); fehlt er, bleibt nur der Hinweis weg
+let skillMax = 0;
+try { skillMax = Skills.mutationSkillBonus?.() || 0; } catch (e) { console.warn("Skill-Bonus nicht verfügbar", e); }
 const box = document.getElementById("mut");
 function render(id) {
   if (!id || id === "klar") { box.hidden = true; return; }
@@ -9794,7 +9796,7 @@ function render(id) {
   box.style.setProperty("--mut", m.color);
   box.innerHTML = `<span class="mut-label">Mutation während ${w.name}</span>
     <div class="mut-row"><span class="mut-name">${m.name}</span><span class="mut-chance">${pct(m.chance)} Chance pro Münze · Wert ${fmtMultiplier(m)}</span></div>
-    <span class="mut-note">Mit ${skill.name} (Stufe ${skill.max}) ${pct(m.chance + skillMax)}, zusätzlich mit Wetterglocke ${pct(m.chance + skillMax * 2)}.</span>`;
+    ${skillMax ? `<span class="mut-note">Mit allen Mutations-Skills ${pct(m.chance + skillMax)}, zusätzlich mit Wetterglocke ${pct(m.chance + skillMax * 2)}.</span>` : ""}`;
 }
 addEventListener("wx-change", (e) => render(e.detail));
 render(window.__wxShown);
