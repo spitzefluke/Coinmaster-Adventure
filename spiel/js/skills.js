@@ -270,6 +270,14 @@ function sum(levels, key, memo) {
   return (memo[key] = total);
 }
 export const effect = (levels, key) => sum(levels, key, effects(levels));
+// Höchster Bonus auf die Mutationschance (in Prozentpunkten, wie in findCoin), wenn alle Skills für
+// Mutationschance und Wetter-Mutationen voll gelernt sind (ohne Verstärker aus anderen Zweigen).
+// Die Wetter-Seite zeigt damit, wie hoch die Chance pro Münze werden kann.
+export const MUTATION_FX = ['mutch', 'weather'];
+export function mutationSkillBonus() {
+  const levels = Object.fromEntries(SKILLS.filter((s) => MUTATION_FX.includes(s.fx) || MUTATION_FX.includes(s.fx2)).map((s) => [s.id, s.max]));
+  return MUTATION_FX.reduce((a, k) => a + effect(levels, k), 0) * 100;
+}
 // Verstärkung eines Skills durch andere Bäume (1 = keine)
 export const skillBoost = (levels, s) => (s.fx ? boostOf(levels, s, effects(levels)) : 1);
 

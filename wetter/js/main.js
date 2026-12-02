@@ -6,7 +6,7 @@ import { WEATHER, weatherById, weatherAt, sideWeatherAt, forecast, nextWeather, 
 import { COINS } from '../../muenzen/js/coins.js';
 import { createRobloxCoin, coinLua, orbitCoin, rbxRenderer } from '../../muenzen/js/coinRoblox.js';
 import { skipAnimations } from '../../js/settings.js';
-import { skillById } from '../../spiel/js/skills.js';
+import * as Skills from '../../spiel/js/skills.js';
 
 const $ = (id) => document.getElementById(id);
 const share = fmtShare;
@@ -20,9 +20,11 @@ const mmss = (ms) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
-const pct = (v) => `${(Math.round(v * 100) / 100).toLocaleString('de-DE')} %`;
-// Skill „Wetterfühler“ auf voller Stufe (Prozentpunkte wie in spiel/js/state.js); die Boost „Wetterglocke“ verdoppelt diesen Bonus
-const SKILL = skillById.wetterfuehler, SKILL_MAX = SKILL.max * SKILL.fv * 100;
+const pct = (v) => `${(Math.round(v * 100) / 100).toLocaleString('de-DE')}\u00a0%`;
+// Die Boost „Wetterglocke“ verdoppelt den Skill-Bonus (wie in spiel/js/state.js)
+// Höchster Skill-Bonus auf die Mutationschance; ändert sich der Skilltree, fehlen nur diese Zeilen, die Seite läuft weiter
+let SKILL_MAX = 0;
+try { SKILL_MAX = Skills.mutationSkillBonus?.() || 0; } catch (e) { console.warn('Skill-Bonus nicht verfügbar', e); }
 const hhmm = (t) => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
 let selected = weatherById[location.hash.slice(1)] ? location.hash.slice(1) : weatherAt().w.id;
@@ -101,8 +103,8 @@ function renderInfo() {
       <div><dt>Chance pro Münze</dt><dd>${pct(m.chance)}</dd></div>
       <div><dt>Münzwert</dt><dd>${fmtMultiplier(m)}</dd></div>
       <div><dt>Nächstes Mal</dt><dd>${nextTime(w.id)}</dd></div>
-      <div><dt>Mit ${SKILL.name} ${SKILL.max}</dt><dd>${pct(m.chance + SKILL_MAX)}</dd></div>
-      <div><dt>Dazu Wetterglocke</dt><dd>${pct(m.chance + SKILL_MAX * 2)}</dd></div>
+      ${SKILL_MAX ? `<div><dt>Mit allen Mutations-Skills</dt><dd>${pct(m.chance + SKILL_MAX)}</dd></div>
+      <div><dt>Dazu Wetterglocke</dt><dd>${pct(m.chance + SKILL_MAX * 2)}</dd></div>` : ''}
     </dl><p class="info-fx">${m.effect}</p>` : ''}`;
 }
 function nextTime(id) {
