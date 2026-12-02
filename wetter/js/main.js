@@ -21,7 +21,7 @@ const mmss = (ms) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 const pct = (v) => `${(Math.round(v * 100) / 100).toLocaleString('de-DE')}\u00a0%`;
-// Skill „Wettergespür“ auf voller Stufe; die Boost „Wetterglocke“ verdoppelt diesen Bonus
+// Die Boost „Wetterglocke“ verdoppelt den Skill-Bonus (wie in spiel/js/state.js)
 // Höchster Skill-Bonus auf die Mutationschance; ändert sich der Skilltree, fehlen nur diese Zeilen, die Seite läuft weiter
 let SKILL_MAX = 0;
 try { SKILL_MAX = Skills.mutationSkillBonus?.() || 0; } catch (e) { console.warn('Skill-Bonus nicht verfügbar', e); }
