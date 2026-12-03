@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Coinmaster Ladebildschirm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark}
+html,body{height:100%;margin:0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:#06030f;color:#fff;font:600 16px/1.4 Fredoka,system-ui,sans-serif;overflow:hidden}
+.loading{position:fixed;inset:0;display:grid;place-items:center;align-content:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+@keyframes twinkle{50%{opacity:.15}}
+@keyframes glint{from{background-position:100% 0}60%,to{background-position:0 0}}
+/* Ladebildschirm: Mystery-Galaxie (dreht sich ganz langsam), Mystery-Münze, Münzen füllen die Röhre, Tipps mit Secrets */
+.galaxy{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#2a1450 0,#140a2c 45%,#06030f 100%);perspective:1100px}
+.galaxy .stars{position:absolute;inset:0;width:100%;height:100%}
+.galaxy .gal{position:absolute;left:50%;top:62%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;opacity:.95;transform:rotateX(62deg) rotate(0);animation:gspin 320s linear infinite}
+@keyframes gspin{to{transform:rotateX(62deg) rotate(360deg)}}
+.galaxy .twk i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px #c9a0ff;animation:twinkle 3s ease-in-out infinite}
+.lbox{position:relative;display:grid;justify-items:center;gap:clamp(10px,2.2vh,18px);text-align:center;width:100%}
+.lbox::before{content:"";position:absolute;left:50%;top:44%;width:min(760px,130vw);height:340px;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(180,107,255,calc(.18 + var(--p,0)*.3)),rgba(95,243,255,.06) 45%,transparent 70%);pointer-events:none;animation:lhalo 3.6s ease-in-out infinite}
+@keyframes lhalo{50%{transform:translate(-50%,-50%) scale(1.08)}}
+.lpct{position:relative;font:700 clamp(46px,9vh,76px)/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums;color:transparent;background:linear-gradient(180deg,#fffbe0 0 18%,#ffe45c 42%,#ffb21a 75%,#ff8a0a);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 3px 0 #8a3c00) drop-shadow(2px 0 0 #0d0a1a) drop-shadow(-2px 0 0 #0d0a1a) drop-shadow(0 2px 0 #0d0a1a) drop-shadow(0 -2px 0 #0d0a1a) drop-shadow(0 0 18px rgba(255,200,61,.55))}
+.lpct small{font-size:.45em}
+.tubew{position:relative;padding:6px;border-radius:34px;background:linear-gradient(180deg,#fff3b0,#ffc21a 35%,#c98a12 70%,#ffe08a);border:4px solid #0d0a1a;box-shadow:0 5px 0 #0d0a1a,0 0 calc(14px + var(--p,0)*40px) rgba(180,107,255,calc(.35 + var(--p,0)*.45))}
+.tubew::before,.tubew::after{content:"";position:absolute;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#b46bff 45%,#4a2690);border:3px solid #0d0a1a;box-shadow:0 0 12px #b46bff}
+.tubew::before{left:-16px}.tubew::after{right:-16px}
+.tube{position:relative;width:min(470px,80vw);height:58px;border:3px solid #0d0a1a;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.45)),#160c2e;box-shadow:inset 0 0 16px rgba(180,107,255,.5);overflow:hidden}
+.tube .coins{position:absolute;left:8px;right:8px;top:5px;bottom:5px}
+.tube .cn{position:absolute;bottom:0;width:8%;animation:cdrop .6s cubic-bezier(.35,0,.55,1.35) both}
+.tube .cn svg{display:block;width:100%;height:auto;filter:drop-shadow(0 0 4px rgba(255,214,102,.6))}
+@keyframes cdrop{0%{transform:translateY(-80px) rotate(-120deg);opacity:0}65%{transform:translateY(3px) rotate(6deg);opacity:1}100%{transform:none}}
+.tube .pop{position:absolute;bottom:40%;width:8%;height:0;pointer-events:none}
+.tube .pop i{position:absolute;left:50%;top:0;width:5px;height:5px;margin:-2px;border-radius:50%;background:#fff6c4;box-shadow:0 0 6px #ffd23f;animation:lpop .6s ease-out forwards .45s;opacity:0}
+@keyframes lpop{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+.tube .glass{position:absolute;left:12px;right:12px;top:6px;height:12px;border-radius:12px;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}
+.tube::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%) no-repeat;background-size:300% 100%;animation:glint 3s infinite;pointer-events:none}
+.lbox.done .tubew{animation:ldone .7s ease-out}
+.lbox.done .lpct{animation:ldone .7s ease-out}
+@keyframes ldone{40%{transform:scale(1.08)}}
+.lbox .flash{position:absolute;left:50%;top:44%;width:40px;height:40px;margin:-20px;border-radius:50%;border:6px solid #fff6c4;box-shadow:0 0 30px #ffd23f;opacity:0;pointer-events:none}
+.lbox.done .flash{animation:lflash .9s ease-out}
+@keyframes lflash{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(14)}}
+.load-st{padding:5px 16px;border-radius:999px;background:rgba(10,6,24,.78);border:2px solid rgba(180,107,255,.45);font:700 16px Fredoka;color:#e6dcff;font-variant-numeric:tabular-nums}
+.load-tip{position:relative;margin:0;max-width:min(520px,92vw);min-height:3.2em;padding:12px 18px;background:linear-gradient(180deg,rgba(30,18,60,.86),rgba(14,8,30,.86));border:2px solid rgba(255,200,61,.45);border-radius:16px;box-shadow:0 0 20px rgba(180,107,255,.25);font:600 16px/1.35 Fredoka;color:#fff;transition:transform .2s,opacity .25s}
+.load-tip b{color:#ffc83d}
+.load-tip.secret{border-color:#b46bff;background:rgba(120,60,200,.35);box-shadow:0 0 26px rgba(180,107,255,.6);animation:wob 2.2s ease-in-out infinite}
+.load-tip.secret::before{content:"Geheimtipp!";display:block;margin-bottom:2px;font:700 12px Fredoka;color:#c99bff;letter-spacing:.04em}
+.load-tip.click{cursor:pointer}
+.load-tip.click:hover{transform:scale(1.03)}
+.load-tip.found{border-color:#2fbf71;background:rgba(47,191,113,.25);box-shadow:0 0 22px rgba(47,191,113,.45);animation:none}
+.load-tip.found::before{content:"Gefunden!";color:#7dffc0}
+@keyframes wob{50%{transform:rotate(-1deg) scale(1.02)}}
+.galaxy .shoot{position:absolute;width:140px;height:2px;background:linear-gradient(90deg,transparent,#fff);border-radius:2px;opacity:0;transform:rotate(-24deg);animation:shoot 7s linear infinite}
+@keyframes shoot{0%,88%{opacity:0;translate:0 0}90%{opacity:1}100%{opacity:0;translate:-320px 140px}}
+
+.bar-top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 14px) max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));z-index:2}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:2px solid rgba(255,255,255,.24);border-radius:14px;background:rgba(20,16,40,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:700 15px Fredoka;text-decoration:none;cursor:pointer}
+.btn:hover{background:rgba(40,32,80,.6)}
+.btn:focus-visible,.load-tip:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.label{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);font-size:13px;color:#a99bd0;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="loading" id="loading"><div class="galaxy" aria-hidden="true"><canvas class="stars"></canvas><canvas class="gal"></canvas><div class="twk"></div><span class="shoot" style="left:78%;top:12%"></span><span class="shoot" style="left:40%;top:6%;animation-delay:3.5s"></span></div>
+<div class="lbox"><span class="flash" aria-hidden="true"></span><span class="lpct" aria-hidden="true">0<small> %</small></span><div class="tubew"><div class="tube" role="progressbar" aria-label="Laden" aria-valuemin="0" aria-valuemax="100"><div class="coins"></div><span class="glass"></span></div></div><span class="load-st">Spawn wird geladen …</span><p class="load-tip"></p></div></div>
+<div class="bar-top"><a class="btn" href="./">← Zurück zum Spiel</a><button class="btn" id="mus" type="button" aria-pressed="false">Musik an</button></div>
+<span class="label">Vorschau des Ladebildschirms · läuft in Schleife</span>
+<audio id="bgm" src="startmusik.mp3" loop preload="auto"></audio>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+/* Ladebildschirm (gleich im Spiel und auf der eigenen Seite) */
+const L_TIPS=['Münzen in der <b>Tasche</b> sperren, dann werden sie nie verkauft.','Während eines <b>Wetters</b> können Münzen mutieren, der <b>Riesenmond</b> macht sie ×10 wert.','<b>Beste ausrüsten</b> in der Tasche setzt sofort deine stärksten Haustiere ein.','Der Skill <b>Fast Travel</b> schaltet den Knopf „Welten“ frei.','Hol dir jeden Tag die <b>tägliche Belohnung</b>, Tag 7 ist ein Mystery-Ei.','Neue Welten machen seltene Münzen <b>häufiger</b> und mehr wert.','Der Skill <b>Magnet</b> lässt mehr Münzen auf die Wiese fallen.','Die <b>Mystery-Münze</b> verwandelt sich beim Finden in eine zufällige andere Münze.'];
+const L_SECRETS=[
+ {t:'code',h:'Psst … der Pilzprinz flüstert dir ein Wort zu: <b>PILZPARTY</b>'},
+ {t:'code',h:'Das Goldene Huhn hat hier ein Ei vergessen. Darauf steht: <b>GOLDHUHN</b>'},
+ {t:'code',h:'Ein Pinguin hat sich in den Ladebalken verirrt. Auf seinem Schild steht: <b>PINGUIN</b>'},
+ {id:'glitch',t:'click',h:'Ein Glitch! Schnell antippen, bevor er weg ist!',r:['ess',30,'+30 Essenz']},
+ {id:'klimper',t:'click',h:'Hinter diesem Tipp klimpert etwas … tipp drauf!',r:['mon',25e4,'+250K Moneten']},
+ {id:'zwinker',t:'click',h:'Die Mystery-Münze zwinkert dir zu. Tipp sie an!',r:['luck',120,'Glückstrank für 2 Minuten']}
+];
+const L_LOADS=['Spawn wird geladen','Münzen werden geprägt','Haustiere wachen auf','Wetter wird gewürfelt','Spielstand wird geladen'];
+const L_GOLD='<svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="17" fill="#0d0a1a"/><circle cx="20" cy="20" r="17" fill="#ff9a0a" stroke="#0d0a1a" stroke-width="3"/><circle cx="20" cy="20" r="13" fill="#ffd23f"/><path d="M20 11l2.6 5.4 5.9.8-4.3 4.1 1 5.9L20 24.4l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#fff3b0" stroke="#c98a12" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="14" cy="13" rx="4" ry="2" fill="#fff" opacity=".7" transform="rotate(-35 14 13)"/></svg>';
+const L_MQ='<svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="17" fill="#0d0a1a"/><circle cx="20" cy="20" r="17" fill="#c9c7d6" stroke="#0d0a1a" stroke-width="3"/><circle cx="20" cy="20" r="13.5" fill="#3a3550" stroke="#b46bff" stroke-width="2.4"/><text x="20" y="27" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="19" fill="#fff">?</text></svg>';
+function makeGalaxy(root){
+ const st=root.querySelector('.stars'),gl=root.querySelector('.gal');
+ const W=st.width=Math.round(innerWidth),H=st.height=Math.round(innerHeight),c1=st.getContext('2d');
+ let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ for(let i=0;i<Math.round(W*H/2600);i++){c1.fillStyle=`rgba(255,255,255,${.2+rnd()*.6})`;c1.fillRect(rnd()*W,rnd()*H,rnd()<.9?1:2,rnd()<.9?1:2)}
+ const S2=gl.width=gl.height=1400,c=S2/2,g=gl.getContext('2d');g.globalCompositeOperation='lighter';
+ for(let i=0;i<90;i++){const arm=i%2,t=rnd()*5,a=t+arm*Math.PI+(rnd()-.5)*.4,r=60+t*110,x=c+Math.cos(a)*r,y=c+Math.sin(a)*r,R=60+rnd()*110,gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,arm?'rgba(80,220,255,.07)':'rgba(180,100,255,.08)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-R,y-R,2*R,2*R)}
+ for(let i=0;i<6000;i++){const arm=i%2,t=Math.pow(rnd(),.7)*5.4,a=t+arm*Math.PI+(rnd()-.5)*(.9-t*.1),r=30+t*112+(rnd()-.5)*36,x=c+Math.cos(a)*r,y=c+Math.sin(a)*r,w=rnd();
+  g.fillStyle=w<.18?`rgba(255,255,255,${.5+rnd()*.5})`:arm?`rgba(95,243,255,${.25+rnd()*.5})`:`rgba(199,125,255,${.25+rnd()*.5})`;g.beginPath();g.arc(x,y,.5+rnd()*1.8,0,6.283);g.fill()}
+ const core=g.createRadialGradient(c,c,0,c,c,190);core.addColorStop(0,'rgba(255,255,255,.95)');core.addColorStop(.25,'rgba(230,200,255,.55)');core.addColorStop(1,'rgba(120,60,200,0)');g.fillStyle=core;g.fillRect(c-190,c-190,380,380);
+ root.querySelector('.twk').innerHTML=Array.from({length:18},(_,i)=>`<i style="left:${(i*53+7)%100}%;top:${(i*31+13)%100}%;animation-delay:-${(i*7)%30/10}s"></i>`).join('');
+}
+function runLoader(root,{loop=false,done=()=>{},claim}={}){
+ makeGalaxy(root);
+ const tube=root.querySelector('.tube'),coins=root.querySelector('.coins'),stEl=root.querySelector('.load-st'),tip=root.querySelector('.load-tip'),pctEl=root.querySelector('.lpct'),box=root.querySelector('.lbox'),N=12;
+ let pct=0,shown=0,hold=0,ti=0,cur=null;
+ const claimed=()=>{try{return JSON.parse(localStorage.getItem('cma-secrets')||'[]')}catch(e){return[]}};
+ const showTip=()=>{
+  const open=L_SECRETS.filter(x=>x.t==='code'||!claimed().includes(x.id));
+  cur=Math.random()<.24&&open.length?open[Math.floor(Math.random()*open.length)]:null;
+  tip.className='load-tip'+(cur?' secret'+(cur.t==='click'?' click':''):'');
+  tip.innerHTML=cur?cur.h:'Tipp: '+L_TIPS[ti++%L_TIPS.length];
+  if(cur&&cur.t==='click'){tip.setAttribute('role','button');tip.tabIndex=0}else{tip.removeAttribute('role');tip.removeAttribute('tabindex')}
+ };
+ const take=()=>{if(!cur||cur.t!=='click'||claimed().includes(cur.id))return;const msg=claim(cur);try{localStorage.setItem('cma-secrets',JSON.stringify([...claimed(),cur.id]))}catch(e){}tip.className='load-tip secret found';tip.innerHTML=esc(msg);tip.removeAttribute('role');tip.removeAttribute('tabindex');cur=null};
+ tip.onclick=take;tip.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();take()}};
+ showTip();const t2=setInterval(()=>{if(!tip.classList.contains('found')||Math.random()<.5)showTip()},2800);
+ const t1=setInterval(()=>{
+  if(hold){hold--;if(!hold){pct=0;shown=0;coins.innerHTML='';box.classList.remove('done')}}
+  else{pct=Math.min(100,pct+.3+Math.random()*.7);if(pct>=100){box.classList.add('done');if(loop)hold=30;else{clearInterval(t1);setTimeout(fin,900)}}}
+  const k=Math.floor(pct/100*N+.001);while(shown<k){const l=shown*(100-8)/(N-1);let sp='';for(let j=0;j<7;j++){const a=-Math.PI*(j+.5)/7;sp+=`<i style="--x:${Math.cos(a)*22}px;--y:${Math.sin(a)*22}px"></i>`}coins.insertAdjacentHTML('beforeend',`<span class="cn" style="left:${l}%">${shown%4===3?L_MQ:L_GOLD}</span><span class="pop" style="left:${l}%">${sp}</span>`);shown++;if(coins.children.length>40)coins.querySelectorAll('.pop').forEach((p,i)=>{if(i<shown-3)p.remove()})}
+  box.style.setProperty('--p',(pct/100).toFixed(3));pctEl.innerHTML=Math.round(pct)+'<small> %</small>';
+  tube.setAttribute('aria-valuenow',Math.round(pct));
+  stEl.textContent=pct>=100?'Fertig! Viel Spaß!':L_LOADS[Math.min(L_LOADS.length-1,Math.floor(pct/20))]+' …';
+ },70);
+ function fin(){clearInterval(t1);clearInterval(t2);done()}
+ return fin;
+}
+
+runLoader($('loading'),{loop:true,claim:c=>{try{const p=JSON.parse(localStorage.getItem('cma-pending')||'[]');p.push(c.r);localStorage.setItem('cma-pending',JSON.stringify(p))}catch(e){}return c.r[2]+' – kommt beim nächsten Spielstart dazu'}});
+const a=$('bgm'),b=$('mus');
+b.onclick=()=>{if(a.paused){a.volume=.55;const p=a.play();if(p&&p.catch)p.catch(()=>{});b.textContent='Musik aus';b.setAttribute('aria-pressed','true')}else{a.pause();b.textContent='Musik an';b.setAttribute('aria-pressed','false')}};
+}
+</script>
+</body>
+</html>

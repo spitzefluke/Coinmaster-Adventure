@@ -6,6 +6,8 @@
 // für Admins (Checkliste), 'geplant' = Platzhalter ohne Link
 
 export const BEREICHE = [
+  { gruppe: 'Spiel', titel: 'Lobby & Spiel', href: 'lobby/', status: 'vorschau', alias: 'lobby start ladebildschirm spawn musik robux shop pass event raenge titel level 3d insel normal laufen ego',
+    kurz: 'Ladebildschirm, Lobby mit Musik, Spawn-Animation und Laufen auf der 3D-Insel Normal, mit Rängen, Event-Pass und Robux-Shop.', eckdaten: ['13 Ränge', 'Event-Pass', '3D-Insel'] },
   { gruppe: 'Spiel', titel: 'Spiel-Oberfläche', href: 'spiel/', status: 'vorschau', alias: 'spiel hud skilltree inventar shop teleport',
     kurz: 'HUD, Teleport, Skilltree, Inventar und Shop mit simulierten Funden.', eckdaten: ['21 Skills', '5 Fenster'] },
   { gruppe: 'Münzen', titel: 'Münzindex', href: 'muenzindex/', status: 'vorschau', alias: 'sammelbuch ziehen',
