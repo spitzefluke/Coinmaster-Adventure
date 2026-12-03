@@ -41,6 +41,7 @@ das Spiel weiter mit der Roblox-Engine.
 | Auras | `auren/` | Vorschau |
 | Welten | `welten/` | Vorschau |
 | Wetter | `wetter/` | Vorschau |
+| Lobby & Spiel | `lobby/` | Vorschau (aus dem Artifact) |
 | Spiel-Oberfläche | `spiel/` | Vorschau |
 | Event-Läden | `eventlaeden/` | Vorschau, Zeiträume in Supabase (`eventlaeden/supabase.sql`) |
 | Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
@@ -1524,3 +1525,17 @@ node tools/werkstatt/build.mjs <zielordner> <pfad-zu-node_modules/three>
 
 Das Skript kopiert die Engine-Module, die Himmelsbilder und die Modell-Bibliothek (als Base64-Text, weil Artifacts
 keine .glb ausliefern) und schreibt `files.json` mit allen Dateien für den Upload.
+
+## Lobby & Spiel (`lobby/`)
+
+Spielbare Vorschau, die als Artifact entstanden ist: Ladebildschirm in der Mystery-Galaxie (Münzen füllen den Balken,
+Geheimtipps mit Codes), Lobby mit Münz-Logo und Startmusik „Coinmaster Adventure“, Spawn-Animation (Portal, Fall,
+Kameraflug in die Ego-Perspektive) und Laufen auf der echten Insel „Normal“ in 3D (WASD, Sprung, Ego/Third-Person
+mit V oder Mausrad). Dazu HUD mit Menü, Wetter und Mutationen, Skilltree, Index, Tasche, Robux-Shop, Welten mit Vorschau,
+13 Ränge mit ausrüstbaren Titeln, Event-Pass (Schalter „Event läuft“ in Optionen → Spiel), tägliche Belohnung, News,
+Codes und frei belegbare Tasten für Tastatur, Maus und Controller. Der Spielstand liegt nur im Browser.
+
+- `index.html`: die ganze Seite. `ladebildschirm.html`: der Ladebildschirm allein, in Schleife.
+- `normal-teile.txt`: alle sichtbaren Teile aus `Insel_Normal.rbxmx` als Base64-Binärdaten (Lage, Größe, Drehung, Farbe,
+  Form). `normal-modelle.txt`: die 26 Modelle der Insel aus `assets/modelle/bibliothek.glb` (gekürzt, Base64).
+- `sky/`: zugeschnittene Himmelsbilder aus `assets/himmel/`. `startmusik.mp3`: Startmusik (128 kbit/s).
