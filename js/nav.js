@@ -1,7 +1,7 @@
 // Gemeinsame Navigation für alle Seiten (Design aus Claude Design: „Navigation“).
 //
 // Breit: Leiste mit gleitender Messing-Markierung für die aktuelle Seite und einer weichen
-// Markierung unter der Maus. Schmal (unter 1940 px, weil die Leiste 19 Einträge hat): Knopf „Menü“, der eine Liste mit großen,
+// Markierung unter der Maus. Schmal (unter 2050 px, weil die Leiste 20 Einträge hat): Knopf „Menü“, der eine Liste mit großen,
 // nummerierten Einträgen ausklappt. Das Münz-Logo dreht sich beim Darüberfahren und Klicken,
 // ein Klick klingt wie eine Münze. Dazu ein „Nach oben“-Knopf.
 //
@@ -10,7 +10,7 @@
 const root = new URL('..', import.meta.url);
 const here = location.pathname.replace(/index\.html$/, '');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const COMPACT = matchMedia('(max-width: 1939px)');
+const COMPACT = matchMedia('(max-width: 2049px)');
 
 const LINKS = [
   { href: '', label: 'Start' },
@@ -29,6 +29,7 @@ const LINKS = [
   { href: 'lobby/', label: 'Lobby' },
   { href: 'spiel/', label: 'Spiel' },
   { href: 'eventlaeden/', label: 'Event-Läden' },
+  { href: 'eventshops/', label: 'Event-Shops' },
   { href: 'eventzentrale/', label: 'Event-Zentrale' },
   { href: 'galerie/', label: 'Galerie' },
   { href: 'roblox/', label: 'Roblox Studio', locked: true },

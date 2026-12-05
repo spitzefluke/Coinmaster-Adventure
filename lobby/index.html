@@ -211,6 +211,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lob-menu .btn.play{--c:rgba(47,191,113,.78);--d:rgba(20,110,62,.85)}
 .lob-menu .btn.gold{--c:rgba(255,200,61,.8);--d:rgba(201,138,18,.85)}
 .lob-menu .btn .ico{width:28px;height:28px}
+.lob-menu .btn.evt{--c:rgba(150,82,240,.8);--d:rgba(84,36,160,.9);color:#fff}
+.evt-tag{margin-left:2px;padding:3px 7px 2px;border:2px solid var(--edge);border-radius:8px;background:#ffc83d;color:#3a2300;font-size:12px;line-height:1}
+.evo{position:absolute;inset:0;z-index:7;display:grid;place-items:center;padding:12px;background:rgba(8,6,18,.66)}
+.evo-win{width:min(1320px,100%);height:min(100%,960px);display:grid;grid-template-rows:auto 1fr;background:var(--panel);border:4px solid var(--edge);border-radius:24px;box-shadow:0 8px 0 var(--edge);overflow:hidden;animation:pop .22s cubic-bezier(.2,1.4,.4,1)}
+.evo .win-head{padding:8px 10px 8px 18px;background:linear-gradient(100deg,#5a2bb0,#9652f0 50%,#ff5fd2)}
+.evo .win-head h2{font-size:22px}
+.evo .win-head small{padding:3px 8px 2px;border:2px solid var(--edge);border-radius:8px;background:#ffc83d;color:#3a2300;font-size:13px}
+.evo iframe{display:block;width:100%;height:100%;border:0;background:#f4f6fb}
+@media (max-width:640px),(max-height:460px){.evo{padding:0}.evo-win{height:100%;border:0;border-radius:0;box-shadow:none}.evo .win-head h2{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.evo-win{animation:none}}
 .btn.play{min-height:80px;font-size:32px;border-radius:22px;flex-direction:column;align-items:center;gap:5px;padding:12px 22px;paint-order:stroke;-webkit-text-stroke:4px rgba(13,10,26,.6)}
 .btn.play small{font:600 15px Fredoka;-webkit-text-stroke:0;opacity:.95}
 .ver{align-self:center;font:600 13px Fredoka;color:#fff;opacity:.8;paint-order:stroke;-webkit-text-stroke:3px var(--edge)}
@@ -923,6 +933,7 @@ button.slot:hover{border-color:#4a4170}
     <nav class="lob-menu" aria-label="Hauptmenü">
       <button class="btn go play" id="play" type="button"><span id="play-l">Los geht's!</span></button>
       <button class="btn gold" data-open="codes" type="button"><svg class="ico" viewBox="0 0 24 24"><circle cx="8" cy="12" r="5" fill="#fff" stroke="#0d0a1a" stroke-width="2.2"/><path d="M13 12h9M18 12v4M21 12v3" stroke="#0d0a1a" stroke-width="2.4" stroke-linecap="round"/><circle cx="8" cy="12" r="1.8" fill="#0d0a1a"/></svg>Codes einlösen</button>
+      <button class="btn evt" id="ev-open" type="button" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.6-5h14.8L21 9z" fill="#ff5fd2" stroke="#0d0a1a" stroke-width="2" stroke-linejoin="round"/><path d="M7.5 4L6.5 9M12 4v5M16.5 4l1 5" stroke="#0d0a1a" stroke-width="1.6"/><path d="M4.5 9.5h15V20h-15z" fill="#fff3b0" stroke="#0d0a1a" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 20v-5.5h5V20" fill="#5cb8f0" stroke="#0d0a1a" stroke-width="2" stroke-linejoin="round"/></svg>Event-Shops<span class="evt-tag">Test</span></button>
       <div class="lob-mini">
         <button class="btn" data-open="settings" type="button"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="#c9c2e6" stroke="#0d0a1a" stroke-width="2"/><circle cx="12" cy="12" r="2.4" fill="#0d0a1a"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3" stroke="#0d0a1a" stroke-width="2.4"/></svg>Optionen<span class="kh" data-kh="settings"></span></button>
         <button class="btn" data-open="help" type="button"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#5cb8f0" stroke="#0d0a1a" stroke-width="2"/><path d="M9.2 9.5a2.9 2.9 0 115 2c-1.2.8-2.2 1.4-2.2 3" fill="none" stroke="#0d0a1a" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="18" r="1.4" fill="#0d0a1a"/></svg>So geht's</button>
@@ -965,6 +976,7 @@ button.slot:hover{border-color:#4a4170}
   <div class="toast" id="toast" hidden></div>
   <div class="fps" id="fps" hidden></div>
   <div class="modal" id="modal" hidden><div class="win" id="win" role="dialog" aria-modal="true" aria-labelledby="wt"><div class="win-head"><h2 id="wt"></h2><button class="btn red x" id="close" type="button" aria-label="Schließen">✕</button></div><div class="win-body" id="wb"></div></div></div>
+  <div class="evo" id="evo" role="dialog" aria-modal="true" aria-labelledby="evo-t" hidden><div class="evo-win"><div class="win-head"><h2 id="evo-t">Event-Shops <small>Testbereich</small></h2><button class="btn red x" id="evo-x" type="button" aria-label="Event-Shops schließen">✕</button></div><iframe id="evo-f" title="Event-Shops mit Spawn-Test"></iframe></div></div>
   <div class="reveal" id="reveal" hidden></div>
 </div>
 
@@ -1489,7 +1501,7 @@ function renderLobby(){
   `<button class="btn gold claim" id="claim" type="button" ${ready?'':'disabled'}>${ready?`Tag ${d+1} abholen`:`Nächster Tag in ${hms(S.streak.next-now)}`}</button>`}
  if($('nw')){
   if(!NEWS_IMG.feat&&ISL.ready)NEWS_IMG.feat=islSnapshot();
-  const N=[['NEU','#ffc83d','Update 0.4: Die Insel Normal in 3D','Die erste Welt ist jetzt die echte Insel mit Windmühle, Dorf, Bach und zwei Wasserfällen. Beim Start fällst du im Lichtstrahl aufs Teleport-Pad.',NEWS_IMG.feat||'sky/normal/seite.jpg'],['EVENT','#ffb02e','Riesenmond-Wochenende','GIGANT-Mutationen doppelt so oft. Endet in '+untilMonday()+'.','sky/mond.jpg'],['CODE','#2fbf71','Neuer Code: RIESENMOND','Unter „Codes einlösen“ gibt es 50 Essenz.','sky/candy.jpg'],['BALD','#5cb8f0','Neue Welten in Planung','Wald, Stadt und Eis bekommen bald ihre echten 3D-Inseln.','sky/eis.jpg']];
+  const N=[['NEU','#ffc83d','Update 0.4: Die Insel Normal in 3D','Die erste Welt ist jetzt die echte Insel mit Windmühle, Dorf, Bach und zwei Wasserfällen. Beim Start fällst du im Lichtstrahl aufs Teleport-Pad.',NEWS_IMG.feat||'sky/normal/seite.jpg'],['NEU','#9652f0','Event-Shops im Spawn testen','Im Startmenü unter „Event-Shops“: alle 10 Shops ansehen und mit „Im Spawn testen“ auf die Event-Baufläche stellen.','sky/spawn.jpg'],['EVENT','#ffb02e','Riesenmond-Wochenende','GIGANT-Mutationen doppelt so oft. Endet in '+untilMonday()+'.','sky/mond.jpg'],['CODE','#2fbf71','Neuer Code: RIESENMOND','Unter „Codes einlösen“ gibt es 50 Essenz.','sky/candy.jpg'],['BALD','#5cb8f0','Neue Welten in Planung','Wald, Stadt und Eis bekommen bald ihre echten 3D-Inseln.','sky/eis.jpg']];
   const NN=eventOn()?N:N.filter(x=>x[0]!=='EVENT');const [f,...rest]=NN;$('win').style.setProperty('--nbg',`url('${f[4]}')`);
   $('nw').innerHTML=`<article class="nfeat" style="--img:url('${f[4]}')"><span class="nb" style="background:${f[1]}">${f[0]}</span><h3>${esc(f[2])}</h3><p>${esc(f[3])}</p></article><div class="nlist">${rest.map(([t,c,h,p,img])=>`<article class="nitem"><span class="th" style="--img:url('${img}')"></span><div><span class="nb" style="background:${c}">${t}</span><b>${esc(h)}</b><p>${esc(p)}</p></div></article>`).join('')}</div><p class="note">Beispiel-News für die Vorschau. Die Bildflächen sind Platzhalter für eure eigenen News-Bilder.</p>`}
 }
@@ -1753,6 +1765,14 @@ function doAct(a){
  if(a==='pick'){if(W.on){let bi=-1,bd=9;ISL.coins3d.forEach((c,i)=>{const d=Math.hypot(c.m.position.x-W.pos.x,c.m.position.z-W.pos.z);if(d<bd){bd=d;bi=i}});if(bi>=0)collect3D(bi);return}const d=$('field').querySelector('.drop:not(.got)');if(d)pick(d)}
  else if(a==='worlds'){if(S.skills.fast)open('worlds')}else if(a==='pass'){if(eventOn())open('pass')}else open(a);
 }
+(()=>{const o=$('evo'),f=$('evo-f'),b=$('ev-open');let back=null;
+ const show=()=>{back=document.activeElement;if(!f.getAttribute('src'))f.src='../eventshops/';o.hidden=false;$('evo-x').focus()};
+ const hide=()=>{if(o.hidden)return;o.hidden=true;(back&&document.contains(back)?back:b).focus()};
+ b.addEventListener('click',show);$('evo-x').addEventListener('click',hide);
+ o.addEventListener('click',e=>{if(e.target===o)hide()});
+ addEventListener('keydown',e=>{if(o.hidden)return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();hide()}},true);
+ f.addEventListener('load',()=>{try{f.contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape'&&!f.contentDocument.querySelector('dialog[open]'))hide()})}catch(_){}});
+})();
 document.addEventListener('keydown',e=>{
  if(capt&&capt.kind==='key'){e.preventDefault();if(e.key==='Escape'){capt=null;refresh();return}assign('key',capt.act,[e.code,keyLabel(e)]);return}
  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
