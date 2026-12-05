@@ -44,6 +44,7 @@ das Spiel weiter mit der Roblox-Engine.
 | Lobby & Spiel | `lobby/` | Vorschau (aus dem Artifact) |
 | Spiel-Oberfläche | `spiel/` | Vorschau |
 | Event-Läden | `eventlaeden/` | Vorschau, Zeiträume in Supabase (`eventlaeden/supabase.sql`) |
+| Event-Shops | `eventshops/` | Vorschau (aus dem Artifact), Spawn-Test auf der Event-Baufläche |
 | Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
 | Nach Roblox Studio übertragen | `roblox/` | nur mit Code |
 
@@ -1346,6 +1347,7 @@ Dann <http://localhost:8000> öffnen.
 - `spiel/` – Spiel-Oberfläche: `js/skills.js` (Skilltree-Daten), `js/state.js` (Spielstand, Level, Effekte), `js/rewards.js` (Belohnungen, Codes, Ranglisten), `js/admin.js` (Admins und Zeiten fürs Admin Panel), `js/robloxUi.js` (Roblox-Oberfläche GameUI); Luau des Admin Panels in `roblox/js/adminLuau.js`
 - `js/nav.js` – gemeinsame Navigation (klebende Leiste mit gleitender Messing-Markierung und Münz-Klang, auf dem Handy ausklappbares Menü) und „Nach oben“-Knopf für alle Seiten
 - `roblox/` – Export nach Roblox Studio: `js/luau.js` (Luau-Code), `js/auraLuau.js` (Auras), `js/zip.js` (ZIP), `js/main.js` (Sperre, Downloads)
+- `eventshops/` – Event-Shops: `index.html` (ganze Seite aus dem Artifact, Spawn-Test mit `roblox/js/worldParts.js`)
 - `eventzentrale/` – Spawn-Event-Zentrale: `js/katalog.js` (Angebot des Admin-Panels aus den Spieldaten, Befehle, Vorgaben), `js/main.js` (Spawn in 3D, Ansagen, Abfragen, Geschenke, Shop, Münze, Admin-Panel), `supabase.sql`
 - `galerie/` – Roblox Vorschau-Galerie: `js/galerie.js` (Zäune, Tore, Bäume, Früchte, Pet-Labor, Spieler-Hand, Ernte-Simulator als 3D-Kacheln auf einem gemeinsamen Canvas; Früchte mit echten Formen in `FR`, Effekte in `FX2`)
 - `js/bereiche.js` – Liste der Bereiche auf der Startseite
@@ -1525,6 +1527,26 @@ node tools/werkstatt/build.mjs <zielordner> <pfad-zu-node_modules/three>
 
 Das Skript kopiert die Engine-Module, die Himmelsbilder und die Modell-Bibliothek (als Base64-Text, weil Artifacts
 keine .glb ausliefern) und schreibt `files.json` mit allen Dateien für den Upload.
+
+## Event-Shops (`eventshops/`)
+
+Vorschau aus dem Artifact „Event-Shops“: zehn Event-Shops auf vier Inseln (Blüten-, Herbst-, Schnee- und Party-Insel), jede
+Szene in 3D mit Stand, NPC, Dialog, Wetter und dem Schild „Shop verschwindet in“ (Restlaufzeit des Shops). Der NPC öffnet
+den Shop: alle 20 Minuten ein Restock mit 4 zufälligen Items, jedes mit eigenem Vorrat; was gerade nicht im Angebot ist,
+zeigt der Shop nicht. Dazu Ankauf, Item-Vorschauen und der Luau-Export für Roblox.
+
+**Im Spawn testen:** Der Knopf oben links in der 3D-Ansicht stellt den gewählten Stand auf die **Event-Baufläche** im Spawn
+(das Schild „Hier kommt der nächste Event-Shop hin“, `eventSpot` in `welten/js/spawnShops.js`).
+
+- Der Spawn kommt live aus `roblox/js/worldParts.js` (`worldToParts(worldById.spawn)`), also immer im aktuellen Stand.
+  Dafür hat die Seite eine Importmap für three.js 0.160; der Rest der Seite läuft mit three.js r128.
+- Die Baufläche findet die Seite selbst: die flache Bodenplatte hinter dem Bereichs-Anker `event` (25,8 × 20,8 Studs).
+  Schild und Pfosten der Fläche blendet der Test aus, Boden und Rahmen bleiben.
+- „Drehen“ dreht den Stand in 90°-Schritten. Die Anzeige vergleicht, was unten auf der Fläche steht, mit Breite und
+  Tiefe der Fläche: „Passt drauf“ (grüner Rand) oder „Ragt … Studs über den Rand“ (oranger Rand), mit Hinweis, wenn er
+  gedreht passt. Dach und Deko weiter oben stehen als eigener Hinweis dabei.
+
+In der Lobby (`lobby/`) öffnet der Knopf **Event-Shops** im Startmenü dieselbe Seite in einem Fenster.
 
 ## Lobby & Spiel (`lobby/`)
 

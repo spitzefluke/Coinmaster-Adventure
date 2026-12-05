@@ -36,6 +36,8 @@ export const BEREICHE = [
     kurz: '100 Auras an einer Roblox-Figur, mit Boosts, Verbesserungen und Feinschliff.', eckdaten: ['100 Auras', '7 Themen', '6 Seltenheiten'] },
   { gruppe: 'Spiel', titel: 'Event-Läden', href: 'eventlaeden/', status: 'vorschau', alias: 'events shop laden geburtstag silvester ostern halloween weihnachten advent adventskalender feste kaufen',
     kurz: 'Ein eigener Laden für jedes Fest im Jahr: 3D-Stand, Shopbesitzer, wechselndes Angebot und Adventskalender.', eckdaten: ['15 Events', 'Zeiträume für Admins'] },
+  { gruppe: 'Spiel', titel: 'Event-Shops', href: 'eventshops/', status: 'vorschau', alias: 'events shop restock npc inseln spawn baufläche bauflaeche test luau neujahr valentinstag ostern oktoberfest halloween thanksgiving advent weihnachten silvester geburtstag',
+    kurz: 'Zehn Event-Shops auf vier Inseln mit Restock alle 20 Minuten. Jeder Stand lässt sich testweise auf die Event-Baufläche im Spawn stellen.', eckdaten: ['10 Shops', 'Restock alle 20 Min.', 'Spawn-Test'] },
   { gruppe: 'Spiel', titel: 'Spawn-Event-Zentrale', href: 'eventzentrale/', status: 'admin', alias: 'events admin ansage umfrage abfrage wetter boost geschenk shop restock muenze countdown feuerwerk befehle live spawn',
     kurz: 'Live-Events im Spawn: Ansagen mit Abfrage, Wetter, Boosts, Geschenke, Event-Shop, seltene Münze. Steuern nur für Admins.', eckdaten: ['11 Befehle', 'Live für alle'] },
   { gruppe: 'Roblox', titel: 'Vorschau-Galerie', href: 'galerie/', status: 'vorschau', alias: 'roblox galerie zaeune tore baeume fruechte pet hand ernte 3d',
