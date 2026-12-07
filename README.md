@@ -1548,6 +1548,18 @@ zeigt der Shop nicht. Dazu Ankauf, Item-Vorschauen und der Luau-Export für Robl
 
 In der Lobby (`lobby/`) öffnet der Knopf **Event-Shops** im Startmenü dieselbe Seite in einem Fenster.
 
+## Admin gegen Admin (`adminevent/`)
+
+Anime-Event als 3D-Zwischensequenz (3:04 min): **spitze_fluke** gegen **axseleins** rund um die Insel „Normal“, die dabei
+unberührt bleibt. Kaltstart mit Gewitter und Titel, Auftritte, Streitgespräch, drei Kampfrunden, Strahlenduell, Comeback in
+Gold-Form, Weltraum-Finale mit explodierendem Ringplaneten und Siegerfeier mit der limitierten **Admin-Abuse-Münze**.
+
+- Die Insel kommt aus `adminevent/insel.json` (alle sichtbaren Teile aus `Insel_Normal.rbxmx`), die Musik „Knight vs“ aus
+  `adminevent/musik.mp3` (setzt bei 1:03 ein, unter dem Film auch als eingebauter Synth). three.js r128 per CDN.
+- Unter dem Film: Gewinner wählbar, Drehbuch mit Sprungmarken, Dialog, Kampfstile, Admin-Befehle.
+- **Die Skins** in einer drehbaren 3D-Vorschau (Posen, Waffen, Gold-Form), darunter die Vorlagen `fluke.png` und `axsel.png`.
+- Die Bildqualität passt sich automatisch an die Leistung des Geräts an.
+
 ## Lobby & Spiel (`lobby/`)
 
 Spielbare Vorschau, die als Artifact entstanden ist: Ladebildschirm in der Mystery-Galaxie (Münzen füllen den Balken,

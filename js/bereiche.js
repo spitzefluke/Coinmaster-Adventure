@@ -40,6 +40,8 @@ export const BEREICHE = [
     kurz: 'Zehn Event-Shops auf vier Inseln mit Restock alle 20 Minuten. Jeder Stand lässt sich testweise auf die Event-Baufläche im Spawn stellen.', eckdaten: ['10 Shops', 'Restock alle 20 Min.', 'Spawn-Test'] },
   { gruppe: 'Spiel', titel: 'Spawn-Event-Zentrale', href: 'eventzentrale/', status: 'admin', alias: 'events admin ansage umfrage abfrage wetter boost geschenk shop restock muenze countdown feuerwerk befehle live spawn',
     kurz: 'Live-Events im Spawn: Ansagen mit Abfrage, Wetter, Boosts, Geschenke, Event-Shop, seltene Münze. Steuern nur für Admins.', eckdaten: ['11 Befehle', 'Live für alle'] },
+  { gruppe: 'Spiel', titel: 'Admin gegen Admin', href: 'adminevent/', status: 'vorschau', alias: 'event anime kampf film zwischensequenz cutscene spitze_fluke axseleins admin abuse skins münze muenze limitiert planet',
+    kurz: 'Anime-Event als 3D-Zwischensequenz: spitze_fluke gegen axseleins rund um die Insel Normal, mit Drehbuch, Skins in 3D und limitierter Münze.', eckdaten: ['3:04 min', '2 Skins in 3D', 'Limitierte Münze'] },
   { gruppe: 'Roblox', titel: 'Vorschau-Galerie', href: 'galerie/', status: 'vorschau', alias: 'roblox galerie zaeune tore baeume fruechte pet hand ernte 3d',
     kurz: 'Zäune, Tore, Bäume und Früchte in 3D, dazu Pet-Labor, Spieler-Hand und Ernte-Simulator.', eckdaten: ['11 Früchte', '15 Zäune', '12 Bäume'] },
   { gruppe: 'Export', titel: 'Roblox Studio', href: 'roblox/', status: 'code', alias: 'export luau installer',
