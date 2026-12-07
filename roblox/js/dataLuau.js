@@ -290,7 +290,9 @@ local function sendSet(player, key)
 	if not profile or not inventoryEvent then return end
 	local s = profile.Coins[key]
 	inventoryEvent:FireClient(player, "set", key, s and { k = key, i = s.i, m = s.m, n = s.n, v = s.v, t = s.t } or nil)
-	derived(player)
+	-- Münzen ändern nur „Inventar voll“; alles andere rechnet derived, wenn sich Level, EP oder Skills ändern
+	-- (so bleibt ein Fund billig, auch bei vielen Spielern)
+	player:SetAttribute("InventoryFull", coinCount(profile) >= (player:GetAttribute("Slots") or 30))
 end
 function PlayerData.AddCoins(player, coinId, mutation, value, count)
 	local profile = profiles[player]
@@ -385,8 +387,15 @@ function PlayerData.Start()
 		inventoryEvent.Parent = root
 	end
 	-- Client fragt beim Start nach dem ganzen Inventar
+	-- höchstens alle 2 Sekunden (das ganze Inventar ist groß; sonst ließe sich der Server damit fluten)
+	local lastFull = {}
+	Players.PlayerRemoving:Connect(function(player) lastFull[player] = nil end)
 	inventoryEvent.OnServerEvent:Connect(function(player, request)
-		if request == "full" then PlayerData.SendInventory(player) end
+		if request ~= "full" then return end
+		local now = os.clock()
+		if lastFull[player] and now - lastFull[player] < 2 then return end
+		lastFull[player] = now
+		PlayerData.SendInventory(player)
 	end)
 	local ok, result = pcall(function()
 		return DataStoreService:GetDataStore(PlayerData.STORE)

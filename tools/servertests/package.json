@@ -1,0 +1,12 @@
+{
+  "name": "coinmaster-servertests",
+  "private": true,
+  "type": "module",
+  "description": "Prüft den Roblox-Export: Lua-Syntax aller Module und Skripte, dazu die Server-Skripte mit böswilligen Eingaben",
+  "scripts": {
+    "test": "node --import ./reg.mjs gen.mjs && node extract.mjs && node check.mjs && node run.mjs test_shop.lua && node run.mjs test_others.lua && node run.mjs test_admin.lua"
+  },
+  "dependencies": {
+    "fengari": "0.1.4"
+  }
+}

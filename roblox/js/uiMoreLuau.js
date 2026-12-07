@@ -409,7 +409,7 @@ remote.OnServerInvoke = function(player, action, a, b)
 	lastCall[player] = now
 	if type(action) ~= "string" then return false, "Ungültig" end
 	if action == "board" then
-		return board(player, tostring(a))
+		return board(player, type(a) == "string" and a or "taler")
 	elseif action == "learn" then
 		-- Skill lernen: kostet Moneten oder die Währung des Baums (SkillData.Currencies)
 		local levels = SkillData.Parse(player:GetAttribute("Skills") or "kern:1")
@@ -449,6 +449,7 @@ remote.OnServerInvoke = function(player, action, a, b)
 		grant(player, RewardData.GroupBonus)
 		return true, "Willkommen in der Gruppe! +" .. RewardData.PrizeText(RewardData.GroupBonus)
 	elseif action == "code" then
+		if type(a) ~= "string" or #a > 40 then return false, "Diesen Code gibt es nicht" end
 		local code = string.upper(tostring(a or "")):gsub("^%s+", ""):gsub("%s+$", ""):gsub("Ü", "UE"):gsub("ü", "UE")
 		if code == "" then return false, "Bitte einen Code eingeben" end
 		local p = CODES[code]
@@ -464,7 +465,9 @@ remote.OnServerInvoke = function(player, action, a, b)
 		local kind = SETTINGS[a]
 		if not kind then return false, "Ungültig" end
 		if kind == "number" then
-			b = math.clamp(math.floor((tonumber(b) or 0) / 5 + 0.5) * 5, 0, 100)
+			local n = tonumber(b)
+			if type(n) ~= "number" or n ~= n then return false, "Ungültig" end -- NaN
+			b = math.clamp(math.floor(math.clamp(n, 0, 100) / 5 + 0.5) * 5, 0, 100)
 		elseif kind == "boolean" then
 			b = b == true
 		elseif not kind[b] then

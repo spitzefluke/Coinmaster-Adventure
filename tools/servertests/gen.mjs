@@ -1,0 +1,22 @@
+// Erzeugt Module und Installer wie roblox/js/main.js, schreibt sie in out/
+import fs from 'node:fs';
+const R = new URL('../../', import.meta.url).pathname;
+const imp = (p) => import(R + p);
+const { TIERS, COINS } = await imp('muenzen/js/coins.js');
+const { MUTATIONS, WEATHER, WEATHER_RARITIES, WEATHER_BLOCK, WEATHER_WARN } = await imp('muenzen/js/mutations.js');
+const { EGGS } = await imp('eier/js/eggs.js');
+const { ROLLS } = await imp('rollen/js/rolls.js');
+const { RARITIES: GARDEN_RARITIES, TREES, TOOLS, FENCES, GARDEN } = await imp('garten/js/garden.js');
+const { PLANETS, WORLDS, REBIRTH } = await imp('welten/js/worlds.js');
+const { AURAS, RARITIES, THEMES, BONUSES } = await imp('auren/js/auras.js');
+const { PETS } = await imp('haustiere/js/pets.js');
+const { BOOSTS, ROBUX } = await imp('spiel/js/state.js');
+const { TREES: SKILL_TREES, BRANCHES, SKILLS, CURRENCIES: SKILL_CURRENCIES } = await imp('spiel/js/skills.js');
+const { DAILY, WHEEL, GROUP_BONUS, BOARDS, CODES } = await imp('spiel/js/rewards.js');
+const { moduleSources, installerSource } = await imp('roblox/js/luau.js');
+const data = { TIERS, COINS, MUTATIONS, WEATHER, WEATHER_RARITIES, WEATHER_BLOCK, WEATHER_WARN, EGGS, ROLLS, GARDEN_RARITIES, TREES, TOOLS, FENCES, GARDEN, PLANETS, WORLDS, REBIRTH, AURAS, RARITIES, THEMES, BONUSES, PETS, BOOSTS, ROBUX, SKILL_TREES, BRANCHES, SKILLS, SKILL_CURRENCIES, DAILY, WHEEL, GROUP_BONUS, BOARDS, CODES };
+const out = new URL('./out/', import.meta.url).pathname;
+fs.mkdirSync(out, { recursive: true });
+for (const m of moduleSources(data)) fs.writeFileSync(out + m.name + '.lua', m.source);
+fs.writeFileSync(out + 'installer.lua', installerSource(data));
+console.log('ok', moduleSources(data).length);

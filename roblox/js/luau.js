@@ -20,7 +20,7 @@ import { gardenDataSource, LOOT_BUILDER, GARDEN_BUILDER, GARDEN_SERVER, GARDEN_C
 import { adminDataSource, adminServerSource } from './adminLuau.js';
 import { ADMIN, ADMIN_IDS } from '../../spiel/js/admin.js';
 import { GALAXIES as ALL_GALAXIES, SUPERNOVA as SUPERNOVA_RULES } from '../../welten/js/worlds.js';
-import { GEMS as ALL_GEMS, GEM_FACTOR, GEM_BAGS, GEM_BAG_TIERS } from '../../edelsteine/js/gems.js';
+import { GEMS as ALL_GEMS, GEM_FACTOR, GEM_BAGS, GEM_BAG_TIERS, TIERS as GEM_TIERS } from '../../edelsteine/js/gems.js';
 
 // ── Luau-Werte ───────────────────────────────────────────────────────────────
 
@@ -908,9 +908,21 @@ export function gemDataSource({ GEMS = ALL_GEMS } = {}) {
 -- Tier: Stufe aus CoinData (gleiche Drop-Chancen). Wert in Moneten: CoinData-Stufenwert × Factor,
 -- beim Fund mal Welt, Wiedergeburt und Supernova. Am Spieler: Gem_<id> (Anzahl), GemValue_<id> (Gesamtwert).
 
+local CoinData = require(script.Parent.CoinData)
+
 local GemData = {}
 
 GemData.Factor = ${num(GEM_FACTOR)}
+
+-- Stufen beim Finden (wie CoinData, ohne Premium, eigene Chance für Normal), in Reihenfolge von Normal aufwärts
+GemData.Tiers = { ${GEM_TIERS.map((t) => `{ Id = ${str(t.id)}, Chance = ${num(t.chance)} }`).join(', ')} }
+
+-- Grundwert eines Edelsteins in Diamantstaub (unendlich zählt als 1 Mio.)
+function GemData.BaseValue(gem)
+	local base = CoinData.TierById[gem.Tier].Value
+	if base == math.huge then base = 1000000 end
+	return base * GemData.Factor
+end
 
 GemData.Gems = ${list(gems)}
 
