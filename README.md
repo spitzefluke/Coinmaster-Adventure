@@ -59,7 +59,7 @@ GitHub Pages braucht ein öffentliches Repo oder GitHub Pro. Die Seite selbst is
 ## Neuen Bereich hinzufügen
 
 1. Ordner anlegen, z. B. `karte/index.html`. Gemeinsame Farben und Schriften kommen aus `../css/theme.css`.
-2. In `js/bereiche.js` einen Eintrag mit `gruppe`, `titel`, `href`, `status: 'vorschau'`, `kurz`, `eckdaten` (und optional `alias` für die Suche) ergänzen.
+2. In `js/bereiche.js` einen Eintrag mit `gruppe`, `titel`, `href`, `status: 'vorschau'`, `kurz`, `eckdaten` (und optional `alias` für die Suche, `nav` für einen kürzeren Namen in der Navigation und `teile` für mehrere Seiten unter einer Kachel) ergänzen. Navigation und Startseite lesen beide diese Liste.
 
 ## Münzkabinett
 
@@ -1345,12 +1345,13 @@ Dann <http://localhost:8000> öffnen.
 - `js/rbx/` – Roblox-Engine und Luau im Browser für die 1:1-Vorschau
 - `welten/` – Weltkarte: `js/worlds.js` (Galaxien, Planeten, Welten, Wiedergeburt, Supernova), `js/worldFactory.js` (3D-Inseln), `js/galaxie2.js` (Welten des Juwelnebels), `js/thumbs.js` (Vorschaubilder)
 - `spiel/` – Spiel-Oberfläche: `js/skills.js` (Skilltree-Daten), `js/state.js` (Spielstand, Level, Effekte), `js/rewards.js` (Belohnungen, Codes, Ranglisten), `js/admin.js` (Admins und Zeiten fürs Admin Panel), `js/robloxUi.js` (Roblox-Oberfläche GameUI); Luau des Admin Panels in `roblox/js/adminLuau.js`
-- `js/nav.js` – gemeinsame Navigation (klebende Leiste mit gleitender Messing-Markierung und Münz-Klang, auf dem Handy ausklappbares Menü) und „Nach oben“-Knopf für alle Seiten
+- `js/nav.js` – gemeinsame Navigation (Einträge aus `js/bereiche.js`; klebende Leiste mit gleitender Messing-Markierung und Münz-Klang, auf dem Handy ausklappbares Menü) und „Nach oben“-Knopf für alle Seiten
 - `roblox/` – Export nach Roblox Studio: `js/luau.js` (Luau-Code), `js/auraLuau.js` (Auras), `js/zip.js` (ZIP), `js/main.js` (Sperre, Downloads)
 - `eventshops/` – Event-Shops: `index.html` (ganze Seite aus dem Artifact, Spawn-Test mit `roblox/js/worldParts.js`)
 - `eventzentrale/` – Spawn-Event-Zentrale: `js/katalog.js` (Angebot des Admin-Panels aus den Spieldaten, Befehle, Vorgaben), `js/main.js` (Spawn in 3D, Ansagen, Abfragen, Geschenke, Shop, Münze, Admin-Panel), `supabase.sql`
 - `galerie/` – Roblox Vorschau-Galerie: `js/galerie.js` (Zäune, Tore, Bäume, Früchte, Pet-Labor, Spieler-Hand, Ernte-Simulator als 3D-Kacheln auf einem gemeinsamen Canvas; Früchte mit echten Formen in `FR`, Effekte in `FX2`)
-- `js/bereiche.js` – Liste der Bereiche auf der Startseite
+- `js/bereiche.js` – Liste der Bereiche für Startseite und Navigation
+- `js/shader.js` – WebGL-Ebene über allen Seiten: Lichtstrahlen, Schimmer, Goldstaub, Lichtschein an der Maus, Vignette und Filmkorn (halbe Auflösung, 30 Bilder/s; Grafik „niedrig“ = nur Vignette, „Weniger Partikel“ = ohne Staub, „Animationen überspringen“ = stilles Bild)
 - `css/theme.css` – gemeinsame Farben, Schriften und Grundlayout
 - `eier/` – Eierhalle: `js/eggs.js` (Daten, Preise), `js/eggRoblox.js` (Eier und Schlüpfen über Luau), `js/hatch.js` (Schlüpf-Ansicht); Luau in `roblox/js/eggLuau.js`
 - `muenzindex/` – Münzindex: `js/main.js` (Fächer, Ziehen, Spielstand), `js/discovery.js` (Animation)

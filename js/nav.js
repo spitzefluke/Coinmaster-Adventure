@@ -1,43 +1,34 @@
 // Gemeinsame Navigation für alle Seiten (Design aus Claude Design: „Navigation“).
 //
 // Breit: Leiste mit gleitender Messing-Markierung für die aktuelle Seite und einer weichen
-// Markierung unter der Maus. Schmal (unter 2050 px, weil die Leiste 21 Einträge hat): Knopf „Menü“, der eine Liste mit großen,
+// Markierung unter der Maus. Schmal (unter 2050 px, weil die Leiste rund 20 Einträge hat): Knopf „Menü“, der eine Liste mit großen,
 // nummerierten Einträgen ausklappt. Das Münz-Logo dreht sich beim Darüberfahren und Klicken,
 // ein Klick klingt wie eine Münze. Dazu ein „Nach oben“-Knopf.
 //
 // Jede Seite bindet nur dieses Skript ein; Links werden relativ zu seinem Speicherort gebaut.
+
+import { BEREICHE } from './bereiche.js';
+import './shader.js';
 
 const root = new URL('..', import.meta.url);
 const here = location.pathname.replace(/index\.html$/, '');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COMPACT = matchMedia('(max-width: 2049px)');
 
+// Einträge kommen aus derselben Liste wie die Kacheln der Startseite (js/bereiche.js), in derselben Reihenfolge.
+// Bereiche mit mehreren Seiten (teile) stehen nur einmal da; ihre Seiten zählen alle als „hier“.
 const LINKS = [
   { href: '', label: 'Start' },
-  { href: 'muenzen/', label: 'Münzkabinett' },
-  { href: 'muenzindex/', label: 'Münzindex' },
-  { href: 'eier/', label: 'Eierhalle' },
-  { href: 'rollen/', label: 'Münzrollen' },
-  { href: 'garten/', label: 'Garten' },
-  { href: 'haustiere/', label: 'Haustiere' },
-  { href: 'taschen/', label: 'Taschen' },
-  { href: 'edelsteine/', label: 'Edelsteine' },
-  { href: 'schleiferei/', label: 'Schleiferei' },
-  { href: 'auren/', label: 'Auras' },
-  { href: 'welten/', label: 'Welten' },
-  { href: 'wetter/', label: 'Wetter' },
-  { href: 'lobby/', label: 'Lobby' },
-  { href: 'spiel/', label: 'Spiel' },
-  { href: 'eventlaeden/', label: 'Event-Läden' },
-  { href: 'eventshops/', label: 'Event-Shops' },
-  { href: 'eventzentrale/', label: 'Event-Zentrale' },
-  { href: 'adminevent/', label: 'Admin-Event' },
-  { href: 'galerie/', label: 'Galerie' },
-  { href: 'roblox/', label: 'Roblox Studio', locked: true },
+  ...BEREICHE.filter((b) => b.nav !== false && b.status !== 'geplant').map((b) => ({
+    href: b.href,
+    label: b.nav || b.titel,
+    locked: b.status === 'code',
+    teile: b.teile?.map((t) => ({ ...t, url: new URL(t.href, root) })),
+  })),
 ].map((l) => ({ ...l, url: new URL(l.href, root) }));
 
 // -1: Seite steht nicht in der Leiste (z. B. die Checkliste): dann ist kein Eintrag markiert
-const active = LINKS.findIndex((l) => l.url.pathname === here);
+const active = LINKS.findIndex((l) => l.url.pathname === here || l.teile?.some((t) => t.url.pathname === here));
 
 const LOCK =
   '<svg class="nav-lock" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M4 7V5a4 4 0 1 1 8 0v2h.5A1.5 1.5 0 0 1 14 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H4Zm2 0h4V5a2 2 0 1 0-4 0v2Z"/></svg>';
@@ -100,6 +91,17 @@ nav.innerHTML = `
     </div>
   </div>`;
 document.body.prepend(nav);
+
+// Teilseiten eines Bereichs (z. B. Event-Shops: Läden und Inseln): Umschalter unter der Leiste
+const parts = LINKS[active]?.teile;
+if (parts) {
+  const bar = document.createElement('div');
+  bar.className = 'nav-parts';
+  bar.innerHTML = `<div class="nav-parts-inner" role="group" aria-label="${LINKS[active].label}: Ansicht">${parts
+    .map((t) => `<a href="${t.url.href}"${t.url.pathname === here ? ' aria-current="page"' : ''}>${t.titel}</a>`)
+    .join('')}</div>`;
+  nav.append(bar);
+}
 
 const coin = nav.querySelector('.site-brand-coin');
 const tray = nav.querySelector('.nav-tray');

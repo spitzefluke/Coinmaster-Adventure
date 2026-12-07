@@ -287,3 +287,57 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .rainbow-text, .is-rainbow { animation: none; }
 }
+
+/* ── Shader über allen Seiten (js/shader.js setzt Lage und Vignette selbst) ── */
+@media print { .fx-shader, .fx-vignette { display: none !important; } }
+
+/* ── Glanz und Tiefe für gemeinsame Bausteine ── */
+.site-nav { box-shadow: 0 12px 40px -24px #000, inset 0 -1px 0 #d9b26a14; }
+.site-brand { text-shadow: 0 0 22px #d9b26a33; }
+.site-brand-coin { box-shadow: 0 0 14px #d9b26a88, 0 0 32px -4px #d9b26a55, inset 0 0 0 1.5px #f3d48c55, inset -3px -4px 6px #7a541066; }
+.nav-active { background: linear-gradient(180deg, #fff1c2 0%, #f3d48c 18%, var(--brass) 55%, #a87c2e 100%); }
+
+/* Knöpfe: Lichtkante oben, Glanzstreif beim Darüberfahren */
+.btn { position: relative; isolation: isolate; box-shadow: inset 0 1px 0 #ffffff12, 0 6px 18px -12px #000; }
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 35%, #fff4d02e 48%, #ffffff40 50%, #fff4d02e 52%, transparent 65%) -150% 0 / 250% 100% no-repeat;
+  transition: background-position 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+.btn:hover::after { background-position: 150% 0; }
+.btn-primary { box-shadow: inset 0 1px 0 #fff8, inset 0 -2px 0 #7a541055, 0 8px 24px -10px #d9b26a88, 0 0 0 1px #f3d48c33; text-shadow: 0 1px 0 #fff5; }
+.btn-primary::after { z-index: 0; mix-blend-mode: overlay; background-image: linear-gradient(105deg, transparent 35%, #fff9 50%, transparent 65%); }
+@media (prefers-reduced-motion: reduce) { .btn::after { transition: none; } }
+
+/* Umschalter zwischen den Seiten eines Bereichs (js/nav.js, z. B. Event-Shops) */
+.nav-parts { padding: 8px max(16px, env(safe-area-inset-left, 0px)) 10px; }
+.nav-parts-inner {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 4px;
+  gap: 2px;
+  overflow-x: auto;
+  border: 1px solid var(--seam);
+  border-radius: 999px;
+  background: #18151fcc;
+  scrollbar-width: none;
+}
+.nav-parts a {
+  flex: none;
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: var(--muted);
+  font: 600 0.8125rem/1 var(--font-body);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.nav-parts a:hover { color: var(--ink); background: #2a2535; }
+.nav-parts a[aria-current="page"] { color: var(--brass-ink); background: linear-gradient(180deg, #fff1c2, var(--brass) 60%, #a87c2e); box-shadow: inset 0 1px 0 #fff7; }

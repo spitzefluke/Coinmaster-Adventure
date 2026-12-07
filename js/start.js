@@ -17,7 +17,8 @@ const LOCK = '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"
 
 const AREAS = BEREICHE.map((b) => ({
   ...b,
-  hay: [b.gruppe, b.titel, b.kurz, b.alias || '', ...b.eckdaten].join(' ').toLowerCase(),
+  hrefs: [b.href, ...(b.teile || []).map((t) => t.href)],
+  hay: [b.gruppe, b.titel, b.kurz, b.alias || '', ...b.eckdaten, ...(b.teile || []).map((t) => t.titel)].join(' ').toLowerCase(),
 }));
 
 // Farbe je Gruppe (Punkt vor der Gruppe, Rand beim Überfahren, Filter-Chip)
@@ -42,13 +43,19 @@ const grid = $('area-grid');
 const input = $('area-search');
 function card(b) {
   const live = b.status !== 'geplant', locked = b.status === 'code' || b.status === 'admin';
-  return `<${live ? `a href="${b.href}" data-href="${b.href}"` : 'div'} class="area${live ? '' : ' is-planned'}" style="--tint:${tint(b.gruppe)}">
-    <span class="area-group"><i aria-hidden="true"></i>${esc(b.gruppe)}</span>
+  const body = `<span class="area-group"><i aria-hidden="true"></i>${esc(b.gruppe)}</span>
     <div class="area-top"><h3>${esc(b.titel)}</h3>${live && !locked ? '<span class="area-go" aria-hidden="true">→</span>' : ''}</div>
     ${locked ? `<span class="area-lock">${LOCK}${b.status === 'admin' ? 'Für Admins' : 'Nur mit Code'}</span>` : ''}
     <p>${esc(b.kurz)}</p>
-    <div class="area-facts">${b.eckdaten.map(esc).join(' · ')}</div>
-  </${live ? 'a' : 'div'}>`;
+    <div class="area-facts">${b.eckdaten.map(esc).join(' · ')}</div>`;
+  const style = `style="--tint:${tint(b.gruppe)}"`;
+  if (!live) return `<div class="area is-planned" ${style}>${body}</div>`;
+  // Mehrere Seiten: Kachel öffnet die erste, darunter je Teil ein eigener Link (keine Links in Links)
+  if (b.teile) return `<div class="area has-parts" ${style}>
+    <a class="area-main" href="${b.href}" data-href="${b.href}" aria-label="${esc(b.titel)}"></a>${body}
+    <div class="area-parts">${b.teile.map((t) => `<a href="${t.href}" data-href="${t.href}">${esc(t.titel)}<span aria-hidden="true">→</span></a>`).join('')}</div>
+  </div>`;
+  return `<a class="area" href="${b.href}" data-href="${b.href}" ${style}>${body}</a>`;
 }
 
 let shown = AREAS;
@@ -98,7 +105,7 @@ function remember(href) {
   store.set(K_RECENT, list);
 }
 function renderRecent() {
-  const list = store.get(K_RECENT, []).map((h) => AREAS.find((a) => a.href === h && a.status !== 'geplant')).filter(Boolean);
+  const list = [...new Set(store.get(K_RECENT, []).map((h) => AREAS.find((a) => a.hrefs.includes(h) && a.status !== 'geplant')).filter(Boolean))];
   $('recent').hidden = !list.length;
   $('recent-list').innerHTML = list.map((a) =>
     `<a class="recent-item" href="${a.href}" data-href="${a.href}" style="--tint:${tint(a.gruppe)}"><i aria-hidden="true"></i>${esc(a.titel)}<span aria-hidden="true">→</span></a>`).join('');
@@ -107,7 +114,8 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-href], .hero-actions a');
   if (!a) return;
   const href = a.dataset.href || a.getAttribute('href');
-  if (AREAS.some((x) => x.href === href)) remember(href);
+  const area = AREAS.find((x) => x.hrefs.includes(href));
+  if (area) remember(area.href);
 });
 
 // ── Pfeiltasten zwischen den Kacheln ─────────────────────────────────────────
@@ -115,7 +123,7 @@ document.addEventListener('click', (e) => {
 grid.addEventListener('keydown', (e) => {
   const keys = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: 'up', ArrowDown: 'down', Home: 'first', End: 'last' };
   const k = keys[e.key];
-  const cards = [...grid.querySelectorAll('a.area')];
+  const cards = [...grid.querySelectorAll('a.area, .area-main')];
   const i = cards.indexOf(document.activeElement);
   if (k === undefined || i < 0) return;
   e.preventDefault();
@@ -126,7 +134,7 @@ grid.addEventListener('keydown', (e) => {
 input.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown') {
     e.preventDefault();
-    grid.querySelector('a.area')?.focus();
+    grid.querySelector('a.area, .area-main')?.focus();
   }
 });
 
