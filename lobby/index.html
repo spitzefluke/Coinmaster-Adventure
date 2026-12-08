@@ -116,6 +116,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .av-note{margin:8px 0 0;font:500 12px Barlow;color:var(--muted);text-align:center}
 @media (max-width:640px),(max-height:460px){.scene-tag{display:none}}
 .isl3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bdfade{position:absolute;inset:0;width:100%;height:100%;z-index:1;opacity:0;pointer-events:none}
 .world.has-3d>svg{display:none}
 /* Spawn-Animation: Kinobalken, Mystery-Portal am Himmel, Figur fällt mit Salto, Landung mit Schockwelle, Staub und Münzregen, Namensschild, HUD fliegt herein */
 .cine{position:absolute;left:0;right:0;height:11vh;background:#05030c;z-index:6;pointer-events:none;transition:transform .5s cubic-bezier(.3,.8,.3,1)}
@@ -1332,7 +1333,7 @@ function sceneSvg(sc){
 }
 let sceneI=0,sceneT=null;
 function buildBackdrop(){
- $('bds').innerHTML=SCENES.map(sc=>sc[4]==='3d'?`<div class="bd" data-id="${sc[0]}" id="bd3d"></div>`:`<div class="bd" data-id="${sc[0]}" style="--sky:url('sky/${sc[0]}.jpg')"><div class="sky"></div>${sceneSvg(sc)}</div>`).join('');
+ $('bds').innerHTML=SCENES.map(sc=>sc[4]==='3d'?`<div class="bd" data-id="${sc[0]}" id="bd3d"><canvas id="bdfade"></canvas></div>`:`<div class="bd" data-id="${sc[0]}" style="--sky:url('sky/${sc[0]}.jpg')"><div class="sky"></div>${sceneSvg(sc)}</div>`).join('');
  const cl='<svg viewBox="0 0 220 90"><ellipse cx="110" cy="62" rx="100" ry="26" fill="#fff"/><circle cx="80" cy="46" r="34" fill="#fff"/><circle cx="130" cy="38" r="40" fill="#fff"/></svg>';
  $('clouds').innerHTML=[[8,260,70],[22,180,95],[4,220,120],[30,150,80]].map(([t,w,d],i)=>cl.replace('<svg ',`<svg style="top:${t}%;width:${w}px;animation-duration:${d}s;animation-delay:-${i*23}s" `)).join('');
  let m='';for(let i=0;i<16;i++)m+=`<i style="left:${(i*37+11)%100}%;animation-duration:${7+(i*13)%8}s;animation-delay:-${(i*7)%11}s"></i>`;$('motes').innerHTML=m;
@@ -1340,6 +1341,7 @@ function buildBackdrop(){
  showScene(0);
 }
 function showScene(i){
+ if(bg3d()){bgShow();return}
  sceneI=(i+SCENES.length)%SCENES.length;let sc=SCENES[sceneI];
  if(sc[4]==='3d'&&!ISL.ready){sceneI=(sceneI+1)%SCENES.length;sc=SCENES[sceneI]}
  if(sc[4]==='3d')islMount($('bd3d'),'lobby');else if(ISL.mode==='lobby')islMount(null,null);
@@ -1347,7 +1349,39 @@ function showScene(i){
  $('scene-n').textContent=sc[1];$('scene-p').textContent=sc[2];
  document.querySelectorAll('#scene-dots i').forEach((d,k)=>d.classList.toggle('on',k===sceneI));
 }
-setInterval(()=>{if(S&&!S.started&&!document.hidden)showScene(sceneI+1)},7000);
+setInterval(()=>{if(S&&!S.started&&!document.hidden&&!bg3d())showScene(sceneI+1)},7000);
+/* Startbildschirm in 3D: alle Welten nacheinander (zuerst der Spawn), die Kamera kreist, weiche Überblendung zur nächsten.
+   Die nächste Welt wird gebaut, während die aktuelle läuft; ohne WebGL bleiben die gezeichneten Kulissen. */
+const BG={i:0,cur:null,t0:0,bad:new Set(),fading:false},BG_SHOW=8000;
+const bg3d=()=>ISL.ready&&!ISL.failed&&!!WM;
+const bgIds=()=>WM.WORLDS.map(w=>w.id).filter(id=>!BG.bad.has(id));
+function bgTag(id){const w=WM.worldById[id],p=w&&WM.planetById[w.planet];$('scene-n').textContent=w?w.name:id;$('scene-p').textContent=w&&w.hub?'Treffpunkt':p?p.name+' · '+p.title:''}
+function bgShow(){
+ document.querySelectorAll('.bd').forEach(b=>b.classList.toggle('on',b.id==='bd3d'));
+ const ids=bgIds(),want=ids[BG.i%ids.length];
+ if(!BG.cur||!W3[BG.cur])BG.cur=W3[want]?want:'normal';
+ islMount($('bd3d'),'lobby');bgTag(BG.cur);BG.t0=performance.now();
+}
+function bgEnsure(id){if(!W3[id]&&!W3P[id]&&!BG.bad.has(id))ensureWorld(id).then(wSky).catch(e=>{console.warn(e);BG.bad.add(id)})}
+function bgFade(id){
+ BG.fading=true;
+ ISL.onRendered=()=>{
+  if(ISL.mode!=='lobby'||!S||S.started){BG.fading=false;return}
+  const cv=ISL.R.domElement,f=$('bdfade');
+  if(f){f.width=cv.width;f.height=cv.height;try{f.getContext('2d').drawImage(cv,0,0)}catch(e){}f.style.transition='none';f.style.opacity='1'}
+  useWorld(id);BG.cur=id;bgTag(id);BG.t0=performance.now();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(f){f.style.transition='opacity 1.6s ease';f.style.opacity='0'}BG.fading=false}));
+ };
+}
+setInterval(()=>{
+ if(!S||S.started||document.hidden||ISL.mode!=='lobby'||!bg3d()||BG.fading)return;
+ const ids=bgIds();if(!ids.length)return;BG.i%=ids.length;
+ const now=performance.now(),want=ids[BG.i],nx=ids[(BG.i+1)%ids.length];
+ if(BG.cur!==want){if(W3[want])bgFade(want);else bgEnsure(want);return}
+ if(!$('loading').hidden){BG.t0=now;return}
+ if(now-BG.t0>1500)bgEnsure(nx);
+ if(now-BG.t0>BG_SHOW&&W3[nx]){BG.i=(BG.i+1)%ids.length;bgFade(nx)}
+},400);
 
 /* Insel „Normal“ in 3D: alle Teile aus Insel_Normal.rbxmx (Keile, Blöcke, Zylinder, Kugeln) und die Modelle
    aus bibliothek.glb an den Plätzen „ModellPlatz“, gestreckt auf den Kasten des Platzes wie in der Roblox-Vorschau */
@@ -1550,14 +1584,14 @@ function disposeWorld(id){
  w.g.traverse(o=>{if(!o.isMesh||o.userData.lib)return;o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(x=>x.dispose());if(o.isInstancedMesh&&o.dispose)o.dispose()});
  if(w.sky)w.sky.dispose();delete W3[id];
 }
-/* Welt anzeigen: Gruppe, Himmel, Nebel und Licht tauschen */
+function wSky(w){if(!w.sky){w.sky=new THREE.CubeTextureLoader().setPath(w.skyPath).load(['seite.jpg','seite.jpg','oben.jpg','unten.jpg','seite.jpg','seite.jpg']);w.sky.encoding=THREE.sRGBEncoding}return w.sky}
+/* Welt anzeigen: Gruppe, Himmel, Nebel und Licht tauschen (im Startbildschirm steht die Kamera weiter weg: Nebel später) */
 function useWorld(id){
  const w=W3[id];if(!w||!ISL.ready)return;
  if(ISL.curW&&ISL.curW!==w&&ISL.curW.g.parent)ISL.sc.remove(ISL.curW.g);
  if(!w.g.parent)ISL.sc.add(w.g);
  ISL.curW=w;ISL.cur=id;ISL.G=w.G;
- if(!w.sky){w.sky=new THREE.CubeTextureLoader().setPath(w.skyPath).load(['seite.jpg','seite.jpg','oben.jpg','unten.jpg','seite.jpg','seite.jpg']);w.sky.encoding=THREE.sRGBEncoding}
- const L=w.look,sc=ISL.sc;sc.background=w.sky;sc.fog.color.set(L.fog);sc.fog.near=L.fs;sc.fog.far=L.fe;
+ const L=w.look,sc=ISL.sc,lob=ISL.mode==='lobby',rs=Math.max(1,(w.radius||150)/150);sc.background=wSky(w);sc.fog.color.set(L.fog);sc.fog.near=lob?Math.max(L.fs,420*rs):L.fs;sc.fog.far=lob?Math.max(L.fe,1400*rs):L.fe;
  ISL.hemi.color.set(L.hemi);ISL.hemi.groundColor.set(L.ground);ISL.hemi.intensity=L.hi;ISL.sun.color.set(L.sun);ISL.sun.intensity=L.si;
  ISL.pollen.visible=!!(S&&S.gfx&&S.gfx.fx)&&(id==='normal'||id==='spawn');
  refreshPortals();
@@ -1605,13 +1639,13 @@ async function islInit(){
  Object.assign(ISL,{R,sc,cam,pollen,sun,hemi});
  try{await ensureWorld('normal')}catch(e){console.error(e);ISL.failed=true;return}
  ISL.ready=true;useWorld('normal');applyGfx();
- if(S&&!S.started&&SCENES[sceneI]&&SCENES[sceneI][4]==='3d')showScene(sceneI);
+ if(S&&!S.started)showScene(sceneI);
  /* der Spawn: live aus den Welt-Dateien gebaut */
  try{await ensureWorld('spawn');ISL.spawnReady=true}catch(e){console.error(e);ISL.partsFailed=true}
 }
 function islMount(host,mode){
- ISL.mode=mode;if(!ISL.ready)return;
- if(mode==='lobby')useWorld('normal');else if(mode==='game'&&S&&W3[S.world])useWorld(S.world);
+ ISL.mode=mode;if(mode!=='lobby'){ISL.onRendered=null;BG.fading=false}if(!ISL.ready)return;
+ if(mode==='lobby'){if(!BG.cur||!W3[BG.cur])BG.cur='normal';useWorld(BG.cur)}else if(mode==='game'&&S&&W3[S.world])useWorld(S.world);
  if(host&&ISL.R.domElement.parentNode!==host)host.appendChild(ISL.R.domElement);
  $('world').classList.toggle('has-3d',mode==='game');
  if(mode!=='game'&&W.on)walkStop();if(mode==='game'&&S&&S.started&&!spawning&&!W.on)walkStart();
@@ -1628,7 +1662,7 @@ function islFrame(dt){
  if(game&&W.on&&!ISL.anim)walkStep(dt);
  if(game&&ISL.camF)ISL.camF(P,Lk);
  else if(game&&W.on&&W.cam)walkCamera(P,Lk);
- else{const rad=(game?250:340)*port*rs;P.set(Math.cos(ISL.ang)*rad,(game?150:95)*rs,Math.sin(ISL.ang)*rad);Lk.set(0,game?-6:-34,0)}
+ else{const k=game?rs:Math.pow(rs,.6),rad=(game?250:340)*port*k;P.set(Math.cos(ISL.ang)*rad,(game?150:95)*k,Math.sin(ISL.ang)*rad);Lk.set(0,game?-6:-34,0)}
  if(ISL.blend){const b=ISL.blend;let e=Math.min(1,(performance.now()-b.t0)/b.dur);const kk=e;e=e<.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2;P.lerpVectors(b.p,P,e);Lk.lerpVectors(b.l,Lk,e);if(kk>=1)ISL.blend=null}
  cam.position.copy(P);cam.lookAt(Lk);ISL.lastLook=Lk;{const nt=$('ntag3d'),show=game&&W.on&&ISL.av&&ISL.av.visible&&!spawning;nt.hidden=!show;if(show){cam.updateMatrixWorld();const v=new THREE.Vector3(W.pos.x,W.pos.y+6.6,W.pos.z).project(cam);nt.hidden=v.z>1;nt.style.left=((v.x+1)/2*w)+'px';nt.style.top=((1-v.y)/2*h)+'px'}}$('stage').classList.toggle('ego',W.on&&W.cam&&W.view==='ego'&&!ISL.blend&&!ISL.camF);
  for(let i=ISL.fxs.length-1;i>=0;i--)if(ISL.fxs[i](dt)===false)ISL.fxs.splice(i,1);
@@ -1636,6 +1670,7 @@ function islFrame(dt){
  const tg=ISL.sun.target.position;if(game&&W.on&&W.pos)tg.copy(W.pos);else tg.set(0,0,0);ISL.sun.position.set(tg.x+140,tg.y+260,tg.z+90);
  ISL.pollen.rotation.y=ISL.t*.03;ISL.pollen.position.y=Math.sin(ISL.t*.6)*1.5;
  R.render(sc,cam);
+ if(ISL.onRendered){const f=ISL.onRendered;ISL.onRendered=null;f()}
 }
 
 /* Lobby-Musik: startet, sobald der Browser es erlaubt (spätestens beim ersten Tippen), blendet im Spiel aus */
@@ -1660,7 +1695,7 @@ function applyGfx(){
 }
 let fpsN=0,fpsT=performance.now();(function fpsLoop(now){requestAnimationFrame(fpsLoop);if(!S||!S.gfx||!S.gfx.fps)return;fpsN++;if(now-fpsT>=500){$('fps').textContent=Math.round(fpsN*1000/(now-fpsT))+' FPS';fpsN=0;fpsT=now}})(performance.now());
 const NEWS_IMG={};
-function islSnapshot(wide){if(!ISL.ready||ISL.cur!=='normal')return '';try{const {R,cam,sc}=ISL;const pr=R.getPixelRatio(),av=ISL.av&&ISL.av.visible;if(ISL.av)ISL.av.visible=false;const co=ISL.coins3d.map(c=>c.m);co.forEach(m=>m.visible=false);R.setPixelRatio(1);R.setSize(720,wide?260:400,false);cam.aspect=720/(wide?260:400);cam.updateProjectionMatrix();if(wide){cam.position.set(-175,88,195);cam.lookAt(0,-28,0)}else{cam.position.set(-210,120,250);cam.lookAt(0,-10,0)}setTimeout(()=>{if(ISL.av)ISL.av.visible=av;co.forEach(m=>m.visible=true)},0);R.render(sc,cam);const u=R.domElement.toDataURL('image/jpeg',.82);R.setPixelRatio(pr);return u}catch(e){return ''}}
+function islSnapshot(wide){if(!ISL.ready||!W3.normal)return '';const back=ISL.cur!=='normal'?ISL.cur:null;if(back){if(ISL.mode==='game')return '';useWorld('normal')}try{const {R,cam,sc}=ISL;const pr=R.getPixelRatio(),av=ISL.av&&ISL.av.visible;if(ISL.av)ISL.av.visible=false;const co=ISL.coins3d.map(c=>c.m);co.forEach(m=>m.visible=false);R.setPixelRatio(1);R.setSize(720,wide?260:400,false);cam.aspect=720/(wide?260:400);cam.updateProjectionMatrix();if(wide){cam.position.set(-175,88,195);cam.lookAt(0,-28,0)}else{cam.position.set(-210,120,250);cam.lookAt(0,-10,0)}setTimeout(()=>{if(ISL.av)ISL.av.visible=av;co.forEach(m=>m.visible=true)},0);R.render(sc,cam);const u=R.domElement.toDataURL('image/jpeg',.82);R.setPixelRatio(pr);if(back)useWorld(back);return u}catch(e){if(back)useWorld(back);return ''}}
 
 /* Ladebildschirm (gleich im Spiel und auf der eigenen Seite) */
 const L_TIPS=['Münzen in der <b>Tasche</b> sperren, dann werden sie nie verkauft.','Während eines <b>Wetters</b> können Münzen mutieren, der <b>Riesenmond</b> macht sie ×10 wert.','<b>Beste ausrüsten</b> in der Tasche setzt sofort deine stärksten Haustiere ein.','Der Skill <b>Fast Travel</b> schaltet den Knopf „Welten“ frei.','Hol dir jeden Tag die <b>tägliche Belohnung</b>, Tag 7 ist ein Mystery-Ei.','Neue Welten machen seltene Münzen <b>häufiger</b> und mehr wert.','Der Skill <b>Magnet</b> vergrößert deinen Sammelradius.','Die <b>Mystery-Münze</b> verwandelt sich beim Finden in eine zufällige andere Münze.'];
@@ -1893,7 +1928,7 @@ function renderLobby(){
   `<div class="dl-prog"><span>${d<6?`Noch ${6-d} ${6-d===1?'Tag':'Tage'} bis zum Mystery-Ei`:'Morgen gibt es das Mystery-Ei!'}</span><div class="bar7"><i style="width:${d/7*100}%"></i></div></div>`+
   `<button class="btn gold claim" id="claim" type="button" ${ready?'':'disabled'}>${ready?`Tag ${d+1} abholen`:`Nächster Tag in ${hms(S.streak.next-now)}`}</button>`}
  if($('nw')){
-  if(!NEWS_IMG.feat&&ISL.ready&&ISL.cur==='normal')NEWS_IMG.feat=islSnapshot();
+  if(!NEWS_IMG.feat&&ISL.ready&&(ISL.cur==='normal'||ISL.mode!=='game'))NEWS_IMG.feat=islSnapshot();
   const N=[['NEU','#ffc83d','Update 0.5: Der Spawn in 3D','Du landest jetzt im echten Spawn. Jede Welt hat dort ihr Portal: Kauf es, lauf hindurch und sammle auf der Insel. Dein Zuhause ist immer einen Klick entfernt.','sky/spawn.jpg'],['NEU','#7cc43a','Der große Zauberwald','Unter „Skills“ wächst jetzt der ganze Skilltree mit fünf Bäumen: Zauberwald, Pilzhain, Drachenhort, Himmelstempel und Supernova.',NEWS_IMG.feat||'sky/normal/seite.jpg'],['EVENT','#ffb02e','Riesenmond-Wochenende','GIGANT-Mutationen doppelt so oft. Endet in '+untilMonday()+'.','sky/mond.jpg'],['CODE','#2fbf71','Neuer Code: RIESENMOND','Unter „Codes einlösen“ gibt es 50 Essenz.','sky/candy.jpg'],['TIPP','#5cb8f0','Wiedergeburt mit Index','Für eine Wiedergeburt brauchst du genug Moneten und genug entdeckte Münzen im Index.','sky/eis.jpg']];
   const NN=eventOn()?N:N.filter(x=>x[0]!=='EVENT');const [f,...rest]=NN;$('win').style.setProperty('--nbg',`url('${f[4]}')`);
   $('nw').innerHTML=`<article class="nfeat" style="--img:url('${f[4]}')"><span class="nb" style="background:${f[1]}">${f[0]}</span><h3>${esc(f[2])}</h3><p>${esc(f[3])}</p></article><div class="nlist">${rest.map(([t,c,h,p,img])=>`<article class="nitem"><span class="th" style="--img:url('${img}')"></span><div><span class="nb" style="background:${c}">${t}</span><b>${esc(h)}</b><p>${esc(p)}</p></div></article>`).join('')}</div><p class="note">Beispiel-News für die Vorschau. Die Bildflächen sind Platzhalter für eure eigenen News-Bilder.</p>`}

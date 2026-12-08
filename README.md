@@ -1563,7 +1563,8 @@ Gold-Form, Weltraum-Finale mit explodierendem Ringplaneten und Siegerfeier mit d
 
 Spielbare Vorschau, die als Artifact entstanden ist; „Spiel öffnen“ auf der Startseite führt hierher. Ablauf: Ladebildschirm
 in der Mystery-Galaxie (Münzen füllen den Balken, Geheimtipps mit Codes), dann der Startbildschirm mit Münz-Logo und
-Startmusik „Coinmaster Adventure“ (ohne Event-Shops), dann die Spawn-Animation (Lichtsäule, Fall, Landung mit Staubring,
+Startmusik „Coinmaster Adventure“ (ohne Event-Shops; im Hintergrund laufen alle 30 Welten nacheinander in echtem 3D,
+zuerst der Spawn, mit kreisender Kamera und Überblendung alle 8 Sekunden), dann die Spawn-Animation (Lichtsäule, Fall, Landung mit Staubring,
 Kameraflug in die Ego-Perspektive) direkt in den 3D-Spawn.
 
 - **Spawn in 3D:** kommt live aus `roblox/js/worldParts.js` (`worldToParts(worldById.spawn)`), mit Portalhallen, Shops und
