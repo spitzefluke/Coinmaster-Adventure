@@ -32,6 +32,7 @@ const LINKS = [
   { href: 'eventshops/', label: 'Event-Shops' },
   { href: 'eventzentrale/', label: 'Event-Zentrale' },
   { href: 'adminevent/', label: 'Admin-Event' },
+  { href: 'portalevent/', label: 'Portal-Event' },
   { href: 'galerie/', label: 'Galerie' },
   { href: 'roblox/', label: 'Roblox Studio', locked: true },
 ].map((l) => ({ ...l, url: new URL(l.href, root) }));

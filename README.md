@@ -46,6 +46,7 @@ das Spiel weiter mit der Roblox-Engine.
 | Event-Läden | `eventlaeden/` | Vorschau, Zeiträume in Supabase (`eventlaeden/supabase.sql`) |
 | Event-Shops | `eventshops/` | Vorschau (aus dem Artifact), Spawn-Test auf der Event-Baufläche |
 | Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
+| Portal-Event | `portalevent/` | Vorschau, spielbar (Teil 1) |
 | Nach Roblox Studio übertragen | `roblox/` | nur mit Code |
 
 ## Online stellen (GitHub Pages)
@@ -1559,6 +1560,25 @@ Gold-Form, Weltraum-Finale mit explodierendem Ringplaneten und Siegerfeier mit d
 - Unter dem Film: Gewinner wählbar, Drehbuch mit Sprungmarken, Dialog, Kampfstile, Admin-Befehle.
 - **Die Skins** in einer drehbaren 3D-Vorschau (Posen, Waffen, Gold-Form), darunter die Vorlagen `fluke.png` und `axsel.png`.
 - Die Bildqualität passt sich automatisch an die Leistung des Geräts an.
+
+## Portal-Event (`portalevent/`)
+
+Live-Event, Teil 1, auf der Insel „Normal“ in Originalgröße (dieselben Teile und Modelle wie in der Lobby). Über der Insel
+läuft ein Timer (20 s, 1 Min. oder 3 Min.). Je weniger Zeit übrig ist, desto weiter baut sich am Himmel ein großes Portal
+auf: erst feine Risse, dann brechen 75 Scherben einzeln heraus, zuletzt schließt sich ein Energiering. Bei null:
+
+| ab | Was passiert |
+|---|---|
+| 0 s | Knall, Druckwelle, Botschaft einer unbekannten Gestalt: „Hahaha … endlich hab ich die Münzenwelt erreicht!“ |
+| 5,5 s | Sog: Münzen, Fässer, Kisten, Steine, Pflanzen, Bäume und Erdbrocken fliegen ins Portal, Wind zieht am Spieler |
+| 14 s | Kinobalken, Kamera verfolgt den Spieler, er wird vom Boden gerissen und ins Portal gezogen |
+| 21 s | Portalflug durch einen Tunnel, riesige Münzen fliegen vorbei |
+| 29 s | Schwarze Plattform im Nichts: Heldenlandung, drei andere Spieler landen daneben, einer stolpert und fällt hin |
+| 36,6 s | Steuerung zurück, die Plattform hat eine unsichtbare Rand-Sperre |
+
+- Laufen mit WASD, Maus ziehen zum Umsehen, Leertaste springen; auf dem Handy Joystick links und Umsehen rechts.
+- Unter der Vorschau Sprungmarken zu jedem Abschnitt. Alle Töne sind mit Web Audio erzeugt (keine Dateien).
+- Die Insel lädt `normal-teile.txt`, `normal-modelle.txt` und `sky/normal/` aus `lobby/` (im Artifact liegen sie unter `insel/`).
 
 ## Lobby & Spiel (`lobby/`)
 
