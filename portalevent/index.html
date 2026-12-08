@@ -7,13 +7,13 @@
 <meta name="claude:search" content="Spielbare 3D-Vorschau eines Roblox-Events: Über einer Insel bricht der Himmel wie Glas auf, ein Timer zählt herunter und ein großes Portal baut sich Riss für Riss auf. Danach saugt es Münzen, Kisten und Bäume ein, eine Kamerafahrt zieht die Spielfigur durch einen Tunnel mit fliegenden Münzen bis zur Landung auf einer schwarzen Plattform. Zwischensequenz, Cutscene, Live-Event, Countdown.">
 <link rel="stylesheet" href="../css/theme.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE   dark, ominous event teaser with game energy, short German UI copy
    IDEA    a live in-game event cut: the sky over Insel Normal cracks like glass while a countdown runs
    PICTURE the real island in 3D, a glass-shard portal with violet void, then the coin tunnel and the black platform
    COLOUR  night violet ground #120a22, portal magenta #c04bff, spark cyan #5fe7ff, coin gold #ffd76a
-   TYPE    Bangers for title cards, Fredoka for timer and headings, Nunito for text
+   TYPE    Fredoka for the event banner, timer and headings, Nunito for text
    LAYOUT  title row, full-width cinema with chapter bar, then sequence list and Roblox notes */
 :root{color-scheme:dark;--bg:#120a22;--panel:#1c1233;--panel2:#251843;--ink:#f1eaff;--mute:#b7a8d6;--line:#3a2a62;--mag:#c04bff;--cy:#5fe7ff;--gold:#ffd76a;--red:#ff4d6d}
 *{box-sizing:border-box;min-width:0}
@@ -39,11 +39,30 @@ button:focus-visible,select:focus-visible,.fig:focus-visible{outline:3px solid v
 .fig.cine .bars::before,.fig.cine .bars::after{height:10.5%}
 .bars{position:absolute;inset:0;pointer-events:none;z-index:6}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7}
-.timer{position:absolute;left:50%;top:14%;transform:translate(-50%,-100%);z-index:4;text-align:center;pointer-events:none;white-space:nowrap}
-.timer small{display:block;font:600 clamp(12px,1.4vw,15px) Fredoka;color:#eadcff;letter-spacing:.04em;text-shadow:0 2px 8px #000}
-.timer b{display:block;font:700 clamp(40px,7vw,84px)/1 Fredoka;font-variant-numeric:tabular-nums;color:#fff;-webkit-text-stroke:2px #3b0a5c;paint-order:stroke;text-shadow:0 0 18px rgba(192,75,255,.95),0 0 46px rgba(192,75,255,.6),0 4px 0 #2a0742}
-.timer.hot b{color:#ffe1e7;text-shadow:0 0 18px rgba(255,77,109,.95),0 0 50px rgba(255,77,109,.7),0 4px 0 #4a0717;animation:beat 1s infinite}
-@keyframes beat{0%{transform:scale(1.14)}30%{transform:scale(1)}}
+.banner{position:absolute;left:12px;top:12px;z-index:5;width:min(480px,calc(100% - 210px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 16px 12px 12px;
+ background:linear-gradient(100deg,rgba(26,7,48,.93),rgba(58,13,90,.9));border:2px solid #b45cff;border-radius:16px;box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 34px rgba(180,92,255,.45);pointer-events:none;overflow:hidden;
+ opacity:0;transform:translateY(-130%);transition:transform .6s cubic-bezier(.2,1.3,.4,1),opacity .4s,border-color .3s,box-shadow .3s}
+.banner.show{opacity:1;transform:none}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.14) 45%,transparent 60%);transform:translateX(-100%);animation:shine 3.2s infinite;pointer-events:none}
+@keyframes shine{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.bico{width:52px;height:52px;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bmid small{display:inline-block;font:700 11px Nunito;color:#1a0630;background:#e2b8ff;border-radius:99px;padding:1px 8px;margin-bottom:3px}
+.bmid h3{font:700 clamp(17px,2.2vw,22px)/1.1 Fredoka;color:#fff}
+.bmid p{margin:2px 0 6px;font:600 13px Nunito;color:#d9c4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bbar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.bbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#7a2fe0,#d65bff,#ffd2ff);box-shadow:0 0 12px #d65bff}
+.btime{text-align:center;padding-left:14px;border-left:1px solid rgba(226,184,255,.25)}
+.btime small{display:block;font:600 12px Nunito;color:#cdb6f0}
+.btime b{display:block;font:700 clamp(32px,4.6vw,46px)/1 Fredoka;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 16px rgba(214,91,255,.9)}
+.banner.hot{border-color:#ff4d6d;box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 40px rgba(255,77,109,.6)}
+.banner.hot .btime b{color:#ffe1e7;text-shadow:0 0 16px rgba(255,77,109,.95)}
+.banner.hot .bbar i{background:linear-gradient(90deg,#d6224a,#ff6d8a,#fff)}
+.banner.open{border-color:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 60px rgba(255,210,255,.9)}
+.banner.open .bbar i{background:#fff}
+.vig{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(70,6,110,.55) 80%,rgba(20,0,40,.85))}
+@media(max-width:640px){.banner{top:60px;width:calc(100% - 24px)}}
+@media(max-width:600px){.bico{width:40px;height:40px}.banner{padding:10px 12px 10px 10px;gap:2px 10px}.btime{padding-left:10px}}
 .msg{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:5;width:min(620px,calc(100% - 28px));display:flex;gap:14px;align-items:center;padding:14px 18px 14px 14px;background:linear-gradient(135deg,rgba(20,6,36,.94),rgba(48,10,70,.9));border:2px solid #b45cff;border-radius:16px;box-shadow:0 0 0 4px rgba(0,0,0,.35),0 0 40px rgba(180,92,255,.5);pointer-events:none}
 .msg svg{flex:none;width:clamp(54px,8vw,74px);height:auto}
 .msg .who{font:700 15px Fredoka;color:#d9a8ff;letter-spacing:.06em}
@@ -51,14 +70,11 @@ button:focus-visible,select:focus-visible,.fig:focus-visible{outline:3px solid v
 .msg p{margin:2px 0 0;font:700 clamp(16px,2.1vw,21px)/1.3 Fredoka;color:#fff;min-height:2.6em}
 .msg.glitch{animation:gl .35s steps(2) 2}
 @keyframes gl{0%{transform:translate(-50%,0)}25%{transform:translate(calc(-50% - 6px),2px)}50%{transform:translate(calc(-50% + 5px),-2px)}75%{transform:translate(calc(-50% - 2px),0)}}
-.toast{position:absolute;left:50%;top:30%;transform:translateX(-50%);z-index:5;font:400 clamp(26px,4vw,46px)/1 Bangers,Fredoka,sans-serif;letter-spacing:.05em;color:#fff;-webkit-text-stroke:2px #2a0742;paint-order:stroke;text-shadow:0 0 22px rgba(192,75,255,.9),4px 4px 0 #2a0742;pointer-events:none;white-space:nowrap;text-align:center}
-.toast small{display:block;font:600 15px Fredoka;letter-spacing:0;-webkit-text-stroke:0;text-shadow:0 2px 6px #000;margin-top:6px}
 .hint{position:absolute;left:14px;bottom:12px;z-index:4;font:600 13px Nunito;color:#fff;background:rgba(10,6,20,.6);padding:6px 10px;border-radius:8px;pointer-events:none;max-width:calc(100% - 120px)}
 .corner{position:absolute;right:12px;top:12px;z-index:8;display:flex;gap:8px}
 .corner .btn{padding:8px 12px;min-height:40px;background:rgba(16,8,30,.7);backdrop-filter:blur(4px)}
 .panel{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:radial-gradient(closest-side,rgba(12,4,24,.82),rgba(12,4,24,.35));padding:16px}
 .panel>div{max-width:470px;text-align:center}
-.panel h2{font:400 clamp(40px,6.5vw,68px)/.95 Bangers,Fredoka,sans-serif;letter-spacing:.04em;color:var(--gold);-webkit-text-stroke:2px #24052e;paint-order:stroke;text-shadow:4px 4px 0 #24052e}
 .panel p{color:#e7dcff;margin:10px 0 16px}
 .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
 .panel .go{font-size:18px;padding:12px 26px}
@@ -90,7 +106,7 @@ code{font:600 14px ui-monospace,Menlo,monospace;color:#d9f6ff;overflow-wrap:anyw
 @media(max-width:900px){.notes{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.notes{grid-template-columns:1fr}.fig{height:min(78vh,560px)}.seq li button{grid-template-columns:1fr}.seq .t{grid-row:auto}.hint{display:none}.msg{bottom:12%}}
 @media(pointer:coarse){.msg{bottom:112px}}
-@media(prefers-reduced-motion:reduce){.timer.hot b,.msg.glitch{animation:none}.bars::before,.bars::after{transition:none}}
+@media(prefers-reduced-motion:reduce){.msg.glitch,.bico,.banner::after{animation:none}.banner{transition:opacity .3s}.bars::before,.bars::after{transition:none}}
 </style>
 </head>
 <body>
@@ -101,8 +117,12 @@ code{font:600 14px ui-monospace,Menlo,monospace;color:#d9f6ff;overflow-wrap:anyw
  <div class="fig" id="fig" tabindex="0" aria-label="3D-Vorschau des Portal-Events">
   <canvas id="cv"></canvas>
   <div class="bars"></div>
-  <div class="timer" id="timer" hidden><small id="tlab">Etwas öffnet sich in</small><b id="tnum">01:00</b></div>
-  <div class="toast" id="toast" hidden></div>
+  <div class="vig" id="vig"></div>
+  <div class="banner" id="banner" role="timer" aria-live="off">
+   <svg class="bico" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="bg1"><stop offset="0" stop-color="#14031f"/><stop offset=".55" stop-color="#6a1fb0"/><stop offset="1" stop-color="#ffd2ff"/></radialGradient></defs><circle cx="24" cy="24" r="21" fill="url(#bg1)"/><path d="M24 24c0-6 5-10 11-8M24 24c6 0 10 5 8 11M24 24c0 6-5 10-11 8M24 24c-6 0-10-5-8-11" fill="none" stroke="#f3d4ff" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="24" r="21" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/></svg>
+   <div class="bmid"><small>Live-Event</small><h3 id="bhead">Der Himmel reißt auf</h3><p id="bstat">Am Himmel bildet sich ein Riss</p><div class="bbar"><i id="bfill"></i></div></div>
+   <div class="btime"><small id="blab">Portal öffnet in</small><b id="tnum">01:00</b></div>
+  </div>
   <div class="msg" id="msg" hidden>
    <svg viewBox="0 0 80 80" aria-hidden="true"><defs><radialGradient id="mg" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#6d1fa8"/><stop offset="1" stop-color="#14051f"/></radialGradient></defs><rect width="80" height="80" rx="14" fill="url(#mg)"/><path d="M10 80c2-22 12-30 18-34-4-8-5-28 12-36 17 8 16 28 12 36 6 4 16 12 18 34z" fill="#07020c"/><path d="M27 40c3-14 8-20 13-22 5 2 10 8 13 22-4 6-9 9-13 9s-9-3-13-9z" fill="#000"/><ellipse cx="34" cy="36" rx="3.4" ry="1.8" fill="#e77bff"/><ellipse cx="46" cy="36" rx="3.4" ry="1.8" fill="#e77bff"/><ellipse cx="34" cy="36" rx="7" ry="4" fill="#e77bff" opacity=".25"/><ellipse cx="46" cy="36" rx="7" ry="4" fill="#e77bff" opacity=".25"/></svg>
    <div><div class="who">???<span>Unbekannt</span></div><p id="mtext"></p></div>
@@ -113,7 +133,6 @@ code{font:600 14px ui-monospace,Menlo,monospace;color:#d9f6ff;overflow-wrap:anyw
   <div class="flash" id="flash"></div>
   <div class="corner"><button class="btn" id="bMute" type="button" aria-pressed="false">Ton aus</button><button class="btn" id="bFull" type="button">Vollbild</button></div>
   <div class="panel" id="panel" hidden><div>
-   <h2>Portal-Event</h2>
    <p>Über der Insel Normal bekommt der Himmel Risse. Je weiter der Timer fällt, desto mehr bricht er auf. Du kannst dabei frei herumlaufen.</p>
    <div class="chips" role="group" aria-label="Timer-Länge" id="chips"></div>
    <button class="btn go" id="bStart" type="button">Event starten</button>
@@ -166,9 +185,9 @@ let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 
 /* ---------- static content ---------- */
 const CH=[
- ['count','Start','Countdown','Der Timer läuft über dem Himmel. Feine Risse ziehen sich durch die Luft, dann brechen die ersten Scherben heraus.'],
- ['last10','−10 s','Letzte 10 Sekunden','Der Timer wird rot und tickt. Die letzten Scherben fallen, ein Energiering schließt sich, Funken sprühen.'],
- [0,'0 s','Das Portal öffnet sich','Knall und Druckwelle am Himmel. Eine unbekannte Gestalt meldet sich: „Hahaha … endlich hab ich die Münzenwelt erreicht!“'],
+ ['count','Start','Countdown','Oben erscheint das Event-Banner „Der Himmel reißt auf“ mit Restzeit und Fortschritt. Feine Risse ziehen sich durch die Luft, dann brechen die ersten Scherben heraus.'],
+ ['last10','−10 s','Letzte 10 Sekunden','Das Banner wird rot, jede Sekunde pulsiert das Portal. Blitze zucken am Rand, in den letzten Sekunden wird Licht ins Zentrum gesogen, kurz vor null wird es still.'],
+ [0,'0 s','Das Portal öffnet sich','Das Portal zieht sich zusammen und springt auf: greller Kern, Lichtstrahlen, vier Druckwellen, Blitze schlagen auf der Insel ein. Eine unbekannte Gestalt meldet sich: „Hahaha … endlich hab ich die Münzenwelt erreicht!“'],
  [5.5,'5 s','Der Sog','Erst die Münzen, dann Fässer, Kisten, Steine, Pflanzen und ganze Bäume. Erdbrocken reißen aus der Insel, der Wind zieht an dir.'],
  [14,'14 s','Ins Portal','Kinobalken, die Kamera verfolgt dich. Du rutschst, wirst vom Boden gerissen und ins Portal gezogen.'],
  [21,'21 s','Portalflug','Ein leuchtender Tunnel. Riesige Münzen fliegen an dir vorbei, am Ende wird es hell.'],
@@ -176,8 +195,8 @@ const CH=[
  [36.6,'37 s','Auf der Plattform','Die Kamera gehört wieder dir. Am Rand hält dich eine unsichtbare Wand, runterfallen geht nicht.']
 ];
 const NOTES=[
- ['Timer über dem Portal','Ein <code>BillboardGui</code> am Portal-Anker. Der Server legt nur die Endzeit fest, jeder Client rechnet mit <code>workspace:GetServerTimeNow()</code> selbst herunter.'],
- ['Risse und Scherben','Die Portalscheibe besteht aus 75 Scherben mit Neon-Rändern. Je nach Restzeit leuchten die Ränder auf, dann fliegt eine Scherbe nach der anderen per <code>TweenService</code> weg.'],
+ ['Countdown-Banner','Ein Rahmen oben in der GameUI mit Überschrift, Stufe, Fortschrittsbalken und Restzeit. Der Server legt nur die Endzeit fest, jeder Client rechnet mit <code>workspace:GetServerTimeNow()</code> selbst herunter.'],
+ ['Risse und Öffnung','Die Portalscheibe besteht aus 75 Scherben mit Neon-Rändern, die je nach Restzeit per <code>TweenService</code> wegfliegen. Die Öffnung: Größe per Tween mit Überschwingen, Druckwellen als wachsende Ringe, Blitze als <code>Beam</code> mit kurzer Lebensdauer.'],
  ['Botschaft','Ein <code>RemoteEvent</code> an alle Spieler öffnet das Dialogfenster in der GameUI, Text Buchstabe für Buchstabe, dazu ein Lachen als Sound.'],
  ['Der Sog','Münzen, Deko und Bäume werden auf dem Client geklont und Richtung Portal bewegt, die Originale werden nur kurz unsichtbar. Erdbrocken und Blätter sind <code>ParticleEmitter</code> und lose Teile.'],
  ['Kamera','<code>Camera.CameraType = Scriptable</code>, die CFrame kommt jeden Frame aus <code>RenderStepped</code>. Der Charakter ist dabei verankert und wird vom Skript bewegt, danach bekommt der Spieler die Steuerung zurück.'],
@@ -329,13 +348,13 @@ function addShard(poly,k){
    {const r1=arcR(k,aL),r2=arcR(k+1,aL);for(let i=3;i>0;i--){const r=lerp(r1,r2,i/4);pt(r,radA(k,j,aL,r,r1,r2))}}
    addShard(poly,k)}}}
 /* swirling void behind the shards */
-const VORTFS=`uniform float uT,uOpen;varying vec2 vU;void main(){float r=length(vU),a=atan(vU.y,vU.x);
+const VORTFS=`uniform float uT,uOpen,uCore;varying vec2 vU;void main(){float r=length(vU),a=atan(vU.y,vU.x);
  float n=sin(a*3.+2.2/(r+.12)-uT*1.6)*.5+.5,n2=sin(a*7.-uT*2.3+6./(r+.2))*.5+.5,n3=sin(a*11.+uT*1.1+9./(r+.3))*.5+.5;
  vec3 c=mix(vec3(.01,0.,.03),vec3(.3,.04,.55),smoothstep(.05,.75,r));
  c+=vec3(.95,.25,1.)*pow(n,6.)*smoothstep(.12,.9,r)*.9+vec3(.2,.85,1.)*pow(n2,12.)*smoothstep(.3,1.,r)*.7+vec3(1.,.8,.35)*pow(n3,30.)*smoothstep(.2,.8,r)*.6;
  float ed=1.+.035*sin(a*9.+uT)+.025*sin(a*17.-uT*1.3);c+=vec3(1.,.65,1.)*smoothstep(ed-.2,ed,r)*1.1;
- c*=.45+.55*uOpen;gl_FragColor=vec4(c,1.-smoothstep(ed-.015,ed,r));`+ENC+`}`;
-const vortMat=(rad)=>new THREE.ShaderMaterial({uniforms:{uT:{value:0},uOpen:{value:0}},transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide,
+ c*=.45+.55*uOpen;c+=vec3(1.,.9,1.)*exp(-r*r/(.012+.22*min(uCore,1.)))*uCore*1.7;gl_FragColor=vec4(c,1.-smoothstep(ed-.015,ed,r));`+ENC+`}`;
+const vortMat=(rad)=>new THREE.ShaderMaterial({uniforms:{uT:{value:0},uOpen:{value:0},uCore:{value:0}},transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide,
  vertexShader:`varying vec2 vU;void main(){vU=position.xy/${rad.toFixed(1)};gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:VORTFS});
 const vort=new THREE.Mesh(new THREE.CircleGeometry(PR*1.06,96),vortMat(PR));vort.position.z=-3;vort.renderOrder=1;portal.add(vort);
 /* cracks running out into the sky */
@@ -360,7 +379,29 @@ const sparks=(()=>{const N=280,a=new Float32Array(N*4);for(let i=0;i<N;i++){a[i*
   vertexShader:`attribute vec4 aS;uniform float uT,uA,uPR;varying float vA;void main(){float age=fract(uT*aS.y*.7+aS.z);float a=aS.x+age*.25;float r=(1.02+age*.35)*${PR.toFixed(1)};vec3 p=vec3(cos(a)*r,sin(a)*r-age*age*24.,age*34.);vec4 mv=modelViewMatrix*vec4(p,1.);vA=(1.-age)*uA;gl_PointSize=aS.w*(1.-age*.5)*uPR*(420./-mv.z);gl_Position=projectionMatrix*mv;}`,
   fragmentShader:`varying float vA;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(1.,.6,1.)*smoothstep(.5,0.,d)*vA,1.);}`}));
  p.frustumCulled=false;p.renderOrder=4;portal.add(p);return p})();
-const shock=new THREE.Mesh(new THREE.RingGeometry(PR*.98,PR*1.08,96),ADD(0xd58bff,0));shock.position.z=2;shock.renderOrder=4;portal.add(shock);
+const SHOCKS=[[0,.9,2.6,1.6],[.22,.7,3.4,1.8],[.5,.5,4.2,2.1],[.05,.3,8,3.2]].map(([o,a,g,d])=>{const m=new THREE.Mesh(new THREE.RingGeometry(PR*.98,PR*1.08,96),ADD(0xd58bff,0));m.position.z=2;m.renderOrder=4;portal.add(m);return {m,o,a,g,d}});
+/* light rays fanning out of the portal */
+const rays=new THREE.Mesh(new THREE.RingGeometry(PR*.95,PR*3.4,160,1),new THREE.ShaderMaterial({uniforms:{uA:{value:0},uT:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,side:THREE.DoubleSide,
+ vertexShader:`varying vec2 vP;void main(){vP=position.xy/${PR.toFixed(1)};gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform float uA,uT;varying vec2 vP;void main(){float r=length(vP),a=atan(vP.y,vP.x);float ray=pow(abs(sin(a*7.+uT*.25)),16.)+pow(abs(sin(a*11.-uT*.4+1.3)),28.)*.7+pow(abs(sin(a*3.+uT*.15)),40.)*.8;float f=smoothstep(3.4,1.05,r)*smoothstep(.95,1.12,r);gl_FragColor=vec4(vec3(.85,.55,1.)*ray*f*uA,1.);}`}));
+rays.position.z=.4;rays.renderOrder=3;portal.add(rays);
+/* light and dust pulled into the centre before it opens */
+const inflow=(()=>{const N=360,a=new Float32Array(N*4);for(let i=0;i<N;i++)a.set([rnd()*6.283,.35+rnd()*.5,rnd(),3+rnd()*6],i*4);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(N*3),3));g.setAttribute('aS',new THREE.Float32BufferAttribute(a,4));
+ const p=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:{uT:{value:0},uA:{value:0},uPR:PRU},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,
+  vertexShader:`attribute vec4 aS;uniform float uT,uA,uPR;varying float vA;void main(){float u=fract(uT*aS.y+aS.z);float r=mix(2.5,.04,u*u)*${PR.toFixed(1)};float a=aS.x+u*2.4;vec3 p=vec3(cos(a)*r,sin(a)*r,(1.-u)*26.);vec4 mv=modelViewMatrix*vec4(p,1.);vA=uA*smoothstep(0.,.15,u)*(1.-smoothstep(.88,1.,u));gl_PointSize=aS.w*uPR*(420./-mv.z)*(.6+u);gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`varying float vA;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.95,.75,1.)*smoothstep(.5,0.,d)*vA,1.);}`}));
+ p.frustumCulled=false;p.renderOrder=4;portal.add(p);return p})();
+/* lightning bolts */
+const BOLTS=[];for(let i=0;i<6;i++){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(28*6*3),3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xf0d8ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide}));m.frustumCulled=false;m.renderOrder=5;WI.add(m);BOLTS.push({m,life:0,max:.4})}
+const rimPt=a=>portal.localToWorld(V3(Math.cos(a)*PR*1.02,Math.sin(a)*PR*1.02,2));
+function strike(a,b,w,life){const B=BOLTS.reduce((x,y)=>x.life<y.life?x:y),arr=B.m.geometry.attributes.position.array,N=28,d=b.clone().sub(a),len=d.length(),pts=[];
+ const side=V3().crossVectors(d,cam.position.clone().sub(a)).normalize(),up2=V3().crossVectors(d,side).normalize();
+ for(let i=0;i<=N;i++){const t=i/N,j=len*.07*Math.sin(Math.PI*t);pts.push(a.clone().addScaledVector(d,t).addScaledVector(side,(Math.random()-.5)*2*j).addScaledVector(up2,(Math.random()-.5)*j))}
+ let o=0;for(let i=0;i<N;i++){const p=pts[i],q=pts[i+1],sd=V3().crossVectors(q.clone().sub(p),cam.position.clone().sub(p)).normalize(),w1=w*(1-i/N*.7),w2=w*(1-(i+1)/N*.7);
+  const A=p.clone().addScaledVector(sd,w1),Bq=p.clone().addScaledVector(sd,-w1),Cq=q.clone().addScaledVector(sd,-w2),D=q.clone().addScaledVector(sd,w2);for(const v of [A,Bq,Cq,A,Cq,D]){arr[o++]=v.x;arr[o++]=v.y;arr[o++]=v.z}}
+ B.m.geometry.attributes.position.needsUpdate=true;B.life=B.max=life;B.m.visible=true}
+let nextBolt=0,boltFlash=0;
 
 /* ---------- streams toward the portal (leaves, dust, wind) ---------- */
 function islandPoint(){for(let t=0;t<200;t++){const x=(rnd()-.5)*250,z=(rnd()-.5)*290,g=groundAt(x,z);if(g>-50)return [x,g+1+rnd()*8,z]}return [0,5,0]}
@@ -439,19 +480,21 @@ function setWorld(w){if(w===world)return;world=w;WI.visible=w==='island';WT.visi
 
 /* ---------- state ---------- */
 const T_CINE=14,T_LIFT=15.6,T_IN=20.6,T_TUN=21,T_VOID=29,T_FREE=36.6;
+let fxBeat=0,vortT=0,nextArc=0,prevTL=1e9;
 let mode='load',TT=60,tLeft=60,E=-1e9,prevE=-1e9,silent=true,lastSec=99,ptime=0,clockT=0;
 const P={pos:V3(),vy:0,ground:true,yaw:0,wt:0};const CAM={yaw:0,pitch:-.04,dist:17};
 let pos0=V3(),F=V3(0,0,-1),blend=null;const lastLook=V3();
-function spawnPt(){const p=ISL_DATA.pad,l=Math.hypot(p[0],p[2])||1,x=p[0]-p[0]/l*30,z=p[2]-p[2]/l*30;return V3(x,Math.max(groundAt(x,z),p[1]),z)}
+/* start spot next to the teleport pad with a free view of the whole portal (checked against every part and model of the island) */
+function spawnPt(){const x=-68,z=76;return V3(x,groundAt(x,z),z)}
 function resetPlayer(){P.pos.copy(spawnPt());P.vy=0;const d=PC.clone().sub(P.pos);P.yaw=Math.atan2(d.x,d.z);CAM.yaw=P.yaw;CAM.pitch=-.04;ME.rotation.set(0,P.yaw,0);ME.visible=true}
 function setFreeVoid(){P.pos.set(0,0,0);P.vy=0;P.yaw=0;CAM.yaw=0;CAM.pitch=.18;ME.rotation.set(0,0,0)}
 function jump(i){
  audioInit();$('panel').hidden=true;const c=CH[i][0];blend=null;
  if(c==='count'||c==='last10'){mode='count';tLeft=c==='count'?TT:Math.min(10.4,TT);E=-1e9;resetPlayer()}
  else{mode='event';tLeft=0;E=c;if(E<T_VOID&&world!=='island')resetPlayer();if(E>=T_CINE&&E<T_TUN){pos0.copy(P.pos);F.copy(PC).sub(pos0).setY(0).normalize()}if(E>=T_FREE)setFreeVoid()}
- prevE=E;silent=true;lastSec=99;fig.focus({preventScroll:true});
+ prevE=E;prevTL=tLeft;silent=true;lastSec=99;nextBolt=E>0?E:0;fig.focus({preventScroll:true});
 }
-function restart(){mode='idle';tLeft=TT;E=-1e9;prevE=E;resetPlayer();$('panel').hidden=false;silent=true}
+function restart(){mode='idle';tLeft=TT;E=-1e9;prevE=E;nextBolt=0;resetPlayer();$('panel').hidden=false;silent=true}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b&&mode!=='load'){jump(+b.dataset.ch);if(b.closest('#seq'))fig.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}});
 $('bRestart').onclick=()=>{if(mode!=='load')restart()};
 $('bStart').onclick=()=>{if(mode==='load')return;audioInit();jump(0)};
@@ -492,6 +535,7 @@ const sCrack=()=>{burst({dur:.09,f:2500+Math.random()*2500,q:4,vol:.3});tone({f:
 const sShatter=()=>{burst({dur:.4,f:5200,q:.8,vol:.22});for(let k=0;k<5;k++)tone({t:Math.random()*.15,f:2400+Math.random()*3600,dur:.25+Math.random()*.3,vol:.05})};
 const sBoom=(v=1)=>{tone({f:110,f2:28,dur:1.6,vol:.9*v});burst({dur:1.3,type:'lowpass',f:500,f2:50,q:.7,vol:.8*v})};
 const sWhoosh=(dur,f1,f2,vol)=>burst({dur,f:f1,f2,q:1.1,vol,att:dur*.45});
+const sThunder=()=>{sCrack();burst({dur:1.5,type:'lowpass',f:900,f2:70,q:.7,vol:.4,att:.01})};
 function sLaugh(){if(!AC||silent)return;const t0=AC.currentTime+.05,out=AC.createGain();out.gain.value=.85;const dl=AC.createDelay(1);dl.delayTime.value=.22;const fb=AC.createGain();fb.gain.value=.36;out.connect(MG);out.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(MG);
  const f1=AC.createBiquadFilter();f1.type='bandpass';f1.frequency.value=680;f1.Q.value=5;const f2=AC.createBiquadFilter();f2.type='bandpass';f2.frequency.value=1150;f2.Q.value=7;const vg=AC.createGain();vg.gain.value=0;f1.connect(vg);f2.connect(vg);vg.connect(out);
  const o=AC.createOscillator(),o2=AC.createOscillator();o.type=o2.type='sawtooth';o.connect(f1);o.connect(f2);o2.connect(f1);
@@ -514,14 +558,25 @@ function updatePortal(prog,dt){
   if(tb<0){const w=sm(-1.3,0,tb);s.me.position.copy(s.c);if(w>0){s.me.position.x+=Math.sin(clockT*60+s.sp*9)*w*.7;s.me.position.y+=Math.cos(clockT*53+s.sp*7)*w*.7}s.me.quaternion.identity();s.me.scale.setScalar(1);u.uHeat.value=w*.8+cr*.12;u.uAlpha.value=1;s.me.visible=true;s.bs=false}
   else{if(!s.bs){s.bs=true;if(!silent)sShatter()}const t=tb;if(t>3.2){s.me.visible=false;continue}s.me.visible=true;
    s.me.position.set(s.c.x+s.dx*(10*t+7*t*t),s.c.y+s.dy*(10*t+7*t*t)-12*t*t,22*t+6*t*t);qa.setFromAxisAngle(s.ax,s.sp*t*1.6);s.me.quaternion.copy(qa);s.me.scale.setScalar(1-sm(0,3.2,t)*.55);u.uHeat.value=1;u.uAlpha.value=1-sm(1.6,3.2,t)}}
- const vo=sm(.25,1,prog)*.7+(open?.3+.12*Math.sin(clockT*3):0);vort.material.uniforms.uT.value=clockT;vort.material.uniforms.uOpen.value=vo;vort.visible=prog>.2;
+ const cnt=mode==='count',tl=cnt?tLeft:0;fxBeat=cnt&&tl<=10?Math.exp(-8*(Math.ceil(tl)-tl)):0;
+ let ps=1+.045*fxBeat;if(cnt)ps*=1-.2*sm(1.3,0,tl);if(open)ps=1-.2*Math.exp(-3.2*E)*Math.cos(9*E);
+ vortT+=dt*(1+(cnt?3*sm(4,0,tl):open?3.5*Math.exp(-E*.7):0));
+ const vo=sm(.25,1,prog)*.7+(open?.3+.12*Math.sin(clockT*3):0),vu=vort.material.uniforms;vu.uT.value=vortT;vu.uOpen.value=vo;vu.uCore.value=cnt?sm(2,0,tl)*1.2:open?2.6*Math.exp(-E*2.2):0;vort.visible=prog>.2;
+ vort.scale.setScalar(ps);rim.scale.setScalar(ps);sparks.scale.setScalar(ps);
+ const ru=rays.material.uniforms;ru.uA.value=cnt?sm(.88,1,prog)*.25+sm(1.5,0,tl)*.6:open?.3+1.9*Math.exp(-E*1.1):0;ru.uT.value=clockT;rays.visible=ru.uA.value>.01;
+ const iu=inflow.material.uniforms;iu.uA.value=cnt?sm(5,1,tl)*1.2*(tl>.06?1:0)+sm(.6,1,prog)*.2:open?.25:0;iu.uT.value=vortT*.6;inflow.visible=prog>.6;
+ for(const S of SHOCKS){const k=(E-S.o)/S.d;S.m.visible=open&&k>=0&&k<1;if(S.m.visible){S.m.scale.setScalar(1+k*S.g);S.m.material.opacity=(1-k)*(1-k)*S.a}}
+ if(open&&E<6.5){if(nextBolt===0){for(let i=0;i<3;i++)strike(rimPt(Math.random()*6.283),V3(...islandPoint()),2.6,.45);nextBolt=.3;boltFlash=1;if(!silent)sThunder()}
+  else if(E>=nextBolt){strike(rimPt(Math.random()*6.283),V3(...islandPoint()),2.2,.35);nextBolt=E+.2+Math.random()*.5;boltFlash=1;if(!silent)sThunder()}}
+ if(cnt&&prog>.82&&clockT>=nextArc){const a=Math.random()*6.283;strike(rimPt(a),rimPt(a+.4+Math.random()*.8),1.1,.22);nextArc=clockT+.5+Math.random()*.9;if(!silent)sCrack()}
+ for(const B of BOLTS){B.life-=dt;B.m.visible=B.life>0;if(B.m.visible)B.m.material.opacity=(B.life/B.max)*(.55+.45*Math.random())}
+ boltFlash*=Math.exp(-dt*9);
  crack.material.uniforms.uP.value=open?1.2:prog;crack.material.uniforms.uT.value=clockT;crack.visible=prog>0;
- const ra=sm(.86,1,prog)*(open?1.25+.25*Math.sin(clockT*5):1);rim.material.uniforms.uA.value=ra;rim.material.uniforms.uT.value=clockT;rim.visible=ra>0;
+ const ra=sm(.86,1,prog)*(open?1.25+.9*Math.exp(-E*1.5)+.25*Math.sin(clockT*5):1)+fxBeat*.5*sm(.86,1,prog);rim.material.uniforms.uA.value=ra;rim.material.uniforms.uT.value=clockT;rim.visible=ra>0;
  sparks.material.uniforms.uT.value=clockT;sparks.material.uniforms.uA.value=sm(.8,1,prog)*(open?1.3:1);sparks.visible=prog>.8;
- const sk=open?cl(E/1.5,0,1):1;shock.visible=open&&sk<1;shock.scale.setScalar(1+sk*2.4);shock.material.opacity=(1-sk)*.9;
  const k=sm(.15,1,prog)*.7+(open?.3:0);
  SKYU.uTint.value.set(lerp(1,.5,k),lerp(1,.4,k),lerp(1,.74,k));SKYU.uPGlow.value=sm(.1,1,prog)*.8+(open?.4:0);SKYU.uPDir.value.copy(PC).sub(cam.position).normalize();
- hemi.intensity=.75-.28*k;sun.intensity=1.55-.65*k;sun.color.setRGB(1,lerp(.95,.78,k),lerp(.84,1,k));pl.intensity=prog*prog*1.4+(open?.8:0);
+ hemi.intensity=.75-.28*k;sun.intensity=1.55-.65*k;sun.color.setRGB(1,lerp(.95,.78,k),lerp(.84,1,k));pl.intensity=prog*prog*1.4+(open?.8+2*Math.exp(-E*2):0)+boltFlash*2.5+fxBeat*.4;
  scene.fog.color.setRGB(lerp(.84,.42,k),lerp(.93,.33,k),lerp(.98,.62,k));
  STREAM_U.uT.value=clockT;STREAM_U.uA.value=sm(.55,1,prog)*.35+(open?sm(5,8,E)*.65:0);
  if(leaves){leaves.material.uniforms.uA.value=open?sm(5.5,8,E):0;leaves.visible=open&&E>5;wind.visible=prog>.5}
@@ -596,19 +651,24 @@ function voidUpd(){
 function freeCamAt(){const s=P.pos.clone();P.pos.set(0,0,0);CAM.yaw=0;CAM.pitch=.18;const r=freeCam();P.pos.copy(s);return r}
 
 /* ---------- HUD ---------- */
-const timerEl=$('timer'),tnum=$('tnum'),msgEl=$('msg'),mtext=$('mtext'),toastEl=$('toast'),flashEl=$('flash'),hintEl=$('hint');
+const bannerEl=$('banner'),tnum=$('tnum'),bhead=$('bhead'),bstat=$('bstat'),blab=$('blab'),bfill=$('bfill'),vigEl=$('vig'),msgEl=$('msg'),mtext=$('mtext'),flashEl=$('flash'),hintEl=$('hint');
+const STAGES=[[.08,'Am Himmel bildet sich ein Riss'],[.35,'Risse breiten sich aus'],[.6,'Der Himmel bricht auf'],[.86,'Das Portal formt sich'],[1.01,'Gleich ist es offen!']];
+const setT=(el,t)=>{if(el.textContent!==t)el.textContent=t};
 const MSG='Hahaha … endlich hab ich die Münzenwelt erreicht!';
 const spike=(t,c,ri,fa)=>t<c-ri?0:t<c?(t-c+ri)/ri:Math.max(0,1-(t-c)/fa);
-let lastToast='',lastMsg=-1;
+let lastMsg=-1,lastBSec=-1;
 hintEl.textContent=TOUCH?'Links ziehen: laufen · rechts ziehen: umsehen':'WASD laufen · Maus ziehen: umsehen · Leertaste springen · Shift rennen';
 function hud(){
  const cine=mode==='event'&&E>=T_CINE&&E<T_FREE;fig.classList.toggle('cine',cine);
- const showT=mode==='count'||(mode==='event'&&E<.8);timerEl.hidden=!showT;
- if(showT){const s=Math.ceil(tLeft);tnum.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');timerEl.classList.toggle('hot',s<=10);
-  const top=PC.clone().addScaledVector(PY,PR*1.38).project(cam);let x=50,y=26;if(top.z<1&&Math.abs(top.x)<1.3){x=cl((top.x*.5+.5)*100,18,82);y=cl((1-(top.y*.5+.5))*100,26,60)}else y=26;timerEl.style.left=x+'%';timerEl.style.top=y+'%'}
+ const bOn=mode==='count'||(mode==='event'&&E<2.6);bannerEl.classList.toggle('show',bOn);
+ if(bOn){const op=mode==='event',sec=Math.ceil(tLeft),pr=op?1:cl(1-tLeft/TT,0,1);
+  setT(tnum,String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'));
+  if(sec!==lastBSec){if(lastBSec>=0&&!reduce&&sec<=10)tnum.animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:320,easing:'ease-out'});lastBSec=sec}
+  bannerEl.classList.toggle('hot',!op&&sec<=10);bannerEl.classList.toggle('open',op);
+  setT(bhead,op?'Das Portal ist offen!':'Der Himmel reißt auf');setT(blab,op?'Jetzt':'Portal öffnet in');
+  setT(bstat,op?'Etwas kommt hindurch …':STAGES.find(x=>pr<x[0])[1]+' · '+Math.floor(pr*100)+' %');bfill.style.width=(pr*100).toFixed(1)+'%'}
+ let vg=0;if(mode==='count')vg=cl(1-tLeft/TT,0,1)*.35+fxBeat*.25;else if(mode==='event'&&E<T_CINE)vg=.35+.5*Math.exp(-Math.max(E,0)*1.5)+boltFlash*.25;vigEl.style.opacity=vg.toFixed(3);
  const mOn=mode==='event'&&E>=.7&&E<6.4;msgEl.hidden=!mOn;if(mOn){const n=cl(Math.floor((E-1.0)*30),0,MSG.length);if(n!==lastMsg){mtext.textContent=MSG.slice(0,n);lastMsg=n}if(!msgEl.dataset.g){msgEl.dataset.g=1;msgEl.classList.add('glitch')}}else{delete msgEl.dataset.g;msgEl.classList.remove('glitch');lastMsg=-1}
- let t='';if(mode==='count'&&TT-tLeft<4&&TT>12)t='Am Himmel bildet sich ein Riss …';else if(mode==='event'&&E>6.6&&E<11)t='Das Portal saugt alles ein!';else if(mode==='event'&&E>T_FREE+.6&&E<T_FREE+6)t='Teil 1 geschafft<small>Fortsetzung folgt …</small>';
- if(t!==lastToast){toastEl.innerHTML=t;toastEl.hidden=!t;lastToast=t}
  hintEl.hidden=!canMove()||mode==='idle';$('jumpb').hidden=!(TOUCH&&canMove());
  let f=0,fc='#fff';if(mode==='event'){const a=spike(E,0,.06,.7)*.85,b=spike(E,20.45,.3,.75),c=spike(E,28.6,.45,.8);f=Math.max(a,b,c);if(b>a&&b>c)fc='#f1d2ff'}flashEl.style.opacity=reduce?f*.4:f;flashEl.style.background=fc;
  document.querySelectorAll('[data-ch]').forEach(b=>{const i=+b.dataset.ch,c=CH[i][0],nx=CH[i+1]?CH[i+1][0]:1e9;let on=false;if(mode==='count')on=(c==='count'&&tLeft>10.4)||(c==='last10'&&tLeft<=10.4);else if(mode==='event'&&typeof c==='number')on=E>=c&&E<(typeof nx==='number'?nx:1e9);b.setAttribute('aria-current',on)})
@@ -618,7 +678,7 @@ function hud(){
 const clock=new THREE.Clock();let hudT=0;
 function frame(){
  requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);clockT+=dt;
- if(mode==='count'){tLeft-=dt;const s=Math.ceil(tLeft);if(s!==lastSec){if(s<=10&&s>0&&!silent)tone({f:s<=3?1320:880,dur:.09,vol:.16,type:'triangle'});lastSec=s}if(tLeft<=0){tLeft=0;mode='event';E=0;prevE=-.001}}
+ if(mode==='count'){tLeft-=dt;const s=Math.ceil(tLeft);if(s!==lastSec){if(s<=10&&s>0&&!silent)tone({f:s<=3?1320:880,dur:.09,vol:.16,type:'triangle'});lastSec=s}if(prevTL>3&&tLeft<=3&&!silent){sWhoosh(2.9,140,2600,.32);tone({f:55,f2:320,dur:2.9,type:'sawtooth',vol:.06})}prevTL=tLeft;if(tLeft<=0){tLeft=0;mode='event';E=0;prevE=-.001}}
  else if(mode==='event')E+=dt;
  const cross=x=>prevE<x&&E>=x;
  if(mode==='event'&&!silent){if(cross(0))sBoom(1.1);if(cross(.9))sLaugh();if(cross(5.5))sWhoosh(3,200,900,.25);if(cross(T_CINE))tone({f:70,f2:40,dur:1.2,vol:.5});if(cross(T_LIFT))sWhoosh(2,300,1600,.35);if(cross(20.3)){sWhoosh(1.2,500,3000,.5);sBoom(.8)}
@@ -636,7 +696,7 @@ function frame(){
  let sh=0;if(mode==='event'){sh=Math.max(.9*Math.exp(-Math.max(E,0)*2.5)*(E>=0?1:0),E>7&&E<T_CINE?.12+.1*sm(7,14,E):0,W==='tunnel'?.1:0,E>=31&&E<32?.9*Math.exp(-(E-31)*5):0,[32.4,33,33.7,34.75].reduce((m,x)=>Math.max(m,E>=x&&E<x+.5?.3*Math.exp(-(E-x)*6):0),0))}
  else if(mode==='count')sh=sm(.8,1,prog)*.12;if(reduce)sh*=.2;
  cam.position.copy(cp).add(V3((Math.random()-.5)*sh,(Math.random()-.5)*sh,(Math.random()-.5)*sh));cam.lookAt(cl2);lastLook.copy(cl2);skyBox.position.copy(cam.position);voidSky.position.copy(cam.position);
- if(AC&&windS){const wv=mode==='count'?prog*.12:mode==='event'?(W==='island'?.12+sm(5,12,E)*.3:W==='tunnel'?.42:.06):0;lvl(windS.g,muted?0:wv);windS.f.frequency.setTargetAtTime(W==='tunnel'?1800:500+sm(5,14,E)*900,AC.currentTime,.3);lvl(droneS.g,mode==='count'?prog*prog*.1:mode==='event'&&W!=='void'?.12:mode==='event'&&E<T_FREE?.06:0)}
+ if(AC&&windS){const wv=mode==='count'?prog*.12:mode==='event'?(W==='island'?.12+sm(5,12,E)*.3:W==='tunnel'?.42:.06):0;const duck=mode==='count'&&tLeft<.35?0:1;lvl(windS.g,muted?0:wv*duck);windS.f.frequency.setTargetAtTime(W==='tunnel'?1800:500+sm(5,14,E)*900,AC.currentTime,.3);lvl(droneS.g,mode==='count'?prog*prog*.1*duck:mode==='event'&&W!=='void'?.12:mode==='event'&&E<T_FREE?.06:0)}
  prevE=E;silent=false;
  R.render(scene,cam);hudT+=dt;hud();
 }

@@ -1564,12 +1564,15 @@ Gold-Form, Weltraum-Finale mit explodierendem Ringplaneten und Siegerfeier mit d
 ## Portal-Event (`portalevent/`)
 
 Live-Event, Teil 1, auf der Insel „Normal“ in Originalgröße (dieselben Teile und Modelle wie in der Lobby). Über der Insel
-läuft ein Timer (20 s, 1 Min. oder 3 Min.). Je weniger Zeit übrig ist, desto weiter baut sich am Himmel ein großes Portal
-auf: erst feine Risse, dann brechen 75 Scherben einzeln heraus, zuletzt schließt sich ein Energiering. Bei null:
+läuft ein Countdown (20 s, 1 Min. oder 3 Min.) im Event-Banner oben links: Überschrift „Der Himmel reißt auf“, Stufe,
+Fortschrittsbalken und Restzeit, in den letzten 10 Sekunden rot mit Puls. Je weniger Zeit übrig ist, desto weiter baut sich
+am Himmel ein großes Portal auf: erst feine Risse, dann brechen 75 Scherben einzeln heraus, zuletzt schließt sich ein
+Energiering, Blitze zucken am Rand und Licht wird ins Zentrum gesogen. Kurz vor null wird es still, das Portal zieht sich
+zusammen und springt mit grellem Kern, Lichtstrahlen, vier Druckwellen und Blitzen auf die Insel auf. Bei null:
 
 | ab | Was passiert |
 |---|---|
-| 0 s | Knall, Druckwelle, Botschaft einer unbekannten Gestalt: „Hahaha … endlich hab ich die Münzenwelt erreicht!“ |
+| 0 s | Öffnung, Botschaft einer unbekannten Gestalt: „Hahaha … endlich hab ich die Münzenwelt erreicht!“ |
 | 5,5 s | Sog: Münzen, Fässer, Kisten, Steine, Pflanzen, Bäume und Erdbrocken fliegen ins Portal, Wind zieht am Spieler |
 | 14 s | Kinobalken, Kamera verfolgt den Spieler, er wird vom Boden gerissen und ins Portal gezogen |
 | 21 s | Portalflug durch einen Tunnel, riesige Münzen fliegen vorbei |
