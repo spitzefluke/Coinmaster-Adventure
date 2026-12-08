@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Spielbare 3D-Vorschau eines Roblox-Events: Über einer Insel bricht der Himmel wie Glas auf, ein Timer zählt herunter und ein großes Portal baut sich Riss für Riss auf. Danach saugt es Münzen, Kisten und Bäume ein, eine Kamerafahrt zieht die Spielfigur durch einen Tunnel mit fliegenden Münzen bis zur Landung auf einer schwarzen Plattform. Zwischensequenz, Cutscene, Live-Event, Countdown.">
 <link rel="stylesheet" href="../css/theme.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE   dark, ominous event teaser with game energy, short German UI copy
    IDEA    a live in-game event cut: the sky over Insel Normal cracks like glass while a countdown runs
@@ -39,31 +39,41 @@ button:focus-visible,select:focus-visible,.fig:focus-visible{outline:3px solid v
 .fig.cine .bars::before,.fig.cine .bars::after{height:10.5%}
 .bars{position:absolute;inset:0;pointer-events:none;z-index:6}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7}
-.banner{position:absolute;left:50%;top:0;translate:-50% -100%;z-index:5;width:min(440px,calc(100% - 24px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 16px 12px 12px;
- background:linear-gradient(100deg,rgba(26,7,48,.93),rgba(58,13,90,.9));border:2px solid #b45cff;border-radius:16px;box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 34px rgba(180,92,255,.45);pointer-events:none;overflow:hidden;
- opacity:0;transform:translateY(-26px) scale(.9);transition:transform .6s cubic-bezier(.2,1.3,.4,1),opacity .4s,border-color .3s,box-shadow .3s}
+.banner{position:absolute;left:50%;top:0;translate:-50% -100%;transform-origin:50% 100%;z-index:5;width:min(430px,calc(100% - 24px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:15px 20px 15px 16px;pointer-events:none;isolation:isolate;
+ filter:drop-shadow(0 0 16px rgba(150,50,255,.55)) drop-shadow(0 4px 10px rgba(0,0,0,.6));opacity:0;transform:translateY(-18px);transition:transform 1s cubic-bezier(.2,1,.3,1),opacity 1s,filter .4s}
 .banner.show{opacity:1;transform:none}
-.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.14) 45%,transparent 60%);transform:translateX(-100%);animation:shine 3.2s infinite;pointer-events:none}
-@keyframes shine{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-.bico{width:52px;height:52px;animation:spin 6s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.bmid small{display:inline-block;font:700 11px Nunito;color:#1a0630;background:#e2b8ff;border-radius:99px;padding:1px 8px;margin-bottom:3px}
-.bmid h3{font:700 clamp(17px,2.2vw,22px)/1.1 Fredoka;color:#fff}
-.bmid p{margin:2px 0 6px;font:600 13px Nunito;color:#d9c4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bbar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
-.bbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#7a2fe0,#d65bff,#ffd2ff);box-shadow:0 0 12px #d65bff}
-.btime{text-align:center;padding-left:14px;border-left:1px solid rgba(226,184,255,.25)}
-.btime small{display:block;font:600 12px Nunito;color:#cdb6f0}
-.btime b{display:block;font:700 clamp(32px,4.6vw,46px)/1 Fredoka;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 16px rgba(214,91,255,.9)}
-.banner.hot{border-color:#ff4d6d;box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 40px rgba(255,77,109,.6)}
-.banner.hot .btime b{color:#ffe1e7;text-shadow:0 0 16px rgba(255,77,109,.95)}
-.banner.hot .bbar i{background:linear-gradient(90deg,#d6224a,#ff6d8a,#fff)}
-.banner.open{border-color:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 60px rgba(255,210,255,.9)}
+.banner::before,.banner::after{content:"";position:absolute;inset:0;z-index:-1;clip-path:polygon(0 10%,4% 0,21% 3%,25% 0,58% 2%,62% 0,95% 4%,100% 0,99% 45%,100% 90%,96% 100%,71% 97%,67% 100%,31% 98%,27% 100%,3% 97%,0 100%,1% 52%);pointer-events:none}
+.banner::before{background:radial-gradient(circle at 18% 30%,rgba(140,40,220,.5),transparent 42%),radial-gradient(circle at 82% 75%,rgba(210,40,170,.32),transparent 48%),linear-gradient(100deg,#050108,#13041d 55%,#080210);background-size:220% 220%,240% 240%,100% 100%;animation:mist 9s ease-in-out infinite alternate}
+.banner::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23d9a8ff' vector-effect='non-scaling-stroke'%3E%3Cpolygon points='0,10%204,0%2021,3%2025,0%2058,2%2062,0%2095,4%20100,0%2099,45%20100,90%2096,100%2071,97%2067,100%2031,98%2027,100%203,97%200,100%201,52' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 14L9 34L16 28L26 52M4 0L10 18M100 6L91 30L93 50L84 66M100 90L90 76L80 80M62 0L60 16L66 24' stroke-width='1' opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.7}
+@keyframes mist{0%{background-position:0% 0%,100% 100%,0 0}100%{background-position:100% 60%,0% 30%,0 0}}
+.beye{width:58px;height:38px;overflow:visible;filter:drop-shadow(0 0 8px #d04bff)}
+.beye .lid{transform-box:fill-box;transform-origin:center;transform:scaleY(var(--open,.08));transition:transform .18s}
+.beye .pupil{transform-box:fill-box;transform-origin:center;transform:translateX(var(--look,0px))}
+.bmid small{display:inline-flex;align-items:center;gap:6px;font:800 10px Nunito;letter-spacing:.2em;text-transform:uppercase;color:#cfa6ff;margin-bottom:2px}
+.bmid small i{width:7px;height:7px;border-radius:50%;background:#ff4df0;box-shadow:0 0 8px #ff4df0;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.bmid h3{font:700 clamp(16px,2vw,21px)/1.15 Cinzel,Georgia,serif;letter-spacing:.06em;color:#f3e6ff;text-shadow:0 0 12px rgba(200,100,255,.75)}
+.bmid p{margin:3px 0 7px;font:italic 600 13px Nunito;color:#b99ce0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bbar{position:relative;height:10px}
+.bbar::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(217,168,255,.18)}
+.bbar i{position:relative;display:block;height:100%;width:0;background:linear-gradient(90deg,#5a1fb0,#e05cff,#fff);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 10'%3E%3Cpolyline points='0,5 5,2 9,8 14,3 18,7 24,5' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E") 0 0/24px 10px repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 10'%3E%3Cpolyline points='0,5 5,2 9,8 14,3 18,7 24,5' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E") 0 0/24px 10px repeat-x;filter:drop-shadow(0 0 4px #e05cff)}
+.btime{text-align:center;padding-left:16px;border-left:1px solid rgba(217,168,255,.2)}
+.btime small{display:block;font:700 10px Nunito;letter-spacing:.16em;text-transform:uppercase;color:#b99ce0;margin-bottom:3px}
+.btime b{display:block;font:700 clamp(28px,4vw,40px)/1 Cinzel,Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:.03em;color:#fbf2ff;text-shadow:-1.5px 0 rgba(0,240,255,.4),1.5px 0 rgba(255,0,200,.5),0 0 18px rgba(214,91,255,.9)}
+.banner.glitch .bmid h3,.banner.glitch .btime b{translate:2px 0;text-shadow:-3px 0 rgba(0,240,255,.75),3px 0 rgba(255,0,200,.85)}
+.banner.glitch::before{translate:-3px 0}
+.banner.hot{filter:drop-shadow(0 0 18px rgba(255,40,80,.6)) drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.banner.hot::after{filter:hue-rotate(-75deg) saturate(1.6)}
+.banner.hot::before{background:radial-gradient(circle at 18% 30%,rgba(220,30,70,.45),transparent 42%),radial-gradient(circle at 82% 75%,rgba(160,20,120,.35),transparent 48%),linear-gradient(100deg,#070105,#1d0410 55%,#0d0208);background-size:220% 220%,240% 240%,100% 100%}
+.banner.hot .beye{filter:drop-shadow(0 0 10px #ff2d55)}.banner.hot .beye stop:nth-child(2){stop-color:#ff3360}
+.banner.hot .btime b{color:#ffe1e7;text-shadow:-1.5px 0 rgba(0,240,255,.4),1.5px 0 rgba(255,0,80,.6),0 0 18px rgba(255,50,90,.95)}
+.banner.hot .bbar i{background:linear-gradient(90deg,#8a0f2c,#ff4d6d,#fff)}
+.banner.open{filter:drop-shadow(0 0 22px rgba(255,200,255,.85)) drop-shadow(0 4px 10px rgba(0,0,0,.6))}
 .banner.open .bbar i{background:#fff}
 .vig{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(70,6,110,.55) 80%,rgba(20,0,40,.85))}
-.bpin{position:absolute;left:0;top:0;z-index:5;width:0;height:0;border:11px solid transparent;border-top:15px solid #b45cff;border-bottom:0;translate:-50% 0;opacity:0;transition:opacity .4s,border-color .3s;pointer-events:none;filter:drop-shadow(0 0 6px rgba(180,92,255,.9))}
-.bpin.show{opacity:1}.bpin.hot{border-top-color:#ff4d6d}.bpin.open{border-top-color:#fff}
-@media(max-width:600px){.bico{width:40px;height:40px}.banner{padding:10px 12px 10px 10px;gap:2px 10px}.btime{padding-left:10px}}
+.bpin{position:absolute;left:0;top:0;z-index:5;transform-origin:50% 0;width:0;height:0;border:11px solid transparent;border-top:15px solid #b45cff;border-bottom:0;translate:-50% 0;opacity:0;transition:opacity .4s,border-color .3s;pointer-events:none;filter:drop-shadow(0 0 6px rgba(180,92,255,.9))}
+.bpin.show{opacity:1}.bpin{border-top-color:#a24dff}.bpin.hot{border-top-color:#ff3360}.bpin.open{border-top-color:#fff}
+@media(max-width:600px){.beye{width:42px;height:28px}.banner{padding:12px 14px 12px 12px;gap:2px 10px}.btime{padding-left:10px}}
 .msg{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:5;width:min(620px,calc(100% - 28px));display:flex;gap:14px;align-items:center;padding:14px 18px 14px 14px;background:linear-gradient(135deg,rgba(20,6,36,.94),rgba(48,10,70,.9));border:2px solid #b45cff;border-radius:16px;box-shadow:0 0 0 4px rgba(0,0,0,.35),0 0 40px rgba(180,92,255,.5);pointer-events:none}
 .msg svg{flex:none;width:clamp(54px,8vw,74px);height:auto}
 .msg .who{font:700 15px Fredoka;color:#d9a8ff;letter-spacing:.06em}
@@ -107,7 +117,7 @@ code{font:600 14px ui-monospace,Menlo,monospace;color:#d9f6ff;overflow-wrap:anyw
 @media(max-width:900px){.notes{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.notes{grid-template-columns:1fr}.fig{height:min(78vh,560px)}.seq li button{grid-template-columns:1fr}.seq .t{grid-row:auto}.hint{display:none}.msg{bottom:12%}}
 @media(pointer:coarse){.msg{bottom:112px}}
-@media(prefers-reduced-motion:reduce){.msg.glitch,.bico,.banner::after{animation:none}.banner{transition:opacity .3s}.bars::before,.bars::after{transition:none}}
+@media(prefers-reduced-motion:reduce){.msg.glitch,.banner::before,.bmid small i{animation:none}.banner{transition:opacity .3s}.bars::before,.bars::after{transition:none}}
 </style>
 </head>
 <body>
@@ -120,9 +130,10 @@ code{font:600 14px ui-monospace,Menlo,monospace;color:#d9f6ff;overflow-wrap:anyw
   <div class="bars"></div>
   <div class="vig" id="vig"></div>
   <div class="banner" id="banner" role="timer" aria-live="off">
-   <svg class="bico" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="bg1"><stop offset="0" stop-color="#14031f"/><stop offset=".55" stop-color="#6a1fb0"/><stop offset="1" stop-color="#ffd2ff"/></radialGradient></defs><circle cx="24" cy="24" r="21" fill="url(#bg1)"/><path d="M24 24c0-6 5-10 11-8M24 24c6 0 10 5 8 11M24 24c0 6-5 10-11 8M24 24c-6 0-10-5-8-11" fill="none" stroke="#f3d4ff" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="24" r="21" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/></svg>
-   <div class="bmid"><small>Live-Event</small><h3 id="bhead">Der Himmel reißt auf</h3><p id="bstat">Am Himmel bildet sich ein Riss</p><div class="bbar"><i id="bfill"></i></div></div>
-   <div class="btime"><small id="blab">Portal öffnet in</small><b id="tnum">01:00</b></div>
+   <svg class="beye" viewBox="0 0 64 40" aria-hidden="true"><defs><radialGradient id="eg" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="#ffe6ff"/><stop offset=".4" stop-color="#d94bff"/><stop offset="1" stop-color="#2a0645"/></radialGradient></defs>
+    <path d="M1 20Q32 -9 63 20Q32 49 1 20Z" fill="none" stroke="#c35cff" stroke-width="1.5" opacity=".55"/><g class="lid"><path d="M4 20Q32 -4 60 20Q32 44 4 20Z" fill="url(#eg)"/><ellipse class="pupil" cx="32" cy="20" rx="3" ry="10.5" fill="#06010b"/></g></svg>
+   <div class="bmid"><small><i></i>Unbekanntes Signal</small><h3 id="bhead">Etwas will herein</h3><p id="bstat">Ein leises Knacken am Himmel …</p><div class="bbar"><i id="bfill"></i></div></div>
+   <div class="btime"><small id="blab">Es kommt in</small><b id="tnum">01:00</b></div>
   </div>
   <i class="bpin" id="bpin" aria-hidden="true"></i>
   <div class="msg" id="msg" hidden>
@@ -187,8 +198,8 @@ let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 
 /* ---------- static content ---------- */
 const CH=[
- ['count','Start','Countdown','Oben erscheint das Event-Banner „Der Himmel reißt auf“ mit Restzeit und Fortschritt. Feine Risse ziehen sich durch die Luft, dann brechen die ersten Scherben heraus.'],
- ['last10','−10 s','Letzte 10 Sekunden','Das Banner wird rot, jede Sekunde pulsiert das Portal. Blitze zucken am Rand, in den letzten Sekunden wird Licht ins Zentrum gesogen, kurz vor null wird es still.'],
+ ['count','Start','Countdown','Über der Stelle, an der das Portal entsteht, hängt ein zerrissenes, dunkles Banner: „Etwas will herein“, ein Auge, das sich mit der Zeit öffnet, rätselhafte Hinweise und die Restzeit. Je weiter du weg bist, desto kleiner wird es. Feine Risse ziehen sich durch die Luft, dann brechen die ersten Scherben heraus.'],
+ ['last10','−10 s','Letzte 10 Sekunden','Das Banner wird rot und flackert öfter, jede Sekunde pulsiert das Portal. Blitze zucken am Rand, in den letzten Sekunden wird Licht ins Zentrum gesogen, kurz vor null wird es still.'],
  [0,'0 s','Das Portal öffnet sich','Das Portal zieht sich zusammen und springt auf: greller Kern, Lichtstrahlen, vier Druckwellen, Blitze schlagen auf der Insel ein. Eine unbekannte Gestalt meldet sich: „Hahaha … endlich hab ich die Münzenwelt erreicht!“'],
  [5.5,'5 s','Der Sog','Erst die Münzen, dann Fässer, Kisten, Steine, Pflanzen und ganze Bäume. Erdbrocken reißen aus der Insel, der Wind zieht an dir.'],
  [14,'14 s','Ins Portal','Kinobalken, die Kamera verfolgt dich. Du rutschst, wirst vom Boden gerissen und ins Portal gezogen.'],
@@ -778,30 +789,35 @@ function freeCamAt(){const s=P.pos.clone();P.pos.set(0,0,0);CAM.yaw=0;CAM.pitch=
 
 /* ---------- HUD ---------- */
 const bannerEl=$('banner'),tnum=$('tnum'),bhead=$('bhead'),bstat=$('bstat'),blab=$('blab'),bfill=$('bfill'),vigEl=$('vig'),msgEl=$('msg'),mtext=$('mtext'),flashEl=$('flash'),hintEl=$('hint');
-const STAGES=[[.08,'Am Himmel bildet sich ein Riss'],[.35,'Risse breiten sich aus'],[.6,'Der Himmel bricht auf'],[.86,'Das Portal formt sich'],[1.01,'Gleich ist es offen!']];
+const STAGES=[[.08,'Ein leises Knacken am Himmel …'],[.35,'Die Risse flüstern'],[.6,'Das Glas der Welt gibt nach'],[.86,'Etwas sieht dich an'],[1.01,'Es ist gleich da']];
 const setT=(el,t)=>{if(el.textContent!==t)el.textContent=t};
 const MSG='Hahaha … endlich hab ich die Münzenwelt erreicht!';
 const spike=(t,c,ri,fa)=>t<c-ri?0:t<c?(t-c+ri)/ri:Math.max(0,1-(t-c)/fa);
-let lastMsg=-1,lastBSec=-1;
+let lastMsg=-1,lastBSec=-1,lastOpen=-1,glitchUntil=0,glitchOn=false,glitchSeed=0;
+const scramble=t=>{const g='▓▒░#?%&';let r='';for(let i=0;i<t.length;i++){const h=Math.sin((i+1)*12.9898+glitchSeed)*43758.5453;r+=(h-Math.floor(h))<.18&&t[i]!==' '?g[i%g.length]:t[i]}return r};
 // the banner hangs in the sky above the portal (like a BillboardGui): follow the projected point, keep it on screen, pin it top centre when the portal is out of view
-const bpin=$('bpin'),ANCH=PC.clone().addScaledVector(PY,PR*1.04);let bX=-1,bY=-1;
-function placeBanner(on){if(!on){bX=-1;bpin.classList.remove('show');return}
- const W=fig.clientWidth,H=fig.clientHeight,bw=bannerEl.offsetWidth,bh=bannerEl.offsetHeight,v=ANCH.clone().project(cam);
- const seen=v.z<1&&Math.abs(v.x)<1.05&&v.y>-1;let tx=seen?(v.x*.5+.5)*W:W/2,ty=seen?(-v.y*.5+.5)*H-17:0;
+const bpin=$('bpin'),ANCH=PC.clone().addScaledVector(PY,PR*1.04);let bX=-1,bY=-1,bSc=-1;
+function placeBanner(on){if(!on){bX=-1;bSc=-1;bpin.classList.remove('show');return}
+ const W=fig.clientWidth,H=fig.clientHeight,v=ANCH.clone().project(cam),seen=v.z<1&&Math.abs(v.x)<1.05&&v.y>-1;
+ // like a BillboardGui: smaller the farther the camera is from the portal (1 at the spawn point; the curve is steep because the portal hangs far behind the island)
+ const d=cam.position.distanceTo(ANCH),sc0=seen?cl(Math.pow(537/d,3.5),.35,1.25):.8;bSc=bSc<0?sc0:bSc+(sc0-bSc)*Math.min(1,DT*6);const sc=Math.min(bSc,(W-24)/bannerEl.offsetWidth),bw=bannerEl.offsetWidth*sc,bh=bannerEl.offsetHeight*sc;let tx=seen?(v.x*.5+.5)*W:W/2,ty=seen?(-v.y*.5+.5)*H-17:0;
  tx=cl(tx,bw/2+12,W-bw/2-12);const minY=bh+(tx+bw/2>W-200?64:12),onPortal=seen&&ty>=minY-60;ty=cl(ty,minY,Math.max(minY,H*.55));
  if(bX<0){bX=tx;bY=ty}else{const k=Math.min(1,DT*8);bX+=(tx-bX)*k;bY+=(ty-bY)*k}
- bannerEl.style.left=bX.toFixed(1)+'px';bannerEl.style.top=bY.toFixed(1)+'px';bpin.style.left=bX.toFixed(1)+'px';bpin.style.top=(bY-1).toFixed(1)+'px';
+ bannerEl.style.left=bX.toFixed(1)+'px';bannerEl.style.top=bY.toFixed(1)+'px';bpin.style.left=bX.toFixed(1)+'px';bpin.style.top=(bY-1).toFixed(1)+'px';bannerEl.style.scale=sc.toFixed(3);bpin.style.scale=sc.toFixed(3);bannerEl.style.setProperty('--look',(cl(v.x,-1,1)*-3).toFixed(1)+'px');
  bpin.classList.toggle('show',onPortal);bpin.classList.toggle('hot',bannerEl.classList.contains('hot'));bpin.classList.toggle('open',bannerEl.classList.contains('open'))}
 hintEl.textContent=TOUCH?'Links ziehen: laufen · rechts ziehen: umsehen':'WASD laufen · Maus ziehen: umsehen · Leertaste springen · Shift rennen';
 function hud(){
  const cine=mode==='event'&&E>=T_CINE&&E<T_FREE;fig.classList.toggle('cine',cine);
- const bOn=mode==='count'||(mode==='event'&&E<2.6);bannerEl.classList.toggle('show',bOn);placeBanner(bOn);
+ const bOn=mode==='count'||(mode==='event'&&E<2.6);bannerEl.classList.toggle('show',bOn);
+ if(bOn&&!reduce&&clockT>glitchUntil&&Math.random()<DT*(bannerEl.classList.contains('hot')?1.6:.35)){glitchUntil=clockT+.08+Math.random()*.1;glitchSeed=Math.random()*99}
+ glitchOn=bOn&&clockT<glitchUntil;bannerEl.classList.toggle('glitch',glitchOn);placeBanner(bOn);
  if(bOn){const op=mode==='event',sec=Math.ceil(tLeft),pr=op?1:cl(1-tLeft/TT,0,1);
   setT(tnum,String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'));
   if(sec!==lastBSec){if(lastBSec>=0&&!reduce&&sec<=10)tnum.animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:320,easing:'ease-out'});lastBSec=sec}
   bannerEl.classList.toggle('hot',!op&&sec<=10);bannerEl.classList.toggle('open',op);
-  setT(bhead,op?'Das Portal ist offen!':'Der Himmel reißt auf');setT(blab,op?'Jetzt':'Portal öffnet in');
-  setT(bstat,op?'Etwas kommt hindurch …':STAGES.find(x=>pr<x[0])[1]+' · '+Math.floor(pr*100)+' %');bfill.style.width=(pr*100).toFixed(1)+'%'}
+  const hd=op?'Es ist hier.':'Etwas will herein';setT(bhead,glitchOn?scramble(hd):hd);setT(blab,op?'Jetzt':'Es kommt in');
+  setT(bstat,op?'Das Siegel ist gebrochen …':STAGES.find(x=>pr<x[0])[1]);
+  const blink=clockT%4.3<.12?.06:1,ov=(op?1:.08+pr*.92)*blink;if(Math.abs(ov-lastOpen)>.005){bannerEl.style.setProperty('--open',ov.toFixed(3));lastOpen=ov}bfill.style.width=(pr*100).toFixed(1)+'%'}
  let vg=0;if(mode==='count')vg=cl(1-tLeft/TT,0,1)*.35+fxBeat*.25;else if(mode==='event'&&E<T_CINE)vg=.35+.5*Math.exp(-Math.max(E,0)*1.5)+boltFlash*.25;vigEl.style.opacity=vg.toFixed(3);
  const mOn=mode==='event'&&E>=.7&&E<6.4;msgEl.hidden=!mOn;if(mOn){const n=cl(Math.floor((E-1.0)*30),0,MSG.length);if(n!==lastMsg){mtext.textContent=MSG.slice(0,n);lastMsg=n}if(!msgEl.dataset.g){msgEl.dataset.g=1;msgEl.classList.add('glitch')}}else{delete msgEl.dataset.g;msgEl.classList.remove('glitch');lastMsg=-1}
  hintEl.hidden=!canMove()||mode==='idle';$('jumpb').hidden=!(TOUCH&&canMove());

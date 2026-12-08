@@ -1564,8 +1564,10 @@ Gold-Form, Weltraum-Finale mit explodierendem Ringplaneten und Siegerfeier mit d
 ## Portal-Event (`portalevent/`)
 
 Live-Event, Teil 1, auf der Insel „Normal“ in Originalgröße (dieselben Teile und Modelle wie in der Lobby). Über der Insel
-läuft ein Countdown (20 s, 1 Min. oder 3 Min.) im Event-Banner, das am Himmel über der Stelle hängt, an der das Portal erscheint (ein kleiner Pfeil zeigt darauf; ist das Portal nicht im Bild, rutscht es oben in die Mitte): Überschrift „Der Himmel reißt auf“, Stufe,
-Fortschrittsbalken und Restzeit, in den letzten 10 Sekunden rot mit Puls. Je weniger Zeit übrig ist, desto weiter baut sich
+läuft ein Countdown (20 s, 1 Min. oder 3 Min.) im Event-Banner, das am Himmel über der Stelle hängt, an der das Portal erscheint (ein kleiner Pfeil zeigt darauf; ist das Portal nicht im Bild, rutscht es oben in die Mitte): dunkel und zerrissen, Überschrift „Etwas will herein“, ein Auge, das sich mit dem Fortschritt öffnet und blinzelt, flackernde
+Glitch-Schrift, rätselhafte Stufen-Texte statt Prozent, ein Riss als Fortschrittsbalken. Je weiter die Kamera vom Portal entfernt ist, desto
+kleiner wird es (wie ein `BillboardGui` mit fester Weltgröße).
+In den letzten 10 Sekunden wird es rot und flackert öfter. Je weniger Zeit übrig ist, desto weiter baut sich
 am Himmel ein großes Portal auf: erst feine Risse, dann brechen 75 Scherben einzeln heraus, zuletzt schließt sich ein
 Energiering, Blitze zucken am Rand und Licht wird ins Zentrum gesogen. Kurz vor null wird es still, das Portal zieht sich
 zusammen und springt mit grellem Kern, Lichtstrahlen, vier Druckwellen und Blitzen auf die Insel auf. Bei null:
