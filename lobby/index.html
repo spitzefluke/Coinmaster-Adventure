@@ -833,7 +833,7 @@ button.slot:hover{border-color:#4a4170}
 .skc-cost{font:600 14px Fredoka;color:#e3dcf7}
 .skc-cost small{display:block;color:var(--muted);font-size:12px}
 .skt-card .btn{min-height:48px;font-size:17px}
-@media (max-width:640px){.skt-head h2{font-size:20px}.skt-tabs{order:3;flex-basis:100%}.skt-c small{display:none}.skt-card{width:calc(100% - 28px);bottom:74px}.skt-zoom{grid-auto-flow:column;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}}
+@media (max-width:640px){.skt-head h2{font-size:20px}.skt-tabs{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.skt-tabs::-webkit-scrollbar{display:none}#skt-x{order:1;margin-left:auto}.skt-wal{order:2;flex-basis:100%}.skt-tabs button{flex:none;min-height:36px;font-size:13px;padding:3px 10px}.skt-c small{display:none}.skt-card{width:calc(100% - 28px);bottom:74px}.skt-zoom{grid-auto-flow:column;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}}
 @media (prefers-reduced-motion:reduce){.skt,.skt-card,.skn.can{animation:none}}
 /* Pass als quadratische Kachel unter dem Geschenk */
 .pass-chip{left:auto!important;right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 236px)!important;transform:none!important;display:grid;justify-items:center;gap:3px;width:100px;padding:8px 8px 9px;border-radius:18px;background:linear-gradient(180deg,#ffb02e,#7b3fd0);box-shadow:inset 0 -5px 0 #3e1f9a,0 4px 0 var(--edge);font:700 14px/1.1 Fredoka;white-space:normal;text-align:center}
@@ -848,6 +848,10 @@ button.slot:hover{border-color:#4a4170}
 .viewbtn{display:none!important}
 @media (max-width:640px){.pass-chip .pc-end{display:block}.boosts{top:calc(env(safe-area-inset-top,0px) + 372px)!important}.toast{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)!important}}
 @media (max-height:460px){.pass-chip{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);right:calc(max(12px,env(safe-area-inset-right,0px)) + 96px);width:88px;padding:5px}.pass-chip .pc-ic{width:34px;height:34px}.pass-chip .pc-end,.pass-chip .pc-t{display:none}.wx-chip{right:calc(max(12px,env(safe-area-inset-right,0px)) + 192px)!important}}
+/* Nach der Supernova stehen drei Anzeigen oben rechts: Geschenk und Pass rücken darunter */
+.hud.p3 .gift{top:calc(env(safe-area-inset-top,0px) + 166px)}
+.hud.p3 .pass-chip{top:calc(env(safe-area-inset-top,0px) + 286px)!important}
+@media (max-height:460px){.hud.p3 .gift{top:auto}.hud.p3 .pass-chip{top:auto!important}}
 /* Pass v3: Mondnacht-Hintergrund, Weg mit Fortschrittslinie, Hauptpreis, Premium-Spur in Gold */
 .win.passw{background:radial-gradient(circle at 88% 6%,rgba(255,224,138,.35),transparent 22%),radial-gradient(ellipse at 50% 120%,#3a1f70,transparent 60%),linear-gradient(180deg,#0d0a2a,#1a1238 55%,#140c26);position:relative}
 .win.passw::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#fff 1px,transparent 1.5px);background-size:90px 90px,140px 140px;background-position:10px 20px,60px 70px;opacity:.35}
@@ -1151,11 +1155,11 @@ const richSkill=()=>(1+eff('coin'))*(1+eff('all'))*(1+eff('sell'));
 const pcx=v=>String(Math.round(v*100)/100).replace('.',',');
 const hms=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const P=k=>{const [n,m]=k.split('#');return {n,m:m?wxById(m):null}};
-const UNITS=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
+const UNITS=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','UDc','DDc','TDc','QaDc','QiDc','SxDc','SpDc','OcDc','NoDc','Vg','UVg','DVg','TVg','QaVg','QiVg','SxVg','SpVg','OcVg','NoVg','Tg'];
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString('de-DE');
 /* Moneten: bis 999.999 ausgeschrieben, ab einer Million gekürzt (M, B, T, Qa …) */
-const big=n=>{n=Math.floor(n);if(n<1e6)return fmt(n);let i=0;while(n>=1000&&i<UNITS.length-1){n/=1000;i++}return (n>=100?n.toFixed(0):n>=10?n.toFixed(1):n.toFixed(2)).replace('.',',').replace(/,0+$/,'')+UNITS[i]};
+const big=n=>{n=Math.floor(n);if(!isFinite(n))return '∞';if(n<1e6)return fmt(n);if(n>=Math.pow(1000,UNITS.length))return n.toExponential(2).replace('.',',').replace('e+','e');let i=0;while(n>=1000&&i<UNITS.length-1){n/=1000;i++}return (n>=100?n.toFixed(0):n>=10?n.toFixed(1):n.toFixed(2)).replace('.',',').replace(/,0+$/,'')+UNITS[i]};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const xpFor=l=>Math.round(10*l**1.5);
 const RBX='<svg class="rbx-i" viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="#fff" stroke="#0d0a1a" stroke-width="2.4"/><rect x="9" y="9" width="6" height="6" fill="#00b06f" stroke="#0d0a1a" stroke-width="1.8"/></svg>';
@@ -1935,7 +1939,7 @@ function sideState(){const off=!!S.sideOff,h=$('hud');h.classList.toggle('side-o
 function render(){
  const need=xpFor(S.lv);
  $('lv').textContent=S.lv;$('xpt').textContent=`${fmt(S.xp)} / ${fmt(need)} EP`;{const r=rankOf(S.lv),L=document.querySelector('.lvl');L.style.setProperty('--rc',r[2]);L.style.setProperty('--rd',r[3]);$('rk-n').textContent=r[1];$('xp-bar').style.width=(100*S.xp/need)+'%';if($('rk-ic').dataset.r!==r[1]){$('rk-ic').dataset.r=r[1];$('rk-ic').innerHTML=rankIcon(r,76)}}passHud();{const bs=(k,v)=>{const e=document.querySelector(`[data-badge=${k}]`);if(!e)return;e.hidden=!v;e.textContent=v===true?'!':v};S.idxSeen=S.idxSeen??S.found.length;bs('index',Math.max(0,S.found.length-S.idxSeen)||0);{const rr=S.mon>=RB_COST(S.rb||0)&&ALL.filter(n=>S.found.includes(n)).length>=RB_IDX(S.rb||0),e=$('btn-rebirth');e.classList.toggle('rb-ready',rr);bs('rebirth',rr?'!':0)}bs('skills',SKM.SKILLS.some(s=>SKM.canLearn(S.skills,S.rb,wal,s.id)===null)?'!':0);const ps=passState(),tt=passTier();}{const t=document.querySelector('[data-sbt]');if(t){const d=new Date(),e=new Date(d);e.setHours(24,0,0,0);t.textContent=hms(e-d)}}{const k=keysOf();document.querySelectorAll('[data-kh]').forEach(e=>{const v=k[e.dataset.kh];e.textContent=v?v[1].slice(0,3):''})}
- $('mon').textContent=big(S.mon);$('ess').textContent=big(S.ess);$('staub').textContent=big(S.staub||0);$('p-ess').hidden=$('p-staub').hidden=!(S.sn>0);
+ $('mon').textContent=big(S.mon);$('ess').textContent=big(S.ess);$('staub').textContent=big(S.staub||0);$('p-ess').hidden=$('p-staub').hidden=!(S.sn>0);$('hud').classList.toggle('p3',S.sn>0);
  $('world').dataset.w=S.world;if(S.started&&ISL.ready&&!ISL.failed&&ISL.mode!=='game')islMount($('world'),'game');$('wtag').textContent=world().n;$('home-btn').hidden=S.world==='spawn'||spawning||traveling;
  $('btn-worlds').hidden=!(eff('travel')>=1);
  tickWx();const w=curWx(),fx=$('wx-fx'),now=Date.now();
