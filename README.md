@@ -1569,6 +1569,11 @@ mit V oder Mausrad). Dazu HUD mit Menü, Wetter und Mutationen, Skilltree, Index
 13 Ränge mit ausrüstbaren Titeln, Event-Pass (Schalter „Event läuft“ in Optionen → Spiel), tägliche Belohnung, News,
 Codes und frei belegbare Tasten für Tastatur, Maus und Controller. Der Spielstand liegt nur im Browser.
 
+**Wiedergeburt und Seitenmenü:** Unter „Skills“ sitzt der Knopf **Rebirth** (Taste B). Sein Fenster zeigt Wiedergeburten,
+Münzwert vorher und nachher, den Preis (1 Mio. Moneten × 4ⁿ wie `REBIRTH` in `welten/js/worlds.js`), was bleibt und was weg
+ist, und den Weg zur Supernova (100). Man bestätigt zweimal; danach sind die Moneten 0 und jede Münze ist dauerhaft 50 % mehr
+wert. Das Seitenmenü lässt sich mit der Lasche rechts daneben oder mit Taste M einklappen; der Zustand bleibt gespeichert.
+
 - `index.html`: die ganze Seite. `ladebildschirm.html`: der Ladebildschirm allein, in Schleife.
 - `normal-teile.txt`: alle sichtbaren Teile aus `Insel_Normal.rbxmx` als Base64-Binärdaten (Lage, Größe, Drehung, Farbe,
   Form). `normal-modelle.txt`: die 26 Modelle der Insel aus `assets/modelle/bibliothek.glb` (gekürzt, Base64).
