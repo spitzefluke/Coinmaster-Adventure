@@ -441,6 +441,9 @@ export function bagShop(k) {
     const hook = cyl(g, 0.01, 0.01, 0.35, metal, -0.9 + i * 0.45, 1.55, D / 2 + 0.3, 4);
     void hook;
     anim(b, 'sway', { speed: 1 + i * 0.15, amp: 0.06, axis: [0, 0, 1] });
+    // eigene Kennung „edelsteintasche“ (Teilename PFX:edelsteintasche:…): die Lobby (lobby/) zeigt die Taschen erst
+    // nach der ersten Supernova; PortalFx bewegt sie wie alle anderen Teile
+    b.userData.pfx.id = 'edelsteintasche';
   });
   // Seitentaschen und Träger hinten
   for (const sx of [-1, 1]) {
