@@ -1575,11 +1575,13 @@ zusammen und springt mit grellem Kern, Lichtstrahlen, vier Druckwellen und Blitz
 | 0 s | Öffnung, Botschaft einer unbekannten Gestalt: „Hahaha … endlich hab ich die Münzenwelt erreicht!“ |
 | 5,5 s | Sog: Münzen, Fässer, Kisten, Steine, Pflanzen, Bäume und Erdbrocken fliegen ins Portal, Wind zieht am Spieler |
 | 14 s | Kinobalken, Kamera verfolgt den Spieler, er wird vom Boden gerissen und ins Portal gezogen |
-| 21 s | Portalflug durch einen Tunnel, riesige Münzen fliegen vorbei |
+| 21 s | Portalflug durch einen gewundenen Tunnel: Überschlag, Umsehen, Fassrolle an einer Riesenmünze vorbei, Turbulenz mit Salto, Griff nach einer Münze, Superman-Pose ins Licht. Trümmer der Insel und Energieringe fliegen mit |
 | 29 s | Schwarze Plattform im Nichts: Heldenlandung, drei andere Spieler landen daneben, einer stolpert und fällt hin |
 | 36,6 s | Steuerung zurück, die Plattform hat eine unsichtbare Rand-Sperre |
 
 - Laufen mit WASD, Maus ziehen zum Umsehen, Leertaste springen; auf dem Handy Joystick links und Umsehen rechts.
+- Die Figur bewegt sich mit: Wippen und Vorlehnen beim Laufen, Arme hoch beim Sprung, Atmen im Stand, der Kopf folgt dem
+  Portal. Bei der Öffnung schützt sie das Gesicht, im Sog stemmt sie sich dagegen und rudert mit den Armen.
 - Unter der Vorschau Sprungmarken zu jedem Abschnitt. Alle Töne sind mit Web Audio erzeugt (keine Dateien).
 - Die Insel lädt `normal-teile.txt`, `normal-modelle.txt` und `sky/normal/` aus `lobby/` (im Artifact liegen sie unter `insel/`).
 
