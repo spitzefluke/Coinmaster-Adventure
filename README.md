@@ -1546,7 +1546,6 @@ zeigt der Shop nicht. Dazu Ankauf, Item-Vorschauen und der Luau-Export für Robl
   Tiefe der Fläche: „Passt drauf“ (grüner Rand) oder „Ragt … Studs über den Rand“ (oranger Rand), mit Hinweis, wenn er
   gedreht passt. Dach und Deko weiter oben stehen als eigener Hinweis dabei.
 
-In der Lobby (`lobby/`) öffnet der Knopf **Event-Shops** im Startmenü dieselbe Seite in einem Fenster.
 
 ## Admin gegen Admin (`adminevent/`)
 
@@ -1562,17 +1561,31 @@ Gold-Form, Weltraum-Finale mit explodierendem Ringplaneten und Siegerfeier mit d
 
 ## Lobby & Spiel (`lobby/`)
 
-Spielbare Vorschau, die als Artifact entstanden ist: Ladebildschirm in der Mystery-Galaxie (Münzen füllen den Balken,
-Geheimtipps mit Codes), Lobby mit Münz-Logo und Startmusik „Coinmaster Adventure“, Spawn-Animation (Portal, Fall,
-Kameraflug in die Ego-Perspektive) und Laufen auf der echten Insel „Normal“ in 3D (WASD, Sprung, Ego/Third-Person
-mit V oder Mausrad). Dazu HUD mit Menü, Wetter und Mutationen, Skilltree, Index, Tasche, Robux-Shop, Welten mit Vorschau,
-13 Ränge mit ausrüstbaren Titeln, Event-Pass (Schalter „Event läuft“ in Optionen → Spiel), tägliche Belohnung, News,
-Codes und frei belegbare Tasten für Tastatur, Maus und Controller. Der Spielstand liegt nur im Browser.
+Spielbare Vorschau, die als Artifact entstanden ist; „Spiel öffnen“ auf der Startseite führt hierher. Ablauf: Ladebildschirm
+in der Mystery-Galaxie (Münzen füllen den Balken, Geheimtipps mit Codes), dann der Startbildschirm mit Münz-Logo und
+Startmusik „Coinmaster Adventure“ (ohne Event-Shops), dann die Spawn-Animation (Lichtsäule, Fall, Landung mit Staubring,
+Kameraflug in die Ego-Perspektive) direkt in den 3D-Spawn.
 
-**Wiedergeburt und Seitenmenü:** Unter „Skills“ sitzt der Knopf **Rebirth** (Taste B). Sein Fenster zeigt Wiedergeburten,
-Münzwert vorher und nachher, den Preis (1 Mio. Moneten × 4ⁿ wie `REBIRTH` in `welten/js/worlds.js`), was bleibt und was weg
-ist, und den Weg zur Supernova (100). Man bestätigt zweimal; danach sind die Moneten 0 und jede Münze ist dauerhaft 50 % mehr
-wert. Das Seitenmenü lässt sich mit der Lasche rechts daneben oder mit Taste M einklappen; der Zustand bleibt gespeichert.
+- **Spawn in 3D:** kommt live aus `roblox/js/worldParts.js` (`worldToParts(worldById.spawn)`), mit Portalhallen, Shops und
+  Deko. Im Spawn erscheinen keine Münzen. Der Ladebalken bleibt bei 99 %, bis der Spawn gebaut ist.
+- **Portale:** Jedes Portal, das man nicht besitzt, ist ausgegraut und mit Kette und Schloss verschlossen. Läuft man
+  hindurch, öffnet sich das Kaufen-Fenster (Preis und Währung aus `welten/js/worlds.js`); gekaufte Portale werden farbig
+  und bringen einen per Laufen oder „Hinreisen“ in die Welt. „Zum Spawn“ oben bringt einen zurück.
+- **Welten:** Normal ist die echte Roblox-Insel (`normal-teile.txt`), alle anderen Welten kommen aus `welten/js/worlds.js`.
+  Feste Münzen und Teleport-Flächen der Inseln sind ausgeblendet; die Spawn-Flächen sind unsichtbar und ohne Kollision.
+  Auf der Insel erscheinen zufällig verteilte Münzen auf freiem, trockenem Boden rund um den Spieler.
+- **Skilltree** (Knopf „Skills“, Taste K): der große Zauberwald mit allen fünf Bäumen aus `spiel/js/skills.js` im Vollbild
+  (Ziehen, Mausrad oder + / − zum Zoomen, Karte mit Preis und „Lernen“). Alte Lobby-Skills wurden beim ersten Start mit
+  dem neuen Spielstand erstattet.
+- **Wiedergeburt** (Knopf „Rebirth“, Taste B): möglich ab 1 Mio. Moneten × 4ⁿ (wie `REBIRTH` in `welten/js/worlds.js`) **und**
+  mindestens min(10 + 5n, alle) Münzen im Index. Das Fenster zeigt beide Balken. Ab 100 Wiedergeburten gibt es die Supernova.
+- **Nach der ersten Supernova:** erst dann erscheinen die Sternentor-Halle (Planet 5), die Edelstein-Taschen im Spawn,
+  Diamantstaub und Essenz oben im HUD und der Edelstein-Reiter in der Tasche.
+- Dazu HUD mit Menü, Wetter und Mutationen, Index, Tasche, Robux-Shop, 13 Ränge mit Titeln, Event-Pass (Schalter „Event
+  läuft“ in Optionen → Spiel), tägliche Belohnung, News, Codes und frei belegbare Tasten für Tastatur, Maus und Controller.
+  Der Spielstand liegt nur im Browser.
+
+Das Seitenmenü lässt sich mit der Lasche rechts daneben oder mit Taste M einklappen; der Zustand bleibt gespeichert.
 
 - `index.html`: die ganze Seite. `ladebildschirm.html`: der Ladebildschirm allein, in Schleife.
 - `normal-teile.txt`: alle sichtbaren Teile aus `Insel_Normal.rbxmx` als Base64-Binärdaten (Lage, Größe, Drehung, Farbe,
