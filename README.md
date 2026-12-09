@@ -46,7 +46,7 @@ das Spiel weiter mit der Roblox-Engine.
 | Event-Läden | `eventlaeden/` | Vorschau, Zeiträume in Supabase (`eventlaeden/supabase.sql`) |
 | Event-Shops | `eventshops/` | Vorschau (aus dem Artifact), Spawn-Test auf der Event-Baufläche |
 | Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
-| Portal-Event | `portalevent/` | Vorschau, spielbar (Teil 1 und 2, Bosskampf Stufe 1–2), Waffen-Vorschau `portalevent/waffe.html` |
+| Portal-Event | `portalevent/` | Vorschau, spielbar (Teil 1 und 2, Bosskampf Stufe 1–3 mit Zwischensequenzen), Waffen-Vorschau `portalevent/waffe.html` |
 | Nach Roblox Studio übertragen | `roblox/` | nur mit Code |
 
 ## Online stellen (GitHub Pages)
@@ -1600,7 +1600,15 @@ zusammen und springt mit grellem Kern, Lichtstrahlen, vier Druckwellen und Blitz
 - Schießen: Klick, F oder E (Handy: Feuer-Knopf). Kurz drücken: Münzschuss, 6 Schaden. Halten (0,9 s): Siegelschuss, 30 Schaden.
   Leichte Zielhilfe auf das Gesicht, Schadenszahlen. Die drei anderen Spieler weichen Lasern aus und schießen mit.
 - Hände: beim Reden gestikuliert die rechte Hand, vor dem Laser zeigt eine Hand auf das Ziel, beim Wanken zittern beide, beim Rückzug greifen sie den Portalrand.
-- Bei 2000 Leben bricht das Gesicht ein (Risse, Wanken), der Balken springt auf Stufe II und die Gestalt kündigt Stufe 2 an.
+- Bei 2000 Leben bricht das Gesicht ein (Risse, Wanken), der Balken springt auf Stufe II.
+- Das Gesicht bewegt sich mit Federphysik (Überschwingen beim Auftauchen): beim Reden nickt und neigt es den Kopf,
+  vor dem Laser holt es Schwung nach hinten und stößt beim Schuss vor, bei Treffern zuckt es zurück. Trifft ein Laser,
+  lacht es manchmal mit zurückgeworfenem Kopf. Rauchschwaden lösen sich von der Kapuze, der Umhang schwingt nach.
+
+**Zwischensequenz Stufe 1 → 2** (11,6 s, Steuerung gesperrt): Das Gesicht schreit, die Kamera fährt zurück, es zieht sich
+in sein Portal zurück, das zuschnappt. Am Himmel öffnen sich zwei Augen: „Ihr glaubt, ihr habt gewonnen? Nachtschwinge … KOMM!“
+Die Kamera folgt dem Drachen im Anflug, er bäumt sich brüllend mit Feuer auf, überfliegt die Plattform und sein Lebensbalken
+erscheint („Darf ich vorstellen …“). Danach gleitet die Kamera zurück zum Spieler.
 
 **Bosskampf, Stufe 2 – Nachtschwinge** (Sprungmarke „Bosskampf · Stufe 2“):
 
@@ -1612,7 +1620,31 @@ zusammen und springt mit grellem Kern, Lichtstrahlen, vier Druckwellen und Blitz
 - Immer wieder setzt er zum Feuerflug an: ein glühender Streifen mit laufenden Pfeilen zeigt die Bahn, dann fliegt er tief
   darüber und speit Feuer, auf der Bahn lodern einige Sekunden Flammen (9 Schaden pro Treffer). Die anderen Spieler weichen aus.
 - Unter 30 % wird er rasend: schneller, mehr Feuerbälle, rote Füllung. Bei 0 stürzt er brennend ab, der Unbekannte schreit
-  „NEIN! Nachtschwinge!“, „Stufe II gebrochen“, sein Balken springt auf Stufe III (1000 Leben) und er droht mit seiner Rückkehr.
+  „NEIN! Nachtschwinge!“, „Stufe II gebrochen“, sein Balken springt auf Stufe III (1000 Leben).
+- Der Drache hat leuchtende Adern in den Flügelhäuten, Kammflossen am Kopf, die sich bei Wut aufstellen, Glut aus den Nüstern,
+  Funkenspuren an den Flügelspitzen, und vor jedem Feuer glüht sein Hals von innen.
+
+**Zwischensequenz Stufe 2 → 3** (12,6 s): Über der Plattform reißt ein Portal auf („Genug! Wenn man etwas richtig machen
+will …“), der Unbekannte fällt heraus und landet mit Blitz, Druckwelle und Beben, die Spieler werden weggeschleudert. Er kniet,
+steht langsam auf („… muss man es eben selbst tun.“), hinter ihm lodert der Nullpunkt auf: „Willkommen am Nullpunkt.
+Hier endet eure Münzenwelt!“ Einblendung „Stufe III · Der Unbekannte kommt selbst“.
+
+**Bosskampf, Stufe 3 – der Unbekannte** (Sprungmarke „Bosskampf · Stufe 3“): eine Roblox-Figur, doppelt so groß wie die
+Spieler, mit Kapuze und Leerengesicht, Krone aus schwebenden Kristallen, goldenen Schulterstücken mit Stacheln, ∞-Brustzeichen,
+Klauenhandschuhen und wehendem Umhang. Er läuft auf sein Ziel zu und wechselt zwischen vier Moves:
+
+- *Stampfer*: geht in die Hocke, springt hoch (Zielkreis am Boden) und landet mit 24 Schaden; eine Druckwelle läuft nach
+  außen, über die man springen muss (14 Schaden).
+- *Schattensprint*: eine violette Warnbahn mit laufenden Pfeilen, dann rast er sie entlang (22 Schaden).
+- *Münzregen*: reißt die Arme hoch, der Nullpunkt flammt auf und 9 Münzen (rasend 12) stürzen auf markierte Stellen (16 Schaden).
+- *Wirbelschlag*: verschwindet, taucht neben einem Spieler auf (Ring am Boden) und dreht sich mit ausgestreckten Armen (18 Schaden).
+- Unter 35 % wird er rasend („Ihr wagt es?! Ich bin der UNBEKANNTE!“): kürzere Warnzeiten, mehr Münzen. Bei 0 kniet er nieder
+  („Das ist nicht das Ende. Der Nullpunkt … ruft mich zurück.“), löst sich in Richtung Nullpunkt auf, Einblendung „Sieg!“.
+- Die anderen Spieler weichen Zielkreis, Warnbahn, Ring und Münzen aus und springen über die Druckwelle.
+
+**Der Nullpunkt** (ab der Plattform im Hintergrund): eine riesige Kugel aus wirbelndem Plasma mit Strahlenkranz, Halo,
+pulsierendem Herzschlag-Ring und Staubscheibe. 190 Münzen kreisen auf einer leuchtenden Bahn in Form einer liegenden Acht
+(Lemniskate) um ihn, dazu 360 Funken. Beim Münzregen und in den Zwischensequenzen flammt er auf.
 
 **Waffen-Vorschau** (`waffe.html`, Modell und Effekte in `waffe.js`, von beiden Seiten genutzt): der *Siegelbrecher*
 auf einem Drehsockel mit Explosionsansicht und beschrifteten Teilen (Griff, Gehäuse, Kristallkern, Münztrommel, Lauf,
