@@ -46,7 +46,7 @@ das Spiel weiter mit der Roblox-Engine.
 | Event-Läden | `eventlaeden/` | Vorschau, Zeiträume in Supabase (`eventlaeden/supabase.sql`) |
 | Event-Shops | `eventshops/` | Vorschau (aus dem Artifact), Spawn-Test auf der Event-Baufläche |
 | Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
-| Portal-Event | `portalevent/` | Vorschau, spielbar (Teil 1 und 2, Bosskampf Stufe 1–3 mit Zwischensequenzen), Waffen-Vorschau `portalevent/waffe.html` |
+| Portal-Event | `portalevent/` | Vorschau, spielbar (Teil 1 und 2, Bosskampf Stufe 1–3 mit Zwischensequenzen, Finale mit der Wächterin), Waffen-Vorschau `portalevent/waffe.html` |
 | Nach Roblox Studio übertragen | `roblox/` | nur mit Code |
 
 ## Online stellen (GitHub Pages)
@@ -1578,7 +1578,7 @@ zusammen und springt mit grellem Kern, Lichtstrahlen, vier Druckwellen und Blitz
 | 0 s | Öffnung, Botschaft einer unbekannten Gestalt: „Hahaha … endlich hab ich die Münzenwelt erreicht!“ |
 | 5,5 s | Sog: Münzen, Fässer, Kisten, Steine, Pflanzen, Bäume und Erdbrocken fliegen ins Portal, Wind zieht am Spieler |
 | 14 s | Kinobalken, Kamera verfolgt den Spieler, er wird vom Boden gerissen und ins Portal gezogen |
-| 21 s | Portalflug, 12 s: gewundener Tunnel mit Rippen, Runentoren, Münzflüssen, Blitzen und Trümmern der Insel, Geschwindigkeitslinien am Bildrand. Ab 4,3 s zerbrechen die Wände Zelle für Zelle zum Raum zwischen den Welten (Nebel, Sterne, schwebende Inselbrocken, ein riesiger Münzplanet mit Münzring), dort die Fassrolle an einer Riesenmünze vorbei. Ab 6,5 s schließt sich der Tunnel blutrot, die verhüllte Gestalt starrt und lacht, ihre Schattenhand greift nach dem Spieler, der mit einem Salto entkommt. Griff nach einer Münze, Superman-Pose ins Licht |
+| 21 s | Portalflug, 12 s, ganz im offenen Raum zwischen den Welten (keine Tunnelwände mehr): eine riesige Spiralgalaxie, Nebel, Sterne, 13 große schwebende Inselbrocken und ein riesiger Münzplanet mit Münzring ziehen vorbei, Geschwindigkeitslinien am Bildrand, dort die Fassrolle an einer Riesenmünze vorbei. Ab 6,5 s färbt sich der Nebel blutrot, die verhüllte Gestalt starrt und lacht, ihre Schattenhand greift nach dem Spieler, der mit einem Salto entkommt. Griff nach einer Münze, Superman-Pose ins Licht |
 | 33 s | Schwarze Plattform im Nichts: Heldenlandung, drei andere Spieler landen daneben, einer stolpert und fällt hin |
 | 40,6 s | Steuerung zurück, dann 10 s Stille (nur leiser Wind), die Plattform hat eine unsichtbare Rand-Sperre |
 | 50,6 s | Das Beben: die Plattform rüttelt, tiefes Grollen, die Spieler taumeln. Acht Obsidian-Platten steigen nacheinander aus der Tiefe und erweitern die Plattform (Radius 30 → 60), mit großer Rune in der Mitte |
@@ -1622,7 +1622,9 @@ erscheint („Darf ich vorstellen …“). Danach gleitet die Kamera zurück zum
 - Unter 30 % wird er rasend: schneller, mehr Feuerbälle, rote Füllung. Bei 0 stürzt er brennend ab, der Unbekannte schreit
   „NEIN! Nachtschwinge!“, „Stufe II gebrochen“, sein Balken springt auf Stufe III (1000 Leben).
 - Der Drache hat leuchtende Adern in den Flügelhäuten, Kammflossen am Kopf, die sich bei Wut aufstellen, Glut aus den Nüstern,
-  Funkenspuren an den Flügelspitzen, und vor jedem Feuer glüht sein Hals von innen.
+  Funkenspuren an den Flügelspitzen, und vor jedem Feuer glüht sein Hals von innen. Sein Feuer ist ein durchgehender, flackernder
+  Flammenstrahl mit Glut und Funken (statt einzelner Partikel), durch den Bauch schimmert ein pochendes Feuerherz, und die
+  Schwanzklinge glüht violett (rasend rot) und zieht eine Funkenspur.
 
 **Zwischensequenz Stufe 2 → 3** (12,6 s): Über der Plattform reißt ein Portal auf („Genug! Wenn man etwas richtig machen
 will …“), der Unbekannte fällt heraus und landet mit Blitz, Druckwelle und Beben, die Spieler werden weggeschleudert. Er kniet,
@@ -1641,8 +1643,24 @@ Klauenhandschuhen und wehendem Umhang. Er läuft auf sein Ziel zu und wechselt z
 - Unter 35 % wird er rasend („Ihr wagt es?! Ich bin der UNBEKANNTE!“): kürzere Warnzeiten, mehr Münzen. Bei 0 kniet er nieder
   („Das ist nicht das Ende. Der Nullpunkt … ruft mich zurück.“), löst sich in Richtung Nullpunkt auf, Einblendung „Sieg!“.
 - Die anderen Spieler weichen Zielkreis, Warnbahn, Ring und Münzen aus und springen über die Druckwelle.
+- Epischere Attacken: glühende Adern an Armen, Beinen und Brust, ein Runenkreis unter seinen Füßen, Funken von den Schultern.
+  Vor dem Stampfer saugt er Energie an, im Sprung zieht er eine Spur, die Landung reißt Risse in den Boden, schleudert
+  Felsbrocken hoch und lässt eine Lichtsäule aufsteigen (starkes Beben). Beim Sprint hinterlässt er Nachbilder und eine
+  Bodenspur, am Ende ein Einschlag. Der Wirbelschlag erzeugt einen violetten Tornado, beim Münzregen fallen goldene Lichtstrahlen
+  vom Himmel und jede Münze hinterlässt einen Riss.
 
-**Der Nullpunkt** (ab der Plattform im Hintergrund): eine riesige Kugel aus wirbelndem Plasma mit Strahlenkranz, Halo,
+**Finale – die Wächterin** (Sprungmarke „Finale · Die Wächterin“, 30 s, Steuerung gesperrt): gut 4 s nach dem Sieg schießt
+aus dem Nullpunkt ein Licht heran: eine Ritterin in weiß-goldener Rüstung (nur etwas größer als die Spieler) mit offenem Helm,
+Helmbusch und Flügeln, blondem Zopf, Umhang, Schlüssel-Emblem auf der Brust und eigenem Jetpack. Sie bremst ab, landet in
+Heldenpose und richtet sich auf. Ihre Sätze stehen in einer eigenen, blau-goldenen Sprechblase mit Porträt („Wächterin ·
+Hüterin des Nullpunkts“): „Ihr habt ihn besiegt … aber vorbei ist es noch nicht.“, „Ich bin die Wächterin des Nullpunkts.
+Er ist eine zu mächtige Macht – niemand darf sie besitzen.“, „Solange er offen ist, kehrt der Unbekannte immer wieder
+zurück. Wir müssen den Nullpunkt verschließen!“, „Nehmt diese Jetpacks. Wir fliegen hinein – gemeinsam!“ Über jedem Spieler
+fällt eine Lichtsäule, ein Jetpack setzt sich auf den Rücken (Einblendung „Neues Item · Jetpack“). Dann heben alle ab, und eine
+Kamerafahrt begleitet die Formation an der Wächterin vorbei bis in den Nullpunkt, der immer heller aufflammt. Im Inneren wird
+das Bild weiß, und es erscheint „Fortsetzung folgt …“.
+
+**Der Nullpunkt** (ab der Plattform weit entfernt im Hintergrund): eine riesige Kugel aus wirbelndem Plasma mit Strahlenkranz, Halo,
 pulsierendem Herzschlag-Ring und Staubscheibe. 190 Münzen kreisen auf einer leuchtenden Bahn in Form einer liegenden Acht
 (Lemniskate) um ihn, dazu 360 Funken. Beim Münzregen und in den Zwischensequenzen flammt er auf.
 
