@@ -1564,10 +1564,11 @@ Gold-Form, Weltraum-Finale mit explodierendem Ringplaneten und Siegerfeier mit d
 ## Portal-Event (`portalevent/`)
 
 Live-Event, Teil 1, auf der Insel „Normal“ in Originalgröße (dieselben Teile und Modelle wie in der Lobby). Über der Insel
-läuft ein Countdown (20 s, 1 Min. oder 3 Min.) auf einem Schild, das in der Welt über der Stelle hängt, an der das Portal erscheint (kein Bildschirm-HUD: es dreht sich zur Kamera, Bäume und Häuser können es verdecken, und wer wegschaut, sieht es nicht): dunkel und zerrissen, mit Pfeil aufs Portal, Überschrift „Etwas will herein“, ein Auge, das sich mit dem Fortschritt öffnet und blinzelt, flackernde
-Glitch-Schrift, rätselhafte Stufen-Texte statt Prozent, ein Riss als Fortschrittsbalken. Je weiter die Kamera vom Portal entfernt ist, desto
+läuft ein Countdown (20 s, 1 Min. oder 3 Min.) auf einem Siegel, das in der Welt über der Stelle schwebt, an der das Portal erscheint (kein Bildschirm-HUD: es dreht sich zur Kamera, Bäume und Häuser können es verdecken, und wer wegschaut, sieht es nicht). Eine zerbrochene Obsidian-Plakette mit Runenrahmen und Lichtimpulsen am Rand, oben ein Auge, das sich mit dem Fortschritt öffnet, blinzelt und der Kamera nachschaut, darunter groß die Restzeit, „Etwas will herein“, Hinweise, die sich aus Runen entschlüsseln, und ein Riss als Fortschrittsbalken. Dahinter dreht sich ein Runenkreis, acht Obsidian-Splitter kreisen darum.
+Glitch-Schrift flackert gelegentlich. Je weiter die Kamera vom Portal entfernt ist, desto
 kleiner wird es, deutlich stärker als durch die Perspektive allein (in Roblox ein `BillboardGui` an einem Teil über dem Portal).
-In den letzten 10 Sekunden wird es rot und flackert öfter. Je weniger Zeit übrig ist, desto weiter baut sich
+In den letzten 10 Sekunden glüht es blutrot, die Zahl schlägt wie ein Herz, der Kreis dreht schneller und zwischen den Splittern
+zucken Blitze. Bei null bebt das Siegel, flammt auf und wird wirbelnd ins Portal gerissen. Je weniger Zeit übrig ist, desto weiter baut sich
 am Himmel ein großes Portal auf: erst feine Risse, dann brechen 75 Scherben einzeln heraus, zuletzt schließt sich ein
 Energiering, Blitze zucken am Rand und Licht wird ins Zentrum gesogen. Kurz vor null wird es still, das Portal zieht sich
 zusammen und springt mit grellem Kern, Lichtstrahlen, vier Druckwellen und Blitzen auf die Insel auf. Bei null:
@@ -1577,7 +1578,7 @@ zusammen und springt mit grellem Kern, Lichtstrahlen, vier Druckwellen und Blitz
 | 0 s | Öffnung, Botschaft einer unbekannten Gestalt: „Hahaha … endlich hab ich die Münzenwelt erreicht!“ |
 | 5,5 s | Sog: Münzen, Fässer, Kisten, Steine, Pflanzen, Bäume und Erdbrocken fliegen ins Portal, Wind zieht am Spieler |
 | 14 s | Kinobalken, Kamera verfolgt den Spieler, er wird vom Boden gerissen und ins Portal gezogen |
-| 21 s | Portalflug, 12 s, durch einen gewundenen Tunnel mit Rippen, Runentoren, Münzflüssen, Blitzen und Trümmern der Insel: Überschlag, Umsehen, langsame Fassrolle an einer Riesenmünze vorbei, die verhüllte Gestalt starrt mit leuchtenden Augen vom Tunnelende und lacht, Turbulenz mit Salto, Griff nach einer Münze, Superman-Pose ins Licht |
+| 21 s | Portalflug, 12 s: gewundener Tunnel mit Rippen, Runentoren, Münzflüssen, Blitzen und Trümmern der Insel, Geschwindigkeitslinien am Bildrand. Ab 4,3 s zerbrechen die Wände Zelle für Zelle zum Raum zwischen den Welten (Nebel, Sterne, schwebende Inselbrocken, ein riesiger Münzplanet mit Münzring), dort die Fassrolle an einer Riesenmünze vorbei. Ab 6,5 s schließt sich der Tunnel blutrot, die verhüllte Gestalt starrt und lacht, ihre Schattenhand greift nach dem Spieler, der mit einem Salto entkommt. Griff nach einer Münze, Superman-Pose ins Licht |
 | 33 s | Schwarze Plattform im Nichts: Heldenlandung, drei andere Spieler landen daneben, einer stolpert und fällt hin |
 | 40,6 s | Steuerung zurück, die Plattform hat eine unsichtbare Rand-Sperre |
 
