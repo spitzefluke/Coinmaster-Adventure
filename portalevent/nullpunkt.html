@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Der Nullpunkt</title>
+<style>
+html,body{margin:0;height:100%;background:#07020f;overflow:hidden;font-family:system-ui,sans-serif;color:#f1e6ff}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.ui{position:fixed;left:16px;bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ui button,.ui label{background:rgba(30,10,50,.75);border:1px solid #8a4dff;color:#f1e6ff;border-radius:999px;padding:9px 16px;font:600 14px system-ui;cursor:pointer}
+.ui input{vertical-align:middle;accent-color:#c07bff}
+h1{position:fixed;top:14px;left:0;right:0;margin:0;text-align:center;font:600 22px Georgia,serif;letter-spacing:.3em;color:#ffe2a6;text-shadow:0 0 18px #b46cff;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<h1>DER NULLPUNKT</h1>
+<div class="ui">
+ <button id="bFlare" type="button">Aufflammen</button>
+ <label>Kraft <input id="rBoost" type="range" min="0" max="1" step="0.01" value="0"></label>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* Der Nullpunkt aus dem Portal-Event (Coinmaster Adventure), eigenständig.
+   Eine Plasmakugel mit Staubscheibe, Strahlenkranz, Halo und Herzschlag-Ring; 190 Münzen kreisen
+   auf einer liegenden Acht (Lemniskate) um sie, dazu 360 Funken.
+   Steuerung von außen: NP.flare = 1.2 (kurz aufflammen), NP.boost = 0..1 (dauerhaft stärker). */
+(()=>{
+const cv=document.getElementById('cv');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputEncoding=THREE.sRGBEncoding;
+const WV=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,10,20000);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const C=h=>new THREE.Color(h).convertSRGBToLinear();
+const ENC='\n#include <encodings_fragment>\n';
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+const GLOWT=canvasTex(128,128,(x)=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.4)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)});
+const glowSpr=(c,s,op=0)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOWT,color:c,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));m.scale.setScalar(s);return m};
+// a soft violet-gold environment for the metal of the coins
+const ENV=(()=>{const s=new THREE.Scene();s.add(new THREE.Mesh(new THREE.SphereGeometry(10,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,vertexShader:`varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec3 vP;void main(){vec3 d=normalize(vP);vec3 c=mix(vec3(.08,.02,.16),vec3(.6,.3,.9),smoothstep(-.3,.8,d.y))+vec3(1.,.75,.4)*pow(max(0.,dot(d,normalize(vec3(.3,.2,1.)))),8.)*3.;gl_FragColor=vec4(c,1.);`+ENC+`}`})));
+ const pm=new THREE.PMREMGenerator(R),t=pm.fromScene(s).texture;pm.dispose();return t})();
+let clockT=0;
+const coinFace=canvasTex(256,256,(x)=>{const g=x.createRadialGradient(110,100,10,128,128,128);g.addColorStop(0,'#fff3b0');g.addColorStop(.55,'#ffcc3d');g.addColorStop(1,'#a8650a');x.fillStyle=g;x.beginPath();x.arc(128,128,128,0,7);x.fill();
+ x.lineWidth=10;x.strokeStyle='#9a5c08';x.beginPath();x.arc(128,128,104,0,7);x.stroke();x.fillStyle='#c27d10';for(let i=0;i<36;i++){const a=i/36*Math.PI*2;x.beginPath();x.arc(128+Math.cos(a)*116,128+Math.sin(a)*116,3.5,0,7);x.fill()}
+ x.save();x.translate(128,132);x.fillStyle='#b8730c';x.beginPath();for(let i=0;i<10;i++){const r=i%2?30:66,a=-Math.PI/2+i*Math.PI/5;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.fill();x.translate(-4,-5);x.fillStyle='#ffe58a';x.fill();x.restore()});
+
+// background: a violet nebula and stars
+WV.add(new THREE.Mesh(new THREE.SphereGeometry(9000,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,vertexShader:`varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec3 vP;float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}void main(){vec3 d=normalize(vP);float n=.5+.5*sin(d.x*3.1+sin(d.y*4.7))*sin(d.y*2.3+d.z*3.3);
+ vec3 c=mix(vec3(.02,.005,.05),vec3(.2,.05,.32),n*n)+vec3(.15,.04,.2)*pow(max(0.,1.-abs(d.y)*1.6),3.);gl_FragColor=vec4(c,1.);}`})));
+{const n=1800,a=new Float32Array(n*3);for(let i=0;i<n;i++){const v=V3(rnd()-.5,rnd()-.5,rnd()-.5).normalize().multiplyScalar(6000+rnd()*2000);a.set([v.x,v.y,v.z],i*3)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));WV.add(new THREE.Points(g,new THREE.PointsMaterial({map:GLOWT,color:0xffffff,size:40,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})))}
+/* the zero point (Nullpunkt): a burning sphere far behind the platform, coins race around it in a figure of eight */
+const NP_R=170,NPG=new THREE.Group();NPG.rotation.z=.22;WV.add(NPG);
+const NPU={uT:{value:0},uPow:{value:1},uB:{value:0}};
+const NPNOISE=`float nh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+float nn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(nh(i),nh(i+vec3(1,0,0)),f.x),mix(nh(i+vec3(0,1,0)),nh(i+vec3(1,1,0)),f.x),f.y),mix(mix(nh(i+vec3(0,0,1)),nh(i+vec3(1,0,1)),f.x),mix(nh(i+vec3(0,1,1)),nh(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*nn(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}`;
+const npCore=new THREE.Mesh(new THREE.SphereGeometry(NP_R,72,48),new THREE.ShaderMaterial({uniforms:NPU,fog:false,
+ vertexShader:`varying vec3 vO,vN,vV;void main(){vO=position;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`uniform float uT,uPow,uB;varying vec3 vO,vN,vV;${NPNOISE}
+ void main(){vec3 p=normalize(vO);float t=uT*(.12+uB*.1);vec3 q=p*2.1;float c1=cos(t),s1=sin(t);q.xz=mat2(c1,s1,-s1,c1)*q.xz;
+  float w=fbm(q+fbm(q*1.8+vec3(0.,t*2.,0.))*1.7);float w2=fbm(q*4.-vec3(t*3.));
+  float bands=sin((p.y*1.3+w*.9)*16.-uT*1.6)*.5+.5;float vd=max(dot(normalize(vN),normalize(vV)),0.),fr=pow(1.-vd,2.3);
+  vec3 deep=vec3(.16,.02,.34),hot=vec3(1.,.62,.22),white=vec3(1.,.97,.88),cy=vec3(.35,.9,1.);
+  vec3 c=mix(deep,hot,smoothstep(.38,.82,w));c=mix(c,cy,smoothstep(.8,1.,bands)*smoothstep(.4,.7,w2)*.45);
+  c+=white*pow(w,4.)*.9+vec3(1.,.45,.85)*pow(w2,5.)*.6;c+=vec3(1.,.9,.7)*pow(vd,6.)*(.28+.12*sin(uT*2.3));c+=vec3(.8,.4,1.)*fr*1.5;c*=.8;
+  gl_FragColor=vec4(c*uPow,1.);`+ENC+`}`}));
+NPG.add(npCore);
+// a slow disc of glowing dust around it, a crown of rays, two halos and a heartbeat ring
+const npDisc=new THREE.Mesh(new THREE.RingGeometry(NP_R*1.12,NP_R*2.3,128,1),new THREE.ShaderMaterial({uniforms:NPU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false,
+ vertexShader:`varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform float uT,uPow,uB;varying vec2 vP;${NPNOISE}
+ void main(){float r=length(vP)/${NP_R.toFixed(1)},a=atan(vP.y,vP.x);float sp=uT*(.35+uB*.4)/(r*r);
+  float n=fbm(vec3(cos(a-sp)*3.,sin(a-sp)*3.,r*5.));float st=pow(n,2.2)*smoothstep(1.12,1.35,r)*smoothstep(2.3,1.55,r);
+  vec3 c=mix(vec3(1.,.8,.45),vec3(.7,.25,1.),smoothstep(1.3,2.1,r));gl_FragColor=vec4(c*st*1.7*uPow,1.);}`}));
+npDisc.rotation.x=1.18;npDisc.rotation.y=.18;NPG.add(npDisc);
+const npRays=new THREE.Mesh(new THREE.PlaneGeometry(NP_R*8,NP_R*8),new THREE.ShaderMaterial({uniforms:NPU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,
+ vertexShader:`varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform float uT,uPow,uB;varying vec2 vU;void main(){float r=length(vU),a=atan(vU.y,vU.x);
+  float ry=pow(abs(sin(a*7.+uT*.11)),9.)*.7+pow(abs(sin(a*11.-uT*.07+1.)),14.)*.6+pow(abs(sin(a*23.+uT*.05)),30.)*.5;
+  float f=ry*smoothstep(.2,.26,r)*exp(-(r-.25)*3.2)*(1.-smoothstep(.85,1.,r));vec3 c=mix(vec3(1.,.82,.5),vec3(.75,.35,1.),smoothstep(.25,.7,r));
+  gl_FragColor=vec4(c*f*.42*uPow*(1.+uB),1.);}`}));
+npRays.renderOrder=-2;WV.add(npRays);
+const npHalo=[glowSpr(0xffc070,NP_R*3.2,.4),glowSpr(0x9b4dff,NP_R*7,.32)];npHalo.forEach(h=>{h.renderOrder=-3;NPG.add(h)});
+const npRingT=canvasTex(256,256,(x)=>{x.strokeStyle='#fff';x.shadowColor='#fff';x.shadowBlur=14;x.lineWidth=6;x.beginPath();x.arc(128,128,104,0,7);x.stroke()});
+const npPulse=new THREE.Sprite(new THREE.SpriteMaterial({map:npRingT,color:0xffe0b0,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));NPG.add(npPulse);
+// the infinity: coins on a lemniscate that passes in front of and behind the sphere, a glowing track and sparks
+const NP_A=NP_R*3.4,npPath=(t,v)=>{const s=Math.sin(t),c=Math.cos(t),d=1+s*s;return v.set(NP_A*c/d,NP_A*s*c/d*1.15,NP_R*1.55*s)};
+const npCoinM=[new THREE.MeshStandardMaterial({color:C(0xe0a020),metalness:.6,roughness:.3,emissive:C(0x7a4500),envMap:ENV,fog:false}),new THREE.MeshStandardMaterial({map:coinFace,metalness:.5,roughness:.3,emissive:C(0x8a5a10),emissiveMap:coinFace,envMap:ENV,fog:false})];
+const NP_N=190,npCoins=new THREE.InstancedMesh(new THREE.CylinderGeometry(13,13,2.2,24),npCoinM[1],NP_N);npCoins.frustumCulled=false;NPG.add(npCoins);
+const npSide=new THREE.InstancedMesh(new THREE.CylinderGeometry(13.2,13.2,2,24,1,true),npCoinM[0],NP_N);npSide.frustumCulled=false;NPG.add(npSide);
+const NPD=[];for(let i=0;i<NP_N;i++)NPD.push({o:i/NP_N*Math.PI*2+(rnd()-.5)*.02,j:V3(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(18),s:.75+rnd()*.5,sp:2+rnd()*3});
+{const pts=[];for(let i=0;i<240;i++)pts.push(npPath(i/240*Math.PI*2,V3()));
+ const track=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),480,4,6,true),new THREE.ShaderMaterial({uniforms:NPU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,
+  vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform float uT,uPow,uB;varying vec2 vU;void main(){float f=.18+.82*pow(fract(vU.x*9.-uT*(.09+uB*.08)),7.);gl_FragColor=vec4(vec3(1.,.78,.35)*f*.8*uPow,1.);}`}));NPG.add(track)}
+const NP_SP=360,npSpG=new THREE.BufferGeometry(),npSpA=new Float32Array(NP_SP*3);npSpG.setAttribute('position',new THREE.BufferAttribute(npSpA,3).setUsage(THREE.DynamicDrawUsage));
+const npSparks=new THREE.Points(npSpG,new THREE.PointsMaterial({map:GLOWT,color:0xffe2a0,size:16,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));npSparks.frustumCulled=false;NPG.add(npSparks);
+const NPS=[];for(let i=0;i<NP_SP;i++)NPS.push({o:rnd()*Math.PI*2,r:6+rnd()*40,a:rnd()*6.28,sp:.8+rnd()*.6});
+const NP={boost:0,flare:0,ph:0};const npM=new THREE.Matrix4(),npQ=new THREE.Quaternion(),npQ2=new THREE.Quaternion(),npV=V3(),npV2=V3(),npS=V3(),npZ=V3(0,1,0);
+function npUpd(dt){const t=clockT,b=NP.boost;NP.flare=Math.max(0,NP.flare-dt*.7);NP.ph+=dt*(.22+b*.3+NP.flare*.6);
+ const beat=t%5.2,pk=Math.exp(-beat*3);NPU.uT.value=t;NPU.uB.value=b+NP.flare;NPU.uPow.value=1+pk*.35+NP.flare*.8+b*.25;
+ npCore.rotation.y=t*.04;npCore.scale.setScalar(1+pk*.03+NP.flare*.06);npDisc.rotation.z=t*.03;
+ npRays.position.copy(NPG.position);npRays.quaternion.copy(cam.quaternion);
+ npHalo[0].material.opacity=.32+.1*Math.sin(t*1.3)+pk*.22+NP.flare*.4;npHalo[1].material.opacity=.28+.08*Math.sin(t*.7)+NP.flare*.3;npHalo[1].scale.setScalar(NP_R*(7+NP.flare*3));
+ const pu=beat/1.6;npPulse.visible=pu<1;if(pu<1){npPulse.scale.setScalar(NP_R*(2.1+pu*4.5));npPulse.material.opacity=(1-pu)*(1-pu)*.7}
+ for(let i=0;i<NP_N;i++){const d=NPD[i],u=d.o+NP.ph;npPath(u,npV).add(d.j);npPath(u+.01,npV2).add(d.j).sub(npV).normalize();
+  npQ.setFromUnitVectors(npZ,npV2);npQ2.setFromAxisAngle(npZ,t*d.sp);npQ.multiply(npQ2);npS.setScalar(d.s*(1+b*.2));npM.compose(npV,npQ,npS);npCoins.setMatrixAt(i,npM);npSide.setMatrixAt(i,npM)}
+ npCoins.instanceMatrix.needsUpdate=npSide.instanceMatrix.needsUpdate=true;
+ for(let i=0;i<NP_SP;i++){const s=NPS[i],u=s.o+NP.ph*s.sp;npPath(u,npV);const a=s.a+t*2;npSpA[i*3]=npV.x+Math.cos(a)*s.r;npSpA[i*3+1]=npV.y+Math.sin(a)*s.r;npSpA[i*3+2]=npV.z+Math.sin(a*1.3)*s.r}
+ npSpG.attributes.position.needsUpdate=true}
+
+window.NP=NP;
+// camera: drag to orbit, wheel / pinch to zoom
+let yaw=0,pit=.08,dist=1650,drag=null,pts=new Map(),pd=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag=[e.clientX,e.clientY];if(pts.size===2){const[p,q]=[...pts.values()];pd=Math.hypot(p[0]-q[0],p[1]-q[1])}});
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size===2){const[p,q]=[...pts.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);dist=Math.min(4000,Math.max(500,dist*pd/d));pd=d;return}
+ if(drag){yaw-=(e.clientX-drag[0])*.005;pit=Math.min(1.2,Math.max(-1.2,pit+(e.clientY-drag[1])*.005));drag=[e.clientX,e.clientY]}});
+const up=e=>{pts.delete(e.pointerId);drag=pts.size?[...pts.values()][0]:null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.min(4000,Math.max(500,dist*Math.exp(e.deltaY*.001)))},{passive:false});
+document.getElementById('bFlare').onclick=()=>{NP.flare=1.2};
+document.getElementById('rBoost').oninput=e=>{NP.boost=+e.target.value};
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
+let last=performance.now();
+(function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;clockT+=dt;
+ if(!drag)yaw+=dt*.03;cam.position.set(Math.sin(yaw)*Math.cos(pit)*dist,Math.sin(pit)*dist,Math.cos(yaw)*Math.cos(pit)*dist);cam.lookAt(0,0,0);
+ npUpd(dt);R.render(WV,cam)})(last);
+})();
+</script>
+</body>
+</html>
