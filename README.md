@@ -1570,7 +1570,7 @@ kleiner wird es, deutlich stärker als durch die Perspektive allein (in Roblox e
 In den letzten 10 Sekunden glüht es rot, die Sekunden schlagen wie ein Herz, der Ring wird heller und
 Funken zucken. Bei null bebt das Siegel, flammt auf und wird wirbelnd ins Portal gerissen. Je weniger Zeit übrig ist, desto weiter baut sich
 am Himmel ein großes Portal auf: erst feine Risse, dann brechen 75 Scherben einzeln heraus, zuletzt schließt sich ein
-Energiering, Blitze zucken am Rand und Licht wird ins Zentrum gesogen. Kurz vor null wird es still, das Portal zieht sich
+Energiering, Blitze zucken am Rand und Licht wird ins Zentrum gesogen. Zwei Runenringe drehen sich gegenläufig um das Portal, und durch die Öffnung sieht man einen spiralförmigen Tunnel in die Tiefe (nur durch das Loch sichtbar, von der Seite bleibt das Portal flach). Kurz vor null wird es still, das Portal zieht sich
 zusammen und springt mit grellem Kern, Lichtstrahlen, vier Druckwellen und Blitzen auf die Insel auf. Bei null:
 
 | ab | Was passiert |
@@ -1582,7 +1582,7 @@ zusammen und springt mit grellem Kern, Lichtstrahlen, vier Druckwellen und Blitz
 | 33 s | Schwarze Plattform im Nichts: Heldenlandung, drei andere Spieler landen daneben, einer stolpert und fällt hin |
 | 40,6 s | Steuerung zurück, dann 10 s Stille (nur leiser Wind), die Plattform hat eine unsichtbare Rand-Sperre |
 | 50,6 s | Das Beben: die Plattform rüttelt, tiefes Grollen, die Spieler taumeln. Acht Obsidian-Platten steigen nacheinander aus der Tiefe und erweitern die Plattform (Radius 30 → 60), mit großer Rune in der Mitte |
-| 53,5 s | Der Drache: in der Ferne zieht ein riesiger Drache (Körper und Schwanz folgen der Flugbahn, Flügelschlag mit kräftigem Abschlag, Gleiten, Schräglage) als schwarze Silhouette vor dem Nebelleuchten vorbei, Brüllen, Blitze; sein Schatten wandert über die Plattform und das Licht wird dunkler. Die Kamera hilft kurz beim Hinsehen |
+| 53,5 s | Der Drache: in der Ferne zieht ein riesiger Drache (Körper und Schwanz folgen der Flugbahn, Flügelschlag mit kräftigem Abschlag, Gleiten, Schräglage) als schwarze Silhouette vor dem Nebelleuchten vorbei, Brüllen, Blitze; sein Schatten wandert über die Plattform und das Licht wird dunkler. Die Kamera hilft kurz beim Hinsehen. Danach bleibt er: er kreist weit draußen um die Plattform, gleitet, steigt mit Flügelschlägen und kommt immer näher, bis er in Stufe 2 stirbt (in Zwischensequenz 1 → 2 fliegt er direkt aus seiner Kreisbahn an) |
 | 62,5 s | Die Waffe: über jedem Spieler fällt eine Lichtsäule herab, der *Siegelbrecher* setzt sich aus seinen Teilen zusammen und landet in der Hand (Einblendung „Neue Waffe“) |
 | 65 s | Die Stimme: „Ihr seid mir tatsächlich gefolgt … wie niedlich. Dann seht mir ins Gesicht!“ |
 | 68,2 s | Kampfmusik (146 BPM, d-Moll, mit Web Audio erzeugt) |
@@ -1632,16 +1632,21 @@ steht langsam auf („… muss man es eben selbst tun.“), hinter ihm lodert de
 Hier endet eure Münzenwelt!“ Einblendung „Stufe III · Der Unbekannte kommt selbst“.
 
 **Bosskampf, Stufe 3 – der Unbekannte** (Sprungmarke „Bosskampf · Stufe 3“): eine Roblox-Figur, doppelt so groß wie die
-Spieler, mit Kapuze und Leerengesicht, Krone aus schwebenden Kristallen, goldenen Schulterstücken mit Stacheln, ∞-Brustzeichen,
-Klauenhandschuhen und wehendem Umhang. Er läuft auf sein Ziel zu und wechselt zwischen vier Moves:
+Spieler, mit Kapuze und Leerengesicht, Plattenrüstung (Brustplatte mit ∞-Zeichen, mehrlagige Schulterstücke, Armschienen, Knieschützer,
+Stiefel, Beintaschen, Halsberge), sechs kreisenden Kristallen und einem zerrissenen Umhang, der bei Drehungen nachschwingt.
+Er hat echte Knie und Ellbogen: die Füße bleiben beim Laufen auf dem Boden (Bein-IK), die Schrittfrequenz folgt der
+Geschwindigkeit, jeder Schritt wirbelt Staub auf und lässt den Boden beben. Er beschleunigt und bremst weich, dreht sich
+mit Schwung und zuckt bei Treffern. Er läuft auf sein Ziel zu und wechselt zwischen vier Moves:
 
 - *Stampfer*: geht in die Hocke, springt hoch (Zielkreis am Boden) und landet mit 24 Schaden; eine Druckwelle läuft nach
   außen, über die man springen muss (14 Schaden).
 - *Schattensprint*: eine violette Warnbahn mit laufenden Pfeilen, dann rast er sie entlang (22 Schaden).
 - *Münzregen*: reißt die Arme hoch, der Nullpunkt flammt auf und 9 Münzen (rasend 12) stürzen auf markierte Stellen (16 Schaden).
 - *Wirbelschlag*: verschwindet, taucht neben einem Spieler auf (Ring am Boden) und dreht sich mit ausgestreckten Armen (18 Schaden).
-- Unter 35 % wird er rasend („Ihr wagt es?! Ich bin der UNBEKANNTE!“): kürzere Warnzeiten, mehr Münzen. Bei 0 kniet er nieder
-  („Das ist nicht das Ende. Der Nullpunkt … ruft mich zurück.“), löst sich in Richtung Nullpunkt auf, Einblendung „Sieg!“.
+- Unter 35 % wird er rasend („Ihr wagt es?! Ich bin der UNBEKANNTE!“): kürzere Warnzeiten, mehr Münzen. Bei 0 stirbt er: er
+  taumelt zurück, bricht mit einem Aufprall in die Knie, schreit „Nein … nein … NEEEIN!“, während Licht und weiße Adern aus ihm
+  brechen, und zerspringt in einem Blitz zu Scherben mit einem Ring aus Licht; Asche steigt auf. Einblendung „Sieg!“ –
+  „Der Unbekannte ist besiegt.“ (Er wird nicht mehr in den Nullpunkt gezogen.)
 - Die anderen Spieler weichen Zielkreis, Warnbahn, Ring und Münzen aus und springen über die Druckwelle.
 - Epischere Attacken: glühende Adern an Armen, Beinen und Brust, ein Runenkreis unter seinen Füßen, Funken von den Schultern.
   Vor dem Stampfer saugt er Energie an, im Sprung zieht er eine Spur, die Landung reißt Risse in den Boden, schleudert
@@ -1649,13 +1654,16 @@ Klauenhandschuhen und wehendem Umhang. Er läuft auf sein Ziel zu und wechselt z
   Bodenspur, am Ende ein Einschlag. Der Wirbelschlag erzeugt einen violetten Tornado, beim Münzregen fallen goldene Lichtstrahlen
   vom Himmel und jede Münze hinterlässt einen Riss.
 
-**Finale – die Wächterin** (Sprungmarke „Finale · Die Wächterin“, 30 s, Steuerung gesperrt): gut 4 s nach dem Sieg schießt
-aus dem Nullpunkt ein Licht heran: eine Ritterin in weiß-goldener Rüstung (nur etwas größer als die Spieler) mit offenem Helm,
-Helmbusch und Flügeln, blondem Zopf, Umhang, Schlüssel-Emblem auf der Brust und eigenem Jetpack. Sie bremst ab, landet in
+**Finale – die Wächterin** (Sprungmarke „Finale · Die Wächterin“, 35 s, Steuerung gesperrt): gut 4 s nach dem Sieg schießt
+aus dem Nullpunkt ein Licht heran: eine Ritterin in weiß-goldener Rüstung (nur etwas größer als die Spieler) mit geschlossenem
+Topfhelm – ihr Gesicht sieht man nie, nur einen leuchtenden Sehschlitz, der beim Sprechen pulsiert –, Helmbusch und Flügeln,
+Halsberge, doppelten Schulterstücken, Panzerhandschuhen, Beinschienen, Schwert an der Hüfte, Umhang, Schlüssel-Emblem auf der Brust und eigenem Jetpack. Sie bremst ab, landet in
 Heldenpose und richtet sich auf. Ihre Sätze stehen in einer eigenen, blau-goldenen Sprechblase mit Porträt („Wächterin ·
-Hüterin des Nullpunkts“): „Ihr habt ihn besiegt … aber vorbei ist es noch nicht.“, „Ich bin die Wächterin des Nullpunkts.
-Er ist eine zu mächtige Macht – niemand darf sie besitzen.“, „Solange er offen ist, kehrt der Unbekannte immer wieder
-zurück. Wir müssen den Nullpunkt verschließen!“, „Nehmt diese Jetpacks. Wir fliegen hinein – gemeinsam!“ Über jedem Spieler
+Hüterin des Nullpunkts“): „Ihr habt es geschafft. Der Unbekannte ist fort – für immer.“, „Ich bin die Wächterin des Nullpunkts.
+Er hält alle Realitäten der Münzen zusammen – jede Münzenwelt, die es gibt.“, „Doch seine Macht ist zu groß. Der Unbekannte
+hat sie gespürt … und andere werden kommen.“, „Wir müssen den Nullpunkt verschließen, damit ihn niemand mehr missbrauchen kann!“,
+„Nehmt diese Jetpacks. Wir fliegen hinein – gemeinsam!“ Dabei gestikuliert sie: breitet die Arme aus, legt die Hand auf die Brust,
+wendet sich mit erhobenen Armen dem Nullpunkt zu, ballt die Faust und zeigt hinein. Über jedem Spieler
 fällt eine Lichtsäule, ein Jetpack setzt sich auf den Rücken (Einblendung „Neues Item · Jetpack“). Dann heben alle ab, und eine
 Kamerafahrt begleitet die Formation an der Wächterin vorbei bis in den Nullpunkt, der immer heller aufflammt. Im Inneren wird
 das Bild weiß, und es erscheint „Fortsetzung folgt …“.
@@ -1672,8 +1680,14 @@ Projektile: Münze mit Spiralspur (normal), Kugel mit drei kreisenden Münzen (S
 Ring und Licht.
 
 - Laufen mit WASD, Maus ziehen zum Umsehen, Leertaste springen; auf dem Handy Joystick links und Umsehen rechts.
-- Die Figur bewegt sich mit: Wippen und Vorlehnen beim Laufen, Arme hoch beim Sprung, Atmen im Stand, der Kopf folgt dem
+- Kamera im ganzen Event: standardmäßig frei (auch in Zwischensequenzen und Kamerafahrten: Maus ziehen kreist um die eigene Figur,
+  Mausrad zoomt; wer nichts tut, wird langsam in Blickrichtung der Szene gedreht). Mit Taste C oder dem Knopf „Kamera: Frei/Fokus“
+  wechselt man auf Fokus, die Kinokamera; im Kampf richtet Fokus den Blick weich auf den Boss. Ein Hinweis „C Fokus: Kinokamera“
+  erscheint zu Beginn jeder Sequenz.
+- Die Figur bewegt sich mit: sie beschleunigt und bremst weich, die Schrittweite wächst mit dem Tempo, in Kurven legt sie sich schräg,
+  beim Sprung zieht sie im Steigen die Beine an und rudert im Fallen, bei der Landung federt sie in die Knie. Wippen und Vorlehnen beim Laufen, Arme hoch beim Sprung, Atmen im Stand, der Kopf folgt dem
   Portal. Bei der Öffnung schützt sie das Gesicht, im Sog stemmt sie sich dagegen und rudert mit den Armen.
+- Die anderen Spieler beschleunigen und bremsen ebenfalls weich und laufen mit Schrittanimation zu ihren Plätzen, statt zu gleiten.
 - Alle Bewegungen in den Zwischensequenzen sind langsam und schwer: Drehungen beschleunigen und bremsen weich, Arme und Beine
   folgen der Pose mit Verzögerung und flattern im Wind.
 - Unter der Vorschau Sprungmarken zu jedem Abschnitt. Alle Töne sind mit Web Audio erzeugt (keine Dateien).
