@@ -46,7 +46,7 @@ das Spiel weiter mit der Roblox-Engine.
 | Event-Läden | `eventlaeden/` | Vorschau, Zeiträume in Supabase (`eventlaeden/supabase.sql`) |
 | Event-Shops | `eventshops/` | Vorschau (aus dem Artifact), Spawn-Test auf der Event-Baufläche |
 | Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
-| Portal-Event | `portalevent/` | Vorschau, spielbar (Teil 1 und 2), Waffen-Vorschau `portalevent/waffe.html` |
+| Portal-Event | `portalevent/` | Vorschau, spielbar (Teil 1 und 2, Bosskampf Stufe 1–2), Waffen-Vorschau `portalevent/waffe.html` |
 | Nach Roblox Studio übertragen | `roblox/` | nur mit Code |
 
 ## Online stellen (GitHub Pages)
@@ -1564,11 +1564,11 @@ Gold-Form, Weltraum-Finale mit explodierendem Ringplaneten und Siegerfeier mit d
 ## Portal-Event (`portalevent/`)
 
 Live-Event, Teil 1 und 2, auf der Insel „Normal“ in Originalgröße (dieselben Teile und Modelle wie in der Lobby). Über der Insel
-läuft ein Countdown (20 s, 1 Min. oder 3 Min.) auf einem Siegel, das in der Welt über der Stelle schwebt, an der das Portal erscheint (kein Bildschirm-HUD: es dreht sich zur Kamera, Bäume und Häuser können es verdecken, und wer wegschaut, sieht es nicht). Eine zerbrochene Obsidian-Plakette mit Runenrahmen und Lichtimpulsen am Rand, oben ein Auge, das sich mit dem Fortschritt öffnet, blinzelt und der Kamera nachschaut, darunter groß die Restzeit, „Etwas will herein“, Hinweise, die sich aus Runen entschlüsseln, und ein Riss als Fortschrittsbalken. Dahinter dreht sich ein Runenkreis, acht Obsidian-Splitter kreisen darum.
+läuft ein Countdown (20 s, 1 Min., 3 Min. oder „3 Tage“ im Zeitraffer: 45 s, die letzten 20 in Echtzeit) auf einem Siegel, das in der Welt über der Stelle schwebt, an der das Portal erscheint (kein Bildschirm-HUD: es dreht sich zur Kamera, Bäume und Häuser können es verdecken, und wer wegschaut, sieht es nicht). Eine schlichte schwarze Tafel mit dünnem hellem Rand und Eckmarken, die an einem feinen Faden über dem Portal hängt: oben ein schmaler Augenschlitz, der sich mit dem Fortschritt öffnet, „Unbekanntes Signal“, darunter die Restzeit als Tage : Stunden : Minuten : Sekunden (leere Stellen vorne gedimmt), „Etwas will herein“, Hinweise, die sich aus Runen entschlüsseln, und eine dünne Fortschrittslinie. Dahinter ein schwacher Ring.
 Glitch-Schrift flackert gelegentlich. Je weiter die Kamera vom Portal entfernt ist, desto
 kleiner wird es, deutlich stärker als durch die Perspektive allein (in Roblox ein `BillboardGui` an einem Teil über dem Portal).
-In den letzten 10 Sekunden glüht es blutrot, die Zahl schlägt wie ein Herz, der Kreis dreht schneller und zwischen den Splittern
-zucken Blitze. Bei null bebt das Siegel, flammt auf und wird wirbelnd ins Portal gerissen. Je weniger Zeit übrig ist, desto weiter baut sich
+In den letzten 10 Sekunden glüht es rot, die Sekunden schlagen wie ein Herz, der Ring wird heller und
+Funken zucken. Bei null bebt das Siegel, flammt auf und wird wirbelnd ins Portal gerissen. Je weniger Zeit übrig ist, desto weiter baut sich
 am Himmel ein großes Portal auf: erst feine Risse, dann brechen 75 Scherben einzeln heraus, zuletzt schließt sich ein
 Energiering, Blitze zucken am Rand und Licht wird ins Zentrum gesogen. Kurz vor null wird es still, das Portal zieht sich
 zusammen und springt mit grellem Kern, Lichtstrahlen, vier Druckwellen und Blitzen auf die Insel auf. Bei null:
@@ -1582,14 +1582,14 @@ zusammen und springt mit grellem Kern, Lichtstrahlen, vier Druckwellen und Blitz
 | 33 s | Schwarze Plattform im Nichts: Heldenlandung, drei andere Spieler landen daneben, einer stolpert und fällt hin |
 | 40,6 s | Steuerung zurück, dann 10 s Stille (nur leiser Wind), die Plattform hat eine unsichtbare Rand-Sperre |
 | 50,6 s | Das Beben: die Plattform rüttelt, tiefes Grollen, die Spieler taumeln. Acht Obsidian-Platten steigen nacheinander aus der Tiefe und erweitern die Plattform (Radius 30 → 60), mit großer Rune in der Mitte |
-| 53,5 s | Der Drache: in der Ferne zieht ein riesiger Drache als schwarze Silhouette vor dem Nebelleuchten vorbei, Brüllen, Blitze; sein Schatten wandert über die Plattform und das Licht wird dunkler. Die Kamera hilft kurz beim Hinsehen |
+| 53,5 s | Der Drache: in der Ferne zieht ein riesiger Drache (Körper und Schwanz folgen der Flugbahn, Flügelschlag mit kräftigem Abschlag, Gleiten, Schräglage) als schwarze Silhouette vor dem Nebelleuchten vorbei, Brüllen, Blitze; sein Schatten wandert über die Plattform und das Licht wird dunkler. Die Kamera hilft kurz beim Hinsehen |
 | 62,5 s | Die Waffe: über jedem Spieler fällt eine Lichtsäule herab, der *Siegelbrecher* setzt sich aus seinen Teilen zusammen und landet in der Hand (Einblendung „Neue Waffe“) |
 | 65 s | Die Stimme: „Ihr seid mir tatsächlich gefolgt … wie niedlich. Dann seht mir ins Gesicht!“ |
 | 68,2 s | Kampfmusik (146 BPM, d-Moll, mit Web Audio erzeugt) |
-| 69 s | Das Gesicht: ein Portal reißt in der Ferne auf, das riesige verhüllte Gesicht schiebt sich heraus, Augen zünden, das Grinsen öffnet sich |
+| 69 s | Das Gesicht: ein Portal reißt in der Ferne auf, das riesige verhüllte Gesicht schiebt sich heraus (Kapuze mit Falten und Goldsaum, Schlitzpupillen, die den Spielern folgen, Brauen, Zähne, Runenring) und zwei Hände mit Ärmeln greifen den Portalrand, Augen zünden, das Grinsen öffnet sich |
 | 74,5 s | Bosskampf, Stufe 1: Lebensbalken oben, Fadenkreuz, eigene Lebensanzeige |
 
-**Bosskampf, Stufe 1** (Stufe 2 und 3 folgen):
+**Bosskampf, Stufe 1:**
 
 - Lebensbalken „Der Unbekannte · Das Gesicht aus dem Riss“: goldener Rahmen, violette Füllung mit laufenden Streifen,
   goldene Nachlaufspur bei Schaden, Edelsteine bei den Stufengrenzen (III/II/I), zittert bei Treffern. 3000 Leben, Stufe 1 endet bei 2000.
@@ -1599,7 +1599,20 @@ zusammen und springt mit grellem Kern, Lichtstrahlen, vier Druckwellen und Blitz
   ein neues Portal wieder auf (Schnitt an der Portalebene).
 - Schießen: Klick, F oder E (Handy: Feuer-Knopf). Kurz drücken: Münzschuss, 6 Schaden. Halten (0,9 s): Siegelschuss, 30 Schaden.
   Leichte Zielhilfe auf das Gesicht, Schadenszahlen. Die drei anderen Spieler weichen Lasern aus und schießen mit.
+- Hände: beim Reden gestikuliert die rechte Hand, vor dem Laser zeigt eine Hand auf das Ziel, beim Wanken zittern beide, beim Rückzug greifen sie den Portalrand.
 - Bei 2000 Leben bricht das Gesicht ein (Risse, Wanken), der Balken springt auf Stufe II und die Gestalt kündigt Stufe 2 an.
+
+**Bosskampf, Stufe 2 – Nachtschwinge** (Sprungmarke „Bosskampf · Stufe 2“):
+
+- Das Gesicht flieht durch sein Portal und bleibt weg, sein Balken wird blasser („Er hat seinen Drachen geschickt“).
+  Die Stimme bleibt: der Unbekannte redet die ganze Stufe über, und wenn er spricht, leuchten zwei Augen am Himmel auf.
+- Aus der Ferne kommt der Drache, zieht brüllend tief über die Plattform und bekommt einen eigenen, kleineren und kürzeren
+  Lebensbalken unter dem des Unbekannten („Nachtschwinge · Der Drache des Unbekannten“, 1500 Leben, feuriger Verlauf, Flügelenden).
+- Er kreist um die Insel und spuckt Feuerbälle (roter Warnkreis am Boden, Explosion, 14 Schaden).
+- Immer wieder setzt er zum Feuerflug an: ein glühender Streifen mit laufenden Pfeilen zeigt die Bahn, dann fliegt er tief
+  darüber und speit Feuer, auf der Bahn lodern einige Sekunden Flammen (9 Schaden pro Treffer). Die anderen Spieler weichen aus.
+- Unter 30 % wird er rasend: schneller, mehr Feuerbälle, rote Füllung. Bei 0 stürzt er brennend ab, der Unbekannte schreit
+  „NEIN! Nachtschwinge!“, „Stufe II gebrochen“, sein Balken springt auf Stufe III (1000 Leben) und er droht mit seiner Rückkehr.
 
 **Waffen-Vorschau** (`waffe.html`, Modell und Effekte in `waffe.js`, von beiden Seiten genutzt): der *Siegelbrecher*
 auf einem Drehsockel mit Explosionsansicht und beschrifteten Teilen (Griff, Gehäuse, Kristallkern, Münztrommel, Lauf,
