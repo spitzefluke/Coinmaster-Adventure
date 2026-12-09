@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Siegelbrecher · Portal-Event · Coinmaster Adventure</title>
+<meta name="claude:search" content="3D-Vorschau der Waffe aus dem Portal-Event, Teil 2: der Siegelbrecher, ein Münz-Blaster aus Obsidian und Gold mit Kristallkern, Münztrommel, Runenringen und Klauen. Zeigt Waffendesign mit Explosionsansicht, die Schussanimation in der Hand der Spielfigur und die Projektile: Münzschuss und aufgeladener Siegelschuss.">
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE   the same dark event voice as the Portal-Event, short German UI copy
+   IDEA    a weapon showroom: the object on a pedestal, the shot in the hand, the projectiles on a test lane
+   PICTURE the real weapon in 3D, gold and obsidian with a violet crystal, in a dark violet void
+   COLOUR  night violet #120a22, crystal violet #b45cff, coin gold #ffd76a, heat orange #ff8a2a
+   TYPE    Cinzel for the weapon name, Fredoka for buttons and headings, Nunito for text
+   LAYOUT  title row, full-width stage with mode tabs and actions, then design, animation, projectiles and Roblox notes */
+:root{color-scheme:dark;--bg:#120a22;--panel:#1c1233;--panel2:#251843;--ink:#f1eaff;--mute:#b7a8d6;--line:#3a2a62;--mag:#c04bff;--cy:#5fe7ff;--gold:#ffd76a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between;padding-bottom:16px}
+h1{font:700 clamp(34px,5vw,54px)/1.05 Cinzel,serif;letter-spacing:.02em;background:linear-gradient(#fff3c4,#ffc93c 60%,#b9781a);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 small{display:block;font:600 17px Nunito;color:var(--mute);margin-top:10px;-webkit-text-fill-color:var(--mute)}
+.btn{font:600 15px Fredoka,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 16px;border-radius:999px;cursor:pointer;min-height:44px;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--mag)}
+.btn[aria-pressed=true],.btn[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.go{background:linear-gradient(#ffd96a,#e09a1f);border-color:#ffe9a8;color:#2a1600;box-shadow:0 0 24px rgba(255,190,60,.35)}
+.btn.go small{font:600 12px Nunito;opacity:.8}
+button:focus-visible,a:focus-visible,.fig:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.fig{position:relative;height:clamp(420px,56vw,680px);border-radius:20px 20px 0 0;overflow:hidden;background:#0b0716;user-select:none;-webkit-user-select:none;touch-action:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.fig canvas:active{cursor:grabbing}
+.load{position:absolute;inset:0;display:grid;place-items:center;font:600 18px Fredoka;color:var(--mute);background:#0b0716;z-index:9}
+.modes{position:absolute;left:12px;top:12px;z-index:5;display:flex;gap:6px;flex-wrap:wrap;padding:4px;border-radius:999px;background:rgba(12,6,24,.65);backdrop-filter:blur(4px)}
+.modes .btn{min-height:38px;padding:7px 14px;background:transparent;border-color:transparent}
+.modes .btn[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.corner{position:absolute;right:12px;top:12px;z-index:5}
+.corner .btn{min-height:40px;padding:8px 12px;background:rgba(16,8,30,.7)}
+.cap{position:absolute;left:14px;bottom:12px;z-index:4;font:600 13px Nunito;color:#fff;background:rgba(10,6,20,.6);padding:6px 10px;border-radius:8px;pointer-events:none;max-width:calc(100% - 28px)}
+.title3d{position:absolute;right:16px;bottom:14px;z-index:4;text-align:right;pointer-events:none}
+.title3d b{display:block;font:700 clamp(18px,2.4vw,26px) Cinzel,serif;color:#ffe3a0;letter-spacing:.08em;text-shadow:0 0 18px rgba(255,190,60,.5)}
+.title3d span{font:600 13px Nunito;color:var(--mute)}
+.charge{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;width:min(260px,60%);height:12px;border-radius:99px;background:rgba(10,6,20,.7);border:1px solid #6b4a9a;overflow:hidden;opacity:0;transition:opacity .2s}
+.charge.on{opacity:1}
+.charge i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#8b3dff,#d58bff,#ffd76a)}
+.charge.full i{background:linear-gradient(90deg,#ffd76a,#fff4c8,#ffd76a);box-shadow:0 0 14px #ffd76a}
+.labels{position:absolute;inset:0;pointer-events:none;z-index:3}
+.lbl{position:absolute;transform:translate(-50%,-100%);padding:4px 9px;border-radius:8px;background:rgba(14,8,28,.82);border:1px solid #6b4a9a;font:600 13px Fredoka;color:#f4e6ff;white-space:nowrap;transition:opacity .25s}
+.lbl::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:14px;background:#b58aff}
+.dmg{position:absolute;font:700 22px Fredoka;color:#ffe08a;text-shadow:0 2px 0 #5a2a00,0 0 10px rgba(255,200,80,.8);pointer-events:none;transform:translate(-50%,-50%);z-index:4}
+.dmg.big{font-size:34px;color:#fff;text-shadow:0 2px 0 #4a1a80,0 0 16px #c58cff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 20px 20px}
+.bar .sp{flex:1}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.fact span{display:block;font-size:13px;color:var(--mute)}
+.fact b{font:600 19px Fredoka}
+h2.sec{font-size:clamp(28px,3.4vw,38px);margin-bottom:6px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{font-size:18px;margin-bottom:6px;color:#ffe3a0}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.sw span{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.sw i{width:22px;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,.2)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:6em minmax(0,1fr);gap:16px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.steps .t{font:700 18px Fredoka;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.steps b{font:600 17px Fredoka;display:block}
+.steps span{color:var(--mute)}
+.proj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.proj table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.proj td{padding:6px 0;border-top:1px solid var(--line);color:var(--mute)}
+.proj td+td{text-align:right;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+code{font:600 14px ui-monospace,Menlo,monospace;color:#d9f6ff;overflow-wrap:anywhere}
+@media(max-width:900px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid3,.proj{grid-template-columns:1fr}.fig{height:min(76vh,540px)}.steps li{grid-template-columns:1fr;gap:2px}.title3d{display:none}.cap{bottom:36px}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+ <div class="top">
+  <h1>Der Siegelbrecher<small>Portal-Event, Teil 2 · Die Waffe für den Kampf gegen das Gesicht</small></h1>
+  <a class="btn" href="./">Zum Portal-Event</a>
+ </div>
+ <div class="fig" id="fig" tabindex="0" aria-label="3D-Vorschau der Waffe Siegelbrecher">
+  <canvas id="cv"></canvas>
+  <div class="labels" id="labels"></div>
+  <div class="modes" role="tablist" aria-label="Ansicht">
+   <button class="btn" role="tab" data-mode="waffe" aria-selected="true">Waffe</button>
+   <button class="btn" role="tab" data-mode="hand" aria-selected="false">In der Hand</button>
+   <button class="btn" role="tab" data-mode="proj" aria-selected="false">Projektile</button>
+  </div>
+  <div class="corner"><button class="btn" id="bMute" type="button" aria-pressed="false">Ton aus</button></div>
+  <div class="charge" id="charge"><i id="chargeFill"></i></div>
+  <div class="cap" id="cap"></div>
+  <div class="title3d"><b>Siegelbrecher</b><span id="modeTxt">Münz-Blaster aus Obsidian und Gold</span></div>
+  <div class="load" id="load">Waffe wird gebaut …</div>
+ </div>
+ <div class="bar" role="group" aria-label="Aktionen">
+  <button class="btn go" id="bFire" type="button">Schießen <small>halten: aufladen</small></button>
+  <button class="btn" id="bBig" type="button">Siegelschuss</button>
+  <button class="btn" id="bEx" type="button" aria-pressed="false">Explosionsansicht</button>
+  <button class="btn" id="bSlow" type="button" aria-pressed="false">Zeitlupe</button>
+  <span class="sp"></span>
+  <button class="btn" id="bAuto" type="button" aria-pressed="true">Vorführung</button>
+ </div>
+ <div class="facts">
+  <div class="fact"><span>Münzschuss</span><b>6 Schaden, 5 pro Sekunde</b></div>
+  <div class="fact"><span>Siegelschuss</span><b>30 Schaden, 0,9 s aufladen</b></div>
+  <div class="fact"><span>Munition</span><b>Unbegrenzt</b></div>
+  <div class="fact"><span>Bekommt man</span><b>Im Event bei 63 s</b></div>
+ </div>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="wrap">
+ <h2 class="sec">Design</h2>
+ <p class="lead">Ein Münz-Blaster aus der Welt des Unbekannten: schwarzes Obsidian wie die Plattform, Gold wie die Münzen, dazu der violette Kristall des Portals. Die Explosionsansicht zeigt jedes Teil einzeln.</p>
+ <div class="grid3" id="parts"></div>
+ <div class="sw">
+  <span><i style="background:#1e1236"></i>Obsidian #1E1236</span>
+  <span><i style="background:#ffc93c"></i>Münzgold #FFC93C</span>
+  <span><i style="background:#b45cff"></i>Kristall #B45CFF</span>
+  <span><i style="background:#ff8a2a"></i>Hitze #FF8A2A</span>
+ </div>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="wrap">
+ <h2 class="sec">Schussanimation</h2>
+ <p class="lead">Ein Münzschuss dauert eine Viertelsekunde, dann ist die Waffe wieder ruhig. Beim Siegelschuss läuft vorher das Aufladen, der Rückstoß ist doppelt so stark.</p>
+ <ol class="steps">
+  <li><span class="t">0 ms</span><div><b>Klauen schnappen auf, Mündungsblitz</b><span>Achtstrahliger Blitz, die Energiekugel flammt auf, ein Licht blitzt in der Umgebung.</span></div></li>
+  <li><span class="t">0–120 ms</span><div><b>Rückstoß</b><span>Die Waffe ruckt zurück und kippt nach oben, der Arm der Spielfigur federt mit. Eine gedämpfte Feder bringt beides zurück.</span></div></li>
+  <li><span class="t">0–150 ms</span><div><b>Münztrommel dreht weiter</b><span>Ein Fach weiter (60°) mit kleinem Nachfedern, die Runenringe drehen kurz schneller.</span></div></li>
+  <li><span class="t">20 ms</span><div><b>Leere Münze fliegt raus</b><span>Rechts aus dem Gehäuse, sie springt zweimal klingend über den Boden und verschwindet.</span></div></li>
+  <li><span class="t">bis 3 s</span><div><b>Kühlschlitze glühen</b><span>Jeder Schuss heizt sie auf, bei Dauerfeuer werden sie orange bis weiß und kühlen langsam ab.</span></div></li>
+  <li><span class="t">Halten</span><div><b>Aufladen</b><span>Runenringe drehen immer schneller, die Klauen öffnen sich, die Kugel wächst, der Kristall glüht, die Waffe zittert. Voll aufgeladen wird die Kugel golden.</span></div></li>
+ </ol>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="wrap">
+ <h2 class="sec">Projektile</h2>
+ <p class="lead">Beide Geschosse sind Münzen. Sie suchen ihr Ziel leicht nach, damit man im Kampf gegen das Gesicht auch beim Laufen trifft.</p>
+ <div class="proj">
+  <div class="card"><h3>Münzschuss</h3><p>Eine überschlagende Goldmünze mit goldenem Glühen und einer Spur aus Gold und Violett, die sich spiralförmig um die Flugbahn windet. Beim Treffer: Blitz, goldener Ring, Funken.</p>
+   <table><tr><td>Schaden</td><td>6</td></tr><tr><td>Tempo</td><td>210 Studs/s</td></tr><tr><td>Feuerrate</td><td>5 pro Sekunde</td></tr><tr><td>Reichweite</td><td>420 Studs</td></tr></table></div>
+  <div class="card"><h3>Siegelschuss</h3><p>Eine violette Energiekugel, um die drei Münzen kreisen, mit breiter Doppelspirale. Beim Treffer: großer Blitz, violette Druckwelle, Funkenregen.</p>
+   <table><tr><td>Schaden</td><td>30</td></tr><tr><td>Tempo</td><td>150 Studs/s</td></tr><tr><td>Aufladen</td><td>0,9 s</td></tr><tr><td>Reichweite</td><td>420 Studs</td></tr></table></div>
+ </div>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="wrap">
+ <h2 class="sec">So wird es in Roblox gebaut</h2>
+ <div class="grid3">
+  <div class="card"><h3>Tool und Modell</h3><p>Ein <code>Tool</code> mit <code>Handle</code> am Griff. Trommel, Ringe und Klauen sind eigene Teile an <code>Motor6D</code>s, damit Animationen sie drehen können. Der Kristall ist <code>Neon</code>.</p></div>
+  <div class="card"><h3>Schießen</h3><p>Der Client spielt Animation und Effekte sofort und meldet den Schuss per <code>RemoteEvent</code>. Der Server prüft Feuerrate und Aufladezeit, rechnet den Treffer und zieht dem Gesicht Leben ab.</p></div>
+  <div class="card"><h3>Projektile</h3><p>Die Münzen fliegen nur auf den Clients (z. B. mit FastCast), die Spur ist ein <code>Trail</code>, Funken und Ring sind <code>ParticleEmitter</code>. Das Nachsuchen ist ein kleiner Lenkwinkel pro Frame.</p></div>
+ </div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="waffe.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fig=$('fig'),cv=$('cv'),loadEl=$('load');
+const MOB=matchMedia('(pointer:coarse)').matches||innerWidth<700,TOUCH=matchMedia('(pointer:coarse)').matches;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z),cl=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+let R=null;try{if(window.THREE&&window.SIEGEL){R=new THREE.WebGLRenderer({canvas:cv,antialias:true});if(!R.getContext())R=null}}catch(e){R=null}
+if(!R)loadEl.textContent='3D wird von diesem Browser nicht unterstützt.';else main();
+
+function main(){
+R.setPixelRatio(Math.min(devicePixelRatio||1,MOB?1.5:2));R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.1,600);
+scene.background=new THREE.Color(0x0c0617);scene.fog=new THREE.Fog(0x0c0617,60,190);
+const size=()=>{const w=fig.clientWidth,h=fig.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};new ResizeObserver(size).observe(fig);size();
+const C=h=>new THREE.Color(h).convertSRGBToLinear();
+const ENV=SIEGEL.envTexture(THREE,R);
+const hemi=new THREE.HemisphereLight(0x8a6acc,0x120818,.7),key=new THREE.DirectionalLight(0xffe6c0,1.6),rimL=new THREE.DirectionalLight(0xa070ff,1.4),under=new THREE.PointLight(0xa64dff,1.2,16,2);
+key.position.set(12,22,16);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-40,right:40,top:30,bottom:-30,near:1,far:80});key.shadow.bias=-.0005;rimL.position.set(-14,10,-18);under.position.set(0,3.4,0);
+scene.add(hemi,key,rimL,under);
+const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};
+const SM=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:C(c),roughness:.8,metalness:0},o));
+const glowTex=canvasTex(128,128,(x)=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.4,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)});
+const runeTex=canvasTex(512,512,(x)=>{x.translate(256,256);x.strokeStyle='#d9a8ff';x.lineWidth=5;x.beginPath();x.arc(0,0,236,0,7);x.stroke();x.beginPath();x.arc(0,0,196,0,7);x.stroke();x.lineWidth=4;
+ for(let i=0;i<24;i++){x.save();x.rotate(i/24*Math.PI*2);x.translate(0,-216);x.beginPath();const k=i%4;if(k===0){x.moveTo(-6,-9);x.lineTo(6,9);x.moveTo(6,-9);x.lineTo(-6,9)}else if(k===1){x.moveTo(0,-10);x.lineTo(0,10);x.moveTo(-7,-3);x.lineTo(7,-3)}else if(k===2){x.arc(0,0,7,0,5)}else{x.moveTo(-7,9);x.lineTo(0,-10);x.lineTo(7,9)}x.stroke();x.restore()}
+ x.lineWidth=3;x.beginPath();for(let i=0;i<=6;i++){const a=i/6*Math.PI*2*2-Math.PI/2;x.lineTo(Math.cos(a)*150,Math.sin(a)*150)}x.stroke()});
+
+/* ---------- room: obsidian floor, pedestal, motes ---------- */
+const floor=new THREE.Mesh(new THREE.CircleGeometry(90,64),SM(0x0b0912,{roughness:.8,metalness:.25,envMap:ENV,envMapIntensity:.1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const fr=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshBasicMaterial({map:runeTex,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false}));fr.rotation.x=-Math.PI/2;fr.position.y=.02;scene.add(fr);
+const ped=new THREE.Group();scene.add(ped);
+{const obs=SM(0x1a1128,{roughness:.3,metalness:.6,envMap:ENV}),gold=SM(0xffc93c,{roughness:.3,metalness:.9,envMap:ENV});
+ const a=new THREE.Mesh(new THREE.CylinderGeometry(3.3,3.8,1.2,8),obs);a.position.y=.6;a.castShadow=a.receiveShadow=true;ped.add(a);
+ const b=new THREE.Mesh(new THREE.TorusGeometry(3.4,.1,6,8),gold);b.rotation.x=Math.PI/2;b.rotation.z=Math.PI/8;b.position.y=1.22;ped.add(b);
+ const r=new THREE.Mesh(new THREE.PlaneGeometry(6,6),new THREE.MeshBasicMaterial({map:runeTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.55}));r.rotation.x=-Math.PI/2;r.position.y=1.23;ped.add(r);ped.userData.r=r;
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(2.6,3,7,32,1,true),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{uT:{value:0}},
+  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform float uT;varying vec2 vU;void main(){float a=pow(1.-vU.y,2.)*(.5+.5*sin(vU.x*60.+uT*2.))*.12+pow(1.-vU.y,5.)*.12;gl_FragColor=vec4(vec3(.6,.3,1.)*a,a);}'}));beam.position.y=4.8;ped.add(beam);ped.userData.beam=beam}
+const back=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x5a2a9a,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));back.scale.set(160,90,1);back.position.set(0,20,-80);scene.add(back);
+const motes=(()=>{const n=260,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*90;p[i*3+1]=Math.random()*30;p[i*3+2]=(Math.random()-.5)*90}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
+ const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xc9a0ff,size:.18,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(m);return m})();
+
+/* ---------- audio ---------- */
+let AC=null,MG=null,SND=null,muted=false;
+function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+ MG=AC.createGain();MG.gain.value=muted?0:.8;MG.connect(AC.destination);const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND=SIEGEL.sounds(AC,MG,nb)}
+$('bMute').onclick=e=>{muted=!muted;e.currentTarget.setAttribute('aria-pressed',muted);e.currentTarget.textContent=muted?'Ton an':'Ton aus';if(MG)MG.gain.value=muted?0:.8};
+
+/* ---------- effects and weapons ---------- */
+let lastSnd=0;
+const fx=SIEGEL.fx(THREE,scene,{env:ENV,gravity:-30,shellGravity:-40,ground:()=>0,onImpact:(p,big)=>{if(SND&&userOn())SND.impact(big,.8)},onBounce:(p,b)=>{if(SND&&userOn()&&clockT-lastSnd>.05){SND.clink(b===1?1:.5);lastSnd=clockT}}});
+const showGun=SIEGEL.build(THREE,{env:ENV,light:true,onEject:(p,d)=>fx.eject(p,d)});showGun.root.scale.setScalar(1.7);scene.add(showGun.root);
+const handGun=SIEGEL.build(THREE,{env:ENV,light:true,onEject:(p,d)=>fx.eject(p,d)});handGun.root.scale.setScalar(.9);
+const userOn=()=>!!AC;
+
+/* the blocky avatar of the game, holding the weapon in its right hand */
+function makeAvatar(shirtC,pantsC,letter){
+ const g=new THREE.Group(),skin=SM(0xf5c79a,{roughness:.75}),shirt=SM(shirtC,{roughness:.75}),pants=SM(pantsC,{roughness:.75});
+ const front=new THREE.MeshStandardMaterial({roughness:.75,map:canvasTex(64,64,(x)=>{x.fillStyle=new THREE.Color(shirtC).getStyle();x.fillRect(0,0,64,64);x.fillStyle='rgba(0,0,0,.45)';x.font='bold 40px Fredoka, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(letter,32,34)})});
+ const face=new THREE.MeshStandardMaterial({roughness:.75,map:canvasTex(64,64,(x)=>{x.fillStyle='#f5c79a';x.fillRect(0,0,64,64);x.fillStyle='#0d0a1a';x.beginPath();x.arc(22,26,4,0,7);x.arc(42,26,4,0,7);x.fill();x.lineWidth=4;x.beginPath();x.arc(32,36,12,.25*Math.PI,.75*Math.PI);x.stroke()})});
+ const part=(w,h,d,mat,par,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;par.add(m);return m};
+ const body=new THREE.Group();g.add(body);
+ const limb=(x,y,mat)=>{const p=new THREE.Group();p.position.set(x,y,0);body.add(p);part(1,2,1,mat,p,0,-1,0);return p};
+ const legL=limb(-.5,2,pants),legR=limb(.5,2,pants),armL=limb(-1.5,4,skin),armR=limb(1.5,4,skin);
+ part(2,2,1,[shirt,shirt,shirt,shirt,front,shirt],body,0,3,0);
+ const head=new THREE.Group();head.position.set(0,4,0);body.add(head);part(1.2,1.2,1.2,[skin,skin,skin,skin,face,skin],head,0,.65,0);
+ g.userData={body,legL,legR,armL,armR,head};return g}
+let DT=.016;
+function pose(av,o,k=1){const u=av.userData,L=(r,x,y,z)=>{r.x+=(x-r.x)*k;r.y+=(y-r.y)*k;r.z+=(z-r.z)*k};L(u.legL.rotation,o.lL||0,0,o.lLz||0);L(u.legR.rotation,o.lR||0,0,o.lRz||0);L(u.armL.rotation,o.aL||0,0,o.aLz||0);L(u.armR.rotation,o.aR||0,0,o.aRz||0);L(u.head.rotation,o.hx||0,o.hy||0,0);u.body.position.y+=((o.dy||0)-u.body.position.y)*k;L(u.body.rotation,o.bx||0,0,o.bz||0)}
+const AV=makeAvatar(0xffc83d,0x2a5bd7,'C');AV.position.set(-10,0,0);AV.rotation.y=Math.PI/2;scene.add(AV);
+{const h=new THREE.Group();h.position.set(0,-1.55,.45);h.rotation.x=Math.PI/2;AV.userData.armR.add(h);h.add(handGun.root)}
+
+/* practice target: a small sigil with an eye, it wobbles when hit */
+const TGT=new THREE.Group();TGT.position.set(26,5.5,0);scene.add(TGT);
+const tg={wob:0,wv:0,hit:0};
+{const obs=SM(0x1a1128,{roughness:.3,metalness:.6,envMap:ENV}),gold=SM(0xffc93c,{roughness:.3,metalness:.9,envMap:ENV});
+ const inner=new THREE.Group();TGT.add(inner);TGT.userData.inner=inner;
+ const d=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,.5,8),obs);d.rotation.z=Math.PI/2;d.castShadow=true;inner.add(d);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(2.45,.16,8,8),gold);ring.rotation.y=Math.PI/2;inner.add(ring);
+ const eye=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.4),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:canvasTex(256,256,(x)=>{x.translate(128,128);const g=x.createRadialGradient(0,0,0,0,0,120);g.addColorStop(0,'rgba(190,110,255,.9)');g.addColorStop(1,'rgba(90,20,160,0)');x.fillStyle=g;x.fillRect(-128,-128,256,256);
+  x.fillStyle='#f6e8ff';x.beginPath();x.moveTo(-90,0);x.quadraticCurveTo(0,-62,90,0);x.quadraticCurveTo(0,62,-90,0);x.fill();x.fillStyle='#7b2fd0';x.beginPath();x.arc(0,0,34,0,7);x.fill();x.fillStyle='#14051f';x.beginPath();x.ellipse(0,0,9,28,0,0,7);x.fill()})}));
+ eye.rotation.y=-Math.PI/2;eye.position.x=-.27;inner.add(eye);TGT.userData.eye=eye;
+ const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x9b4dff,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false}));gl.scale.setScalar(9);TGT.add(gl);TGT.userData.glow=gl;
+ TGT.userData.shards=[0,1,2,3].map(i=>{const s=new THREE.Mesh(new THREE.OctahedronGeometry(.45),obs);s.scale.y=1.8;TGT.add(s);return s})}
+const tgtObj={pos:v=>v.copy(TGT.position),r:2.3,alive:()=>TGT.visible};
+
+/* ---------- modes, camera ---------- */
+const MODES={
+ waffe:{tgt:V3(0,4.4,0),yaw:.85,pitch:.22,dist:MOB?12:9.5,cap:'Ziehen: drehen · Mausrad: zoomen · Klicken oder Leertaste: schießen, halten: aufladen',txt:'Münz-Blaster aus Obsidian und Gold'},
+ hand:{tgt:V3(0,4.4,0),yaw:.42,pitch:.14,dist:MOB?34:22,cap:'So hält und schießt die Spielfigur · halten: aufladen',txt:'Halten, zielen, Rückstoß'},
+ proj:{tgt:V3(4,5,0),yaw:MOB?.75:0,pitch:.1,dist:MOB?50:42,cap:'Münzschuss und Siegelschuss auf der Teststrecke · Zeitlupe ist an',txt:'Münzschuss und Siegelschuss'}};
+let mode='waffe';const CAM={tgt:V3(0,4.4,0),yaw:.85,pitch:.22,dist:9.5};let camGoal=null;
+function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===m));const M=MODES[m];camGoal={tgt:M.tgt.clone(),yaw:M.yaw,pitch:M.pitch,dist:M.dist};$('cap').textContent=M.cap;$('modeTxt').textContent=M.txt;
+ if(m!=='waffe'&&ex.on){ex.on=false;$('bEx').setAttribute('aria-pressed',false)}if(m==='proj'&&!slow){setSlow(true)}else if(m!=='proj'&&slow&&slowAuto)setSlow(false);fx.clear();demoT=1;
+ showGun.root.visible=m!=='hand';AV.visible=m==='hand';TGT.visible=m!=='waffe';TGT.position.x=m==='hand'?13:26;
+ if(m==='proj'){showGun.root.position.set(-16,5,0);showGun.root.rotation.set(0,Math.PI/2,0);showGun.root.scale.setScalar(1.4)}else{showGun.root.position.set(0,4.2,0);showGun.root.scale.setScalar(1.7)}}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{touchUser();setMode(b.dataset.mode)});
+const ex={on:false,k:0};$('bEx').onclick=e=>{touchUser();if(mode!=='waffe')setMode('waffe');ex.on=!ex.on;e.currentTarget.setAttribute('aria-pressed',ex.on)};
+let slow=false,slowAuto=false;function setSlow(v,user){slow=v;slowAuto=!user&&v;$('bSlow').setAttribute('aria-pressed',v)}
+$('bSlow').onclick=()=>{touchUser();setSlow(!slow,true)};
+let auto=true;$('bAuto').onclick=e=>{auto=!auto;e.currentTarget.setAttribute('aria-pressed',auto);demoT=.5};
+
+/* ---------- input: drag to orbit, click or hold to shoot ---------- */
+let lastUser=-99,clockT=0;const touchUser=()=>{lastUser=clockT;audioInit()};
+const drag={id:null,x:0,y:0,moved:0,t:0};let press=null;
+cv.addEventListener('pointerdown',e=>{touchUser();drag.id=e.pointerId;drag.x=e.clientX;drag.y=e.clientY;drag.moved=0;press={t:clockT,src:'ptr'};try{cv.setPointerCapture(e.pointerId)}catch(err){}});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;if(drag.moved>7&&press&&press.src==='ptr'){press=null;stopCharge()}
+ if(drag.moved>7){CAM.yaw-=dx*.007;CAM.pitch=cl(CAM.pitch+dy*.005,-.1,1.2);camGoal=null}});
+const pup=e=>{if(e.pointerId!==drag.id)return;drag.id=null;if(press&&press.src==='ptr')release()};cv.addEventListener('pointerup',pup);cv.addEventListener('pointercancel',e=>{drag.id=null;press=null;stopCharge()});
+cv.addEventListener('wheel',e=>{CAM.dist=cl(CAM.dist*(1+e.deltaY*.001),5,70);camGoal=null;e.preventDefault()},{passive:false});
+const bF=$('bFire');bF.addEventListener('pointerdown',e=>{touchUser();press={t:clockT,src:'btn'};try{bF.setPointerCapture(e.pointerId)}catch(err){}});
+bF.addEventListener('pointerup',()=>{if(press&&press.src==='btn')release()});bF.addEventListener('pointercancel',()=>{press=null;stopCharge()});
+bF.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();touchUser();press={t:clockT,src:'key'}}});
+bF.addEventListener('keyup',e=>{if((e.key==='Enter'||e.key===' ')&&press){e.preventDefault();release()}});
+let figOn=false;document.addEventListener('pointerdown',e=>figOn=fig.contains(e.target));fig.addEventListener('focus',()=>figOn=true);
+addEventListener('keydown',e=>{if(!figOn||e.repeat)return;if(e.code==='Space'||e.code==='KeyF'){e.preventDefault();touchUser();press={t:clockT,src:'key'}}});
+addEventListener('keyup',e=>{if((e.code==='Space'||e.code==='KeyF')&&press&&press.src==='key')release()});
+$('bBig').onclick=()=>{touchUser();demoBig()};
+
+const CHG=.9,HOLD=.18;let charge=0,charging=false,cool=0;
+function curGun(){return mode==='hand'?handGun:showGun}
+function stopCharge(){charging=false;charge=0;curGun().setCharge(0);if(SND)SND.chargeStop()}
+function release(){const big=charge>=1;press=null;stopCharge();fire(big)}
+let demoBigT=-1;function demoBig(){press=null;demoBigT=0}
+const tv=V3();
+function fire(big){if(!big&&cool>0)return;cool=.2;const g=curGun();g.fire(big);
+ if(mode==='hand')AV.userData.kick=(AV.userData.kick||0)+(big?1:.5);
+ const from=g.muzzle(V3());let opt;
+ if(mode==='waffe'){const d=g.dir(V3());opt={to:from.clone().addScaledVector(d,80),range:70}}
+ else opt={target:tgtObj,to:TGT.position,onHit:(p,b)=>hitTarget(p,b)};
+ opt.big=big;fx.shoot(from,opt);
+ if(SND)SND.shot(big)}
+function hitTarget(p,big){tg.wv+=big?9:3.5;tg.hit=1;spawnDmg(p,big?30:6,big)}
+/* floating damage numbers */
+const DM=[];function spawnDmg(p,n,big){const el=document.createElement('div');el.className='dmg'+(big?' big':'');el.textContent=n;$('labels').appendChild(el);DM.push({el,p:p.clone().add(V3((Math.random()-.5)*2,1,(Math.random()-.5)*2)),t:0})}
+
+/* exploded view labels */
+const LBL=showGun.parts.map(p=>{const el=document.createElement('div');el.className='lbl';el.textContent=p.userData.name;el.style.opacity=0;$('labels').appendChild(el);return {p,el}});
+$('parts').innerHTML=showGun.parts.map(p=>`<div class="card"><h3>${p.userData.name}</h3><p>${p.userData.info}</p></div>`).join('');
+
+/* ---------- loop ---------- */
+let demoT=1.2,demoN=0;const clock=new THREE.Clock();
+function frame(){requestAnimationFrame(frame);const rdt=Math.min(clock.getDelta(),.05);clockT+=rdt;const ts=slow?.3:1,dt=rdt*ts;DT=dt;cool-=dt;
+ // charging
+ if(press&&clockT-press.t>HOLD){if(!charging){charging=true;if(SND)SND.chargeStart()}charge=Math.min(1,charge+rdt/CHG*(slow?.6:1))}
+ if(demoBigT>=0){demoBigT+=rdt;if(!charging){charging=true;if(SND)SND.chargeStart()}charge=Math.min(1,demoBigT/CHG);if(demoBigT>=CHG+.15){demoBigT=-1;charge=1;release()}}
+ if(charging){curGun().setCharge(charge);if(SND)SND.charge(charge)}
+ $('charge').classList.toggle('on',charging);$('charge').classList.toggle('full',charge>=1);$('chargeFill').style.width=(charge*100).toFixed(1)+'%';
+ // demo
+ if(auto&&clockT-lastUser>5&&!press&&demoBigT<0){demoT-=rdt;if(demoT<=0){demoN++;if(demoN%4===0){demoBig();demoT=2.6}else{fire(false);demoT=mode==='proj'?1.1:.55+(demoN%4===3?1.2:0)}}}
+ // weapons
+ if(mode==='waffe'&&drag.id===null&&!ex.on)showGun.root.rotation.y+=rdt*.35;
+ if(mode==='waffe'){showGun.root.position.y=4.2+Math.sin(clockT*1.3)*.12;showGun.root.rotation.x=lerp(showGun.root.rotation.x,ex.on?-.08:Math.sin(clockT*.7)*.05,.1);showGun.root.rotation.z=0}
+ ex.k+=((ex.on?1:0)-ex.k)*Math.min(1,rdt*5);showGun.explode(sm(0,1,ex.k)*1.25);
+ showGun.update(dt);handGun.update(dt);
+ // avatar
+ if(mode==='hand'){const u=AV.userData;u.kick=(u.kick||0)*Math.exp(-dt*7);const r=Math.min(1.2,u.kick)+handGun.st.rx*.6,c=charge;
+  AV.position.x=-10-Math.min(.6,u.kick*.25);
+  pose(AV,{aR:-Math.PI/2-.06-r*.35,aRz:-.05,aL:-Math.PI/2+.08-r*.3,aLz:.62,bx:-r*.1+c*.06,dy:-c*.22-r*.05,lL:.25+c*.15,lR:-.2-c*.1,hx:.05,hy:0,bz:0},Math.min(1,dt*20))}
+ // target
+ tg.wv+=(-tg.wob*120-tg.wv*7)*dt;tg.wob+=tg.wv*dt;tg.hit=Math.max(0,tg.hit-dt*5);
+ TGT.position.y=5.5+Math.sin(clockT*1.4)*.3;TGT.userData.inner.rotation.z=tg.wob*.06;TGT.userData.inner.position.x=tg.wob*.05;TGT.userData.glow.material.opacity=.45+tg.hit*.8;TGT.userData.glow.scale.setScalar(8+tg.hit*5);
+ TGT.userData.shards.forEach((s,i)=>{const a=clockT*.9+i*1.571;s.position.set(Math.sin(a*1.3)*.4,Math.cos(a)*3.6,Math.sin(a)*3.6);s.rotation.y=a*2});
+ // room
+ ped.userData.r.rotation.z+=rdt*.2;ped.userData.beam.material.uniforms.uT.value=clockT;ped.userData.beam.visible=mode==='waffe';fr.rotation.z-=rdt*.03;motes.rotation.y+=rdt*.01;motes.position.y=Math.sin(clockT*.2)*.5;
+ under.intensity=1.1+showGun.st.charge*2.5+showGun.st.flash*1.5;
+ // camera
+ if(camGoal){const k=Math.min(1,rdt*3);CAM.tgt.lerp(camGoal.tgt,k);CAM.yaw+=Math.atan2(Math.sin(camGoal.yaw-CAM.yaw),Math.cos(camGoal.yaw-CAM.yaw))*k;CAM.pitch=lerp(CAM.pitch,camGoal.pitch,k);CAM.dist=lerp(CAM.dist,camGoal.dist,k)}
+ const cp=Math.cos(CAM.pitch);cam.position.set(CAM.tgt.x+Math.sin(CAM.yaw)*cp*CAM.dist,CAM.tgt.y+Math.sin(CAM.pitch)*CAM.dist,CAM.tgt.z+Math.cos(CAM.yaw)*cp*CAM.dist);cam.position.y=Math.max(.6,cam.position.y);
+ const sh=(curGun().st.flash*(curGun().st.big?.06:.015)+charge*.01)*(reduce?.2:1);cam.lookAt(CAM.tgt.x+(Math.random()-.5)*sh,CAM.tgt.y+(Math.random()-.5)*sh,CAM.tgt.z);
+ fx.update(dt,cam,R.domElement.height);
+ R.render(scene,cam);
+ // labels
+ const W=fig.clientWidth,H=fig.clientHeight;
+ for(const L of LBL){const on=ex.k>.6&&mode==='waffe';L.el.style.opacity=on?1:0;if(!on)continue;showGun.anchor(L.p,tv);tv.project(cam);L.el.style.left=((tv.x+1)/2*W).toFixed(0)+'px';L.el.style.top=((1-tv.y)/2*H-16).toFixed(0)+'px'}
+ for(let i=DM.length-1;i>=0;i--){const d=DM[i];d.t+=rdt;if(d.t>1){d.el.remove();DM.splice(i,1);continue}tv.copy(d.p);tv.y+=d.t*2.2;tv.project(cam);d.el.style.left=((tv.x+1)/2*W)+'px';d.el.style.top=((1-tv.y)/2*H)+'px';d.el.style.opacity=1-sm(.6,1,d.t);d.el.style.transform=`translate(-50%,-50%) scale(${1+.4*Math.exp(-d.t*10)})`}
+}
+setMode('waffe');CAM.tgt.copy(MODES.waffe.tgt);loadEl.remove();frame();
+}
+}
+</script>
+<script type="module" src="../js/nav.js"></script>
+</body>
+</html>

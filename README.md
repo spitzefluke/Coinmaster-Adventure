@@ -46,7 +46,7 @@ das Spiel weiter mit der Roblox-Engine.
 | Event-Läden | `eventlaeden/` | Vorschau, Zeiträume in Supabase (`eventlaeden/supabase.sql`) |
 | Event-Shops | `eventshops/` | Vorschau (aus dem Artifact), Spawn-Test auf der Event-Baufläche |
 | Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
-| Portal-Event | `portalevent/` | Vorschau, spielbar (Teil 1) |
+| Portal-Event | `portalevent/` | Vorschau, spielbar (Teil 1 und 2), Waffen-Vorschau `portalevent/waffe.html` |
 | Nach Roblox Studio übertragen | `roblox/` | nur mit Code |
 
 ## Online stellen (GitHub Pages)
@@ -1563,7 +1563,7 @@ Gold-Form, Weltraum-Finale mit explodierendem Ringplaneten und Siegerfeier mit d
 
 ## Portal-Event (`portalevent/`)
 
-Live-Event, Teil 1, auf der Insel „Normal“ in Originalgröße (dieselben Teile und Modelle wie in der Lobby). Über der Insel
+Live-Event, Teil 1 und 2, auf der Insel „Normal“ in Originalgröße (dieselben Teile und Modelle wie in der Lobby). Über der Insel
 läuft ein Countdown (20 s, 1 Min. oder 3 Min.) auf einem Siegel, das in der Welt über der Stelle schwebt, an der das Portal erscheint (kein Bildschirm-HUD: es dreht sich zur Kamera, Bäume und Häuser können es verdecken, und wer wegschaut, sieht es nicht). Eine zerbrochene Obsidian-Plakette mit Runenrahmen und Lichtimpulsen am Rand, oben ein Auge, das sich mit dem Fortschritt öffnet, blinzelt und der Kamera nachschaut, darunter groß die Restzeit, „Etwas will herein“, Hinweise, die sich aus Runen entschlüsseln, und ein Riss als Fortschrittsbalken. Dahinter dreht sich ein Runenkreis, acht Obsidian-Splitter kreisen darum.
 Glitch-Schrift flackert gelegentlich. Je weiter die Kamera vom Portal entfernt ist, desto
 kleiner wird es, deutlich stärker als durch die Perspektive allein (in Roblox ein `BillboardGui` an einem Teil über dem Portal).
@@ -1580,7 +1580,33 @@ zusammen und springt mit grellem Kern, Lichtstrahlen, vier Druckwellen und Blitz
 | 14 s | Kinobalken, Kamera verfolgt den Spieler, er wird vom Boden gerissen und ins Portal gezogen |
 | 21 s | Portalflug, 12 s: gewundener Tunnel mit Rippen, Runentoren, Münzflüssen, Blitzen und Trümmern der Insel, Geschwindigkeitslinien am Bildrand. Ab 4,3 s zerbrechen die Wände Zelle für Zelle zum Raum zwischen den Welten (Nebel, Sterne, schwebende Inselbrocken, ein riesiger Münzplanet mit Münzring), dort die Fassrolle an einer Riesenmünze vorbei. Ab 6,5 s schließt sich der Tunnel blutrot, die verhüllte Gestalt starrt und lacht, ihre Schattenhand greift nach dem Spieler, der mit einem Salto entkommt. Griff nach einer Münze, Superman-Pose ins Licht |
 | 33 s | Schwarze Plattform im Nichts: Heldenlandung, drei andere Spieler landen daneben, einer stolpert und fällt hin |
-| 40,6 s | Steuerung zurück, die Plattform hat eine unsichtbare Rand-Sperre |
+| 40,6 s | Steuerung zurück, dann 10 s Stille (nur leiser Wind), die Plattform hat eine unsichtbare Rand-Sperre |
+| 50,6 s | Das Beben: die Plattform rüttelt, tiefes Grollen, die Spieler taumeln. Acht Obsidian-Platten steigen nacheinander aus der Tiefe und erweitern die Plattform (Radius 30 → 60), mit großer Rune in der Mitte |
+| 53,5 s | Der Drache: in der Ferne zieht ein riesiger Drache als schwarze Silhouette vor dem Nebelleuchten vorbei, Brüllen, Blitze; sein Schatten wandert über die Plattform und das Licht wird dunkler. Die Kamera hilft kurz beim Hinsehen |
+| 62,5 s | Die Waffe: über jedem Spieler fällt eine Lichtsäule herab, der *Siegelbrecher* setzt sich aus seinen Teilen zusammen und landet in der Hand (Einblendung „Neue Waffe“) |
+| 65 s | Die Stimme: „Ihr seid mir tatsächlich gefolgt … wie niedlich. Dann seht mir ins Gesicht!“ |
+| 68,2 s | Kampfmusik (146 BPM, d-Moll, mit Web Audio erzeugt) |
+| 69 s | Das Gesicht: ein Portal reißt in der Ferne auf, das riesige verhüllte Gesicht schiebt sich heraus, Augen zünden, das Grinsen öffnet sich |
+| 74,5 s | Bosskampf, Stufe 1: Lebensbalken oben, Fadenkreuz, eigene Lebensanzeige |
+
+**Bosskampf, Stufe 1** (Stufe 2 und 3 folgen):
+
+- Lebensbalken „Der Unbekannte · Das Gesicht aus dem Riss“: goldener Rahmen, violette Füllung mit laufenden Streifen,
+  goldene Nachlaufspur bei Schaden, Edelsteine bei den Stufengrenzen (III/II/I), zittert bei Treffern. 3000 Leben, Stufe 1 endet bei 2000.
+- Laser: das Gesicht zielt auf einen Spieler, ein roter Kreis am Boden warnt 1 s vorher, dann schlägt der Strahl ein
+  (22 Schaden, Rückstoß, Brandfleck). Wer bei 0 Leben ist, ist 3 s k. o. und erscheint in der Mitte neu.
+- Alle 7–9 s zieht sich das Gesicht rückwärts in ein Portal hinter sich zurück und taucht an einer anderen Stelle durch
+  ein neues Portal wieder auf (Schnitt an der Portalebene).
+- Schießen: Klick, F oder E (Handy: Feuer-Knopf). Kurz drücken: Münzschuss, 6 Schaden. Halten (0,9 s): Siegelschuss, 30 Schaden.
+  Leichte Zielhilfe auf das Gesicht, Schadenszahlen. Die drei anderen Spieler weichen Lasern aus und schießen mit.
+- Bei 2000 Leben bricht das Gesicht ein (Risse, Wanken), der Balken springt auf Stufe II und die Gestalt kündigt Stufe 2 an.
+
+**Waffen-Vorschau** (`waffe.html`, Modell und Effekte in `waffe.js`, von beiden Seiten genutzt): der *Siegelbrecher*
+auf einem Drehsockel mit Explosionsansicht und beschrifteten Teilen (Griff, Gehäuse, Kristallkern, Münztrommel, Lauf,
+3 Runenringe, 3 Klauen), „In der Hand“ an einer Figur und eine Projektil-Teststrecke mit Zeitlupe. Schussanimation:
+Rückstoß über eine Feder, Trommel dreht weiter, Mündungsstern, Hülse fliegt heraus, Lüftungsschlitze glühen nach.
+Projektile: Münze mit Spiralspur (normal), Kugel mit drei kreisenden Münzen (Siegelschuss), Einschlag mit Funken,
+Ring und Licht.
 
 - Laufen mit WASD, Maus ziehen zum Umsehen, Leertaste springen; auf dem Handy Joystick links und Umsehen rechts.
 - Die Figur bewegt sich mit: Wippen und Vorlehnen beim Laufen, Arme hoch beim Sprung, Atmen im Stand, der Kopf folgt dem
