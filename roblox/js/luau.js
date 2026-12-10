@@ -2039,11 +2039,23 @@ if keepPets then
 	keepPets.Parent = root
 end
 
+-- .Source nimmt höchstens 200.000 Zeichen an. Größere Skripte (z. B. GameUI) schreibt der
+-- ScriptEditorService; dafür muss das Skript schon im Spiel hängen (also erst Parent, dann Quelltext).
+local function setSource(script, source)
+	if #source < 199000 then
+		script.Source = source
+	else
+		game:GetService("ScriptEditorService"):UpdateSourceAsync(script, function()
+			return source
+		end)
+	end
+end
+
 local function addModule(name, source)
 	local m = Instance.new("ModuleScript")
 	m.Name = name
-	m.Source = source
 	m.Parent = root
+	setSource(m, source)
 	return m
 end
 
@@ -2154,8 +2166,8 @@ local function addScript(className, parent, name, source)
 	end
 	local s = Instance.new(className)
 	s.Name = name
-	s.Source = source
 	s.Parent = parent
+	setSource(s, source)
 	return s
 end
 addScript("Script", game:GetService("ServerScriptService"), "CoinmasterWeather", ${longString(WEATHER_SERVER)})
