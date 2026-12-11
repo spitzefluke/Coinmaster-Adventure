@@ -1917,11 +1917,18 @@ const GIANT=(()=>{const g=new THREE.Group(),cloak=SM(0x23133b,{roughness:.72,emi
  const handG=[];
  const arm=s=>{const sh=new THREE.Group();sh.position.set(s*1.5,2,0);torso.add(sh);box(1,1.02,1,cloak,sh,0,-.5,0);box(.07,.7,.02,veinM,sh,s*-.2,-.55,.51);
   const el=new THREE.Group();el.position.y=-1;sh.add(el);box(.98,1,.98,glove,el,0,-.5,0);box(1.08,.62,1.08,plate,el,0,-.36,0);box(1.1,.08,1.1,gold,el,0,-.06,0);box(.56,.07,.02,veinM,el,0,-.36,.55);
-  box(1.12,.56,1.12,glove,el,0,-.78,0);box(1.15,.14,1.15,gold,el,0,-.52,0);
-  for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(.12,.55,5),gold);c.position.set((k-1)*.3,-1.15,.38);c.rotation.x=Math.PI*.85;el.add(c)}
+  box(1.12,.4,1.12,glove,el,0,-.8,0);box(1.15,.12,1.15,gold,el,0,-.6,0);box(1.16,.07,1.16,gold,el,0,-.98,0);
+  // the hand: palm, armoured back, four two-jointed fingers with gold claws and a thumb, all curl and spread per pose
+  const hd=new THREE.Group();hd.position.y=-1.02;el.add(hd);box(.44,.52,.86,glove,hd,0,-.26,0);box(.09,.42,.74,plate,hd,s*.25,-.24,0);box(.1,.06,.78,gold,hd,s*.26,-.03,0);
+  for(let k=0;k<3;k++)box(.05,.3,.05,gold,hd,s*.3,-.25,(k-1)*.24,0,0,0);
+  const fing=[];[.31,.1,-.11,-.31].forEach((z,i)=>{const f1=new THREE.Group();f1.position.set(0,-.5,z);hd.add(f1);const L=i===3?.8:1;box(.36,.3*L,.18,glove,f1,0,-.15*L,0);box(.38,.08,.2,gold,f1,0,-.02,0);
+   const f2=new THREE.Group();f2.position.y=-.3*L;f1.add(f2);box(.32,.25*L,.17,glove,f2,0,-.12*L,0);const c=new THREE.Mesh(new THREE.ConeGeometry(.08,.32*L,5),gold);c.position.set(s*-.06,-.36*L,0);c.rotation.z=Math.PI+s*.25;f2.add(c);fing.push([f1,f2])});
+  const th=new THREE.Group();th.position.set(-s*.18,-.16,.42);hd.add(th);box(.24,.36,.22,glove,th,0,-.18,0);const th2=new THREE.Group();th2.position.y=-.36;th.add(th2);box(.2,.24,.2,glove,th2,0,-.12,0);
+  {const c=new THREE.Mesh(new THREE.ConeGeometry(.07,.26,5),gold);c.position.set(s*-.04,-.3,0);c.rotation.z=Math.PI+s*.25;th2.add(c)}
+  hd.userData={fing,th,th2,curl:.5,sp:0,ix:.5,s};el.userData.hand=hd;
   box(1.42,.44,1.42,plate,sh,s*.06,.1,0);box(1.48,.14,1.48,gold,sh,s*.06,-.15,0);box(1.18,.3,1.26,plate,sh,s*.2,.44,0,0,0,-s*.28);box(1.2,.08,1.28,gold,sh,s*.2,.6,0,0,0,-s*.28);
   for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(.16,.85-k*.12,5),gold);c.position.set(s*(.25+k*.3),.72-k*.12,-.2+k*.2);c.rotation.z=-s*(.3+k*.25);sh.add(c)}
-  const hg=glowSpr(0xc06bff,2.6,0);hg.position.set(0,-.9,0);el.add(hg);handG.push(hg);sh.userData.el=el;return sh};
+  const hg=glowSpr(0xc06bff,2.6,0);hg.position.set(0,-1.4,0);el.add(hg);handG.push(hg);sh.userData.el=el;return sh};
  const armL=arm(-1),armR=arm(1);
  // head: void face in a deep hood with a gold rim, a peak, a crown of floating crystals
  const head=new THREE.Group();head.position.set(0,2,0);torso.add(head);box(1.2,1.2,1.2,[dark,dark,dark,dark,faceM,dark],head,0,.66,0);
@@ -1990,8 +1997,8 @@ const gStripG=new THREE.Group(),gStrip=new THREE.Mesh(new THREE.PlaneGeometry(1,
 gStrip.rotation.x=-Math.PI/2;gStrip.renderOrder=5;gStripG.add(gStrip);gRing.renderOrder=gRing2.renderOrder=5;gStripG.position.y=.2;gStripG.visible=false;WV.add(gStripG);
 const GCOINS=[];for(let i=0;i<14;i++){const m=coinMesh(4.2);m.visible=false;WV.add(m);const mk=flatAdd(markTex,14);const tr=glowSpr(0xffd36a,10,0);WV.add(tr);GCOINS.push({m,mk,tr,on:false,t:0,x:0,z:0,dur:1.1})}
 const skyP=new THREE.Group();{const v=new THREE.Mesh(new THREE.CircleGeometry(30,72),vortMat(30));skyP.add(v);const r=new THREE.Mesh(new THREE.RingGeometry(28,34,72),ADD(0xc06bff,.8));skyP.add(r);skyP.userData={v,r};skyP.rotation.x=Math.PI/2;skyP.position.set(0,92,0);skyP.visible=false;WV.add(skyP)}
-const G3_TAUNT=['Ist das alles, was ihr könnt?','Ich habe Welten verschluckt, die größer waren als eure!','Lauft nur. Der Nullpunkt wartet.','Eure Münzen gehören mir!','Ihr seid lästiger als gedacht …'];
-function g3Reset(){Object.assign(G3,{on:false,st:'off',t:0,y:0,vy:0,hit:0,rage:false,said:{},ringOn:false,vanish:0,kneel:0,fade:1,n:0,last:'',vel:0,yawV:0,ph:0,dn:null,boom:false});GIANT.visible=false;gMark.visible=gSpin.visible=gRing.visible=gRing2.visible=gStripG.visible=false;
+const G3_TAUNT=['Ist das alles, was ihr könnt?','Ich habe Welten verschluckt, die größer waren als eure!','Lauft nur. Der Nullpunkt wartet.','Eure Münzen gehören mir!','Ihr seid lästiger als gedacht …','Kommt her. Alle.'],G3_GK=['beckon','open','point','fist','point','beckon'];
+function g3Reset(){Object.assign(G3,{on:false,st:'off',t:0,y:0,vy:0,hit:0,rage:false,said:{},ringOn:false,vanish:0,kneel:0,fade:1,n:0,last:'',vel:0,yawV:0,ph:0,dn:null,boom:false,gest:null});GIANT.visible=false;gMark.visible=gSpin.visible=gRing.visible=gRing2.visible=gStripG.visible=false;
  GCOINS.forEach(c=>{c.on=false;c.m.visible=c.mk.visible=false;c.tr.material.opacity=0});G3FX.beams.forEach(b=>b.visible=false);G3FX.cracks.forEach(c=>{c.t=9;c.m.visible=false});G3FX.rocks.forEach(r=>{r.on=false;r.m.visible=false});G3FX.pillarT=9;G3FX.pillar.visible=false;G3FX.torn.visible=false;G3.torn=0;G3GHOST.forEach(G=>{G.a=0;G.c.visible=false});GIANT.scale.setScalar(2);GIANT.userData.eyes.forEach(e=>e.material.color.setHex(0xff4de0))}
 function g3Targets(){const a=[];if(P.ko<=0)a.push(-1,-1);NPC.forEach((n,i)=>{if(n.kd<=0)a.push(i)});return a}
 function g3PickTarget(){const a=g3Targets();G3.tgtI=a.length?a[Math.floor(Math.random()*a.length)]:-1;g3TgtPos(G3.tgt)}
@@ -2010,12 +2017,26 @@ function g3Move(){const rage=G3.rage,pool=['slam','dash','rain','spin'].filter(m
 function g3Pose(o,k){const U=GIANT.userData,kk=lag(k);if(!o.air){o.lL=U.legL.rotation.x;o.lR=U.legR.rotation.x}pose(GIANT,o,kk);
  U.torso.rotation.y+=((o.by||0)-U.torso.rotation.y)*kk;
  for(const[A,e]of[[U.armL,o.eL],[U.armR,o.eR]]){const el=A.userData.el;el.rotation.x+=(-(e===undefined?.3:e)-el.rotation.x)*kk}
+ g3Hand(U.armL,o.hL,o.sL,o.iL,o.wL,kk);g3Hand(U.armR,o.hR,o.sR,o.iR,o.wR,kk);
  const legs=[[U.legL,o.fzL||0,o.fyL||0,o.kL||0,o.lL||0],[U.legR,o.fzR||0,o.fyR||0,o.kR||0,o.lR||0]];
  if(o.air){for(const[L,,,kn]of legs){const kj=L.userData.knee;kj.rotation.x+=(kn-kj.rotation.x)*kk}return}
  const bx=U.body.rotation.x,dy=U.body.position.y,zh=2*Math.sin(bx),yh=2*Math.cos(bx)+dy,ik=lag(26);
  legs.forEach(([L,fz,fy],i)=>{U.fz[i]+=(fz-U.fz[i])*(o.gait?1:kk);U.fy[i]+=(fy-U.fy[i])*(o.gait?1:kk);
   const dz=U.fz[i]-zh,dv=yh-U.fy[i],D=cl(Math.hypot(dz,dv),.25,1.985),ph=Math.atan2(dz,dv),be=Math.acos(D/2);
   L.rotation.x+=(-(ph+be+bx)-L.rotation.x)*ik;L.rotation.z*=1-kk;const kj=L.userData.knee;kj.rotation.x+=(2*be-kj.rotation.x)*ik})}
+// fingers: curl 0 = open flat, 1 = fist; spread fans them; the index finger can stay out (pointing); w flexes the wrist.
+// A tiny tremor keeps them alive, stronger when he rages.
+function g3Hand(A,c,sp,ix,w,kk){const H=A.userData.el.userData.hand,u=H.userData,s=u.s,t=clockT;c=c===undefined?.45:c;sp=sp||0;
+ u.curl+=(c-u.curl)*kk;u.sp+=(sp-u.sp)*kk;u.ix+=((ix===undefined?c:ix)-u.ix)*kk;H.rotation.x+=((w||0)-H.rotation.x)*kk;
+ const tr=(G3.rage?.06:.025)*Math.sin(t*23+s);u.fing.forEach(([f1,f2],i)=>{const cc=(i===0?u.ix:u.curl)+tr*(i%2?1:-1),q=-s*cc;f1.rotation.z=q*1.45;f2.rotation.z=q*1.6;f1.rotation.x=(i-1.5)*u.sp*.28});
+ u.th.rotation.z=-s*(.35+u.curl*.55);u.th.rotation.x=-.25-u.sp*.35+u.curl*.5;u.th2.rotation.z=-s*u.curl*.9}
+// gestures while he talks: pointing, beckoning, a raised fist, arms thrown open. They lay over whatever the legs do.
+const G3G={point:{aR:-1.5,aRz:.08,eR:.12,hR:1,iR:0,wR:-.15,by:.22,hx:-.08},
+ beckon:t=>({aR:-1.05,aRz:.22,eR:.8+.45*Math.sin(t*7),hR:.35+.45*(.5+.5*Math.sin(t*7+.6)),sR:.3,wR:-.5,hx:-.05,by:.12}),
+ fist:t=>({aR:-2.35+Math.sin(t*26)*.05,aRz:.32,eR:1.35,hR:1,iR:1,wR:.2,aL:.25,hL:.95,hx:-.28,bx:-.1,by:.15}),
+ open:{aL:-.55,aR:-.55,aLz:-.95,aRz:.95,eL:.35,eR:.35,hL:0,hR:0,sL:.9,sR:.9,iL:0,iR:0,wL:-.3,wR:-.3,hx:-.22,bx:-.12}};
+function g3Gest(o,dt){const g=G3.gest;if(!g)return 0;g.t+=dt;const w=sm(0,.4,g.t)*(1-sm(g.d-.5,g.d,g.t));if(g.t>=g.d){G3.gest=null;return 0}
+ const G=typeof G3G[g.k]==='function'?G3G[g.k](g.t):G3G[g.k];for(const k in G)o[k]=lerp(o[k]===undefined?(k[0]==='h'&&k.length===2?.45:0):o[k],G[k],w);return w}
 // the walk: the step phase advances with the distance covered, so planted feet do not slide. Heavy gait: the hips dip
 // on every footfall, the weight shifts onto the standing leg, the shoulders swing against the hips, the arms swing.
 function g3Gait(dt,v,turn){const vw=12.5,Ls=.95,ve=v+Math.min(turn,2)*4.5,sp=cl(ve/vw,0,1.4),A=Ls*Math.min(sp,1.15),k=Math.min(1,sp);
@@ -2023,7 +2044,7 @@ function g3Gait(dt,v,turn){const vw=12.5,Ls=.95,ve=v+Math.min(turn,2)*4.5,sp=cl(
  const ft=p=>{if(p<.5)return[A/2-A*(p/.5),0];const u=(p-.5)/.5;return[-A/2+A*(.5-.5*Math.cos(Math.PI*u)),Math.sin(Math.PI*u)*.5*k]};
  const[zL,yL]=ft(G3.ph),[zR,yR]=ft((G3.ph+.5)%1),s2=Math.sin(2*Math.PI*G3.ph),c2=Math.cos(2*Math.PI*G3.ph),t=clockT,id=1-k;
  return {gait:1,fzL:zL,fyL:yL,fzR:zR,fyR:yR,dy:-.08*k-.16*k*(1-Math.abs(s2))+id*(Math.sin(t*1.7)*.04-.06),bx:.05+.12*k+id*.02*Math.sin(t*1.7),bz:.05*k*s2,by:-.16*k*c2,
-  aL:.5*k*c2+id*.05*Math.sin(t*1.7),aR:-.5*k*c2-id*.05*Math.sin(t*1.7),aLz:-.16-id*.1,aRz:.16+id*.1,eL:.35+.3*k,eR:.35+.3*k,hx:.03+.06*k*Math.abs(s2)}}
+  aL:.5*k*c2+id*.05*Math.sin(t*1.7),aR:-.5*k*c2-id*.05*Math.sin(t*1.7),aLz:-.16-id*.1,aRz:.16+id*.1,eL:.35+.3*k,eR:.35+.3*k,hx:.03+.06*k*Math.abs(s2),hL:.5+.15*k,hR:.5+.15*k,wL:.15*k*c2,wR:-.15*k*c2}}
 // a footfall: dust, a thud and a small tremor
 function g3Step(i,sp){const kj=(i?GIANT.userData.legR:GIANT.userData.legL).userData.knee,p=kj.getWorldPosition(V3());
  for(let n=0;n<10;n++){const a=Math.random()*6.283;FX.emit(p.x+Math.cos(a)*1.5,.4,p.z+Math.sin(a)*1.5,Math.cos(a)*(6+Math.random()*6),1.5+Math.random()*3,Math.sin(a)*(6+Math.random()*6),Math.random()<.5?0x6a4a8a:0xb46cff,1.2+Math.random()*1.2,.6,2.5,-4,.3)}
@@ -2048,50 +2069,50 @@ function g3Upd(dt){const U=GIANT.userData,t=clockT;if(!G3.on&&!(CUT.on&&CUT.id==
  G3.t+=dt;const T=G3.t,rage=G3.rage,pos=G3.p;let o=null,face=null;G3.spd=0;
  if(G3.st==='walk'){g3TgtPos(G3.tgt);const d=cq.copy(G3.tgt).sub(pos).setY(0),dist=d.length();face=G3.tgt;
   // he walks where he faces: turns first (with steps), speeds up and slows down with weight
-  face=null;const fy=Math.atan2(d.x,d.z),df=Math.atan2(Math.sin(fy-G3.yaw),Math.cos(fy-G3.yaw)),want=dist>15?(rage?17:12.5)*cl(1.35-Math.abs(df)*.9,0,1):0;
+  face=null;const fy=Math.atan2(d.x,d.z),df=Math.atan2(Math.sin(fy-G3.yaw),Math.cos(fy-G3.yaw)),gw=G3.gest?.75:0,want=dist>15?(rage?17:12.5)*cl(1.35-Math.abs(df)*.9,0,1)*(1-gw):0;
   G3.vel+=cl(want-G3.vel,-dt*30,dt*16);G3.yawV+=(cl(df*2.4,-1.8,1.8)-G3.yawV)*Math.min(1,dt*4);G3.yaw+=G3.yawV*dt;
-  pos.x+=Math.sin(G3.yaw)*G3.vel*dt;pos.z+=Math.cos(G3.yaw)*G3.vel*dt;G3.spd=G3.vel;o=g3Gait(dt,G3.vel,Math.abs(G3.yawV));
-  if(T>(rage?1.1:1.8)+Math.random()*.02)g3Move();
-  if(Math.random()<dt*.06&&(!msgDyn||clockT-msgDyn.t0>6))say(pick(G3_TAUNT))}
+  pos.x+=Math.sin(G3.yaw)*G3.vel*dt;pos.z+=Math.cos(G3.yaw)*G3.vel*dt;G3.spd=G3.vel;o=g3Gait(dt,G3.vel,Math.abs(G3.yawV));g3Gest(o,dt);
+  if(T>(rage?1.1:1.8)+Math.random()*.02&&!G3.gest)g3Move();
+  if(Math.random()<dt*.08&&!G3.gest&&(!msgDyn||clockT-msgDyn.t0>6)){const i=Math.floor(Math.random()*G3_TAUNT.length);say(G3_TAUNT[i]);G3.gest={k:G3_GK[i],t:0,d:2.4};G3.t=Math.min(G3.t,.4)}}
  else if(G3.st==='slam'){face=T<.6?G3.tgt:G3.Ep;
-  if(T<.6){o={dy:-1.05*sm(0,.5,T),bx:.42*sm(0,.4,T),fzL:.45,fzR:-.4,aL:1.05,aR:1.05,eL:.25,eR:.25,aLz:-.3,aRz:.3,hx:-.32};G3.vel=0;for(let i=0;i<3;i++){const a=Math.random()*6.283,r=10+Math.random()*6;FX.emit(pos.x+Math.cos(a)*r,1+Math.random()*8,pos.z+Math.sin(a)*r,-Math.cos(a)*r*2.6,2,-Math.sin(a)*r*2.6,Math.random()<.5?0xc77bff:0xffffff,.9+Math.random(),.35,0,0,.2)}if(T+dt>=.6){G3.S.copy(pos);g3TgtPos(G3.Ep);inPlat(G3.Ep,7);if(!silent)sWhoosh(.9,300,1800,.3)}g3TgtPos(G3.tgt)}
+  if(T<.6){o={dy:-1.05*sm(0,.5,T),bx:.42*sm(0,.4,T),fzL:.45,fzR:-.4,aL:1.05,aR:1.05,eL:.25,eR:.25,aLz:-.3,aRz:.3,hx:-.32,hL:1,hR:1,wL:.3,wR:.3};G3.vel=0;for(let i=0;i<3;i++){const a=Math.random()*6.283,r=10+Math.random()*6;FX.emit(pos.x+Math.cos(a)*r,1+Math.random()*8,pos.z+Math.sin(a)*r,-Math.cos(a)*r*2.6,2,-Math.sin(a)*r*2.6,Math.random()<.5?0xc77bff:0xffffff,.9+Math.random(),.35,0,0,.2)}if(T+dt>=.6){G3.S.copy(pos);g3TgtPos(G3.Ep);inPlat(G3.Ep,7);if(!silent)sWhoosh(.9,300,1800,.3)}g3TgtPos(G3.tgt)}
   else if(T<1.7){const u=(T-.6)/1.1;pos.lerpVectors(G3.S,G3.Ep,u);G3.y=4*28*u*(1-u);G3.spd=40;gMark.visible=true;gMark.position.set(G3.Ep.x,.12,G3.Ep.z);gMark.material.opacity=.4+.5*u;gMark.scale.setScalar(.6+.4*u);gMark.rotation.z=t*2;
-   {const sw=sm(.72,1,u);o={air:1,lL:-1.5+u*.6,lR:-.7+u*.3,kL:1.7-u*1.1,kR:1.3-u*.8,aL:lerp(-3,-.7,sw),aR:lerp(-3,-.7,sw),eL:.6-.45*sw,eR:.6-.45*sw,aLz:.15,aRz:-.15,dy:0,bx:-.25+u*.85,hx:-.35+u*.2}}if(Math.random()<dt*50)FX.emit(pos.x+(Math.random()-.5)*4,G3.y+2+Math.random()*8,pos.z+(Math.random()-.5)*4,0,-6,0,Math.random()<.5?0x9b3dff:0xe2b0ff,2+Math.random()*2,.5,1,0,.1);if(u>.7)postShake=Math.max(postShake,.15);
+   {const sw=sm(.72,1,u);o={air:1,lL:-1.5+u*.6,lR:-.7+u*.3,kL:1.7-u*1.1,kR:1.3-u*.8,aL:lerp(-3,-.7,sw),aR:lerp(-3,-.7,sw),eL:.6-.45*sw,eR:.6-.45*sw,aLz:.15,aRz:-.15,dy:0,bx:-.25+u*.85,hx:-.35+u*.2,hL:lerp(.15,1,sw),hR:lerp(.15,1,sw),sL:.7*(1-sw),sR:.7*(1-sw)}}if(Math.random()<dt*50)FX.emit(pos.x+(Math.random()-.5)*4,G3.y+2+Math.random()*8,pos.z+(Math.random()-.5)*4,0,-6,0,Math.random()<.5?0x9b3dff:0xe2b0ff,2+Math.random()*2,.5,1,0,.1);if(u>.7)postShake=Math.max(postShake,.15);
    if(T+dt>=1.7){G3.y=0;pos.copy(G3.Ep);gMark.visible=false;postShake=Math.max(postShake,1.5);g3Slam(pos.x,pos.z);FX.flashAt(V3(pos.x,6,pos.z),0xffffff,70,.25);FX.flashAt(V3(pos.x,1,pos.z),0xe2b0ff,40,.5);FX.impact(V3(pos.x,.5,pos.z),true,2.4);
     for(let i=0;i<60;i++){const a=Math.random()*6.283,s=20+Math.random()*30;FX.emit(pos.x,.5,pos.z,Math.cos(a)*s,6+Math.random()*14,Math.sin(a)*s,i%3?0xb46cff:0xffffff,1.2+Math.random(),.6+Math.random()*.5,2.5,-20)}
     g3HurtAt(pos.x,pos.z,10,24,40,1.6,'s');G3.ringOn=true;G3.ringR=4;G3.ringC.copy(pos);G3.ringHit={};if(!silent){sBoom(1.2);tone({f:70,f2:28,dur:1,vol:.35})}}}
-  else{{const r=sm(1.95,2.75,T);o={dy:-1.3*(1-r),fzL:.6,fzR:-.55,bx:.72*(1-r)+.05,aL:-.65*(1-r),aR:-.6*(1-r),eL:.15+.3*r,eR:.15+.3*r,aLz:-.35,aRz:.35,hx:-.15+.15*r}}if(T>(rage?2.2:2.7)){G3.st='walk';G3.t=0}}}
+  else{{const r=sm(1.95,2.75,T);o={dy:-1.3*(1-r),fzL:.6,fzR:-.55,bx:.72*(1-r)+.05,aL:-.65*(1-r),aR:-.6*(1-r),eL:.15+.3*r,eR:.15+.3*r,aLz:-.35,aRz:.35,hx:-.15+.15*r,hL:.85-.35*r,hR:.85-.35*r}}if(T>(rage?2.2:2.7)){G3.st='walk';G3.t=0}}}
  else if(G3.st==='dash'){const W=rage?.6:.85;
   if(T<W){face=cq2.copy(pos).add(G3.L);gStripG.visible=true;const mid=cq.copy(G3.L).multiplyScalar(G3.len/2).add(pos);gStripG.position.set(mid.x,.2,mid.z);gStripG.rotation.y=Math.atan2(-G3.L.z,G3.L.x);gStrip.scale.set(G3.len+6,8,1);
-   gStrip.material.uniforms.uL.value=G3.len;gStrip.material.uniforms.uT.value=t;gStrip.material.uniforms.uA.value=sm(0,.2,T)*(.7+.3*Math.sin(t*14));o={dy:-.85,fzL:.55,fzR:-.65,bx:.6,by:.35,aL:1.1,aR:.6,eL:.7,eR:.9,aLz:-.35,aRz:.35,hx:-.45};G3.vel=0;G3.S.copy(pos)}
+   gStrip.material.uniforms.uL.value=G3.len;gStrip.material.uniforms.uT.value=t;gStrip.material.uniforms.uA.value=sm(0,.2,T)*(.7+.3*Math.sin(t*14));o={dy:-.85,fzL:.55,fzR:-.65,bx:.6,by:.35,aL:1.1,aR:.6,eL:.7,eR:.9,aLz:-.35,aRz:.35,hx:-.45,hL:1,hR:.3,sR:.7,wR:-.4};G3.vel=0;G3.S.copy(pos)}
   else{const d=(T-W)*(rage?120:100);face=cq2.copy(pos).add(G3.L);gStrip.material.uniforms.uA.value*=.8;if(d<G3.len){pos.copy(G3.S).addScaledVector(G3.L,d);G3.spd=60;
     for(let i=0;i<4;i++)FX.emit(pos.x+(Math.random()-.5)*4,2+Math.random()*9,pos.z+(Math.random()-.5)*4,-G3.L.x*10,(Math.random())*3,-G3.L.z*10,Math.random()<.5?0x9b3dff:0xe2b0ff,1.4+Math.random()*1.4,.5,1,0);
-    g3HurtAt(pos.x,pos.z,5,22,44,1.6,'d');{const f=T*15,s=Math.sin(f);o={air:1,lL:-1.1*s-.35,lR:1.1*s-.35,kL:.5+.9*Math.max(0,-Math.cos(f)),kR:.5+.9*Math.max(0,Math.cos(f)),bx:.8,by:-.25,aL:1.1,aR:-1.5,eL:.9,eR:.3,aLz:-.25,aRz:.15,hx:-.55,dy:-.35+.15*Math.abs(Math.cos(f))}}g3GhostT-=dt;if(g3GhostT<=0){g3GhostT=.045;g3Ghost()}postShake=Math.max(postShake,.25);
+    g3HurtAt(pos.x,pos.z,5,22,44,1.6,'d');{const f=T*15,s=Math.sin(f);o={air:1,lL:-1.1*s-.35,lR:1.1*s-.35,kL:.5+.9*Math.max(0,-Math.cos(f)),kR:.5+.9*Math.max(0,Math.cos(f)),bx:.8,by:-.25,aL:1.1,aR:-1.5,eL:.9,eR:.3,aLz:-.25,aRz:.15,hx:-.55,dy:-.35+.15*Math.abs(Math.cos(f)),hL:.25,hR:.2,sL:.6,sR:.6,wR:-.5}}g3GhostT-=dt;if(g3GhostT<=0){g3GhostT=.045;g3Ghost()}postShake=Math.max(postShake,.25);
     for(let i=0;i<3;i++)FX.emit(pos.x-G3.L.x*3+(Math.random()-.5)*5,.4,pos.z-G3.L.z*3+(Math.random()-.5)*5,(Math.random()-.5)*4,4+Math.random()*6,(Math.random()-.5)*4,Math.random()<.5?0x7a2fe0:0xc77bff,2+Math.random()*1.5,.9,1.5,2,.2);if(T-dt<=W&&!silent){sWhoosh(.6,2400,300,.35);burst({dur:.3,f:600,q:.6,vol:.3})}}
    else{if(gStripG.visible){FX.impact(V3(pos.x,.5,pos.z),true,1.6);for(let i=0;i<30;i++){const a=Math.atan2(G3.L.z,G3.L.x)+(Math.random()-.5)*1.6,sp=20+Math.random()*30;FX.emit(pos.x,.6,pos.z,Math.cos(a)*sp,4+Math.random()*10,Math.sin(a)*sp,Math.random()<.5?0xffe0a0:0xc77bff,.8+Math.random(),.4,2,-30)}postShake=Math.max(postShake,.6);if(!silent)sBoom(.5)}
-    gStripG.visible=false;{const r=sm(0,.9,T-W-G3.len/100);o={dy:-.85*(1-r),fzL:.75,fzR:-.45,bx:-.3*(1-r)+.05,aL:-.6*(1-r),aR:-.3*(1-r),eL:.3,eR:.3,aLz:-.8+.5*r,aRz:.8-.5*r,hx:-.1}}if(T>W+G3.len/100+(rage?.5:.9)){G3.st='walk';G3.t=0}}}}
- else if(G3.st==='rain'){const N=rage?12:9;o={aL:-2.65,aR:-2.65,aLz:-.42+.08*Math.sin(t*9),aRz:.42-.08*Math.sin(t*9),eL:.15,eR:.15,hx:-.6,bx:-.2,dy:-.25+Math.sin(t*3)*.06,fzL:.3,fzR:-.3};G3.vel=0;face=null;U.handG.forEach(h=>h.material.opacity=.7+.3*Math.sin(t*20));
+    gStripG.visible=false;{const r=sm(0,.9,T-W-G3.len/100);o={dy:-.85*(1-r),fzL:.75,fzR:-.45,bx:-.3*(1-r)+.05,aL:-.6*(1-r),aR:-.3*(1-r),eL:.3,eR:.3,aLz:-.8+.5*r,aRz:.8-.5*r,hx:-.1,hL:.65,hR:.65}}if(T>W+G3.len/100+(rage?.5:.9)){G3.st='walk';G3.t=0}}}}
+ else if(G3.st==='rain'){const N=rage?12:9;o={aL:-2.65,aR:-2.65,aLz:-.42+.08*Math.sin(t*9),aRz:.42-.08*Math.sin(t*9),eL:.15,eR:.15,hx:-.6,bx:-.2,dy:-.25+Math.sin(t*3)*.06,fzL:.3,fzR:-.3,hL:.08+.08*Math.sin(t*11),hR:.08+.08*Math.sin(t*11+1),sL:1,sR:1,iL:0,iR:0,wL:-.55,wR:-.55};G3.vel=0;face=null;U.handG.forEach(h=>h.material.opacity=.7+.3*Math.sin(t*20));
   if(T>1&&G3.cool<=0&&G3.said.rn!==N){G3.said.rn=(G3.said.rn||0)+1;G3.cool=.26;const c=GCOINS.find(q=>!q.on);if(c){let x,z;if(Math.random()<.6){const a=g3Targets(),i=a.length?a[Math.floor(Math.random()*a.length)]:-1,p=i<0?P.pos:NPC[i].p;x=p.x+(Math.random()-.5)*7;z=p.z+(Math.random()-.5)*7}else{const a=Math.random()*6.283,r=Math.random()*50;x=Math.sin(a)*r;z=Math.cos(a)*r}
     const v=inPlat(V3(x,0,z),3);Object.assign(c,{on:true,t:0,x:v.x,z:v.z,dur:rage?.95:1.15});c.mk.visible=true;c.mk.position.set(v.x,.13,v.z);c.m.visible=true}}
   G3.cool-=dt;if(T>1+N*.26+.6){G3.st='walk';G3.t=0;G3.said.rn=0;U.handG.forEach(h=>h.material.opacity=0)}}
  else if(G3.st==='spin'){face=G3.tgt;
   if(T<.45){G3.vanish=sm(0,.45,T);if(Math.random()<dt*60)FX.emit(pos.x+(Math.random()-.5)*6,Math.random()*11,pos.z+(Math.random()-.5)*6,(Math.random()-.5)*8,6,(Math.random()-.5)*8,0x6a2fd0,2+Math.random()*2,.7,1.5,4);
-   if(T+dt>=.45){g3TgtPos(G3.tgt);const a=Math.random()*6.283;pos.set(G3.tgt.x+Math.sin(a)*8,0,G3.tgt.z+Math.cos(a)*8);inPlat(pos,6);if(!silent)sWhoosh(.4,2000,500,.2)}o={aLz:-.3,aRz:.3,dy:-.3,eL:.5,eR:.5};G3.vel=0}
+   if(T+dt>=.45){g3TgtPos(G3.tgt);const a=Math.random()*6.283;pos.set(G3.tgt.x+Math.sin(a)*8,0,G3.tgt.z+Math.cos(a)*8);inPlat(pos,6);if(!silent)sWhoosh(.4,2000,500,.2)}o={aLz:-.3,aRz:.3,dy:-.3,eL:.5,eR:.5,hL:1,hR:1};G3.vel=0}
   else if(T<1.55){G3.vanish=1-sm(.45,.8,T);gSpin.visible=true;gSpin.position.set(pos.x,.12,pos.z);gSpin.material.opacity=sm(.45,.8,T)*(.55+.35*Math.sin(t*16));gSpin.rotation.z=-t*3;
-   o={dy:-.7,fzL:.4,fzR:-.4,by:1.1*sm(.45,1.2,T),aLz:-1.35,aRz:1.35,aL:.4,aR:-.5,eL:.2,eR:.2,bx:.2,hx:-.1};if(T-dt<.5&&!silent)tone({f:300,f2:900,dur:.9,type:'sawtooth',vol:.04})}
-  else if(T<2.75){gSpin.material.opacity*=.85;G3.torn=1;if(Math.random()<dt*40){const a=Math.random()*6.283,r=18;FX.emit(pos.x+Math.cos(a)*r,Math.random()*4,pos.z+Math.sin(a)*r,-Math.cos(a)*30+Math.sin(a)*20,8,-Math.sin(a)*30-Math.cos(a)*20,0xb46cff,1.4,.6,0,0,.2)}G3.spinA+=dt*(rage?22:17);G3.yaw=G3.spinA;face=null;o={aLz:-1.55,aRz:1.55,aL:0,aR:0,eL:0,eR:0,by:-.35,dy:-.35,fzL:.25,fzR:-.25,bx:.1};g3HurtAt(pos.x,pos.z,13,18,38,1.4,'w');G3.spd=30;
+   o={dy:-.7,fzL:.4,fzR:-.4,by:1.1*sm(.45,1.2,T),aLz:-1.35,aRz:1.35,aL:.4,aR:-.5,eL:.2,eR:.2,bx:.2,hx:-.1,hL:.15,hR:.15,sL:.8,sR:.8,iL:0,iR:0};if(T-dt<.5&&!silent)tone({f:300,f2:900,dur:.9,type:'sawtooth',vol:.04})}
+  else if(T<2.75){gSpin.material.opacity*=.85;G3.torn=1;if(Math.random()<dt*40){const a=Math.random()*6.283,r=18;FX.emit(pos.x+Math.cos(a)*r,Math.random()*4,pos.z+Math.sin(a)*r,-Math.cos(a)*30+Math.sin(a)*20,8,-Math.sin(a)*30-Math.cos(a)*20,0xb46cff,1.4,.6,0,0,.2)}G3.spinA+=dt*(rage?22:17);G3.yaw=G3.spinA;face=null;o={aLz:-1.55,aRz:1.55,aL:0,aR:0,eL:0,eR:0,by:-.35,dy:-.35,fzL:.25,fzR:-.25,bx:.1,hL:.1,hR:.1,sL:1,sR:1,iL:0,iR:0};g3HurtAt(pos.x,pos.z,13,18,38,1.4,'w');G3.spd=30;
    for(let i=0;i<5;i++){const a=G3.yaw+Math.random()*.6,r=4+Math.random()*9;FX.emit(pos.x+Math.sin(a)*r,4+Math.random()*3,pos.z+Math.cos(a)*r,Math.cos(a)*14,0,-Math.sin(a)*14,Math.random()<.5?0xe2b0ff:0x9b3dff,1.2+Math.random(),.35,1,0)}
    if(T-dt<1.55&&!silent){sWhoosh(1.2,500,2500,.3)}}
-  else{gSpin.visible=false;o={aLz:-.5,aRz:.5,dy:-.35,bz:Math.sin(t*9)*.08*(1-sm(2.75,3.4,T)),hx:.25,fzL:.3,fzR:-.3,eL:.4,eR:.4,bx:.25};if(T>(rage?3:3.4)){G3.st='walk';G3.t=0}}}
+  else{gSpin.visible=false;o={aLz:-.5,aRz:.5,dy:-.35,bz:Math.sin(t*9)*.08*(1-sm(2.75,3.4,T)),hx:.25,fzL:.3,fzR:-.3,eL:.4,eR:.4,bx:.25,hL:.6,hR:.6};if(T>(rage?3:3.4)){G3.st='walk';G3.t=0}}}
  else if(G3.st==='down'){face=null;G3.vel=0;const fw=V3(Math.sin(G3.yaw),0,Math.cos(G3.yaw));if(!G3.dn)G3.dn=pos.clone();G3.jit=0;
   // he staggers back clutching his chest, light breaking out of the cracks
-  if(T<1.15){const k=sm(0,1.15,T);pos.copy(G3.dn).addScaledVector(fw,-3.4*Math.sin(k*Math.PI/2));o={dy:-.3,fzL:-.25+.35*k,fzR:.35,bx:-.38+.25*k,hx:-.5+.3*k,aL:-.9+Math.sin(T*15)*.2,aR:-1.1+Math.sin(T*13+1)*.2,eL:1.5,eR:1.6,aLz:.25,aRz:-.3,by:.2*Math.sin(T*7)};
+  if(T<1.15){const k=sm(0,1.15,T);pos.copy(G3.dn).addScaledVector(fw,-3.4*Math.sin(k*Math.PI/2));o={dy:-.3,fzL:-.25+.35*k,fzR:.35,bx:-.38+.25*k,hx:-.5+.3*k,aL:-.9+Math.sin(T*15)*.2,aR:-1.1+Math.sin(T*13+1)*.2,eL:1.5,eR:1.6,aLz:.25,aRz:-.3,by:.2*Math.sin(T*7),hL:.75,hR:.8,wL:.45,wR:.45};
    if(Math.random()<dt*14){const c=V3(pos.x+(Math.random()-.5)*4,6+Math.random()*7,pos.z+(Math.random()-.5)*4);FX.impact(c,Math.random()<.4,1.4)}}
   // falls to his knees
-  else if(T<2.3){o={air:1,lL:-.12,lR:-.02,kL:1.62,kR:1.55,dy:-.92,bx:.32,hx:.65,aL:.12,aR:.2,eL:.4,eR:.3,aLz:-.15,aRz:.12};
+  else if(T<2.3){o={air:1,lL:-.12,lR:-.02,kL:1.62,kR:1.55,dy:-.92,bx:.32,hx:.65,aL:.12,aR:.2,eL:.4,eR:.3,aLz:-.15,aRz:.12,hL:.55,hR:.75,wR:.5};
    if(T-dt<1.6&&T>=1.6){postShake=Math.max(postShake,.9);FX.impact(V3(pos.x,.5,pos.z),true,2.2);for(let i=0;i<40;i++){const a=Math.random()*6.283,sp=14+Math.random()*20;FX.emit(pos.x,.5,pos.z,Math.cos(a)*sp,3+Math.random()*8,Math.sin(a)*sp,i%2?0x6a4a8a:0xb46cff,1.4+Math.random(),.7,2.5,-10)}if(!silent){sBoom(.7);tone({f:55,f2:30,dur:.8,vol:.3})}}}
   // a last scream: arms thrown wide, head back, light bursting out of him
-  else if(T<4.4){const k=sm(2.3,4.2,T);o={air:1,lL:-.12,lR:-.02,kL:1.62,kR:1.55,dy:-.92+.25*k,bx:-.38*k+.32*(1-k),hx:-.85*k+.65*(1-k),aL:lerp(.12,-2.5,sm(2.3,2.9,T)),aR:lerp(.2,-2.5,sm(2.3,2.9,T)),eL:.15,eR:.15,aLz:-.95*sm(2.3,2.9,T),aRz:.95*sm(2.3,2.9,T)};
+  else if(T<4.4){const k=sm(2.3,4.2,T);o={air:1,lL:-.12,lR:-.02,kL:1.62,kR:1.55,dy:-.92+.25*k,bx:-.38*k+.32*(1-k),hx:-.85*k+.65*(1-k),aL:lerp(.12,-2.5,sm(2.3,2.9,T)),aR:lerp(.2,-2.5,sm(2.3,2.9,T)),eL:.15,eR:.15,aLz:-.95*sm(2.3,2.9,T),aRz:.95*sm(2.3,2.9,T),hL:.6*(1-sm(2.3,2.9,T))+.08*Math.sin(T*31),hR:.6*(1-sm(2.3,2.9,T))+.08*Math.sin(T*29),sL:sm(2.3,2.9,T),sR:sm(2.3,2.9,T),iL:.6*(1-sm(2.3,2.9,T)),iR:.6*(1-sm(2.3,2.9,T)),wL:-.5*k,wR:-.5*k};
    G3.jit=.25*k;postShake=Math.max(postShake,.25+.7*k);U.veinM.color.setRGB(1,1,1);U.cloak.emissive.setRGB(.3*k,.15*k,.5*k);U.aura.material.opacity=.22+.38*k;U.aura.material.color.setHex(0xeed2ff);U.aura.scale.setScalar(14+16*k);
    if(T-dt<2.35&&T>=2.35){say('Nein … nein … NEEEIN!',true);if(!silent){sScream();tone({f:90,f2:40,dur:2,type:'sawtooth',vol:.12})}}
    const n=Math.ceil(dt*(60+260*k));for(let i=0;i<n;i++){const a=Math.random()*6.283,e=(Math.random()-.3)*1.4,sp=40+Math.random()*90;FX.emit(pos.x,8+Math.random()*5,pos.z,Math.cos(a)*Math.cos(e)*sp,Math.sin(e)*sp+20,Math.sin(a)*Math.cos(e)*sp,Math.random()<.6?0xffffff:Math.random()<.5?0xe2b0ff:0xffd36a,.8+Math.random()*1.4,.35+Math.random()*.3,.5,0)}}
@@ -2113,6 +2134,7 @@ function g3Upd(dt){const U=GIANT.userData,t=clockT;if(!G3.on&&!(CUT.on&&CUT.id==
  inPlat(pos,5);const dpx=P.pos.x-pos.x,dpz=P.pos.z-pos.z,dpp=Math.hypot(dpx,dpz);if(dpp<5.2&&dpp>.01&&G3.st!=='down'){P.pos.x=pos.x+dpx/dpp*5.2;P.pos.z=pos.z+dpz/dpp*5.2}
  if(face){const fy=Math.atan2(face.x-pos.x,face.z-pos.z),df=Math.atan2(Math.sin(fy-G3.yaw),Math.cos(fy-G3.yaw)),r=G3.st==='dash'?10:6;G3.yawV+=(cl(df*r,-7,7)-G3.yawV)*Math.min(1,dt*9);G3.yaw+=G3.yawV*dt}else if(G3.st!=='walk'&&G3.st!=='spin')G3.yawV*=1-Math.min(1,dt*5);
  if(o){const hd=Math.atan2(P.pos.x-pos.x,P.pos.z-pos.z);if(!('hy' in o)&&(G3.st==='walk'||(G3.st==='slam'&&T<.6)))o.hy=cl(Math.atan2(Math.sin(hd-G3.yaw),Math.cos(hd-G3.yaw)),-.7,.7)-(o.by||0);if(G3.st!=='down'){o.bx=(o.bx||0)-G3.hit*.22;o.hx=(o.hx||0)-G3.hit*.3}g3Pose(o,G3.st==='dash'||G3.st==='spin'?16:G3.st==='walk'?14:9)}
+ U.torso.rotation.x=(.035+(G3.rage?.03:0))*Math.sin(t*(G3.rage?2.2:1.3))*(G3.st==='walk'?1:.4);U.torso.position.y=(U.torso.userData.y0===undefined?(U.torso.userData.y0=U.torso.position.y):U.torso.userData.y0)+.04*Math.sin(t*(G3.rage?2.2:1.3));
  const vs=1-G3.vanish;GIANT.visible=G3.st!=='gone'&&vs>.03&&!(G3.st==='down'&&G3.boom);GIANT.scale.setScalar(2*(.25+.75*vs));const jt=G3.st==='down'?(G3.jit||0):0;GIANT.position.set(pos.x+(Math.random()-.5)*jt,G3.y,pos.z+(Math.random()-.5)*jt);GIANT.rotation.set(0,G3.yaw,0);
  if(G3.st!=='down'){U.aura.material.opacity=(G3.rage?.35:.18)+G3.hit*.3;U.aura.material.color.setHex(G3.rage?0xff3a6a:0x8a3dff);U.aura.scale.setScalar(14)}}
 // shock ring from a landing: jump over it
@@ -2124,7 +2146,7 @@ function g3Ring(dt){const rage=G3.rage;
   if(f<=0){G3.ringOn=false;gRing.visible=gRing2.visible=false}}
 }
 function damageGiant(n,p,mine){if(!giantHittable())return;BOSS.hp=Math.max(0,BOSS.hp-n);G3.hit=Math.min(1,G3.hit+(n>=20?1:.35));bossHitT=clockT;bossHitFx();if(mine){spawnDmg(p,n,n>=30);xhHit=clockT}
- if(BOSS.hp<350&&!G3.rage){G3.rage=true;say('Ihr wagt es?! Ich bin der UNBEKANNTE!',true);NP.flare=1.5;GIANT.userData.eyes.forEach(e=>e.material.color.setHex(0xff3a5a));if(!silent){sScream();tone({f:60,f2:30,dur:1.6,vol:.3})}}
+ if(BOSS.hp<350&&!G3.rage){G3.rage=true;G3.gest={k:'fist',t:0,d:2.2};say('Ihr wagt es?! Ich bin der UNBEKANNTE!',true);NP.flare=1.5;GIANT.userData.eyes.forEach(e=>e.material.color.setHex(0xff3a5a));if(!silent){sScream();tone({f:60,f2:30,dur:1.6,vol:.3})}}
  if(BOSS.hp<=0){G3.st='down';G3.t=0;G3.vanish=0;G3.y=0;G3.dn=null;G3.boom=false;gMark.visible=gSpin.visible=gStripG.visible=false;say('Unmöglich … besiegt … von Münzsammlern …',true);if(!silent){sScream();sBoom(1)}}}
 // stage 2 -> 3: a portal tears open above the platform, he drops through it, lands, rises, and the zero point flares behind him
 function cut23(dt){const t=CUT.t,d=CUT.d,rt=CUT.rt,U=GIANT.userData,once=(k,x)=>{if(t>=x&&!CUT.said[k]){CUT.said[k]=1;return true}return false};const pos=G3.p;
@@ -2139,6 +2161,10 @@ function cut23(dt){const t=CUT.t,d=CUT.d,rt=CUT.rt,U=GIANT.userData,once=(k,x)=>
   G3.ringOn=true;G3.ringR=4;G3.ringC.set(0,0,0);G3.ringHit={p:1,0:1,1:1,2:1};NPC.forEach(n=>npcHurt(n,V3(0,0,0),1.3));{let dx=P.pos.x,dz=P.pos.z,l=Math.hypot(dx,dz);if(l<.5){dx=-d.x;dz=-d.z;l=1}if(l<12){P.pos.x=dx/l*12;P.pos.z=dz/l*12}P.kx=dx/l*30;P.kz=dz/l*30;P.vy=30;P.ground=false}if(!silent){sBoom(1.4);sBoom(.7);tone({f:55,f2:25,dur:1.4,vol:.4})}}
  if(t>=4.2){const r=sm(5.2,7,t);o={dy:-1.45*(1-r),fzL:.75*(1-r)+.08,fzR:-.85*(1-r)-.08,bx:.55*(1-r)+.04,aR:-.65*(1-r),aRz:.15+.2*r,aL:.5*(1-r),aLz:-.2-.15*r,eL:.3,eR:.3+.5*(1-r),hx:-.45*(1-r)+.05*r};G3.spd=0;
   U.eyes.forEach(e=>e.material.opacity=sm(5.8,6.3,t));
+  // rising, he lifts his right hand in front of his face, spreads the claws … and slowly closes them into a fist
+  if(t>5.3&&t<7.8){const k=sm(5.3,6.1,t)*(1-sm(7.2,7.8,t)),c=sm(6.5,6.95,t);o.aR=lerp(o.aR,-1.2,k);o.aRz=lerp(o.aRz,-.42,k);o.eR=lerp(o.eR,1.55,k);o.hR=lerp(.45,c,k);o.iR=o.hR;o.sR=k*(1-c)*.9;o.wR=-.35*k;o.hx=lerp(o.hx,-.2,k);o.hy=-.25*k;
+   if(c>0&&c<1&&Math.random()<dt*40){const hp=U.armR.userData.el.userData.hand.getWorldPosition(V3());FX.emit(hp.x+(Math.random()-.5)*2,hp.y+(Math.random()-.5)*2,hp.z+(Math.random()-.5)*2,(Math.random()-.5)*2,2+Math.random()*3,(Math.random()-.5)*2,Math.random()<.5?0xc06bff:0xffffff,.8+Math.random(),.5,1,2)}}
+  if(once('clench',6.95)){const hp=U.armR.userData.el.userData.hand.getWorldPosition(V3());FX.flashAt(hp,0xc06bff,16,.4);FX.flashAt(hp,0xffffff,6,.2);for(let i=0;i<30;i++){const a=Math.random()*6.283,e=Math.random()*1.4-.4,sp=8+Math.random()*14;FX.emit(hp.x,hp.y,hp.z,Math.cos(a)*Math.cos(e)*sp,Math.sin(e)*sp,Math.sin(a)*Math.cos(e)*sp,i%2?0xc06bff:0xffffff,.7+Math.random(),.45,2,0)}postShake=Math.max(postShake,.35);if(!silent){tone({f:80,f2:40,dur:.5,vol:.25});burst({dur:.2,type:'lowpass',f:700,vol:.3})}}
   if(t>7.6){const k=sm(7.6,8.6,t)*(1-sm(10.6,11.4,t));o={aLz:-.35-1.1*k,aRz:.35+1.1*k,aL:-.6*k,aR:-.6*k,hx:-.2*k,bx:-.1*k};U.handG.forEach(h=>h.material.opacity=k*(.7+.3*Math.sin(clockT*18)))}}
  if(o)g3Pose(o,t<4.4?20:7);
  if(once('self',4.8))say('… muss man es eben selbst tun.',true);
