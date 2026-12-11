@@ -48,6 +48,12 @@ das Spiel weiter mit der Roblox-Engine.
 | Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
 | Nach Roblox Studio übertragen | `roblox/` | nur mit Code |
 
+**Startseite und „In Roblox übertragen“:** Auf der Startseite stehen nur die Bereiche, die noch nach Roblox
+müssen, dazu die Checkliste. Alles, was schon in Roblox ist, steht unter `uebertragen/`. Ist ein Bereich fertig
+übertragen, in `js/bereiche.js` bei ihm `roblox: true` ergänzen; er wandert dann von selbst dorthin. Zurzeit:
+Spiel-Oberfläche, Welten, Wetter, Edelsteine, Edelstein-Schleiferei, Münzrollen, Münzbaumgarten, Eierhalle,
+Taschen, Auras, Event-Läden und Event-Shops.
+
 ## Online stellen (GitHub Pages)
 
 Einmalig im Repo einrichten: **Settings → Pages → Build and deployment → Source: „Deploy from a branch“**,
@@ -1345,12 +1351,13 @@ Dann <http://localhost:8000> öffnen.
 - `js/rbx/` – Roblox-Engine und Luau im Browser für die 1:1-Vorschau
 - `welten/` – Weltkarte: `js/worlds.js` (Galaxien, Planeten, Welten, Wiedergeburt, Supernova), `js/worldFactory.js` (3D-Inseln), `js/galaxie2.js` (Welten des Juwelnebels), `js/thumbs.js` (Vorschaubilder)
 - `spiel/` – Spiel-Oberfläche: `js/skills.js` (Skilltree-Daten), `js/state.js` (Spielstand, Level, Effekte), `js/rewards.js` (Belohnungen, Codes, Ranglisten), `js/admin.js` (Admins und Zeiten fürs Admin Panel), `js/robloxUi.js` (Roblox-Oberfläche GameUI); Luau des Admin Panels in `roblox/js/adminLuau.js`
-- `js/nav.js` – gemeinsame Navigation (klebende Leiste mit gleitender Messing-Markierung und Münz-Klang, auf dem Handy ausklappbares Menü) und „Nach oben“-Knopf für alle Seiten
+- `js/nav.js` – gemeinsame Kopfleiste (Münz-Logo und „Zur Startseite“, ohne Liste der Bereiche) und „Nach oben“-Knopf für alle Seiten
 - `roblox/` – Export nach Roblox Studio: `js/luau.js` (Luau-Code), `js/auraLuau.js` (Auras), `js/zip.js` (ZIP), `js/main.js` (Sperre, Downloads)
 - `eventshops/` – Event-Shops: `index.html` (ganze Seite aus dem Artifact, Spawn-Test mit `roblox/js/worldParts.js`)
 - `eventzentrale/` – Spawn-Event-Zentrale: `js/katalog.js` (Angebot des Admin-Panels aus den Spieldaten, Befehle, Vorgaben), `js/main.js` (Spawn in 3D, Ansagen, Abfragen, Geschenke, Shop, Münze, Admin-Panel), `supabase.sql`
 - `galerie/` – Roblox Vorschau-Galerie: `js/galerie.js` (Zäune, Tore, Bäume, Früchte, Pet-Labor, Spieler-Hand, Ernte-Simulator als 3D-Kacheln auf einem gemeinsamen Canvas; Früchte mit echten Formen in `FR`, Effekte in `FX2`)
-- `js/bereiche.js` – Liste der Bereiche auf der Startseite
+- `js/bereiche.js` – Liste der Bereiche; `roblox: true` heißt schon in Roblox übertragen
+- `uebertragen/` – „In Roblox übertragen“: alle Bereiche mit `roblox: true` (gleiches Skript wie die Startseite, `js/start.js`)
 - `css/theme.css` – gemeinsame Farben, Schriften und Grundlayout
 - `eier/` – Eierhalle: `js/eggs.js` (Daten, Preise), `js/eggRoblox.js` (Eier und Schlüpfen über Luau), `js/hatch.js` (Schlüpf-Ansicht); Luau in `roblox/js/eggLuau.js`
 - `muenzindex/` – Münzindex: `js/main.js` (Fächer, Ziehen, Spielstand), `js/discovery.js` (Animation)
