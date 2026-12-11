@@ -3,6 +3,10 @@
 // und Kacheln mit einem Lichtfleck, der der Maus folgt. Dazu Filter nach Gruppe (gemerkt), eine Farbe je Gruppe,
 // „Zuletzt geöffnet“ (die letzten drei Bereiche, die von hier aus geöffnet wurden) und Pfeiltasten zwischen den Kacheln.
 // Alle Bewegungen fallen weg bei „Bewegung reduzieren“ oder der Einstellung „Animationen überspringen“.
+//
+// Zwei Seiten nutzen dieses Skript: die Startseite (`<body data-liste="offen">`) zeigt nur, was noch nicht in Roblox
+// ist, plus Checkliste und eine Kachel „In Roblox übertragen“; `uebertragen/` (`data-liste="roblox"`) zeigt nur die
+// Bereiche mit `roblox: true`.
 
 import { BEREICHE } from './bereiche.js';
 import { skipAnimations } from './settings.js';
@@ -15,7 +19,20 @@ const run = (el, kf, opts) => (motion && el ? el.animate(kf, opts) : null);
 
 const LOCK = '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M4 7V5a4 4 0 1 1 8 0v2h.5A1.5 1.5 0 0 1 14 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H4Zm2 0h4V5a2 2 0 1 0-4 0v2Z"/></svg>';
 
-const AREAS = BEREICHE.map((b) => ({
+const LISTE = document.body.dataset.liste === 'roblox' ? 'roblox' : 'offen';
+// Links stehen in bereiche.js relativ zur Startseite; von Unterseiten aus über diese Basis auflösen
+const BASE = new URL('..', import.meta.url);
+const link = (href) => new URL(href, BASE).href;
+const IN_ROBLOX = BEREICHE.filter((b) => b.roblox);
+const LIST = LISTE === 'roblox'
+  ? IN_ROBLOX
+  : [...BEREICHE.filter((b) => !b.roblox), {
+    gruppe: 'Roblox', titel: 'In Roblox übertragen', href: 'uebertragen/', status: 'vorschau', alias: 'fertig erledigt roblox uebertragen',
+    kurz: 'Alles, was schon in Roblox ist, an einem eigenen Ort: ' + IN_ROBLOX.map((b) => b.titel).join(', ') + '.',
+    eckdaten: [`${IN_ROBLOX.length} Bereiche`, 'fertig'],
+  }];
+
+const AREAS = LIST.map((b) => ({
   ...b,
   hay: [b.gruppe, b.titel, b.kurz, b.alias || '', ...b.eckdaten].join(' ').toLowerCase(),
 }));
@@ -33,7 +50,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
-const K_GROUP = 'coinmaster.start.gruppe', K_RECENT = 'coinmaster.start.zuletzt';
+const K_GROUP = LISTE === 'roblox' ? 'coinmaster.roblox.gruppe' : 'coinmaster.start.gruppe', K_RECENT = 'coinmaster.start.zuletzt';
 let group = GROUPS.includes(store.get(K_GROUP, '')) ? store.get(K_GROUP, '') : '';
 
 // ── Kacheln ──────────────────────────────────────────────────────────────────
@@ -42,7 +59,7 @@ const grid = $('area-grid');
 const input = $('area-search');
 function card(b) {
   const live = b.status !== 'geplant', locked = b.status === 'code' || b.status === 'admin';
-  return `<${live ? `a href="${b.href}" data-href="${b.href}"` : 'div'} class="area${live ? '' : ' is-planned'}" style="--tint:${tint(b.gruppe)}">
+  return `<${live ? `a href="${link(b.href)}" data-href="${b.href}"` : 'div'} class="area${live ? '' : ' is-planned'}" style="--tint:${tint(b.gruppe)}">
     <span class="area-group"><i aria-hidden="true"></i>${esc(b.gruppe)}</span>
     <div class="area-top"><h3>${esc(b.titel)}</h3>${live && !locked ? '<span class="area-go" aria-hidden="true">→</span>' : ''}</div>
     ${locked ? `<span class="area-lock">${LOCK}${b.status === 'admin' ? 'Für Admins' : 'Nur mit Code'}</span>` : ''}
@@ -101,7 +118,7 @@ function renderRecent() {
   const list = store.get(K_RECENT, []).map((h) => AREAS.find((a) => a.href === h && a.status !== 'geplant')).filter(Boolean);
   $('recent').hidden = !list.length;
   $('recent-list').innerHTML = list.map((a) =>
-    `<a class="recent-item" href="${a.href}" data-href="${a.href}" style="--tint:${tint(a.gruppe)}"><i aria-hidden="true"></i>${esc(a.titel)}<span aria-hidden="true">→</span></a>`).join('');
+    `<a class="recent-item" href="${link(a.href)}" data-href="${a.href}" style="--tint:${tint(a.gruppe)}"><i aria-hidden="true"></i>${esc(a.titel)}<span aria-hidden="true">→</span></a>`).join('');
 }
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-href], .hero-actions a');
@@ -152,7 +169,7 @@ input.addEventListener('keydown', (e) => {
     render(0);
     input.blur();
   }
-  if (e.key === 'Enter' && shown[0] && shown[0].status !== 'geplant') location.href = shown[0].href;
+  if (e.key === 'Enter' && shown[0] && shown[0].status !== 'geplant') location.href = link(shown[0].href);
 });
 $('area-clear').addEventListener('click', () => {
   input.value = '';
@@ -198,7 +215,7 @@ if (motion) {
 }
 
 // Zahlen zählen hoch
-if (motion) {
+if (motion && $('stats')) {
   const dds = [...$('stats').querySelectorAll('dd')];
   const t0 = performance.now();
   const tick = (now) => {
