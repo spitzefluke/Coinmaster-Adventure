@@ -52,7 +52,7 @@ button:focus-visible,select:focus-visible,.fig:focus-visible{outline:3px solid v
 .msg .pw{display:none}.msg.ally .pw{display:block}.msg.ally .pu{display:none}.msg.ally{border-color:#ffd36a;background:linear-gradient(135deg,rgba(10,22,48,.94),rgba(30,60,110,.9))}.msg.ally .who{color:#ffe29a}.msg.ally .who span{color:#a9c8f0}
 .msg .pr{display:none}.msg.radio .pr{display:block}.msg.radio .pu,.msg.radio .pw{display:none}.msg.radio{border-color:#9aa2b4;background:linear-gradient(135deg,rgba(30,33,40,.9),rgba(58,62,72,.86));opacity:.8}.msg.radio .who{color:#a8ffcf}.msg.radio .who span{color:#b9c0cc}.msg.radio p{font-family:'Courier New',monospace;color:#dfe6ea;letter-spacing:.04em}
 .nxp{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:10px;padding:11px 18px;border-radius:999px;border:2px solid #ffe29a;background:linear-gradient(135deg,#f6c24a,#d98a12);color:#2a1600;font:700 16px Fredoka;box-shadow:0 0 22px rgba(255,200,80,.55);cursor:pointer}
-.nxp kbd{font:700 13px Nunito;background:#fff6d6;border-radius:6px;padding:2px 7px;border:1px solid #b07a10}.nxp.done{background:linear-gradient(135deg,#f2f2f5,#cfd3dc);border-color:#fff;box-shadow:none;cursor:default}.nxp.done kbd{display:none}
+.nxp kbd{font:700 13px Nunito;background:#fff6d6;border-radius:6px;padding:2px 7px;border:1px solid #b07a10}.nxp.done{background:linear-gradient(135deg,#f2f2f5,#cfd3dc);border-color:#fff;box-shadow:none;cursor:default}.nxp.done kbd{display:none}.nxp.wait{background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(225,228,238,.92));border-color:#e6c97e;color:#5a4320;box-shadow:none;cursor:default}.nxp.wait kbd{display:none}
 @media(pointer:coarse){.nxp kbd{display:none}.nxp{bottom:auto;top:58%}}
 .wo{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9;display:flex;align-items:center;justify-content:center}.wo b{font:700 clamp(22px,3.6vw,40px) Cinzel,serif;color:#6a4a9a;letter-spacing:.14em;opacity:0;transition:opacity 1.8s}.wo.txt b{opacity:1}
 @keyframes gl{0%{transform:translate(-50%,0)}25%{transform:translate(calc(-50% - 6px),2px)}50%{transform:translate(calc(-50% + 5px),-2px)}75%{transform:translate(calc(-50% - 2px),0)}}
@@ -292,8 +292,8 @@ const CH=[
  ['st2','Stufe 2','Bosskampf · Stufe 2','Zwischensequenz: Das Gesicht schreit auf und flieht durch sein Portal, am Himmel öffnen sich seine Augen und er ruft Nachtschwinge. Die Kamera folgt dem Drachen im Anflug, er brüllt mit Feuer und zieht tief über die Plattform. Danach bleibt nur die Stimme – und zwei Augen am Himmel, wenn er spricht. Der Drache bekommt einen eigenen, kleineren Lebensbalken. Er kreist um die Insel und spuckt Feuerbälle, dann setzt er zum Tiefflug an. Ein glühender Streifen zeigt, wo gleich alles brennt, danach lodern dort Flammen. Unter 30 % wird er rasend: schneller, mehr Feuer.'],
  ['st3','Stufe 3','Bosskampf · Stufe 3','Über der Plattform reißt ein Portal auf, der Unbekannte fällt als Roblox-Figur, doppelt so groß wie du, heraus und landet mit einer Druckwelle. Er steht langsam auf, hinter ihm lodert der Nullpunkt. Seine Moves: Sprung mit Stampfer und Druckwelle (drüberspringen!), Schattensprint über eine Warnbahn, Münzregen aus dem Nullpunkt und Teleport mit Wirbelschlag. Unter 35 % wird er rasend. Bei 0 taumelt er, bricht in die Knie, schreit, während Licht aus seinen Rissen bricht, und zerspringt in tausend Scherben: Er ist besiegt.'],
  ['fin','Finale','Die Wächterin','Aus dem Nullpunkt schießt ein Licht heran: eine Ritterin in weiß-goldener Rüstung mit geschlossenem Helm, etwas größer als du, mit Jetpack. Ihr Gesicht sieht man nie, nur den leuchtenden Sehschlitz. Sie landet wie eine Heldin und erklärt mit großen Gesten, dass der Nullpunkt alle Realitäten der Münzen zusammenhält, seine Macht aber zu groß ist und er verschlossen werden muss. Lichtsäulen bringen allen ein Jetpack, dann hebt ihr gemeinsam ab und fliegt in einer Kamerafahrt in den Nullpunkt hinein – bis alles weiß wird und ihr im Nichts ankommt.'],
- ['nx','Das Nichts','Hinter dem Nullpunkt','Aus dem Weiß öffnet sich ein Riss, und ihr landet nacheinander mit den Jetpacks auf einem grau-weißen Himmel. Ein schwach sichtbarer Weg aus Steinplatten führt geradeaus, links und rechts stehen vier riesige leuchtende Säulen, tief in jeder ist etwas eingeschlossen. Am Ende steht ein Thron aus Münzen mit Teppich, Feuerschalen und Münzkaskaden. Die Wächterin führt euch und erklärt den Ort: das Nichts und die Entstehung. Dann öffnen sich die Säulen nacheinander und zeigen, was in ihnen steckt. Tipp: Lauf einmal ganz nah an den Thron und hör genau hin.'],
- ['nxv','Abstimmung','Die vier Säulen','Lauf zu einer Säule und gib ihr deine Stimme (Taste E oder der Knopf). Eine Lichtkugel fliegt in die Säule, und in der Rinne an ihrer Seite steigt langsam ein goldener Balken hoch. Ist genug Gold darin, fließt von der Säule ein goldener Strom am Weg entlang zum Thron, der Thron leuchtet mit jedem Strom heller. Die Stimmen aller Münzenwelten zählen zusammen: über jeder Säule steht ihr Stand, über dem Thron die Summe. Die anderen Spieler laufen ebenfalls zu ihren Säulen und stimmen ab. Danach: Fortsetzung folgt …']
+ ['nx','Das Nichts','Hinter dem Nullpunkt','Aus dem Weiß öffnet sich ein Riss, und ihr landet nacheinander mit den Jetpacks auf einem grau-weißen Himmel. Das Nichts ist im Entstehen: Inseln zeichnen sich aus Licht und werden fest, Münzen verdichten sich aus Funken, am Horizont drehen sich Wolkenwirbel, und wo ihr lauft, sprießen Lichtkristalle. Sieh dich in Ruhe um – die Wächterin wartet, bis du zu ihr gehst. Dann erklärt sie den Ort, die vier Säulen öffnen sich nacheinander und bekommen jede ihr eigenes Thema. Danach hast du freie Zeit, sie dir anzusehen, bevor die Abstimmung öffnet. Tipp: Lauf einmal ganz nah an den Thron und hör genau hin.'],
+ ['nxv','Abstimmung','Die vier Säulen','Lauf zu einer Säule und leg die Hand an sie (Taste E oder „Hand anlegen“). Deine Figur steigt die Stufen hoch, legt die Hand auf die Symbolplatte, und goldene Energie windet sich um die Kammer in die Rinne der Säule. In der Rinne steigen ständig Goldperlen – die Stimmen aller Münzenwelten. Ist genug Gold darin, fließt ein goldener Strom mit treibenden Münzen zum Thron. Über jeder Säule steht ihr Stand, über dem Thron die Summe. Danach: Fortsetzung folgt …']
 ];
 const NOTES=[
  ['Countdown-Banner','Ein <code>BillboardGui</code> an einem unsichtbaren Teil über der Stelle, an der das Portal erscheint, mit Überschrift, Stufe, Fortschrittsbalken und Restzeit. <code>MaxDistance</code> und eine Größe in Studs statt Pixeln lassen es mit der Entfernung schrumpfen; ein Skript verkleinert es zusätzlich, je weiter die Kamera weg ist. Der Server legt nur die Endzeit fest (bei einem echten Event Tage im Voraus), jeder Client rechnet mit <code>workspace:GetServerTimeNow()</code> selbst herunter und zeigt Tage, Stunden, Minuten und Sekunden. Die Tafel ist bewusst schlicht: ein <code>Frame</code> mit dunklem Hintergrund und <code>UIStroke</code> als dünner Rand.'],
@@ -311,8 +311,8 @@ const NOTES=[
  ['Zwischensequenzen','Zwischen den Stufen übernimmt ein <code>RemoteEvent</code> die Kamera aller Spieler (<code>CameraType = Scriptable</code>), die Einstellungen liegen als Keyframes (Zeit, CFrame, Blickziel) in einem ModuleScript und werden mit <code>TweenService</code> oder Bezierkurven abgespielt. Die Steuerung ist gesperrt, die Spieler bleiben unverwundbar, und am Ende gleitet die Kamera zurück zum Spieler.'],
  ['Stufe 3: der Riese','Der Unbekannte ist ein R15-Rig mit <code>Model:ScaleTo(2)</code> (Knie und Ellbogen für echte Gelenke): Plattenrüstung aus <code>MeshPart</code>s, Kapuze, zerrissener Umhang mit <code>Bone</code>s, leuchtende Augen per <code>SurfaceGui</code>. Die Füße setzt <code>IKControl</code> auf den Boden, damit sie beim Laufen nicht rutschen; die Schrittlänge folgt der Geschwindigkeit. Der Tod ist eine <code>Animation</code> mit Markern (Knie aufsetzen, Schrei, Zerspringen), an denen der Client Partikel und Beben auslöst. Der Server wählt die Moves und schickt Ziel und Startzeit, die Clients zeigen Warnkreis, Warnbahn und Druckwelle. Ob die Druckwelle trifft, prüft der Server über Abstand zum Ring und Höhe des Spielers.'],
  ['Nullpunkt','Eine Kugel (<code>Ball</code>, Material <code>ForceField</code>) mit <code>ParticleEmitter</code>n für Plasma und Funken, darum ein Staubring aus <code>Beam</code>s. Die 190 Münzen sind ein Modell, das der Client per <code>BulkMoveTo</code> jedes Frame auf eine liegende Acht setzt (Lemniskate), so belastet es den Server nicht.'],
- ['Das Nichts','Eigener Ort, z. B. ein eigener Place in derselben Experience: <code>TeleportService:TeleportAsync</code> mit einer <code>TeleportOptions</code>-Gruppe bringt den ganzen Server gemeinsam hinüber, der Weißblende-Screen bleibt als <code>TeleportGui</code> stehen. Der Boden ist ein großes Teil mit Wolkentextur, Himmel per <code>Sky</code> und <code>Atmosphere</code> (Dichte hoch, Farbe grau-weiß). Die Säulen sind Zylinder aus Neon und SmoothPlastic mit <code>SurfaceAppearance</code>, das Leuchten kommt von <code>PointLight</code>s und einem <code>Beam</code> nach oben. Die zehn Lamellen der Kammer fahren per <code>TweenService</code> in Boden und oberen Ring. Der Thron ist ein Modell aus Münzstapeln (<code>MeshPart</code>), die Haufen aus wenigen großen Meshes statt vieler Teile. Secret-Funkspruch: ein <code>Sound</code> mit <code>DistortionSoundEffect</code> und <code>EqualizerSoundEffect</code> im Thron, lokal abgespielt; <code>RollOffMinDistance</code>/<code>RollOffMaxDistance</code> sorgen dafür, dass man ihn nur nahe am Thron hört.'],
- ['Abstimmung','Jede Säule hat einen <code>ProximityPrompt</code> „Stimme geben“; der Server prüft per <code>RemoteEvent</code> Abstand und ob der Spieler schon gewählt hat (eine Stimme pro <code>UserId</code>, gespeichert in einem <code>DataStore</code>, damit es auch nach einem Serverwechsel gilt). Die Summe über alle Server zählt eine <code>MemoryStoreService</code>-SortedMap mit <code>UpdateAsync</code> je Säule; jeder Server liest sie alle paar Sekunden und verteilt sie per <code>MessagingService</code> bzw. Attribute an seine Clients. Balken und goldene Ströme sind Teile bzw. <code>Beam</code>s, deren Länge per Tween dem Stand folgt. Den Stand zeigt eine <code>BillboardGui</code> über jeder Säule und über dem Thron, kein Bildschirm-Panel.'],
+ ['Das Nichts','Eigener Ort, z. B. ein eigener Place in derselben Experience: <code>TeleportService:TeleportAsync</code> mit einer <code>TeleportOptions</code>-Gruppe bringt den ganzen Server gemeinsam hinüber, der Weißblende-Screen bleibt als <code>TeleportGui</code> stehen. Der Boden ist ein großes Teil mit Wolkentextur, Himmel per <code>Sky</code> und <code>Atmosphere</code> (Dichte hoch, Farbe grau-weiß). Die Säulen sind Zylinder aus Neon und SmoothPlastic mit <code>SurfaceAppearance</code>, das Leuchten kommt von <code>PointLight</code>s und einem <code>Beam</code> nach oben. Die zehn Lamellen der Kammer fahren per <code>TweenService</code> in Boden und oberen Ring, das Thema jeder Säule (Planeten, Rippen, Schwerter, Krone) wächst per Tween aus <code>Size</code> 0. Das „Entstehen“: Inseln als <code>MeshPart</code> mit <code>Transparency</code>-Tween, die Lichtlinien als <code>Beam</code>s oder ein <code>SelectionBox</code>-artiger Umriss, Funken mit <code>ParticleEmitter</code>, Wolkenwirbel als drehende <code>MeshPart</code>-Trichter mit <code>Texture</code>-Scroll, Lichtkristalle unter den Füßen lokal per <code>Humanoid.Running</code>. Der Thron ist ein Modell aus Münzstapeln (<code>MeshPart</code>), die Haufen aus wenigen großen Meshes statt vieler Teile. Secret-Funkspruch: ein <code>Sound</code> mit <code>DistortionSoundEffect</code> und <code>EqualizerSoundEffect</code> im Thron, lokal abgespielt; <code>RollOffMinDistance</code>/<code>RollOffMaxDistance</code> sorgen dafür, dass man ihn nur nahe am Thron hört.'],
+ ['Abstimmung','Jede Säule hat einen <code>ProximityPrompt</code> „Hand anlegen“; die Figur läuft per <code>Humanoid:MoveTo</code> die Stufen hoch, eine <code>Animation</code> legt die Hand an die Säule; der Server prüft per <code>RemoteEvent</code> Abstand und ob der Spieler schon gewählt hat (eine Stimme pro <code>UserId</code>, gespeichert in einem <code>DataStore</code>, damit es auch nach einem Serverwechsel gilt). Die Summe über alle Server zählt eine <code>MemoryStoreService</code>-SortedMap mit <code>UpdateAsync</code> je Säule; jeder Server liest sie alle paar Sekunden und verteilt sie per <code>MessagingService</code> bzw. Attribute an seine Clients. Balken und goldene Ströme sind Teile bzw. <code>Beam</code>s, deren Länge per Tween dem Stand folgt. Den Stand zeigt eine <code>BillboardGui</code> über jeder Säule und über dem Thron, kein Bildschirm-Panel.'],
  ['Finale','Die Wächterin ist ein eigenes R6-Rig mit <code>Model:ScaleTo(1.28)</code>: Rüstung aus <code>MeshPart</code>s mit Metall-Material und geschlossener Topfhelm (kein Gesicht, nur ein Sehschlitz aus <code>Neon</code>, der beim Sprechen pulsiert), Umhang mit <code>Bone</code>s. Ihre Gesten beim Reden sind eigene <code>Animation</code>s, die zu den Sätzen gestartet werden. Ihre Sprechblase ist dieselbe <code>ScreenGui</code> wie beim Unbekannten, nur mit anderem Porträt und Farben. Das Jetpack ist ein <code>Tool</code>-freies Accessoire, das per <code>WeldConstraint</code> an den <code>UpperTorso</code> bzw. <code>Torso</code> geschweißt wird; die Flammen sind <code>ParticleEmitter</code> plus <code>Beam</code>. Den Formationsflug fährt jeder Client lokal über dieselbe Kurve (<code>CFrame:Lerp</code> über Bezier-Punkte), die Weißblende ist ein <code>Frame</code> mit <code>TweenService</code>; danach teleportiert der Server alle zusammen per <code>TeleportService</code> in den nächsten Teil.'],
  ['Kamera','Im ganzen Event: frei (Maus ziehen, Rad zoomt) oder mit Taste C bzw. dem Knopf „Kamera“ Fokus, also die Kinokamera der Sequenzen; im Kampf richtet Fokus die Kamera weich auf den Boss. In Roblox ein <code>ContextActionService</code>-Knopf, der zwischen <code>CameraType.Custom</code> und <code>Scriptable</code> wechselt.'],
  ['Portal','Hinter der Öffnung liegt ein Tunnel, der nur durch das Loch sichtbar ist (in Roblox ein <code>ViewportFrame</code> auf einer <code>SurfaceGui</code> oder ein Tunnelmodell hinter einer Maske), davor drehen sich zwei Runenringe aus <code>Beam</code>s.'],
@@ -1277,7 +1277,7 @@ $('jumpb').addEventListener('pointerdown',e=>{jumpReq=true;e.stopPropagation()})
 const CAMM={focus:false,y:0,p:.25,d:24,was:false,hintT:-9,blendT:0};
 function camToggle(){CAMM.focus=!CAMM.focus;const b=$('bCam');b.setAttribute('aria-pressed',CAMM.focus);b.textContent=CAMM.focus?'Kamera: Fokus':'Kamera: Frei';if(CAMM.was&&!CAMM.focus)camOrbInit();blend={p:cam.position.clone(),l:lastLook.clone(),t:0};CAMM.hintT=-9}
 $('bCam').onclick=camToggle;$('camhint').onclick=camToggle;
-const canMove=()=>NX.on?mode==='event'&&!NX.cine:mode==='count'||(mode==='event'&&!CUT.on&&(E<T_CINE||(E>=T_FREE&&(E<T_FACE||E>=T_FIGHT)&&P.ko<=0)));
+const canMove=()=>NX.on?mode==='event'&&!NX.cine&&!NX.tch:mode==='count'||(mode==='event'&&!CUT.on&&(E<T_CINE||(E>=T_FREE&&(E<T_FACE||E>=T_FIGHT)&&P.ko<=0)));
 {const fb=$('fireb');fb.addEventListener('pointerdown',e=>{e.stopPropagation();shootPress('t');try{fb.setPointerCapture(e.pointerId)}catch(err){}});fb.addEventListener('pointerup',()=>{if(AUTO.src==='t')shootRelease()});fb.addEventListener('pointercancel',()=>shootCancel())}
 
 /* ---------- audio (synthesized) ---------- */
@@ -1371,7 +1371,7 @@ function updatePortal(prog,dt){
  STREAM_U.uT.value=clockT;STREAM_U.uA.value=sm(.55,1,prog)*.35+(open?sm(5,8,E)*.65:0);
  if(leaves){leaves.material.uniforms.uA.value=open?sm(5.5,8,E):0;leaves.visible=open&&E>5;wind.visible=prog>.5}
 }
-function freeMove(dt){if(FIN.fly)return;
+function freeMove(dt){if(FIN.fly)return;if(world==='nichts'&&NX.tch){nxTouchMe(dt);return}
  let ix=0,iz=0;if(canMove()){if(keys.has('f'))iz+=1;if(keys.has('b'))iz-=1;if(keys.has('r'))ix+=1;if(keys.has('l'))ix-=1;ix+=joy.x;iz-=joy.y}
  const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len}
  const fx=Math.sin(CAM.yaw),fz=Math.cos(CAM.yaw),spd=16*(keys.has('run')?1.6:1);const acc=lag(len>.05?(P.ground?11:4):(P.ground?14:3));P.vx+=((fx*iz-fz*ix)*spd-P.vx)*acc;P.vz+=((fz*iz+fx*ix)*spd-P.vz)*acc;let vx=P.vx,vz=P.vz;
@@ -2368,7 +2368,7 @@ const NX_OPT=[{n:'Neue Welt',s:'Eine ganze Welt, die noch niemand betreten hat.'
  {n:'Die Klinge',s:'Geschmiedet aus dem Licht des Nullpunkts.',c:0xbfe6ff},{n:'Die Krone',s:'Wer sie trägt, bestimmt die Regeln.',c:0xffd36a}];
 const nxFillY=f=>NX_F0+(NX_F1-NX_F0)*f,nxBack=t=>{const c=1.9,u=t-1;return 1+(c+1)*u*u*u+c*u*u},nxD=new THREE.Object3D();
 const NX={on:false,t:0,ct:0,ph:'off',cine:false,wo:0,said:{},rev:[0,0,0,0],itm:[0,0,0,0],sw:[-1e3,-1e3,-1e3,-1e3],lab:[0,0,0,0],votes:[0,0,0,0],fill:[0,0,0,0],riv:[0,0,0,0],my:-1,vote0:0,near:-1,
- pulse:[0,0,0,0],thr:0,thrF:0,orbs:[],servers:0,focus:V3(),endT:-1,outT:-1,blink:[0,0,0,0],cast:0,castYaw:0,rift:0,flashT:-9,waveZ:-1e3,waveT:0,labT:0,secret:0,syl:0,pad:null,radio:null};
+ pulse:[0,0,0,0],thr:0,thrF:0,orbs:[],servers:0,focus:V3(),endT:-1,outT:-1,blink:[0,0,0,0],cast:0,castYaw:0,rift:0,flashT:-9,waveZ:-1e3,waveT:0,labT:0,secret:0,syl:0,pad:null,radio:null,tch:null,en:[],swT:-1,ib:[0,0,0,0],blD:0,bwD:0,gcT:0};
 const nxOnce=(k,c)=>{if(c&&!NX.said[k]){NX.said[k]=1;return true}return false};
 function nxGarble(s){return s.replace(/[^\s…\[\]]/g,c=>Math.random()<.12?'#%*/=~'[Math.floor(Math.random()*6)]:c)}
 const NXV=`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
@@ -2516,6 +2516,7 @@ function nxLabDraw(i){const L=NXP[i].L,x=L.x,mine=NX.my===i,tot=NX.votes.reduce(
  x.font='700 60px Cinzel, serif';x.lineWidth=11;x.strokeText(NX_OPT[i].n,256,84);x.fillStyle=mine?'#7a4a00':'#4a3b6a';x.fillText(NX_OPT[i].n,256,84);
  if(NX.ph==='vote'||NX.ph==='outro'||NX.ph==='done'){const v=Math.floor(NX.votes[i]).toLocaleString('de-DE')+' Stimmen · '+Math.round(NX.votes[i]/tot*100)+' %';x.font='800 32px Nunito, sans-serif';x.lineWidth=8;x.strokeText(v,256,140);x.fillStyle='#8a5a00';x.fillText(v,256,140);
   const f=NX.votes[i]/(Math.max(...NX.votes)||1);x.fillStyle='rgba(255,255,255,.8)';x.fillRect(102,170,308,14);x.fillStyle='rgba(120,110,140,.3)';x.fillRect(106,173,300,8);const gg=x.createLinearGradient(106,0,406,0);gg.addColorStop(0,'#d99a1c');gg.addColorStop(1,'#ffe28a');x.fillStyle=gg;x.fillRect(106,173,300*f,8)}
+ else{x.font='italic 700 23px Nunito, sans-serif';x.lineWidth=7;x.strokeText(NX_OPT[i].s,256,140);x.fillStyle='#5a4a70';x.fillText(NX_OPT[i].s,256,140)}
  L.t.needsUpdate=true}
 
 // rivers of gold: a ribbon from each pillar foot along the path edge to the throne stairs; uP is how far it has flowed
@@ -2594,8 +2595,138 @@ const NXRAYS=[-14,0,14].map((x,i)=>{const m=new THREE.Mesh(new THREE.CylinderGeo
 const nxTot=nxLabTex(1024,200),nxTotS=new THREE.Sprite(new THREE.SpriteMaterial({map:nxTot.t,transparent:true,depthWrite:false,fog:false,opacity:0}));nxTotS.scale.set(80,15.6,1);nxTotS.position.set(0,122,296);WN.add(nxTotS);
 function nxTotDraw(){const x=nxTot.x,tot=Math.floor(NX.votes.reduce((a,b)=>a+b,0));x.clearRect(0,0,1024,200);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=12;x.strokeStyle='rgba(255,255,255,.92)';
  x.font='700 46px Cinzel, serif';x.strokeText('Abstimmung aller Münzenwelten',512,56);x.fillStyle='#5a4320';x.fillText('Abstimmung aller Münzenwelten',512,56);
+ if(NX.ph==='explore'){const s='Öffnet in '+nxCd();x.font='800 54px Nunito, sans-serif';x.strokeText(s,512,132);x.fillStyle='#8a5a00';x.fillText(s,512,132);nxTot.t.needsUpdate=true;return}
  const s=tot.toLocaleString('de-DE')+' Stimmen · '+Math.floor(NX.servers).toLocaleString('de-DE')+' Server · live';x.font='800 50px Nunito, sans-serif';x.strokeText(s,512,132);x.fillStyle='#8a5a00';x.fillText(s,512,132);
  x.fillStyle=Math.sin(clockT*4)>0?'#3ccf6a':'#2a9a4c';x.beginPath();x.arc(512-x.measureText(s).width/2-26,132,10,0,7);x.fill();nxTot.t.needsUpdate=true}
+
+// ---- every pillar wears its theme once it has opened: worlds orbit the first, an old ribcage grips the second, swords stand in
+// the steps of the third, a crown sits on the fourth. A symbol plate on the pedestal, facing the path, is where you lay your hand
+const nxSymT=i=>canvasTex(256,256,(x)=>{x.clearRect(0,0,256,256);const g=x.createRadialGradient(128,128,20,128,128,124);g.addColorStop(0,'rgba(255,249,228,.97)');g.addColorStop(1,'rgba(226,210,168,.94)');x.fillStyle=g;x.beginPath();x.arc(128,128,122,0,7);x.fill();
+ x.lineWidth=8;x.strokeStyle='#c99a3a';x.beginPath();x.arc(128,128,116,0,7);x.stroke();x.lineWidth=2;x.beginPath();x.arc(128,128,103,0,7);x.stroke();
+ x.strokeStyle='#7a5410';x.fillStyle='#e0ad45';x.lineWidth=7;x.lineJoin='round';x.lineCap='round';x.beginPath();
+ if(i===0){x.arc(128,128,62,0,7);x.fill();x.stroke();x.beginPath();x.ellipse(128,128,26,62,0,0,7);x.moveTo(66,128);x.lineTo(190,128);x.moveTo(76,98);x.lineTo(180,98);x.moveTo(76,158);x.lineTo(180,158);x.stroke()}
+ else if(i===1){x.ellipse(128,134,50,66,0,0,7);x.fill();x.stroke();x.beginPath();x.moveTo(82,120);x.lineTo(102,136);x.lineTo(118,112);x.lineTo(138,140);x.lineTo(154,114);x.lineTo(174,130);x.stroke()}
+ else if(i===2){x.moveTo(128,38);x.lineTo(143,62);x.lineTo(143,158);x.lineTo(113,158);x.lineTo(113,62);x.closePath();x.fill();x.stroke();x.beginPath();x.moveTo(82,166);x.lineTo(174,166);x.stroke();x.beginPath();x.moveTo(128,170);x.lineTo(128,204);x.stroke();x.beginPath();x.arc(128,214,9,0,7);x.fill();x.stroke()}
+ else{x.moveTo(66,178);x.lineTo(58,94);x.lineTo(96,130);x.lineTo(128,74);x.lineTo(160,130);x.lineTo(198,94);x.lineTo(190,178);x.closePath();x.fill();x.stroke();x.fillStyle='#ff5a9a';for(const [px,py] of[[58,86],[128,64],[198,86]]){x.beginPath();x.arc(px,py,11,0,7);x.fill();x.stroke()}}});
+function nxDeco(i,p){const g=new THREE.Group();p.g.add(g);const parts=[],add=(o,d,s0=1)=>{o.userData.s0=s0;o.userData.d=d;o.visible=false;g.add(o);parts.push(o);return o},s=p.side,tC=Math.atan2(-s,0);let upd=()=>{};
+ const em=(c,e,k=.4,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:.5,roughness:.35,envMap:ENV,emissive:C(e),emissiveIntensity:k},o));
+ const pl=new THREE.Mesh(new THREE.CircleGeometry(2.8,48),new THREE.MeshBasicMaterial({map:nxSymT(i),transparent:true}));pl.position.set(-s*(NX_PR+2.66),12,0);pl.rotation.y=-s*Math.PI/2;add(pl,0);
+ const plR=new THREE.Mesh(new THREE.TorusGeometry(2.85,.2,8,48),nxRimM);plR.position.copy(pl.position);plR.rotation.y=pl.rotation.y;add(plR,.02);
+ const plG=glowSpr(NX_OPT[i].c,12,0);plG.position.set(-s*(NX_PR+3.3),12,0);g.add(plG);
+ if(i===0){const P3=[[NX_PR+11,80,2.6,0x4fa8ff,.1],[NX_PR+15,124,3.6,0x6fd47a,-.08],[NX_PR+12,168,2.2,0xffc27a,.14]].map(([r,h,sz,c,tl],k)=>{
+   const pm=add(new THREE.Mesh(new THREE.SphereGeometry(sz,28,18),em(c,c,.35,{metalness:.1,roughness:.6})),.1+k*.12);
+   const ob=add(new THREE.Mesh(new THREE.TorusGeometry(r,.13,6,160),new THREE.MeshBasicMaterial({color:0x9fdcff,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false})),.05+k*.12);ob.rotation.x=Math.PI/2+tl;ob.position.y=h;
+   if(k===1){const rg=new THREE.Mesh(new THREE.RingGeometry(sz*1.35,sz*1.9,48),new THREE.MeshBasicMaterial({color:0xfff0c8,transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false}));rg.rotation.x=-1.2;pm.add(rg)}
+   if(k===0){const mo=new THREE.Mesh(new THREE.SphereGeometry(.6,12,8),em(0xe6ecff,0xe6ecff,.5));mo.position.x=sz+1.6;pm.add(mo)}
+   return {pm,r,h,k,tl}});
+  upd=t=>P3.forEach(o=>{const a=t*(.22-o.k*.04)+o.k*2.1;o.pm.position.set(Math.cos(a)*o.r,o.h-Math.sin(a)*o.r*Math.sin(o.tl),Math.sin(a)*o.r*Math.cos(o.tl));o.pm.rotation.y=t*.6})}
+ else if(i===1){const bone=em(0xfbf3e0,0xffc070,.35,{metalness:0,roughness:.7,envMapIntensity:.3}),tg=s>0?Math.PI:0,psi=1.75*Math.PI-tg,ba=tg+Math.PI;
+  for(let k=0;k<6;k++){const rb=add(new THREE.Mesh(new THREE.TorusGeometry(NX_PR*.98+1.1-k*.08,.78-k*.06,8,40,1.5*Math.PI),bone),.05+k*.06);rb.rotation.order='YXZ';rb.rotation.set(Math.PI/2,psi,0);rb.position.y=66+k*11}
+  for(let k=0;k<8;k++){const v=add(new THREE.Mesh(new THREE.BoxGeometry(2.4,3.4,2.4),bone),.03+k*.05);v.position.set(Math.cos(ba)*(NX_PR+1.4),62+k*9.4,Math.sin(ba)*(NX_PR+1.4));v.rotation.y=-ba}
+  const sh=em(0xf3efe4,0xffc06a,.35,{metalness:.05,roughness:.5,side:THREE.DoubleSide}),SH=[];
+  for(let k=0;k<9;k++){const m=add(new THREE.Mesh(new THREE.SphereGeometry(3,10,8,0,1.3,0,1.1),sh),.2+k*.03);SH.push({m,a:k/9*6.283,r:19+(k%3)*2.5,y:138+(k*17)%60})}
+  upd=t=>{bone.emissiveIntensity=.32+.6*Math.pow(Math.max(0,Math.sin(t*2.4)),8);SH.forEach((o,k)=>{const a=o.a+t*.12;o.m.position.set(Math.cos(a)*o.r,o.y+Math.sin(t*.7+k)*3,Math.sin(a)*o.r);o.m.rotation.set(t*.3+k,t*.2+k*2,0)})}}
+ else if(i===2){const st=em(0xe8f2ff,0x9fd8ff,.3,{metalness:.95,roughness:.14}),gd=em(0xffd36a,0x5a3a00,.3,{metalness:.9,roughness:.25}),gp=em(0x2b3a5c,0x0a1020,.2,{metalness:.2,roughness:.6}),pm=em(0x8feaff,0x8feaff,.9);
+  const sword=L=>{const w=new THREE.Group(),b=new THREE.Mesh(new THREE.BoxGeometry(L*.09,L,L*.025),st);b.position.y=-L/2;w.add(b);const tp=new THREE.Mesh(new THREE.ConeGeometry(L*.064,L*.16,4).scale(1,1,.3),st);tp.rotation.set(Math.PI,Math.PI/4,0);tp.position.y=-L-L*.08;w.add(tp);
+   const gu=new THREE.Mesh(new THREE.BoxGeometry(L*.42,L*.06,L*.08),gd);w.add(gu);const gr=new THREE.Mesh(new THREE.CylinderGeometry(L*.03,L*.03,L*.26,8),gp);gr.position.y=L*.15;w.add(gr);const po=new THREE.Mesh(new THREE.OctahedronGeometry(L*.05),pm);po.position.y=L*.3;w.add(po);return w};
+  for(let k=0;k<7;k++){const a=tC+.95+k*(2*Math.PI-1.9)/6,r=NX_PR+8.4,w=add(sword(13),.05+k*.05);w.position.set(Math.sin(a)*r,10.2,Math.cos(a)*r);w.rotation.order='YXZ';w.rotation.set(.28,a,0)}
+  const ring=add(new THREE.Group(),.3);ring.position.y=150;for(let k=0;k<10;k++){const a=k/10*Math.PI*2,w=sword(5.5),h=new THREE.Group();h.rotation.y=a;w.position.z=NX_PR+3.2;w.rotation.x=-Math.PI/2;h.add(w);ring.add(h)}
+  const SP=[];for(let k=0;k<6;k++){const m=add(new THREE.Mesh(new THREE.OctahedronGeometry(1.3).scale(1,3,1),em(0xdff4ff,0x9fe0ff,.7,{metalness:.2,roughness:.1,transparent:true,opacity:.9})),.2+k*.04);SP.push({m,a:k/6*6.283,y:84+k*13})}
+  upd=t=>{ring.rotation.y=t*.3;pm.emissiveIntensity=.7+.4*Math.sin(t*3);SP.forEach((o,k)=>{const a=o.a-t*.18;o.m.position.set(Math.cos(a)*(NX_PR+8),o.y+Math.sin(t*.8+k)*3,Math.sin(a)*(NX_PR+8));o.m.rotation.y=t+k})}}
+ else{const gm=em(0xffd36a,0x6a4400,.35,{metalness:.95,roughness:.22,side:THREE.DoubleSide}),w=.7,r=NX_PR*.98+1.5;
+  const band=add(new THREE.Mesh(new THREE.CylinderGeometry(r-.1,r+.1,6,64,1,true,tC+w/2,2*Math.PI-w),gm),.05);band.position.y=63;
+  for(let k=0;k<9;k++){const a=tC+w/2+.3+k*(2*Math.PI-w-.6)/8,sp=add(new THREE.Mesh(new THREE.ConeGeometry(1.3,k%2?5:8,5),gm),.12+k*.03);sp.position.set(Math.sin(a)*r,66+(k%2?2.5:4),Math.cos(a)*r);
+   const gc=k%2?0x6ad0ff:0xff4a8a,ge=add(new THREE.Mesh(new THREE.OctahedronGeometry(.9),em(gc,gc,.9)),.15+k*.03);ge.position.set(Math.sin(a)*(r+.6),62.5,Math.cos(a)*(r+.6))}
+  const RG=[100,145,190].map((y,k)=>{const m=add(new THREE.Mesh(new THREE.TorusGeometry(NX_PR+5+k,.5,8,72),gm),.2+k*.08);m.position.y=y;return m});
+  const GS=[0,1,2,3,4,5].map(k=>{const s2=glowSpr(k%2?0x9fdcff:0xff8ab8,3,0);g.add(s2);return s2});
+  upd=t=>{RG.forEach((m,k)=>{m.rotation.set(Math.PI/2+.25*Math.sin(t*.4+k*2),t*.2*(k%2?1:-1),.2*Math.cos(t*.3+k))});GS.forEach((s2,k)=>{const a=t*.5+k*1.05;s2.position.set(Math.cos(a)*(NX_PR+7),90+k*20+Math.sin(t+k)*4,Math.sin(a)*(NX_PR+7));s2.material.opacity=p.deco&&p.deco.k>.5?.5+.5*Math.sin(t*5+k*2):0})}}
+ const apply=k=>parts.forEach(o=>{const u=cl((k-o.userData.d)/.45,0,1),sc=u>0?nxBack(u):0;o.visible=sc>.005;o.scale.setScalar(Math.max(.001,sc*o.userData.s0))});
+ return {g,parts,upd,apply,plG,plF:0,k:0}}
+NXP.forEach((p,i)=>{p.deco=nxDeco(i,p);const m=new THREE.Mesh(new THREE.TorusGeometry(NX_PR+1.2,.45,8,72),new THREE.MeshBasicMaterial({color:0xffd36a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));m.rotation.x=Math.PI/2;m.visible=false;p.g.add(m);p.ms={m,t:-1,y:0}});
+
+// ---- "im Entstehen": the Nothing is never still. Islands draw themselves out of lines of light and harden, then fall apart;
+// coins condense out of sparks and drift toward the throne; cloud vortices turn on the horizon; light crystals sprout where people walk
+const NXGI=[];{const hj=(x,y,z)=>{const v=Math.sin(x*12.9+y*78.2+z*37.7)*43758.5;return v-Math.floor(v)};
+ for(let i=0;i<8;i++){const g0=new THREE.IcosahedronGeometry(1,1),pa=g0.attributes.position,sd=i*1.37;
+  for(let k=0;k<pa.count;k++){const x=pa.getX(k),y=pa.getY(k),z=pa.getZ(k),j=hj(x+sd,y,z);pa.setXYZ(k,x*(1+j*.3),y<0?y*(1.5+j*1.2):y*.3,z*(1+hj(z,x+sd,y)*.3))}g0.computeVertexNormals();
+  const m=new THREE.MeshStandardMaterial({color:0xb9bfcc,roughness:.85,flatShading:true,transparent:true,opacity:0,emissive:C(0xffd890),emissiveIntensity:0}),g=new THREE.Group(),rock=new THREE.Mesh(g0,m);g.add(rock);const gl=glowSpr(0xffd88a,5,0);g.add(gl);
+  const eg=new THREE.LineSegments(new THREE.EdgesGeometry(g0,1),new THREE.LineBasicMaterial({color:0xffd27a,transparent:true,opacity:0,depthWrite:false,fog:false}));eg.scale.setScalar(1.01);g.add(eg);
+  const tm=[],kind=i%3;
+  if(kind===0)for(let k=0;k<3;k++){const mm=new THREE.MeshBasicMaterial({color:[0xcfeaff,0xfff0c0,0xffd6f0][k],transparent:true,opacity:0}),c=new THREE.Mesh(new THREE.OctahedronGeometry(.16+k*.05).scale(1,2.6,1),mm);c.position.set((k-1)*.32,.42+k*.06,(k%2-.5)*.2);g.add(c);tm.push(mm)}
+  else if(kind===1){const tr=new THREE.MeshStandardMaterial({color:0x9a7650,transparent:true,opacity:0}),lf=new THREE.MeshStandardMaterial({color:0x8fdc96,emissive:C(0x2a5a2e),transparent:true,opacity:0,flatShading:true});
+   const t1=new THREE.Mesh(new THREE.CylinderGeometry(.05,.08,.5,6),tr);t1.position.y=.5;g.add(t1);const t2=new THREE.Mesh(new THREE.IcosahedronGeometry(.36,0),lf);t2.position.y=.95;g.add(t2);tm.push(tr,lf)}
+  else{const mm=new THREE.MeshStandardMaterial({color:0xe0ad45,metalness:.8,roughness:.3,envMap:ENV,emissive:C(0x3a2400),transparent:true,opacity:0});for(let k=0;k<4;k++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.04,14),mm);c.position.set((Math.random()-.5)*.5,.31+k*.045,(Math.random()-.5)*.4);g.add(c)}tm.push(mm)}
+  g.visible=false;WN.add(g);const o={g,gl,rock,eg,m,tm,t:0,L:24,s:10,c:V3(),f:Math.random()*6.283,fl:0};nxGiSpawn(o,i<4?4+Math.random()*12:-(i-4)*3.5);NXGI.push(o)}}
+function nxGiSpawn(o,t0=0){const sd=Math.random()<.5?-1:1;o.c.set(sd*(105+Math.random()*240),45+Math.random()*100,-50+Math.random()*480);o.s=7+Math.random()*10;o.L=22+Math.random()*10;o.t=t0;o.fl=t0>3?1:0;o.g.rotation.y=Math.random()*6.283}
+function nxGiUpd(dt){for(const o of NXGI){o.t+=dt;if(o.t>o.L)nxGiSpawn(o);const t=o.t,L=o.L;if(t<0){o.g.visible=false;continue}o.g.visible=true;
+ const solid=sm(2.7,3.5,t)*(1-sm(L-3.2,L-1.3,t)),edge=Math.max(sm(0,2.6,t)*(1-.8*sm(3.5,6,t)),sm(L-3.8,L-3.1,t))*(1-sm(L-1.6,L,t));
+ o.m.opacity=solid;o.m.depthWrite=solid>.97;o.m.emissiveIntensity=1.3*sm(2.7,3,t)*(1-sm(3,4.6,t))+.8*sm(L-3.6,L-2.4,t)*(1-sm(L-1.8,L-1.2,t));o.eg.material.opacity=edge;o.gl.material.opacity=.55*sm(0,2.6,t)*(1-sm(3,4.2,t))+.4*sm(L-3.6,L-3,t)*(1-sm(L-1.6,L-.6,t));o.tm.forEach(m=>m.opacity=solid*sm(3.4,4.6,t));
+ o.g.scale.setScalar(o.s*(t<L-3.2?.82+.18*nxBack(cl((t-2.7)/.9,0,1)):1+.18*sm(L-3.2,L,t)));o.g.position.set(o.c.x,o.c.y+Math.sin(clockT*.35+o.f)*2.5,o.c.z);o.g.rotation.y+=dt*.04;
+ if(t<2.9&&Math.random()<dt*30){const a=Math.random()*6.283,e=(Math.random()-.4)*1.8,r=o.s*(2.2+Math.random()),dx=Math.cos(a)*Math.cos(e)*r,dy=Math.sin(e)*r*.6,dz=Math.sin(a)*Math.cos(e)*r;FXN.emit(o.c.x+dx,o.c.y+dy,o.c.z+dz,-dx,-dy,-dz,Math.random()<.7?0xffc456:0xffffff,o.s*.18,1,0,0)}
+ if(!o.fl&&t>=2.9){o.fl=1;FXN.flashAt(o.g.position,0xfff0d0,o.s*7,.8)}
+ if(t>L-3.3&&t<L-.8&&Math.random()<dt*36){const a=Math.random()*6.283,r=o.s*Math.random()*.9;FXN.emit(o.c.x+Math.cos(a)*r,o.c.y+(Math.random()-.6)*o.s*.8,o.c.z+Math.sin(a)*r,Math.cos(a)*3,5+Math.random()*7,Math.sin(a)*3,Math.random()<.6?0xffc456:0xffffff,o.s*.14,1.6,.4,0)}}}
+// coins that condense out of sparks and drift toward the throne
+const NXGC_N=36,nxGC=new THREE.InstancedMesh(nxCoinG,[goldSide,goldFace,goldFace],NXGC_N),NXGCD=[];nxGC.frustumCulled=false;WN.add(nxGC);for(let k=0;k<NXGC_N;k++)NXGCD.push({on:false,t:0,L:8,p:V3(),f:Math.random()*6.283,fl:0});
+function nxGcSpawn(){const c=NXGCD.find(o=>!o.on);if(!c)return;let x=0,z=0,ok=false;for(let n=0;n<6&&!ok;n++){x=(Math.random()-.5)*190;z=-30+Math.random()*320;ok=Math.hypot(x,z-NX_THR.z)>70&&NX_POS.every(q=>Math.hypot(x-q.x,z-q.z)>26)}if(!ok)return;
+ c.on=true;c.t=0;c.fl=0;c.L=7+Math.random()*4;c.p.set(x,7+Math.random()*24,z);for(let j=0;j<10;j++){const a=Math.random()*6.283,e=(Math.random()-.5)*2,dx=Math.cos(a)*Math.cos(e)*5,dy=Math.sin(e)*5,dz=Math.sin(a)*Math.cos(e)*5;FXN.emit(x+dx,c.p.y+dy,z+dz,-dx/.6,-dy/.6,-dz/.6,j%2?0xffd36a:0xffffff,.55,.6,0,0)}}
+// cloud vortices on the horizon with a warm core, where something is being born
+const nxVxM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,uniforms:{uT:{value:0}},vertexShader:NXV,
+ fragmentShader:`uniform float uT;varying vec2 vU;void main(){float a=vU.x*6.2832,y=vU.y;float b=.5+.5*sin(a*3.+y*9.-uT*1.1),c=.5+.5*sin(a*5.-y*15.+uT*.7)*sin(a*2.+y*6.-uT*.4);
+  float al=smoothstep(.3,.95,b*.65+c*.5)*smoothstep(0.,.16,y)*(1.-smoothstep(.7,1.,y));vec3 col=mix(vec3(.6,.63,.73),vec3(1.,.93,.8),(1.-y)*.55+b*.2);gl_FragColor=vec4(col,al*.5);}`});
+const NXVX=[V3(-430,0,600),V3(470,0,460),V3(-520,0,60),V3(380,0,-160)].map((c,v)=>{const g=new THREE.Group();g.position.copy(c);WN.add(g);
+ const f1=new THREE.Mesh(new THREE.CylinderGeometry(190,12,230,48,10,true).translate(0,125,0),nxVxM);g.add(f1);const f2=new THREE.Mesh(new THREE.CylinderGeometry(120,8,170,40,8,true).translate(0,95,0),nxVxM);f2.rotation.y=1.3;g.add(f2);
+ const core=glowSpr(0xffe2a8,150,.5);core.position.y=30;g.add(core);const core2=glowSpr(0xffffff,50,.85);core2.position.y=22;g.add(core2);return {c,g,f1,f2,core,w:v%2?-1:1}});
+// light crystals that sprout where someone walks and wither again
+const NXBL_N=150,nxBl=new THREE.InstancedMesh(new THREE.ConeGeometry(.2,1.3,5).translate(0,.62,0),new THREE.MeshBasicMaterial({color:0xffffff}),NXBL_N),NXBLD=[];nxBl.frustumCulled=false;WN.add(nxBl);
+{const cs=[0xfff0c0,0xcfe8ff,0xffd6f0,0xd8ffe8,0xffffff].map(c=>C(c));for(let k=0;k<NXBL_N;k++){NXBLD.push({on:false,t:0,L:3,x:0,z:0,y:0,s:1,ry:0,rz:0});nxBl.setColorAt(k,cs[k%5]);nxD.position.set(0,-50,0);nxD.rotation.set(0,0,0);nxD.scale.setScalar(1e-4);nxD.updateMatrix();nxBl.setMatrixAt(k,nxD.matrix)}}
+let nxBlI=0;function nxBloom(x,z,y=0){for(let j=0;j<2;j++){const o=NXBLD[nxBlI];nxBlI=(nxBlI+1)%NXBL_N;const a=Math.random()*6.283,r=.9+Math.random()*1.6;Object.assign(o,{on:true,t:0,L:2.4+Math.random()*1.6,x:x+Math.cos(a)*r,z:z+Math.sin(a)*r,y,s:.6+Math.random()*.9,ry:Math.random()*6.283,rz:(Math.random()-.5)*.7})}
+ if(Math.random()<.5)FXN.emit(x,y+.4,z,(Math.random()-.5)*2,2+Math.random()*2,(Math.random()-.5)*2,0xfff6d8,.35,.8,1,0)}
+// coins drifting down the golden rivers
+const NXRC_N=48,nxRC=new THREE.InstancedMesh(nxCoinG,[goldSide,goldFace,goldFace],NXRC_N),NXRCD=[];nxRC.frustumCulled=false;WN.add(nxRC);for(let k=0;k<NXRC_N;k++)NXRCD.push({i:k%4,u:Math.random(),v:.03+Math.random()*.025,o:(Math.random()-.5)*4,f:Math.random()*6.283});
+function nxLife(dt){nxGiUpd(dt);
+ NX.gcT-=dt;if(NX.gcT<=0){NX.gcT=.28+Math.random()*.3;nxGcSpawn()}
+ for(let k=0;k<NXGC_N;k++){const c=NXGCD[k];let sc=0;if(c.on){c.t+=dt;const t=c.t;if(t>c.L){c.on=false;for(let j=0;j<8;j++)FXN.emit(c.p.x,c.p.y,c.p.z,(Math.random()-.5)*6,2+Math.random()*4,(Math.random()-.5)*6,0xffd36a,.5,.7,1,0)}
+  else{if(!c.fl&&t>=.55){c.fl=1;FXN.flashAt(c.p,0xfff0c0,6,.35)}sc=t<.55?0:nxBack(cl((t-.55)/.45,0,1))*(1-sm(c.L-.7,c.L,t));const dx=-c.p.x,dz=NX_THR.z-c.p.z,l=Math.hypot(dx,dz)||1;c.p.x+=dx/l*1.6*dt;c.p.z+=dz/l*1.6*dt;c.p.y+=.9*dt;
+   nxD.position.set(c.p.x,c.p.y+Math.sin(clockT*1.4+c.f)*.5,c.p.z);nxD.rotation.set(.2*Math.sin(clockT+c.f),clockT*2.2+c.f,Math.PI/2)}}
+  nxD.scale.setScalar(Math.max(sc*.85,1e-4));nxD.updateMatrix();nxGC.setMatrixAt(k,nxD.matrix)}nxGC.instanceMatrix.needsUpdate=true;
+ nxVxM.uniforms.uT.value=clockT;NXVX.forEach((v,j)=>{v.f1.rotation.y+=dt*.12*v.w;v.f2.rotation.y+=dt*.2*v.w;v.core.material.opacity=.4+.15*Math.sin(clockT*.8+j);
+  if(Math.random()<dt*3)FXN.emit(v.c.x,40,v.c.z,(Math.random()-.5)*30,40+Math.random()*30,(Math.random()-.5)*30,0xffe6b0,3,2.5,.3,-8)});
+ for(let k=0;k<NXBL_N;k++){const o=NXBLD[k];if(!o.on)continue;o.t+=dt;let sc=nxBack(cl(o.t/.35,0,1))*(1-sm(o.L-.6,o.L,o.t))*o.s;if(o.t>o.L){o.on=false;sc=0}nxD.position.set(o.x,o.y,o.z);nxD.rotation.set(0,o.ry,o.rz);nxD.scale.setScalar(Math.max(sc,1e-4));nxD.updateMatrix();nxBl.setMatrixAt(k,nxD.matrix)}nxBl.instanceMatrix.needsUpdate=true;
+ {const sp=Math.hypot(P.vx,P.vz);if(P.ground&&sp>3&&!NX.cine&&!NX.tch){NX.blD+=sp*dt;if(NX.blD>1.7){NX.blD=0;nxBloom(P.pos.x,P.pos.z,P.pos.y)}}}
+ for(let k=0;k<NXRC_N;k++){const c=NXRCD[k],rv=NX.riv[c.i];c.u+=c.v*dt;if(c.u>1)c.u-=1;let sc=0;if(c.u<rv-.01){const p=nxRiv(c.i,c.u),q=nxRiv(c.i,Math.min(1,c.u+.01)).sub(p),l=Math.hypot(q.x,q.z)||1;sc=.42*sm(0,.04,c.u)*(1-sm(.96,1,c.u))*sm(0,.03,rv-c.u);
+   nxD.position.set(p.x-q.z/l*c.o,.55+Math.sin(clockT*2+c.f)*.18,p.z+q.x/l*c.o);nxD.rotation.set(.3*Math.sin(clockT+c.f),clockT*2+c.f,.24)}
+  nxD.scale.setScalar(Math.max(sc,1e-4));nxD.updateMatrix();nxRC.setMatrixAt(k,nxD.matrix)}nxRC.instanceMatrix.needsUpdate=true}
+
+// ---- a vote: walk up the steps, lay a hand on the pillar, the runes answer, gold climbs around the chamber into the groove
+const NX_EXP=40,NX_NTH=[-.45,.45,.8],nxStepY=r=>3*(sm(22.7,21.7,r)+sm(19.7,18.7,r)+sm(17.2,16.2,r));
+function nxTouchNew(i,th,from,mine){const Q=NXP[i].g.position,s=NXP[i].side,d=V3(-s*Math.cos(th),0,Math.sin(th)),A=Q.clone().addScaledVector(d,NX_PR+11.5).setY(0),S=Q.clone().addScaledVector(d,NX_PR+3.9).setY(0),f=from.clone().setY(0),l1=f.distanceTo(A),l2=A.distanceTo(S);
+ return {i,th,d,Q,A,S,f,l1,l2,Tw:Math.max(1,(l1+l2)/8.5),t:0,p:f.clone(),yaw:Math.atan2(A.x-f.x,A.z-f.z),wt:0,mine,touch:false,end:false}}
+function nxTouchStep(o,dt){o.t+=dt;const t=o.t,L=o.l1+o.l2;let mv=0;
+ if(t<o.Tw){const u=sm(0,1,t/o.Tw)*L,q=u<o.l1?o.f.clone().lerp(o.A,o.l1>0?u/o.l1:1):o.A.clone().lerp(o.S,(u-o.l1)/o.l2);mv=Math.hypot(q.x-o.p.x,q.z-o.p.z)/Math.max(dt,1e-4);if(mv>.5)o.yaw=angL(o.yaw,Math.atan2(q.x-o.p.x,q.z-o.p.z),Math.min(1,dt*10));o.p.set(q.x,0,q.z)}
+ else{const tau=t-o.Tw;o.yaw=angL(o.yaw,Math.atan2(o.Q.x-o.p.x,o.Q.z-o.p.z),Math.min(1,dt*8));if(tau<2.3)o.p.lerp(o.S,Math.min(1,dt*12));
+  if(tau>2.3){const q=o.S.clone().lerp(o.A,sm(2.3,3.4,tau));mv=Math.hypot(q.x-o.p.x,q.z-o.p.z)/Math.max(dt,1e-4);o.p.set(q.x,0,q.z)}
+  if(!o.touch&&tau>=.42){o.touch=true;nxTouchHit(o)}if(tau>=3.45)o.end=true}
+ o.p.y=nxStepY(Math.hypot(o.p.x-o.Q.x,o.p.z-o.Q.z));
+ const mk=cl(mv/9,0,1),back=t>o.Tw?-1:1;o.wt+=dt*(4+mv*.6);const sw=Math.sin(o.wt)*.7*mk;
+ let pz={lL:sw*back,lR:-sw*back,aL:-sw*.8,aR:sw*.8,aLz:-.08,aRz:.08,dy:Math.abs(Math.cos(o.wt))*.12*mk,bx:.06*mk*back,hx:0,hy:0};
+ if(t>=o.Tw){const tau=t-o.Tw,kR=sm(0,.4,tau)*(1-sm(2,2.5,tau)),kU=sm(.55,1.3,tau)*(1-sm(1.9,2.6,tau));
+  pz=mixP(pz,{aR:-1.62,aRz:-.14,aL:-.3,aLz:-.25,bx:.16,hx:-.12,lL:.18,lR:-.22,dy:-.05},kR);pz.hx=(pz.hx||0)-.7*kU}
+ return pz}
+function nxTouchHit(o){const i=o.i,p=NXP[i],H=o.Q.clone().addScaledVector(o.d,NX_PR+2.6).setY(o.p.y+4.3);
+ FXN.flashAt(H,NX_OPT[i].c,o.mine?18:9,.5);FXN.flashAt(H,0xffffff,o.mine?8:4,.3);NX.blink[i]=Math.max(NX.blink[i],o.mine?.9:.4);if(o.th===0)p.deco.plF=1;
+ for(let k=0;k<(o.mine?40:14);k++){const a=Math.random()*6.283,sp=4+Math.random()*8;FXN.emit(H.x,H.y,H.z,Math.cos(a)*sp*.6+o.d.x*3,Math.sin(a)*sp*.6+2,o.d.z*3+(Math.random()-.5)*sp,k%3?0xffd36a:NX_OPT[i].c,.5+Math.random()*.5,.6+Math.random()*.4,2,0)}
+ if(!silent){tone({f:o.mine?196:220,f2:o.mine?262:247,dur:1.3,type:'sine',vol:o.mine?.12:.025});if(o.mine){tone({t:.05,f:784,dur:.5,type:'triangle',vol:.05});sWhoosh(1.1,240,1800,.09)}}
+ NX.en.push({i,th:o.th,y0:H.y,t:0,mine:o.mine})}
+function nxTouchMe(dt){const o=NX.tch,pz=nxTouchStep(o,dt);P.pos.copy(o.p);P.yaw=o.yaw;P.vx=P.vz=P.vy=0;P.ground=true;P.mvk=0;ME.position.copy(P.pos);ME.rotation.set(0,P.yaw,0);pose(ME,pz,lag(12));jumpReq=false;if(o.end)NX.tch=null}
+function nxEnergy(dt){for(let k=NX.en.length-1;k>=0;k--){const e=NX.en[k];e.t+=dt/1.15;const u=Math.min(1,e.t),p=NXP[e.i],Q=p.g.position,s=p.side,y=lerp(e.y0,NX_F0+1,ease3(u)),ph=e.th*(1-u)+(e.th>=0?1:-1)*6.2832*u,r=NX_PR+2.9-.4*u,x=Q.x-s*Math.cos(ph)*r,z=Q.z+Math.sin(ph)*r;
+  for(let j=0;j<(e.mine?4:2);j++)FXN.emit(x+(Math.random()-.5)*.8,y+(Math.random()-.5)*.8,z+(Math.random()-.5)*.8,(Math.random()-.5)*2,(Math.random()-.5)*2,(Math.random()-.5)*2,j%2?0xffffff:0xffd36a,e.mine?1.5:1,.55,1,0);
+  if(u>=1){NX.en.splice(k,1);NX.votes[e.i]+=1;NX.pulse[e.i]=.001;NX.blink[e.i]=Math.max(NX.blink[e.i],.6);NX.ib[e.i]=1;FXN.flashAt(V3(Q.x-s*(NX_PR+.3),NX_F0+1,Q.z),0xffe3a0,e.mine?30:14,.5);FXN.flashAt(Q.clone().setY(NX_CM),NX_OPT[e.i].c,e.mine?60:24,.6);
+   if(e.mine){NX.endT=NX.t;centerMsg={t0:clockT,title:'Stimme gezählt',sub:NX_RN[e.i]+' · '+NX_OPT[e.i].n};nxLabDraw(e.i);postShake=Math.max(postShake,.25);if(!silent)[523,659,784,1046].forEach((f,j)=>tone({t:j*.07,f,dur:.9,type:'triangle',vol:.07}))}}}}
+function nxExplore(){NX.ph='explore';NX.cine=false;NX.ct=0;NPC.forEach((n,i)=>{n.nxe=(i+Math.floor(Math.random()*4))%4;n.nxeT=4+i*2.5+Math.random()*3})}
+function nxVoteStart(){nxVoteOpen();NX.swT=0;NX.thrF=1;NX.blink=[1,1,1,1];postShake=Math.max(postShake,.35);
+ centerMsg={t0:clockT,title:'Die Abstimmung ist offen!',sub:TOUCH?'Lauf zu einer Säule und tippe auf „Hand anlegen“.':'Lauf zu einer Säule und leg die Hand an sie – Taste E.'};sayW('Jetzt! Legt die Hand an eure Säule.');
+ NXP.forEach(p=>FXN.flashAt(p.g.position.clone().setY(NX_F0),0xffd36a,60,.9));if(!silent){sBoom(.4);[196,262,330,392,523].forEach((f,j)=>tone({t:j*.12,f,dur:2.6,type:'triangle',vol:.06}))}}
+const nxCd=()=>{const s=Math.max(0,Math.ceil(NX_EXP-NX.ct));return '0:'+String(s).padStart(2,'0')};
 
 // ---------- sound: a soft pad in the Nothing, and the secret radio voice near the throne ----------
 function nxPadStart(){if(!AC||NX.pad)return;const t0=AC.currentTime,g=AC.createGain();g.gain.value=0;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=900;f.Q.value=.6;f.connect(g);g.connect(MG);
@@ -2617,17 +2748,17 @@ function nxSoundStop(){const t=AC?AC.currentTime:0;if(NX.pad){NX.pad.g.gain.setT
 // ---------- state ----------
 function nxOpen(i,k){const p=NXP[i];NX.rev[i]=k;p.pet.forEach(pv=>{const {a,k:j}=pv.userData,kj=ease3(sm(j*.05,j*.05+.55,k)),r=NX_PR*.96+1.6*Math.sin(Math.PI*cl(kj*1.3,0,1))+.6*kj,sy=1-.86*kj;pv.rotation.y=Math.PI/2-a+.22*kj*(j%2?1:-1);pv.scale.y=Math.max(.02,sy);pv.position.set(Math.cos(a)*r,j%2?NX_CH*(1-sy):0,Math.sin(a)*r)});
  p.core.material.uniforms.uO.value=k;p.glow.material.opacity=.1+.55*k;p.U.uC.value.setHex(k>0?NX_OPT[i].c:0xffffff);p.beam.material.uniforms.uC.value.setHex(k>0?NX_OPT[i].c:0xffffff);p.aura.material.uniforms.uC.value.setHex(k>0?NX_OPT[i].c:0xffffff);
- p.hoopM.color.setHex(k>0?NX_OPT[i].c:0xffffff);p.cry.material.emissive.setHex(k>0?NX_OPT[i].c:0xffffff)}
+ p.hoopM.color.setHex(k>0?NX_OPT[i].c:0xffffff);p.cry.material.emissive.setHex(k>0?NX_OPT[i].c:0xffffff);if(p.deco){p.deco.k=k;p.deco.apply(k)}}
 function nxItemK(i,k){const p=NXP[i];NX.itm[i]=k;p.item.visible=k>.01;p.item.scale.setScalar(Math.max(.001,nxBack(cl(k,0,1))));p.item.position.y=NX_CH/2-9*(1-ease3(k))}
 function nxApply(){NXP.forEach((p,i)=>{const f=NX.fill[i];p.U.uFY.value=f>.002?nxFillY(f):-1e3;p.U.uP.value=NX.pulse[i]>0?lerp(NX_F0,nxFillY(f),NX.pulse[i]):-1e3;p.U.uGold.value=f;p.core.material.uniforms.uGold.value=cl(f*1.6,0,1);
   p.pedM.emissive.setHex(f>.01?0xffd27a:(NX.rev[i]>0?NX_OPT[i].c:0xffffff));NXR[i].material.uniforms.uP.value=NX.riv[i];NXR[i].material.uniforms.uW.value=.35+.6*cl(NX.votes[i]/(Math.max(...NX.votes)||1),0,1);NXRE[i].material.opacity=sm(.96,1,NX.riv[i])*(.5+.2*Math.sin(clockT*3+i))})}
-function nxReset(){nxSoundStop();Object.assign(NX,{on:false,ph:'off',cine:false,t:0,ct:0,wo:0,said:{},my:-1,near:-1,orbs:[],endT:-1,outT:-1,cast:0,rift:0,secret:0});
- NPC.forEach(n=>{WV.add(n.av);n.nxv=undefined;n.nxDone=false;n.nxW=0;n.nxs=0;n.nxC=0;n.nxCheer=0});WV.add(WARD);
+function nxReset(){nxSoundStop();Object.assign(NX,{on:false,ph:'off',cine:false,t:0,ct:0,wo:0,said:{},my:-1,near:-1,orbs:[],endT:-1,outT:-1,cast:0,rift:0,secret:0,tch:null,en:[],swT:-1});
+ NPC.forEach(n=>{WV.add(n.av);n.tch=null;n.ty=0;n.nxe=undefined;n.nxv=undefined;n.nxDone=false;n.nxW=0;n.nxs=0;n.nxC=0;n.nxCheer=0});WV.add(WARD);
  NXP.forEach((p,i)=>{nxOpen(i,0);nxItemK(i,0);p.lab.material.opacity=0;p.U.uSw.value=-1e3;p.shock.material.opacity=0});NX.votes=[0,0,0,0];NX.fill=[0,0,0,0];NX.riv=[0,0,0,0];NX.pulse=[0,0,0,0];NX.lab=[0,0,0,0];NX.thr=0;NX.thrF=0;nxApply();nxTotS.material.opacity=0;$('nxp').hidden=true}
 function nxStart(vote){postShake=0;FIN.fly=false;FIN.end=false;CUT.on=false;msgDyn=null;centerMsg=null;SAYQ.length=0;shootCancel();blend=null;
- Object.assign(NX,{on:true,t:0,ct:0,ph:vote?'vote':'arrive',cine:!vote,wo:vote?0:1,said:{},my:-1,near:-1,orbs:[],endT:-1,outT:-1,vote0:0,thr:0,thrF:0,votes:[0,0,0,0],fill:[0,0,0,0],riv:[0,0,0,0],pulse:[0,0,0,0],lab:[0,0,0,0],servers:vote?1180:0,cast:0,rift:vote?0:1,waveZ:-1e3,waveT:0,secret:0});
+ Object.assign(NX,{on:true,t:0,ct:0,ph:vote?'vote':'arrive',cine:!vote,wo:vote?0:1,said:{},my:-1,near:-1,orbs:[],endT:-1,outT:-1,vote0:0,thr:0,thrF:0,votes:[0,0,0,0],fill:[0,0,0,0],riv:[0,0,0,0],pulse:[0,0,0,0],lab:[0,0,0,0],servers:vote?1180:0,cast:0,rift:vote?0:1,waveZ:-1e3,waveT:0,secret:0,tch:null,en:[],swT:-1,ib:[0,0,0,0],blD:0,bwD:0,gcT:0});
  [ME,...NPC.map(n=>n.av)].forEach((a,i)=>{a.rotation.order='XYZ';a.rotation.set(0,0,0);const j=FIN.packs[i];if(j&&j.parent!==a.userData.body){a.userData.body.add(j);j.position.set(0,3.05,-.82);j.rotation.set(0,0,0);j.scale.setScalar(1)}if(j){j.visible=true;jetSet(j,0)}});
- NPC.forEach(n=>{if(!(n.wt>=0))n.wt=0;WN.add(n.av);n.nxv=undefined;n.nxDone=false;n.nxW=0;n.nxs=0;n.nxC=0;n.nxCheer=0;n.y=0;n.vy=0;n.kd=0;n.kx=n.kz=0});
+ NPC.forEach(n=>{if(!(n.wt>=0))n.wt=0;WN.add(n.av);n.tch=null;n.ty=0;n.nxe=undefined;n.nxv=undefined;n.nxDone=false;n.nxW=0;n.nxs=0;n.nxC=0;n.nxCheer=0;n.y=0;n.vy=0;n.kd=0;n.kx=n.kz=0});
  WN.add(WARD);WARD.visible=true;WARD.rotation.order='YXZ';WARD.rotation.set(0,Math.PI,0);WARD.position.set(0,0,14);jetSet(WARD.userData.pack,0);GUNS.forEach(g=>g.root.visible=false);FIN.cols.forEach(c=>c.visible=false);
  for(let i=0;i<4;i++){nxOpen(i,vote?1:0);nxItemK(i,vote?1:0);NXP[i].U.uSw.value=-1e3;NXP[i].lab.material.opacity=0;NX.lab[i]=vote?1:0;nxLabDraw(i)}
  if(vote){P.pos.set(4,0,150);NPC.forEach((n,i)=>n.p.set([-6,8,14][i],0,[146,144,150][i]));WARD.position.copy(NX_WAIT);nxVoteOpen()}
@@ -2635,11 +2766,8 @@ function nxStart(vote){postShake=0;FIN.fly=false;FIN.end=false;CUT.on=false;msgD
  P.vy=0;P.vx=P.vz=0;P.yaw=0;P.ground=!!vote;CAM.yaw=0;CAM.pitch=.05;ME.visible=true;ME.position.copy(P.pos);ME.rotation.set(0,0,0);
  NPC.forEach(n=>{n.yaw=0;n.av.position.set(n.p.x,vote?0:70,n.p.z)});nxPadStart()}
 function nxVoteOpen(){NX.ph='vote';NX.cine=false;NX.ct=0;NX.vote0=NX.t;const ch=[0,1,2,3].sort(()=>Math.random()-.5);NPC.forEach((n,i)=>{n.nxv=ch[i];n.nxDone=false;n.nxW=-.8-i*1.4})}
-// a vote: a ball of light leaves the voter's hand and flies into the pillar's groove at the height of its gold, then a pulse runs up
-function nxCast(i,from,mine){const p=NXP[i];NX.orbs.push({i,a:from.clone(),b:p.g.position.clone().add(V3(-p.side*(NX_PR+.4),Math.max(NX_F0+2,nxFillY(NX.fill[i])),0)),t:0,mine});
- if(!silent)tone({f:mine?784:660,dur:.25,type:'triangle',vol:mine?.08:.03});if(mine&&!silent)tone({t:.08,f:1046,dur:.3,type:'triangle',vol:.06})}
-function nxVoteTry(){if(!NX.on||(NX.ph!=='vote'&&NX.ph!=='done')||NX.my>=0||NX.near<0||!canMove()||NX.cast>0)return;audioInit();NX.my=NX.near;const c=NXP[NX.my].g.position;NX.castYaw=Math.atan2(c.x-P.pos.x,c.z-P.pos.z);NX.cast=.9;NX.endT=NX.t;nxLabDraw(NX.my)}
-function nxMePose(o){if(NX.cast>0){const k=Math.sin(cl((.9-NX.cast)/.9,0,1)*Math.PI);return mixP(o,{aR:-1.85,aRz:-.06,aL:-.5,aLz:-.45,bx:-.08,hx:-.32,lL:-.25,lR:.2},k)}
+function nxVoteTry(){if(!NX.on||(NX.ph!=='vote'&&NX.ph!=='done')||NX.my>=0||NX.near<0||!canMove())return;audioInit();NX.my=NX.near;NX.tch=nxTouchNew(NX.my,0,P.pos,true);nxLabDraw(NX.my)}
+function nxMePose(o){
  if(P.mvk<.1&&P.ground){o.hx=lerp(o.hx||0,-.26,.75);o.hy=(o.hy||0)*.6+Math.sin(clockT*.37)*.25}return o}
 
 // ---------- every frame ----------
@@ -2656,7 +2784,12 @@ function nxUpd(dt){NX.t+=dt;NX.ct+=dt;const t=NX.t,ct=NX.ct;postShake=0;let cr=n
   p.lab.material.opacity+=(NX.lab[i]*(NX.ph==='reveal'&&NX.ct>25.4?.12:1)-p.lab.material.opacity)*Math.min(1,dt*3);
   if(p.shock.material.opacity>0){p.shock.scale.multiplyScalar(1+dt*2.2);p.shock.material.opacity=Math.max(0,p.shock.material.opacity-dt*.7)}
   if(NX.pulse[i]>0){NX.pulse[i]+=dt/1.3;if(NX.pulse[i]>1)NX.pulse[i]=0}
+  {const D=p.deco,hl=(NX.ph==='vote'||NX.ph==='done')&&NX.my<0&&NX.near===i?.35+.25*Math.sin(clockT*4):0;if(NX.rev[i]>0)D.upd(clockT+i*2);D.plG.material.opacity=NX.rev[i]*(.12+hl)+.9*D.plF;D.plG.scale.setScalar(12+10*D.plF);D.plF=Math.max(0,D.plF-dt*1.2)}
+  if(NX.ib[i]>0){NX.ib[i]=Math.max(0,NX.ib[i]-dt*1.4);if(NX.itm[i]>=1)p.item.scale.setScalar(1+.3*Math.sin(NX.ib[i]*Math.PI));p.glow.material.opacity=.65+.6*NX.ib[i]}
+  if(NX.swT>=0)p.U.uSw.value=lerp(-6,NX_PH+30,sm(0,2.6,NX.swT-i*.2));
+  if(p.ms.t>=0){p.ms.t+=dt;const u=p.ms.t/1.2;p.ms.m.visible=u<1;p.ms.m.position.y=p.ms.y;p.ms.m.scale.setScalar(1+u*1.4);p.ms.m.material.opacity=(1-u)*.9;if(u>=1)p.ms.t=-1}
   if(Math.random()<dt*(1.5+6*NX.rev[i])){const a=Math.random()*6.283,r=NX_PR+1+Math.random()*4;FXN.emit(p.g.position.x+Math.cos(a)*r,NX_C1+Math.random()*40,p.g.position.z+Math.sin(a)*r,0,3+Math.random()*4,0,NX.rev[i]>0?NX_OPT[i].c:0xffffff,.5+Math.random()*.6,3,.1,-1)}});
+ if(NX.swT>=0){NX.swT+=dt;if(NX.swT>3.6){NX.swT=-1;NXP.forEach(p=>p.U.uSw.value=-1e3)}}
  // throne
  for(let i=0;i<NX_ORB;i++){const o=NXOD[i];o.a+=o.v*dt*.5;nxD.position.set(Math.cos(o.a)*o.r,o.y+Math.sin(clockT*.6+o.f)*2,Math.sin(o.a)*o.r+10);nxD.rotation.set(clockT*1.3+o.f,o.a,.4);nxD.scale.set(1,1,1);nxD.updateMatrix();nxOrb.setMatrixAt(i,nxD.matrix)}nxOrb.instanceMatrix.needsUpdate=true;
  for(let k=0;k<NXCD.length;k++){const c=NXCD[k],L=NX_CAS[c.l];c.u+=dt*c.s;if(c.u>1)c.u-=1;const u=c.u,x=lerp(L[0].x,L[1].x,u)+c.j*u,z=lerp(L[0].z,L[1].z,u),r=Math.hypot(x,z);
@@ -2669,44 +2802,46 @@ function nxUpd(dt){NX.t+=dt;NX.ct+=dt;const t=NX.t,ct=NX.ct;postShake=0;let cr=n
   if(Math.random()<dt*8)FXN.emit(b.wp.x+(Math.random()-.5)*4,b.wp.y+4,b.wp.z+(Math.random()-.5)*4,(Math.random()-.5)*2,6+Math.random()*6,(Math.random()-.5)*2,Math.random()<.5?0xffc060:0xfff0b0,.4+Math.random()*.4,1.4,.5,-1)});
  if(Math.random()<dt*(6+30*NX.thr)){const a=Math.random()*6.283,r=14+Math.random()*60;FXN.emit(Math.cos(a)*r,14+Math.random()*80,300+Math.sin(a)*r,0,2+Math.random()*3,0,Math.random()<.6?0xffd36a:0xffffff,.8+Math.random(),2.4,.3,-.5)}
  // the path: a soft light runs along it toward the throne
- NX.waveT-=dt;if(NX.waveT<=0&&(NX.ph==='walk'||NX.ph==='vote'||NX.ph==='done')){NX.waveT=7;NX.waveZ=Math.max(-50,P.pos.z-10)}NX.waveZ+=dt*45;
+ NX.waveT-=dt;if(NX.waveT<=0&&/walk|explore|vote|done/.test(NX.ph)){NX.waveT=7;NX.waveZ=Math.max(-50,P.pos.z-10)}NX.waveZ+=dt*45;
  {const A=NX.ph==='walk'?1:.5;NX_TILE.forEach((z,i)=>{const b=Math.exp(-Math.pow((z-NX.waveZ)/9,2))*A;nxTiles.setColorAt(i,C(0).setRGB(.9+b*.1,.91+b*.07,.93-b*.04))});nxTiles.instanceColor.needsUpdate=true}
  // rivers: sparks drift along every river that flows
  NXR.forEach((m,i)=>{if(NX.riv[i]<.02)return;if(Math.random()<dt*(10+30*NX.riv[i])){const u=Math.random()*NX.riv[i],p=nxRiv(i,u),q=nxRiv(i,u+.01).sub(p).setY(0).normalize();FXN.emit(p.x+(Math.random()-.5)*3,.5,p.z+(Math.random()-.5)*3,q.x*8,1.5+Math.random()*2,q.z*8,Math.random()<.7?0xffd36a:0xfff6d0,.45+Math.random()*.4,1.2,.4,-1)}});
- // vote orbs
- for(let k=NX.orbs.length-1;k>=0;k--){const o=NX.orbs[k];o.t+=dt/1.15;const u=Math.min(1,o.t),p=o.a.clone().lerp(o.b,ease3(u));p.y+=Math.sin(u*Math.PI)*16;
-  for(let j=0;j<3;j++)FXN.emit(p.x+(Math.random()-.5),p.y+(Math.random()-.5),p.z+(Math.random()-.5),(Math.random()-.5)*3,(Math.random()-.5)*3,(Math.random()-.5)*3,j?0xffd36a:0xffffff,o.mine?1.6:1.1,.45,1,0);
-  if(u>=1){NX.orbs.splice(k,1);NX.votes[o.i]+=1;NX.pulse[o.i]=.001;NX.blink[o.i]=.6;FXN.flashAt(o.b,0xffe3a0,o.mine?30:16,.5);FXN.impact(o.b,o.mine,o.mine?1.4:.8);
-   if(o.mine){centerMsg={t0:clockT,title:'Stimme gezählt',sub:NX_RN[o.i]+' · '+NX_OPT[o.i].n};nxLabDraw(o.i);if(!silent)[523,659,784,1046].forEach((f,j)=>tone({t:j*.07,f,dur:.9,type:'triangle',vol:.07}))}}}
+ nxEnergy(dt);nxLife(dt);
  // simulated votes from all servers: a rush when voting opens, then a steady stream
  const voting=NX.ph==='vote'||NX.ph==='outro'||NX.ph==='done';
  if(voting){const tv=t-NX.vote0,R=600*Math.exp(-tv/40)+60,W0=[.27,.24,.31,.18];NX.servers=Math.min(1312,NX.servers+dt*(40*Math.exp(-tv/20)+.4));
   for(let i=0;i<4;i++)NX.votes[i]+=R*dt*W0[i]*(1+.35*Math.sin(t*.37+i*2.1)+.2*Math.sin(t*1.3+i));
   for(let i=0;i<4;i++){const ft=cl(NX.votes[i]/NX_GOAL,0,.97);NX.fill[i]+=(ft-NX.fill[i])*Math.min(1,dt*.8);const rt=cl((NX.fill[i]-.03)/.5,0,1);NX.riv[i]=Math.min(rt,NX.riv[i]+dt*.03)}
+  for(let i=0;i<4;i++){const p=NXP[i],Q=p.g.position,s=p.side,fy=nxFillY(NX.fill[i]);
+   // gold beads rise up the groove: the votes arriving from every server
+   if(NX.fill[i]>.01&&Math.random()<dt*(2+10*cl(R*W0[i]/80,0,1))){const y0=NX_F0+.5;FXN.emit(Q.x-s*(NX_PR*.97+.35),y0,Q.z+(Math.random()-.5)*.6,0,42,0,Math.random()<.7?0xffd36a:0xfff2c0,.7+Math.random()*.4,Math.max(.05,(fy-y0)/42),0,0)}
+   for(const [k,th] of[[1,.25],[2,.5],[3,.75]])if(nxOnce('ms'+i+k,NX.fill[i]>=th)){NX.blink[i]=Math.max(NX.blink[i],.8);p.ms.t=0;p.ms.y=nxFillY(th);FXN.flashAt(V3(Q.x-s*(NX_PR+.5),nxFillY(th),Q.z),0xffd36a,40,.8);if(!silent)tone({f:[523,659,784][k-1],dur:1.2,type:'triangle',vol:.04})}
+   if(nxOnce('rt'+i,NX.riv[i]>=.995)){const e=NXRP[i][NXRP[i].length-1];NX.thrF=Math.max(NX.thrF,.8);FXN.flashAt(e.clone().setY(4),0xffd36a,50,1);FXN.impact(e.clone().setY(2),true,1.4);if(!silent)[392,494,587,784].forEach((f,j)=>tone({t:j*.08,f,dur:1.6,type:'triangle',vol:.05}))}}
   NX.labT-=dt;if(NX.labT<=0){NX.labT=.5;for(let i=0;i<4;i++)nxLabDraw(i);nxTotDraw()}nxTotS.material.opacity+=(1-nxTotS.material.opacity)*Math.min(1,dt*1.5)}
+ if(NX.ph==='explore'){NX.labT-=dt;if(NX.labT<=0){NX.labT=.25;nxTotDraw()}nxTotS.material.opacity+=(1-nxTotS.material.opacity)*Math.min(1,dt*1.5)}
  nxApply();
  sun.position.set(P.pos.x+90,170,P.pos.z-70);sun.target.position.set(P.pos.x,0,P.pos.z);
- // the player's own cast: turn to the pillar, push the hand forward, the orb leaves the hand
- if(NX.cast>0){const c0=NX.cast;NX.cast-=dt;P.yaw=angL(P.yaw,NX.castYaw,Math.min(1,dt*14));if(c0>.55&&NX.cast<=.55&&NX.my>=0)nxCast(NX.my,P.pos.clone().add(V3(Math.sin(P.yaw)*1.7,4.3,Math.cos(P.yaw)*1.7)),true)}
  // ---- phases ----
  const U=WARD.userData;let wo=null,wsp=0;const wtalk=msgDyn&&msgDyn.who==='w'&&clockT-msgDyn.t0<msgDyn.txt.length/32+.3?1:0;
  if(NX.ph==='arrive'){cr=nxArrive(ct,dt);wo=NX.wardO}
- else if(NX.ph==='walk'||NX.ph==='vote'||NX.ph==='done'){
+ else if(NX.ph==='walk'||NX.ph==='explore'||NX.ph==='vote'||NX.ph==='done'){
   // the guardian leads along the path while you walk, later she waits at the foot of the throne
-  const wp=NX.ph==='walk'?V3(0,0,cl(P.pos.z+22,22,136)):NX_WAIT,r=nxWardWalk(wp,dt);wo=r.o;wsp=r.sp;
+  const wp=NX.ph==='walk'?V3(0,0,cl(P.pos.z+22,22,136)):NX_WAIT,r=nxWardWalk(wp,dt);wo=r.o;wsp=r.sp;if(wsp>2){NX.bwD+=wsp*dt;if(NX.bwD>2.2){NX.bwD=0;nxBloom(WARD.position.x,WARD.position.z)}}
   if(NX.ph==='done'&&NX.outT>=0){const k=1-sm(6,7.5,t-NX.outT);if(k>0){wo=mixP(wo,{dy:-1.55,lL:-1.35,lR:.9,bx:.22,aR:-.25,aRz:.1,aL:.35,aLz:-.2,hx:.35},k);WARD.rotation.y=angL(WARD.rotation.y,0,Math.min(1,dt*3))}}
-  if(NX.ph==='walk'){const nearP=NXP.some(p=>Math.hypot(P.pos.x-p.g.position.x,P.pos.z-p.g.position.z)<45);if(P.pos.z>96||nearP||ct>75){nxWardBegin()}}
-  else{if(NX.endT>=0&&NX.ph==='vote'){if(nxOnce('v1',t-NX.endT>2))sayW('Eure Stimme fließt zum Thron. Jetzt hören wir, was alle anderen wählen.');if(t-NX.endT>7.6){NX.ph='outro';NX.ct=0;NX.cine=true;NX.said.o1=0}}
+  // free time: look around as long as you like, the guardian waits on the path until you come to her
+  if(NX.ph==='walk'){const dW=Math.hypot(P.pos.x-WARD.position.x,P.pos.z-WARD.position.z);if(nxOnce('wk1',ct>40))sayW('Lasst euch Zeit. Kommt zu mir, wenn ihr bereit seid.');if((dW<17&&WARD.position.z>128)||ct>120)nxWardBegin()}
+  else{if(NX.ph==='explore'){if(nxOnce('e1',ct>1.5))sayW('Geht ruhig näher heran und seht sie euch an. Gleich beginnt die Abstimmung.');if(nxOnce('e2',ct>NX_EXP-9))sayW('Gleich ist es so weit. Sucht euch eure Säule aus.');if(ct>=NX_EXP)nxVoteStart()}
+   if(NX.endT>=0&&NX.ph==='vote'){if(nxOnce('v1',t-NX.endT>2))sayW('Eure Stimme fließt zum Thron. Jetzt hören wir, was alle anderen wählen.');if(t-NX.endT>7.6){NX.ph='outro';NX.ct=0;NX.cine=true;NX.said.o1=0}}
    let best=-1,bd=24;NXP.forEach((p,i)=>{const dd=Math.hypot(P.pos.x-p.front.x,P.pos.z-p.front.z);if(dd<bd){bd=dd;best=i}});NX.near=best}}
  else if(NX.ph==='ward'){cr=nxWardCam(ct);wo=nxWardCut(ct);if(ct>=27.4){NX.ph='reveal';NX.ct=0}}
- else if(NX.ph==='reveal'){cr=nxReveal(ct,dt);wo=NX.wardO;if(ct>=30){nxVoteOpen();blend={p:cr[0].clone(),l:cr[1].clone(),t:0};CAM.yaw=0;CAM.pitch=.1}}
+ else if(NX.ph==='reveal'){cr=nxReveal(ct,dt);wo=NX.wardO;if(ct>=30){nxExplore();blend={p:cr[0].clone(),l:cr[1].clone(),t:0};CAM.yaw=0;CAM.pitch=.1}}
  else if(NX.ph==='outro'){cr=nxOutro(ct,dt);wo=NX.wardO;if(ct>=8.6){NX.ph='done';NX.cine=false;NX.outT=t;blend={p:cr[0].clone(),l:cr[1].clone(),t:0};const d=NXP[NX.my>=0?NX.my:0].g.position;CAM.yaw=Math.atan2(d.x-P.pos.x,d.z-P.pos.z);CAM.pitch=.05}}
  if(wo){const nod=wtalk?{hy:Math.sin(clockT*2.7)*.09,hx:Math.sin(clockT*4.1)*.04}:{};for(const k in nod)wo[k]=(wo[k]||0)+nod[k];pose(WARD,wo,lag(7))}
  finCape(dt,wsp);U.visor.emissiveIntensity=.8+wtalk*(.6+.6*Math.sin(clockT*18));U.halo.material.opacity=.25+.1*Math.sin(clockT*2);
  if(NX.cine&&NX.ph!=='arrive'){ME.position.copy(P.pos);const f=NX.focus;P.yaw=angL(P.yaw,Math.atan2(f.x-P.pos.x,f.z-P.pos.z),Math.min(1,dt*2.5));ME.rotation.set(0,P.yaw,0);pose(ME,nxAwe(0,f,P.pos),lag(6))}
  nxNpc(dt);
  // the secret: near the throne a faint radio voice comes through the static
- {const free=!NX.cine&&(NX.ph==='walk'||NX.ph==='vote'||NX.ph==='done'),d=Math.hypot(P.pos.x-NX_THR.x,P.pos.z-NX_THR.z),k=free?sm(118,62,d):0;NX.secret+=(k-NX.secret)*Math.min(1,dt*1.5);
+ {const free=!NX.cine&&/walk|explore|vote|done/.test(NX.ph),d=Math.hypot(P.pos.x-NX_THR.x,P.pos.z-NX_THR.z),k=free?sm(118,62,d):0;NX.secret+=(k-NX.secret)*Math.min(1,dt*1.5);
   if(NX.secret>.01&&!NX.radio)nxRadioStart();nxRadioTick(NX.secret)}
  nxPadLvl(NX.ph==='reveal'?.05:NX.ph==='outro'?.06:NX.ph==='ward'?.035:.026*(1-NX.secret*.6));
  return cr}
@@ -2788,7 +2923,7 @@ function nxReveal(ct,dt){const i=Math.min(3,Math.floor(ct/6)),u=ct-i*6;let cp,lk
   if(u<1.6){const k=sm(0,1.6,u);cp=V3(P0.x-s*lerp(24,22,k),lerp(2,2.6,k),P0.z-12);lk=V3(P0.x,lerp(NX_C0-2,NX_CM+6,ease3(k)),P0.z)}
   else{const k=sm(1.6,6,u),a=Math.atan2(-s,0)+lerp(-.55,.25,k)*s,d=lerp(46,33,ease3(k));cp=V3(P0.x+Math.sin(a)*d,lerp(NX_CM-6,NX_CM+3,k),P0.z+Math.cos(a)*d);lk=V3(P0.x,NX_CM+1,P0.z)}}
  else{const k=ease3(sm(24,30,ct));NX.focus.set(0,60,190);cp=bez(V3(-3,5,100),V3(-3,20,88),V3(0,60,70),V3(0,86,62),k);lk=V3(0,lerp(20,34,k),lerp(170,220,k));
-  if(nxOnce('all',ct>=26.2)){NX.thrF=1;centerMsg={t0:clockT,title:'Stimmt ab!',sub:'Geh zu einer Säule und gib ihr deine Stimme. Alle Münzenwelten stimmen mit.'};if(!silent)[262,330,392,523,659].forEach((f,j)=>tone({t:j*.1,f,dur:2.2,type:'triangle',vol:.05}))}}
+  if(nxOnce('all',ct>=26.2)){NX.thrF=1;centerMsg={t0:clockT,title:'Seht sie euch an',sub:'Geht frei herum – gleich beginnt die Abstimmung in allen Münzenwelten.'};if(!silent)[262,330,392,523,659].forEach((f,j)=>tone({t:j*.1,f,dur:2.2,type:'triangle',vol:.05}))}}
  // the guardian turns to each pillar and lifts her hand toward it as it opens
  const f=NX.focus,W=WARD;W.position.copy(NX_G);W.rotation.y=angL(W.rotation.y,Math.atan2(f.x-W.position.x,f.z-W.position.z),Math.min(1,dt*2.5));
  const lift=ct<24?sm(1.2,2,u)*(1-sm(4.4,5.6,u)):0;NX.wardO=mixP({aL:-.15,aR:-.2,aLz:-.2,aRz:.2,hx:-.35},{aR:-2.3,aRz:.05,aL:-.3,aLz:-.3,hx:-.45},lift);
@@ -2804,28 +2939,28 @@ function nxOutro(ct,dt){const i=NX.my>=0?NX.my:0,u=ease3(sm(0,6,ct)),p=nxRiv(i,u
  return [cp,lk]}
 const NX_FOLLOW=[V3(-7,0,-5),V3(7,0,-6),V3(12,0,-2)];
 function nxNpc(dt){if(NX.ph==='arrive')return;NPC.forEach((n,i)=>{const av=n.av;let tgt=null,face=null;
+ if(n.tch){const o=n.tch,pz=nxTouchStep(o,dt);n.p.set(o.p.x,0,o.p.z);n.yaw=o.yaw;n.ty=o.p.y;n.nxs=0;av.position.set(n.p.x,n.ty,n.p.z);av.rotation.set(0,n.yaw,0);pose(av,pz,lag(10));if(o.end){n.tch=null;n.ty=0;n.nxDone=true;n.nxCheer=1.8}return}
  if(NX.cine)face=NX.focus;
- else if((NX.ph==='vote'||NX.ph==='done')&&n.nxv!==undefined){const pi=n.nxv;tgt=NXP[pi].front.clone().add(V3(-NXP[pi].side*(2+i*2),0,(i-1)*4));
-  if(!n.nxDone&&Math.hypot(n.p.x-tgt.x,n.p.z-tgt.z)<3){n.nxW+=dt;face=NXP[pi].g.position;if(n.nxW>.2&&!n.nxC)n.nxC=.9}else if(n.nxDone)face=NXP[pi].g.position.clone().setY(NX_CM+20)}
+ else if((NX.ph==='vote'||NX.ph==='done')&&n.nxv!==undefined){const pi=n.nxv,th=NX_NTH[i],Q=NXP[pi].g.position,s=NXP[pi].side;tgt=V3(Q.x-s*Math.cos(th)*(NX_PR+11.5),0,Q.z+Math.sin(th)*(NX_PR+11.5));
+  if(!n.nxDone&&Math.hypot(n.p.x-tgt.x,n.p.z-tgt.z)<2.6){n.nxW+=dt;face=Q;if(n.nxW>.3)n.tch=nxTouchNew(pi,th,n.p,false)}else if(n.nxDone)face=Q.clone().setY(NX_CM+20)}
+ else if(NX.ph==='explore'&&n.nxe!==undefined){n.nxeT-=dt;if(n.nxeT<=0){n.nxe=(n.nxe+1+Math.floor(Math.random()*3))%4;n.nxeT=7+Math.random()*6}const Q=NXP[n.nxe].g.position,s=NXP[n.nxe].side,th=NX_NTH[i]*1.6;tgt=V3(Q.x-s*Math.cos(th)*(NX_PR+16),0,Q.z+Math.sin(th)*(NX_PR+16));face=Q.clone().setY(NX_CM)}
  else tgt=P.pos.clone().add(NX_FOLLOW[i]);
- if(n.nxC>0){const c0=n.nxC;n.nxC-=dt;if(c0>.55&&n.nxC<=.55){const pi=n.nxv;nxCast(pi,n.p.clone().add(V3(Math.sin(n.yaw)*1.7,4.3,Math.cos(n.yaw)*1.7)),false)}if(n.nxC<=0){n.nxC=0;n.nxDone=true;n.nxCheer=1.8}}
- let spd=0,dir=null;if(tgt&&!(n.nxC>0)){const dx=tgt.x-n.p.x,dz=tgt.z-n.p.z,d=Math.hypot(dx,dz);if(d>2.2){spd=Math.min(17,4+d*1.3);dir=[dx/d,dz/d]}}
- n.nxs+=(spd-n.nxs)*lag(5);if(dir&&n.nxs>.3){n.p.x+=dir[0]*n.nxs*dt;n.p.z+=dir[1]*n.nxs*dt;n.yaw=angL(n.yaw,Math.atan2(dir[0],dir[1]),Math.min(1,dt*8))}
+ let spd=0,dir=null;if(tgt){const dx=tgt.x-n.p.x,dz=tgt.z-n.p.z,d=Math.hypot(dx,dz);if(d>2.2){spd=Math.min(17,4+d*1.3);dir=[dx/d,dz/d]}}
+ n.nxs+=(spd-n.nxs)*lag(5);if(dir&&n.nxs>.3){n.p.x+=dir[0]*n.nxs*dt;n.p.z+=dir[1]*n.nxs*dt;if(n.nxs>3){n.blD=(n.blD||0)+n.nxs*dt;if(n.blD>2.4){n.blD=0;nxBloom(n.p.x,n.p.z)}}n.yaw=angL(n.yaw,Math.atan2(dir[0],dir[1]),Math.min(1,dt*8))}
  else if(face){n.yaw=angL(n.yaw,Math.atan2(face.x-n.p.x,face.z-n.p.z),Math.min(1,dt*3))}
  const mk=cl(n.nxs/10,0,1);n.wt+=dt*(4+n.nxs*.55);const sw=Math.sin(n.wt)*.8*mk;n.nxCheer=Math.max(0,(n.nxCheer||0)-dt);
  let o=mixP(nxAwe(i+1,face||null,n.p),{lL:sw,lR:-sw,aL:-sw*.9,aR:sw*.9,aLz:-.07,aRz:.07,dy:Math.abs(Math.cos(n.wt))*.14,bx:.06,hx:0,hy:0},mk);
  // shield the eyes against the flash of an opening pillar
  const fl=NX.ph==='reveal'?Math.max(0,1-(clockT-NX.flashT)/1.1)*(clockT-NX.flashT>=0?1:0):0;if(fl>0)o=mixP(o,{aR:-2.1,aRz:-.7,aL:-1.2,aLz:-.3,hx:.25,bx:-.12,dy:-.1},Math.min(1,fl*2.2));
- if(n.nxC>0){const k=Math.sin(cl((.9-n.nxC)/.9,0,1)*Math.PI);o=mixP(o,{aR:-1.85,aRz:-.06,aL:-.5,aLz:-.45,bx:-.08,hx:-.32},k)}
  if(n.nxCheer>0){const c=Math.sin(Math.min(1,n.nxCheer/1.8)*Math.PI);o=mixP(o,{aL:-2.7,aR:-2.7,aLz:-.3,aRz:.3,hx:-.3,dy:.15*Math.abs(Math.sin(clockT*8))},c)}
  av.position.set(n.p.x,0,n.p.z);av.rotation.set(0,n.yaw,0);pose(av,o,lag(10))})}
 function nxFocusTgt(){if(NX.near>=0)return NXP[NX.near].g.position.clone().setY(NX_CM);return V3(0,40,300)}
 function nxClamp(p){p.x=cl(p.x,-150,150);p.z=cl(p.z,-90,330);const dx=p.x,dz=p.z-NX_THR.z,d=Math.hypot(dx,dz);if(d<52&&d>.01){p.x=dx/d*52;p.z=NX_THR.z+dz/d*52}
  for(const q of NX_POS){const ex=p.x-q.x,ez=p.z-q.z,e=Math.hypot(ex,ez);if(e<NX_PR+10.5&&e>.01){p.x=q.x+ex/e*(NX_PR+10.5);p.z=q.z+ez/e*(NX_PR+10.5)}}}
-const NX_HINT=TOUCH?'Links ziehen: laufen · rechts ziehen: umsehen':'WASD laufen · Maus ziehen: umsehen · Leertaste springen · Shift rennen',NX_HINT2=TOUCH?'Zu einer Säule laufen und „Stimme geben“ tippen':'Zu einer Säule laufen · E: Stimme geben';
-function nxHud(){const on=NX.on,vis=on&&(NX.ph==='vote'||NX.ph==='done'),pr=$('nxp');
- if(on&&canMove())setT(hintEl,vis?NX_HINT2:NX_HINT);
- const showP=vis&&canMove()&&NX.near>=0;pr.hidden=!showP;if(showP){const mine=NX.my>=0;pr.disabled=mine;setT($('nxpT'),mine?(NX.my===NX.near?'Deine Stimme ist hier':'Du hast schon abgestimmt'):'Stimme geben: '+NX_OPT[NX.near].n);pr.classList.toggle('done',mine)}}
+const NX_HINT=TOUCH?'Links ziehen: laufen · rechts ziehen: umsehen':'WASD laufen · Maus ziehen: umsehen · Leertaste springen · Shift rennen',NX_HINT2=TOUCH?'Zu einer Säule laufen und „Hand anlegen“ tippen':'Zu einer Säule laufen · E: Hand an die Säule legen';
+function nxHud(){const on=NX.on,ex=on&&NX.ph==='explore',vis=on&&(NX.ph==='vote'||NX.ph==='done'),pr=$('nxp');
+ if(on&&canMove())setT(hintEl,vis?NX_HINT2:ex?'Sieh dir die Säulen an · Abstimmung öffnet in '+nxCd():NX.ph==='walk'?'Sieh dich frei um · geh zur Wächterin, wenn du bereit bist':NX_HINT);
+ const showP=(vis||ex)&&canMove()&&NX.near>=0;pr.hidden=!showP;if(showP&&ex){pr.disabled=true;setT($('nxpT'),NX_OPT[NX.near].n+' · Abstimmung in '+nxCd());pr.classList.remove('done');pr.classList.add('wait')}else if(showP){pr.classList.remove('wait');const mine=NX.my>=0;pr.disabled=mine;setT($('nxpT'),mine?(NX.my===NX.near?'Deine Stimme ist hier':'Du hast schon abgestimmt'):'Hand anlegen: '+NX_OPT[NX.near].n);pr.classList.toggle('done',mine)}}
 addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat&&figActive&&NX.on)nxVoteTry()});
 $('nxp').addEventListener('click',e=>{e.stopPropagation();nxVoteTry()});
 $('nxp').addEventListener('pointerdown',e=>e.stopPropagation());

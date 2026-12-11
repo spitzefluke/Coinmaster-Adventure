@@ -1682,10 +1682,24 @@ dem Weg.“ Der Ort ist dunkler und filmischer als vorher: Himmelskuppel, zwei r
 schwebende Felsen, drei Nebelschichten, Staub in der Luft. Der Weg besteht aus schwach sichtbaren Steinplatten mit goldenen
 Kanten, über die in Abständen eine Lichtwelle läuft.
 
+- **Im Entstehen**: Das Nichts ist nie still. Schwebende Inseln zeichnen sich aus goldenen Lichtlinien, Funken ziehen sich
+  zusammen, die Insel wird mit einem Aufblitzen fest (mit Kristallen, einem Bäumchen oder Münzen obendrauf) und zerfällt nach
+  einer Weile wieder in Licht. Münzen verdichten sich aus Funken und treiben langsam zum Thron. Am Horizont drehen sich vier
+  Wolkenwirbel mit warmem Kern, aus dem Funken steigen. Wo Spieler, Mitspieler und Wächterin laufen, sprießen kleine
+  Lichtkristalle aus dem Wolkenboden und vergehen wieder.
+- **Freie Zeit**: Nach der Landung kann man sich frei umsehen, so lange man will. Die Wächterin wartet auf dem Weg; erst
+  wenn man zu ihr geht (oder nach zwei Minuten), beginnt ihre Rede.
+
 - **Säulen** (vier, riesig): Schaft mit wandernden Runenbändern, Fresnel-Leuchten und einer goldenen Rinne zur Wegseite; Sockel
   aus Steinstufen mit leuchtendem Runenband und Goldrändern, oben eine Kristallkrone mit Lichtstrahl in den Himmel, zwei Runenringe
   kreisen. Die Kammer mit dem eingeschlossenen Inhalt sitzt jetzt tiefer (Höhe 17–53 statt hoch oben) und ist aus zehn Lamellen
   gebaut, dahinter ein glühender Kern.
+- **Eigenes Thema je Säule**, das beim Reveal aus dem Nichts wächst: I · Neue Welt – drei kleine Planeten (einer mit Ring, einer
+  mit Mond) kreisen auf leuchtenden Bahnen; II · Uraltes Ei – ein Brustkorb aus Knochenrippen und eine Wirbelsäule umklammern den
+  Schaft und glühen im Herzschlag des Eis, Eierschalen-Splitter schweben herum; III · Die Klinge – sieben Schwerter stecken in
+  den Stufen, ein Ring aus Klingen dreht sich um den Schaft, Eiskristalle kreisen; IV · Die Krone – ein Kronenreif mit Zacken
+  und Edelsteinen sitzt über der Kammer, drei Goldringe drehen sich darüber, Edelsteinfunken kreisen. Auf dem Sockel jeder Säule
+  sitzt zur Wegseite eine runde Symbolplatte (Weltkugel, Ei, Schwert, Krone).
 - **Thron** (größer, 1,3-fach): Stufen aus Münzen mit violettem Teppich und Goldborten, Sitz mit Samtpolster, Armlehnen mit
   violetten Edelsteinen, hohe Lehne mit Rautenmuster und Zackenkrone, darüber die ∞-Münze. Münzhaufen, Strahlenkranz, ein
   drehender Münzring, kreisende Münzen, vier Münzkaskaden, zwei Feuerschalen mit Glut und eine Lichtsäule auf dem Sitz.
@@ -1698,13 +1712,21 @@ Kanten, über die in Abständen eine Lichtwelle läuft.
 - **Reveal** (30 s): Für jede Säule steigt ein Lichtband den Schaft hoch, dann fahren die Lamellen auseinander, abwechselnd in den Boden
   und in den oberen Ring (Lichtblitz, Schockwelle über den Boden, Funken, Beben, Akkord, die Spieler schirmen die Augen ab). Der Inhalt
   steigt federnd auf: I · Neue Welt, II · Uraltes Ei, III · Die Klinge, IV · Die Krone (Platzhalter). Die Kamera beginnt tief unten
-  und kreist dann auf Kammerhöhe; die Wächterin hebt die Hand zur jeweiligen Säule. Zum Schluss steigt ein Kran über alles: „Stimmt ab!“
-- **Abstimmung** (Sprungmarke „Abstimmung · Die vier Säulen“): zu einer Säule laufen, E drücken oder den Knopf antippen. Die Figur
-  dreht sich zur Säule und stößt die Hand nach vorn, eine Lichtkugel fliegt in die goldene Rinne. Der goldene Balken steigt mit allen
-  Stimmen, ab etwa 3 % fließt ein goldener Strom zum Thron. Kein Panel mehr oben rechts: Der Stand steht in der Welt – über jeder
-  Säule ein Schild mit Name, Stimmen und Anteil (mit „deine Wahl“), über dem Thron die Summe „Abstimmung aller Münzenwelten“ mit
-  Servern und „live“. Die Stimmen der anderen Server sind in der Vorschau simuliert; die anderen Spieler laufen zu ihren Säulen,
-  stimmen ab und jubeln.
+  und kreist dann auf Kammerhöhe; die Wächterin hebt die Hand zur jeweiligen Säule. Zum Schluss steigt ein Kran über alles: „Seht sie euch an“.
+- **Erkundung vor der Abstimmung** (40 s): Man kann frei zu den Säulen laufen und sich die Inhalte ansehen; die Schilder zeigen
+  Name und Beschreibung, über dem Thron läuft „Öffnet in 0:40“ herunter, an einer Säule steht „Abstimmung in 0:23“. Die anderen
+  Spieler wandern von Säule zu Säule. Dann: „Die Abstimmung ist offen!“ – Gong, ein Lichtband läuft alle Säulen hoch, der Thron
+  flammt auf, Wächterin: „Jetzt! Legt die Hand an eure Säule.“
+- **Abstimmung** (Sprungmarke „Abstimmung · Die vier Säulen“): zu einer Säule laufen, E drücken oder „Hand anlegen“ antippen.
+  Die Figur läuft die Stufen hoch und legt die Hand auf die Symbolplatte: Die Platte und die Runen leuchten auf, Funken sprühen,
+  ein tiefer Ton. Goldene Energie windet sich in einer Spirale um die Kammer bis in die goldene Rinne, der Inhalt in der Kammer
+  pulsiert, „Stimme gezählt“. Danach tritt die Figur die Stufen wieder herunter. Die anderen Spieler machen es genauso an ihren
+  Säulen. Kein Panel oben rechts: Der Stand steht in der Welt – über jeder Säule ein Schild mit Name, Stimmen und Anteil (mit
+  „deine Wahl“), über dem Thron die Summe „Abstimmung aller Münzenwelten“ mit Servern und „live“. Die Stimmen der anderen Server
+  sind in der Vorschau simuliert.
+- **Balken und Ströme**: In der goldenen Rinne steigen ständig Goldperlen zum Füllstand hoch – je mehr Stimmen gerade aus allen
+  Servern kommen, desto dichter. Bei 25, 50 und 75 % läuft ein Goldring um die Säule und es klingt ein Ton. Auf den goldenen
+  Strömen treiben Münzen zum Thron; erreicht ein Strom den Thron, flammt er mit Funken und einem Akkord auf.
 - **Abschluss**: „Eure Stimme fließt zum Thron …“, dann folgt die Kamera dem Strom der eigenen Säule bis zum Thron und steigt zur
   ∞-Münze, die aufflammt; die Wächterin kniet nieder. „Fortsetzung folgt … · Die Abstimmung läuft weiter – in allen Münzenwelten.“
   Danach kann man weiter herumlaufen.
