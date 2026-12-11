@@ -46,7 +46,7 @@ das Spiel weiter mit der Roblox-Engine.
 | Event-Läden | `eventlaeden/` | Vorschau, Zeiträume in Supabase (`eventlaeden/supabase.sql`) |
 | Event-Shops | `eventshops/` | Vorschau (aus dem Artifact), Spawn-Test auf der Event-Baufläche |
 | Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
-| Portal-Event | `portalevent/` | Vorschau, spielbar (Teil 1 und 2, Bosskampf Stufe 1–3 mit Zwischensequenzen, Finale mit der Wächterin), Waffen-Vorschau `portalevent/waffe.html` |
+| Portal-Event | `portalevent/` | Vorschau, spielbar (Teil 1 und 2, Bosskampf Stufe 1–3 mit Zwischensequenzen, Finale mit der Wächterin, Das Nichts mit Abstimmung über vier Säulen), Waffen-Vorschau `portalevent/waffe.html` |
 | Nach Roblox Studio übertragen | `roblox/` | nur mit Code |
 
 ## Online stellen (GitHub Pages)
@@ -1597,7 +1597,9 @@ zusammen und springt mit grellem Kern, Lichtstrahlen, vier Druckwellen und Blitz
   (22 Schaden, Rückstoß, Brandfleck). Wer bei 0 Leben ist, ist 3 s k. o. und erscheint in der Mitte neu.
 - Alle 7–9 s zieht sich das Gesicht rückwärts in ein Portal hinter sich zurück und taucht an einer anderen Stelle durch
   ein neues Portal wieder auf (Schnitt an der Portalebene).
-- Schießen: Klick, F oder E (Handy: Feuer-Knopf). Kurz drücken: Münzschuss, 6 Schaden. Halten (0,9 s): Siegelschuss, 30 Schaden.
+- Schießen: Klick, F oder E (Handy: Feuer-Knopf). Antippen: ein Münzschuss, 4 Schaden. Halten: Dauerfeuer ohne Aufladen – die
+  Trommel dreht hoch und die Schussrate steigt in 1,1 s von 6 auf 13 Schuss pro Sekunde, die Streuung wächst etwas. Mit der Maus
+  fällt der erste Schuss nach 0,12 s, wer vorher zieht, sieht sich nur um. Das Fadenkreuz zeigt, wie schnell die Trommel läuft.
   Leichte Zielhilfe auf das Gesicht, Schadenszahlen. Die drei anderen Spieler weichen Lasern aus und schießen mit.
 - Hände: beim Reden gestikuliert die rechte Hand, vor dem Laser zeigt eine Hand auf das Ziel, beim Wanken zittern beide, beim Rückzug greifen sie den Portalrand.
 - Bei 2000 Leben bricht das Gesicht ein (Risse, Wanken), der Balken springt auf Stufe II.
@@ -1648,6 +1650,10 @@ mit Schwung und zuckt bei Treffern. Er läuft auf sein Ziel zu und wechselt zwis
   brechen, und zerspringt in einem Blitz zu Scherben mit einem Ring aus Licht; Asche steigt auf. Einblendung „Sieg!“ –
   „Der Unbekannte ist besiegt.“ (Er wird nicht mehr in den Nullpunkt gezogen.)
 - Die anderen Spieler weichen Zielkreis, Warnbahn, Ring und Münzen aus und springen über die Druckwelle.
+- Hände: Panzerhandschuhe mit Handfläche, vier Fingern mit je zwei Gelenken und goldenen Krallen und einem Daumen. Beim Gehen
+  und Spotten macht er Gesten (zeigt auf einen Spieler, winkt heran „Kommt her. Alle.“, öffnet die Hand, ballt die Faust), rasend
+  ballt er beide Fäuste, jeder Angriff hat eigene Handhaltungen. In der Zwischensequenz hebt er die rechte Hand neben das Gesicht,
+  öffnet sie und ballt sie mit einem Lichtblitz zur Faust. Er atmet sichtbar (Oberkörper hebt und senkt sich).
 - Epischere Attacken: glühende Adern an Armen, Beinen und Brust, ein Runenkreis unter seinen Füßen, Funken von den Schultern.
   Vor dem Stampfer saugt er Energie an, im Sprung zieht er eine Spur, die Landung reißt Risse in den Boden, schleudert
   Felsbrocken hoch und lässt eine Lichtsäule aufsteigen (starkes Beben). Beim Sprint hinterlässt er Nachbilder und eine
@@ -1666,7 +1672,36 @@ hat sie gespürt … und andere werden kommen.“, „Wir müssen den Nullpunkt 
 wendet sich mit erhobenen Armen dem Nullpunkt zu, ballt die Faust und zeigt hinein. Über jedem Spieler
 fällt eine Lichtsäule, ein Jetpack setzt sich auf den Rücken (Einblendung „Neues Item · Jetpack“). Dann heben alle ab, und eine
 Kamerafahrt begleitet die Formation an der Wächterin vorbei bis in den Nullpunkt, der immer heller aufflammt. Im Inneren wird
-das Bild weiß, und es erscheint „Fortsetzung folgt …“.
+das Bild weiß – und geht nahtlos ins Nichts über.
+
+**Das Nichts** (Sprungmarke „Das Nichts · Hinter dem Nullpunkt“): Aus dem Weiß sinken alle mit den Jetpacks auf einen grau-weißen
+Himmel herab (Wolkenboden, ziehende Wolken, Himmelskuppel mit warmem Licht über dem Thron) und landen mit Staubwolke; die Kamera
+fährt als Kran herab. Wächterin: „Wir sind durch … Das hier liegt hinter dem Nullpunkt.“, Einblendung „Das Nichts · Folge dem Weg
+zum Thron.“ Ein breiter, heller Weg ist nur schwach zu sehen. Links und rechts stehen vier riesige Säulen (250 hoch) aus grau-weißem
+Licht: kannelierter Schaft mit langsam wandernden Lichtbändern, leuchtender Saum, Lichtstrahl in den Himmel. Am Ende steht der
+Thron aus Münzen: Stufen aus gestapelten Münzen, über tausend Münzen in Haufen, Sitz mit violettem Kissen, Armlehnen mit Goldkugeln,
+hohe Lehne mit Zacken, ein Strahlenkranz aus Riesenmünzen und eine große ∞-Münze, 80 schwebende Münzen umkreisen ihn, Lichtkegel
+fallen auf ihn. Die Wächterin geht voraus und wartet vor dem Thron, die anderen Spieler folgen.
+
+- Wer sich dem Thron nähert, hört ganz leise einen Funkspruch: Rauschen mit Stimmfetzen, eine graue Funk-Sprechblase mit
+  verrauschtem Text (der Text folgt noch, bis dahin ein Platzhalter).
+- Danach (26 s, Steuerung gesperrt) erklärt die Wächterin den Ort mit Gesten und eigenen Kameraeinstellungen: „Habt ihr das
+  gehört? … Hier sollte uns niemand erreichen können.“, „Das hier ist das Nichts. Kein Boden, kein Himmel – nur der Anfang von
+  allem.“, „Es ist das Nichts … und die Entstehung. Jede Münzenwelt hat hier begonnen.“, „Diese vier Säulen tragen, was als
+  Nächstes entstehen kann. Doch nur eine wird erwachen.“, „Ihr entscheidet – ihr und alle anderen, in jeder Münzenwelt. Wählt eine Säule.“
+- Reveal (26 s): die Kamera fliegt zu jeder Säule, die Säule bebt, ihre Kammer glüht, dann drehen sich acht Lamellen auf
+  (Lichtblitz, Funken, Beben, Akkord) und zeigen, was darin schwebt, mit Einblendung: I · Neue Welt (Planet mit Ring),
+  II · Uraltes Ei (Ei mit glühenden Rissen), III · Die Klinge (Lichtschwert), IV · Die Krone (Krone mit Edelsteinen). Die
+  Inhalte sind Platzhalter. Zum Schluss eine Übersicht über alle vier: „Stimmt ab!“
+- Abstimmung (Sprungmarke „Abstimmung · Die vier Säulen“): zu einer Säule laufen, E drücken oder den Knopf „Stimme geben“
+  antippen. Eine Lichtkugel fliegt in die Säule, ein Lichtimpuls läuft ihre goldene Rinne hoch. Jede Säule hat an der Wegseite
+  einen goldenen Balken, der mit allen Stimmen langsam steigt; ab etwa 3 % fließt von ihrem Fuß ein goldener Strom am Weg entlang
+  langsam zum Thron (Breite nach Anteil der Stimmen), der Thron und seine ∞-Münze leuchten mit jedem Strom heller.
+- Die Stimmen aller Server zählen zusammen: das Panel „Abstimmung · alle Server“ zeigt Stimmen, Anteile, die eigene Wahl (★) und
+  die Zahl der Server live. In der Vorschau sind die anderen Server simuliert (erst ein Ansturm, dann ein gleichmäßiger Strom).
+  Die drei anderen Spieler laufen zu zufälligen Säulen, stimmen ab und jubeln. Eine Stimme pro Spieler.
+- Nach der eigenen Stimme: „Eure Stimme fließt zum Thron. Jetzt hören wir, was alle anderen wählen.“, danach „Fortsetzung
+  folgt … · Die Abstimmung läuft weiter – auf allen Servern.“ Man kann weiter herumlaufen und den Strömen zusehen.
 
 **Der Nullpunkt** (ab der Plattform weit entfernt im Hintergrund): eine riesige Kugel aus wirbelndem Plasma mit Strahlenkranz, Halo,
 pulsierendem Herzschlag-Ring und Staubscheibe. 190 Münzen kreisen auf einer leuchtenden Bahn in Form einer liegenden Acht
@@ -1674,10 +1709,12 @@ pulsierendem Herzschlag-Ring und Staubscheibe. 190 Münzen kreisen auf einer leu
 
 **Waffen-Vorschau** (`waffe.html`, Modell und Effekte in `waffe.js`, von beiden Seiten genutzt): der *Siegelbrecher*
 auf einem Drehsockel mit Explosionsansicht und beschrifteten Teilen (Griff, Gehäuse, Kristallkern, Münztrommel, Lauf,
-3 Runenringe, 3 Klauen), „In der Hand“ an einer Figur und eine Projektil-Teststrecke mit Zeitlupe. Schussanimation:
-Rückstoß über eine Feder, Trommel dreht weiter, Mündungsstern, Hülse fliegt heraus, Lüftungsschlitze glühen nach.
-Projektile: Münze mit Spiralspur (normal), Kugel mit drei kreisenden Münzen (Siegelschuss), Einschlag mit Funken,
-Ring und Licht.
+3 Runenringe, 3 Klauen, 4 Kühlrippen, Zufuhrschiene), „In der Hand“ an einer Figur und eine Projektil-Teststrecke mit Zeitlupe.
+Schussanimation: Rückstoß über eine Feder, Trommel dreht weiter, Mündungsstern und Mündungsstreifen, Hülse fliegt heraus,
+Lüftungsschlitze glühen nach. Automatik statt Aufladen: halten lässt die Trommel hochdrehen (Ringe schneller, Klauen öffnen sich,
+Münzen gleiten über die Zufuhrschiene), die Rate steigt von 6 auf 13 Schuss pro Sekunde, Lauf und Rippen glühen mit der Hitze,
+über dem Lauf flimmert die Luft; danach läuft die Trommel mit sinkendem Surren aus. Knöpfe „Schießen · halten: Dauerfeuer“ und
+„Dauerfeuer 3 s“. Projektile: Münze mit Spiralspur, Einschlag mit Funken, Ring und Licht.
 
 - Laufen mit WASD, Maus ziehen zum Umsehen, Leertaste springen; auf dem Handy Joystick links und Umsehen rechts.
 - Kamera im ganzen Event: standardmäßig frei (auch in Zwischensequenzen und Kamerafahrten: Maus ziehen kreist um die eigene Figur,
