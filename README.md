@@ -1674,34 +1674,41 @@ fällt eine Lichtsäule, ein Jetpack setzt sich auf den Rücken (Einblendung „
 Kamerafahrt begleitet die Formation an der Wächterin vorbei bis in den Nullpunkt, der immer heller aufflammt. Im Inneren wird
 das Bild weiß – und geht nahtlos ins Nichts über.
 
-**Das Nichts** (Sprungmarke „Das Nichts · Hinter dem Nullpunkt“): Aus dem Weiß sinken alle mit den Jetpacks auf einen grau-weißen
-Himmel herab (Wolkenboden, ziehende Wolken, Himmelskuppel mit warmem Licht über dem Thron) und landen mit Staubwolke; die Kamera
-fährt als Kran herab. Wächterin: „Wir sind durch … Das hier liegt hinter dem Nullpunkt.“, Einblendung „Das Nichts · Folge dem Weg
-zum Thron.“ Ein breiter, heller Weg ist nur schwach zu sehen. Links und rechts stehen vier riesige Säulen (250 hoch) aus grau-weißem
-Licht: kannelierter Schaft mit langsam wandernden Lichtbändern, leuchtender Saum, Lichtstrahl in den Himmel. Am Ende steht der
-Thron aus Münzen: Stufen aus gestapelten Münzen, über tausend Münzen in Haufen, Sitz mit violettem Kissen, Armlehnen mit Goldkugeln,
-hohe Lehne mit Zacken, ein Strahlenkranz aus Riesenmünzen und eine große ∞-Münze, 80 schwebende Münzen umkreisen ihn, Lichtkegel
-fallen auf ihn. Die Wächterin geht voraus und wartet vor dem Thron, die anderen Spieler folgen.
+**Das Nichts** (Sprungmarke „Das Nichts · Hinter dem Nullpunkt“): Aus dem Weiß öffnet sich ein Riss im Himmel, alle sinken
+nacheinander mit den Jetpacks herab und landen in eigenen Posen (Knie am Boden, Hand aufgestützt), die Wächterin zuletzt in einer
+Heldenlandung; danach dreht sie sich um und zeigt den Weg. Die Kamera fährt von oben herab, geht auf Bodenhöhe und steigt als Kran
+über Weg, Säulen und Thron. Wächterin: „Wir sind durch … Das hier liegt hinter dem Nullpunkt.“, Einblendung „Das Nichts · Folge
+dem Weg.“ Der Ort ist dunkler und filmischer als vorher: Himmelskuppel, zwei riesige Ringe in der Ferne, ferne Lichtschächte,
+schwebende Felsen, drei Nebelschichten, Staub in der Luft. Der Weg besteht aus schwach sichtbaren Steinplatten mit goldenen
+Kanten, über die in Abständen eine Lichtwelle läuft.
 
-- Wer sich dem Thron nähert, hört ganz leise einen Funkspruch: Rauschen mit Stimmfetzen, eine graue Funk-Sprechblase mit
-  verrauschtem Text (der Text folgt noch, bis dahin ein Platzhalter).
-- Danach (26 s, Steuerung gesperrt) erklärt die Wächterin den Ort mit Gesten und eigenen Kameraeinstellungen: „Habt ihr das
-  gehört? … Hier sollte uns niemand erreichen können.“, „Das hier ist das Nichts. Kein Boden, kein Himmel – nur der Anfang von
-  allem.“, „Es ist das Nichts … und die Entstehung. Jede Münzenwelt hat hier begonnen.“, „Diese vier Säulen tragen, was als
-  Nächstes entstehen kann. Doch nur eine wird erwachen.“, „Ihr entscheidet – ihr und alle anderen, in jeder Münzenwelt. Wählt eine Säule.“
-- Reveal (26 s): die Kamera fliegt zu jeder Säule, die Säule bebt, ihre Kammer glüht, dann drehen sich acht Lamellen auf
-  (Lichtblitz, Funken, Beben, Akkord) und zeigen, was darin schwebt, mit Einblendung: I · Neue Welt (Planet mit Ring),
-  II · Uraltes Ei (Ei mit glühenden Rissen), III · Die Klinge (Lichtschwert), IV · Die Krone (Krone mit Edelsteinen). Die
-  Inhalte sind Platzhalter. Zum Schluss eine Übersicht über alle vier: „Stimmt ab!“
-- Abstimmung (Sprungmarke „Abstimmung · Die vier Säulen“): zu einer Säule laufen, E drücken oder den Knopf „Stimme geben“
-  antippen. Eine Lichtkugel fliegt in die Säule, ein Lichtimpuls läuft ihre goldene Rinne hoch. Jede Säule hat an der Wegseite
-  einen goldenen Balken, der mit allen Stimmen langsam steigt; ab etwa 3 % fließt von ihrem Fuß ein goldener Strom am Weg entlang
-  langsam zum Thron (Breite nach Anteil der Stimmen), der Thron und seine ∞-Münze leuchten mit jedem Strom heller.
-- Die Stimmen aller Server zählen zusammen: das Panel „Abstimmung · alle Server“ zeigt Stimmen, Anteile, die eigene Wahl (★) und
-  die Zahl der Server live. In der Vorschau sind die anderen Server simuliert (erst ein Ansturm, dann ein gleichmäßiger Strom).
-  Die drei anderen Spieler laufen zu zufälligen Säulen, stimmen ab und jubeln. Eine Stimme pro Spieler.
-- Nach der eigenen Stimme: „Eure Stimme fließt zum Thron. Jetzt hören wir, was alle anderen wählen.“, danach „Fortsetzung
-  folgt … · Die Abstimmung läuft weiter – auf allen Servern.“ Man kann weiter herumlaufen und den Strömen zusehen.
+- **Säulen** (vier, riesig): Schaft mit wandernden Runenbändern, Fresnel-Leuchten und einer goldenen Rinne zur Wegseite; Sockel
+  aus Steinstufen mit leuchtendem Runenband und Goldrändern, oben eine Kristallkrone mit Lichtstrahl in den Himmel, zwei Runenringe
+  kreisen. Die Kammer mit dem eingeschlossenen Inhalt sitzt jetzt tiefer (Höhe 17–53 statt hoch oben) und ist aus zehn Lamellen
+  gebaut, dahinter ein glühender Kern.
+- **Thron** (größer, 1,3-fach): Stufen aus Münzen mit violettem Teppich und Goldborten, Sitz mit Samtpolster, Armlehnen mit
+  violetten Edelsteinen, hohe Lehne mit Rautenmuster und Zackenkrone, darüber die ∞-Münze. Münzhaufen, Strahlenkranz, ein
+  drehender Münzring, kreisende Münzen, vier Münzkaskaden, zwei Feuerschalen mit Glut und eine Lichtsäule auf dem Sitz.
+- **Secret – der Funkspruch**: Es gibt keine Sprechblase und keine Szene mehr. Wer selbst zum Thron läuft, hört im Hintergrund
+  immer deutlicher eine leise, verrauschte Stimme (Platzhalter aus Synthesizer-Formanten und Rauschen); im Takt der Silben flackert
+  die ∞-Münze. Wer nicht hingeht, bekommt ihn nicht mit.
+- **Die Wächterin** (27 s, Steuerung gesperrt): Die Wächterin führt die Gruppe den Weg entlang; sobald man weit genug gegangen ist,
+  erklärt sie den Ort mit Gesten und eigenen Kameraeinstellungen (Nahaufnahme, Thron, Schwenk über die Säulen): „Seht euch um. Kein Wind,
+  kein Laut … nur Licht.“, „Das hier ist das Nichts …“, „Es ist das Nichts … und die Entstehung …“, „Diese vier Säulen …“, „Ihr entscheidet …“.
+- **Reveal** (30 s): Für jede Säule steigt ein Lichtband den Schaft hoch, dann fahren die Lamellen auseinander, abwechselnd in den Boden
+  und in den oberen Ring (Lichtblitz, Schockwelle über den Boden, Funken, Beben, Akkord, die Spieler schirmen die Augen ab). Der Inhalt
+  steigt federnd auf: I · Neue Welt, II · Uraltes Ei, III · Die Klinge, IV · Die Krone (Platzhalter). Die Kamera beginnt tief unten
+  und kreist dann auf Kammerhöhe; die Wächterin hebt die Hand zur jeweiligen Säule. Zum Schluss steigt ein Kran über alles: „Stimmt ab!“
+- **Abstimmung** (Sprungmarke „Abstimmung · Die vier Säulen“): zu einer Säule laufen, E drücken oder den Knopf antippen. Die Figur
+  dreht sich zur Säule und stößt die Hand nach vorn, eine Lichtkugel fliegt in die goldene Rinne. Der goldene Balken steigt mit allen
+  Stimmen, ab etwa 3 % fließt ein goldener Strom zum Thron. Kein Panel mehr oben rechts: Der Stand steht in der Welt – über jeder
+  Säule ein Schild mit Name, Stimmen und Anteil (mit „deine Wahl“), über dem Thron die Summe „Abstimmung aller Münzenwelten“ mit
+  Servern und „live“. Die Stimmen der anderen Server sind in der Vorschau simuliert; die anderen Spieler laufen zu ihren Säulen,
+  stimmen ab und jubeln.
+- **Abschluss**: „Eure Stimme fließt zum Thron …“, dann folgt die Kamera dem Strom der eigenen Säule bis zum Thron und steigt zur
+  ∞-Münze, die aufflammt; die Wächterin kniet nieder. „Fortsetzung folgt … · Die Abstimmung läuft weiter – in allen Münzenwelten.“
+  Danach kann man weiter herumlaufen.
+- Die filmischen Kamerafahrten sieht man in der Kamera „Fokus“ (Taste C); in „Frei“ bleibt die Kamera bei der Figur.
 
 **Der Nullpunkt** (ab der Plattform weit entfernt im Hintergrund): eine riesige Kugel aus wirbelndem Plasma mit Strahlenkranz, Halo,
 pulsierendem Herzschlag-Ring und Staubscheibe. 190 Münzen kreisen auf einer leuchtenden Bahn in Form einer liegenden Acht
