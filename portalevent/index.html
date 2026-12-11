@@ -1249,7 +1249,7 @@ $('bMute').onclick=e=>{muted=!muted;e.currentTarget.setAttribute('aria-pressed',
 const keys=new Set();let figActive=false,jumpReq=false;const joy={id:null,x:0,y:0,cx:0,cy:0},look={id:null,x:0,y:0};
 const KM={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',ShiftLeft:'run',ShiftRight:'run'};
 addEventListener('keydown',e=>{if(!figActive)return;if(KM[e.code]){keys.add(KM[e.code]);e.preventDefault()}if(e.code==='Space'){jumpReq=true;e.preventDefault()}if(e.code==='KeyC'&&!e.repeat&&mode!=='idle'){camToggle();e.preventDefault()}if((e.code==='KeyF'||e.code==='KeyE')&&!e.repeat){shootPress('k');e.preventDefault()}});
-addEventListener('keyup',e=>{if(KM[e.code])keys.delete(KM[e.code]);if((e.code==='KeyF'||e.code==='KeyE')&&chg.src==='k')shootRelease()});
+addEventListener('keyup',e=>{if(KM[e.code])keys.delete(KM[e.code]);if((e.code==='KeyF'||e.code==='KeyE')&&AUTO.src==='k')shootRelease()});
 let lastLookT=-99;
 addEventListener('blur',()=>keys.clear());
 document.addEventListener('pointerdown',e=>{figActive=fig.contains(e.target)});
@@ -1258,8 +1258,8 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)s
  else if(look.id===null){look.id=e.pointerId;look.x=e.clientX;look.y=e.clientY}try{cv.setPointerCapture(e.pointerId)}catch(err){}});
 cv.addEventListener('pointermove',e=>{if(e.pointerId===joy.id){let dx=(e.clientX-joy.cx)/50,dy=(e.clientY-joy.cy)/50;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy.x=dx;joy.y=dy;$('knob').style.transform=`translate(${dx*34}px,${dy*34}px)`}
  else if(e.pointerId===look.id&&CAMM.was&&!CAMM.focus){lastLookT=clockT;CAMM.y-=(e.clientX-look.x)*.006;CAMM.p=cl(CAMM.p+(e.clientY-look.y)*.004,-.75,1.25);look.x=e.clientX;look.y=e.clientY}
- else if(e.pointerId===look.id){if(chg.src==='m'){chg.moved+=Math.abs(e.clientX-look.x)+Math.abs(e.clientY-look.y);if(chg.moved>8)shootCancel()}lastLookT=clockT;CAM.yaw-=(e.clientX-look.x)*.006;CAM.pitch=cl(CAM.pitch+(e.clientY-look.y)*.004,world==='void'?-.55:-.35,1.1);look.x=e.clientX;look.y=e.clientY}});
-const up=e=>{if(e.pointerType==='mouse'&&chg.src==='m')shootRelease();if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;$('joy').hidden=true;$('knob').style.transform=''}if(e.pointerId===look.id)look.id=null};
+ else if(e.pointerId===look.id){if(AUTO.src==='m'&&!AUTO.firing){AUTO.moved+=Math.abs(e.clientX-look.x)+Math.abs(e.clientY-look.y);if(AUTO.moved>8)shootCancel()}lastLookT=clockT;CAM.yaw-=(e.clientX-look.x)*.006;CAM.pitch=cl(CAM.pitch+(e.clientY-look.y)*.004,world==='void'?-.55:-.35,1.1);look.x=e.clientX;look.y=e.clientY}});
+const up=e=>{if(e.pointerType==='mouse'&&AUTO.src==='m')shootRelease();if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;$('joy').hidden=true;$('knob').style.transform=''}if(e.pointerId===look.id)look.id=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{if(CAMM.was&&!CAMM.focus){CAMM.d=cl(CAMM.d+e.deltaY*.03,8,90);e.preventDefault();return}if(!canMove())return;CAM.dist=cl(CAM.dist+e.deltaY*.02,8,40);e.preventDefault()},{passive:false});
 $('jumpb').addEventListener('pointerdown',e=>{jumpReq=true;e.stopPropagation()});
@@ -1267,7 +1267,7 @@ const CAMM={focus:false,y:0,p:.25,d:24,was:false,hintT:-9,blendT:0};
 function camToggle(){CAMM.focus=!CAMM.focus;const b=$('bCam');b.setAttribute('aria-pressed',CAMM.focus);b.textContent=CAMM.focus?'Kamera: Fokus':'Kamera: Frei';if(CAMM.was&&!CAMM.focus)camOrbInit();blend={p:cam.position.clone(),l:lastLook.clone(),t:0};CAMM.hintT=-9}
 $('bCam').onclick=camToggle;$('camhint').onclick=camToggle;
 const canMove=()=>mode==='count'||(mode==='event'&&!CUT.on&&(E<T_CINE||(E>=T_FREE&&(E<T_FACE||E>=T_FIGHT)&&P.ko<=0)));
-{const fb=$('fireb');fb.addEventListener('pointerdown',e=>{e.stopPropagation();shootPress('t');try{fb.setPointerCapture(e.pointerId)}catch(err){}});fb.addEventListener('pointerup',()=>{if(chg.src==='t')shootRelease()});fb.addEventListener('pointercancel',()=>shootCancel())}
+{const fb=$('fireb');fb.addEventListener('pointerdown',e=>{e.stopPropagation();shootPress('t');try{fb.setPointerCapture(e.pointerId)}catch(err){}});fb.addEventListener('pointerup',()=>{if(AUTO.src==='t')shootRelease()});fb.addEventListener('pointercancel',()=>shootCancel())}
 
 /* ---------- audio (synthesized) ---------- */
 let AC=null,MG=null,muted=false,NB=null,windS=null,droneS=null,rumbleS=null;
@@ -1385,9 +1385,9 @@ function freeMove(dt){if(FIN.fly)return;
   if(mode==='event'&&E>=6.5&&E<T_CINE&&P.ground){const k=sm(6.5,9,E),t=clockT;if(mv)o=mixP(o,{aL:-2.4+Math.sin(t*6)*.5,aR:-2.4+Math.sin(t*6+1.6)*.5,aLz:-.5,aRz:.5},k*.8);
    else{P.yaw=angL(P.yaw,Math.atan2(d.x,d.z),Math.min(1,dt*3));o=mixP(o,{bx:-.32,lL:.45,lR:-.4,aL:-1.9+Math.sin(t*5.5)*.45,aR:-2.2+Math.sin(t*5.5+2)*.45,aLz:-.6,aRz:.6,hx:.15,hy:Math.sin(t*3)*.2,dy:-.2},k);ME.rotation.set(0,P.yaw,0);ME.position.x+=Math.sin(t*40)*.04*k}}}
  // part 2: carry the weapon, aim where the camera looks, recoil, charge, knocked down
- if(world==='void'&&hasGun()&&GUNS[0].state===2){const aiming=(E>=T_FIGHT||clockT-P.aimT<1.4||chg.on)&&P.ko<=0;
+ if(world==='void'&&hasGun()&&GUNS[0].state===2){const aiming=(E>=T_FIGHT||clockT-P.aimT<1.4||AUTO.firing)&&P.ko<=0;
   if(aiming){P.yaw=angL(P.yaw,CAM.yaw,Math.min(1,dt*16));ME.rotation.set(0,P.yaw,0)}
-  const r=GUNS[0].st.rx,pk=cl(CAM.pitch*.9,-.6,.6),c=chg.k;
+  const r=GUNS[0].st.rx,pk=cl(CAM.pitch*.9,-.6,.6),c=AUTO.spin*.35;
   if(P.ko>0){const up=sm(.5,0,P.ko);o={bx:-1.45*(1-up),dy:.35*(1-up),aL:-2.6,aR:-2.2,aLz:-.3,aRz:.4,lL:.25,lR:-.2,hx:-.2}}
   else if(aiming)o=Object.assign(o,{aR:-Math.PI/2+pk-.06-r*.35,aRz:-.06,aL:-Math.PI/2+pk+.1-r*.3,aLz:.62,hx:pk*.6,hy:0,bx:(o.bx||0)-r*.06+c*.05,dy:(o.dy||0)-c*.15});
   else o=Object.assign(o,{aR:-.95,aRz:.1,aL:-1.15,aLz:.55})}
@@ -1698,10 +1698,10 @@ function npcPost(dt){if(mode!=='event'||E<T_RUMB)return;const Em=E,fight=BOSS.on
     if(!hit)for(const c of GCOINS)if(c.on&&c.t>.15+i*.1&&Math.hypot(n.p.x-c.x,n.p.z-c.z)<8){hit=true;ax=n.p.x-c.x;az=n.p.z-c.z;break}
     if(hit){const l=Math.hypot(ax,az)||1,dd=12+Math.random()*4;n.goal.set(n.p.x+ax/l*dd,0,n.p.z+az/l*dd);n.st='dodge';n.spd=20}}
    if(n.st==='wait'){n.t-=dt;if(n.t<=0){const a=Math.random()*6.283,r=10+Math.random()*44;n.goal.set(Math.sin(a)*r,0,Math.cos(a)*r);n.st='move';n.spd=10+Math.random()*3}}
-   if(n.st==='move'||n.st==='dodge'){tmpN.copy(n.goal).sub(n.p).setY(0);const d=tmpN.length();if(d<1.2){n.st=fh?'shoot':'wait';n.shots=2+Math.floor(Math.random()*3);n.cool=.2+Math.random()*.3;n.t=.5+Math.random()*.8}
+   if(n.st==='move'||n.st==='dodge'){tmpN.copy(n.goal).sub(n.p).setY(0);const d=tmpN.length();if(d<1.2){n.st=fh?'shoot':'wait';n.shots=6+Math.floor(Math.random()*7);n.cool=.2+Math.random()*.3;n.t=.5+Math.random()*.8}
     else{tmpN.multiplyScalar(n.spd/d);mvx+=tmpN.x;mvz+=tmpN.z;mv=true;ty=Math.atan2(tmpN.x,tmpN.z)}}
    if(n.st==='shoot'){const d=fc.clone().sub(n.p);ty=Math.atan2(d.x,d.z);n.cool-=dt;if(!fh){n.st='wait';n.t=.4}
-    else if(n.cool<=0&&Math.abs(Math.atan2(Math.sin(ty-n.yaw),Math.cos(ty-n.yaw)))<.3){npcFire(n,i);n.shots--;n.cool=.5+Math.random()*.4;if(n.shots<=0){n.st='wait';n.t=.3+Math.random()*.9}}}
+    else if(n.cool<=0&&Math.abs(Math.atan2(Math.sin(ty-n.yaw),Math.cos(ty-n.yaw)))<.3){npcFire(n,i);n.shots--;n.cool=.1+Math.random()*.04;if(n.shots<=0){n.st='wait';n.t=.3+Math.random()*.9}}}
    const aimF=n.st==='shoot'||fh&&!mv,d2=fc.clone().sub(n.p),el=Math.atan2(fc.y-4,Math.hypot(d2.x,d2.z)),r=GUNS[i+1].st.rx;n.wt+=dt*(mv?5+n.spd*.4:0);const sw=Math.sin(n.wt)*.85;
    o=mv?{lL:sw,lR:-sw,dy:Math.abs(Math.cos(n.wt))*.18,bx:.12,aR:-.95,aRz:.1,aL:-1.15,aLz:.55}:{dy:Math.sin(clockT*2+i)*.04,lL:.2,lR:-.18};
    if(aimF&&!mv)Object.assign(o,{aR:-Math.PI/2-el*.85-r*.35,aRz:-.06,aL:-Math.PI/2-el*.85+.1-r*.3,aLz:.62,hx:-el*.6})}
@@ -1709,8 +1709,8 @@ function npcPost(dt){if(mode!=='event'||E<T_RUMB)return;const Em=E,fight=BOSS.on
   if(G3.on&&GIANT.visible){const gx=n.p.x-G3.p.x,gz=n.p.z-G3.p.z,gd=Math.hypot(gx,gz);if(gd<5.5&&gd>.01){n.p.x=G3.p.x+gx/gd*5.5;n.p.z=G3.p.z+gz/gd*5.5}}
   const dp=Math.hypot(n.p.x-P.pos.x,n.p.z-P.pos.z);if(dp<2.4&&dp>0){n.p.x=P.pos.x+(n.p.x-P.pos.x)/dp*2.4;n.p.z=P.pos.z+(n.p.z-P.pos.z)/dp*2.4}
   if(n.kd<=0)n.yaw=angL(n.yaw,ty,Math.min(1,dt*(n.st==='shoot'?10:8)));av.position.set(n.p.x,n.y,n.p.z);av.rotation.set(0,n.yaw,0);pose(av,o,lag(n.kd>0?6:12))})}
-function npcFire(n,i){const g=GUNS[i+1],tg=shootTarget();if(g.state!==2||!tg)return;const big=Math.random()<.12;g.fire(big);const from=g.muzzle(V3());
- FX.shoot(from,{target:tg.T,to:tg.c,big,speed:big?160:220,onHit:(p,b,on)=>{if(on)tg.hit(b?18:4,p,false)}});if(SND&&!silent)SND.shot(big,cl(14/(from.distanceTo(cam.position)+4),.08,.45))}
+function npcFire(n,i){const g=GUNS[i+1],tg=shootTarget();if(g.state!==2||!tg)return;const big=false;g.fire(false);const from=g.muzzle(V3());
+ FX.shoot(from,{target:tg.T,to:tg.c,big,speed:240,onHit:(p,b,on)=>{if(on)tg.hit(2,p,false)}});if(SND&&!silent)SND.shot(false,cl(14/(from.distanceTo(cam.position)+4),.06,.35),.9+Math.random()*.2)}
 
 /* ---------- stage 2: the face flees, the unknown keeps talking and sends his dragon ---------- */
 const S2={on:false,t:0,st:'off',hp:1500,max:1500,trail:1,barOn:false,dead:false,deadT:0,wp:[],ct:0,cx:0,dir:1,L:V3(),off:V3(),A:V3(),A2:V3(),B:V3(),C:V3(),D:V3(),tele:0,breath:false,lastFire:V3(9e9,0,0),fbT:0,said:{},rage:false,hitT:-9,ft:0,passN:0,tauntT:0,jawUntil:0,look:null,breathS:0};
@@ -2317,20 +2317,28 @@ function cutFin(dt){const t=CUT.t,d=FIN.d,U=WARD.userData,once=(k,x)=>{if(t>=x&&
  if(t<.1)fovAdd=0;
  return [cp,lk]}
 
-/* you shoot: click (or F, or the fire button) for a coin shot, hold for a charged sigil shot */
-const chg={src:null,t:0,k:0,on:false,moved:0};let shotCool=0;
+/* you shoot: automatic fire. Press and hold (click, F/E or the fire button): the first shot goes at once, then the drum
+   spins up and the rate climbs from about 6 to 13 shots per second. With the mouse, a press that turns into a drag before
+   the first shot is just looking around; once firing, dragging aims. No charging any more. */
+const AUTO={src:null,t:0,moved:0,firing:false,spin:0,cool:0,n:0,snd:false};
 const canShoot=()=>mode==='event'&&world==='void'&&hasGun()&&GUNS[0].state===2&&canMove();
-function shootPress(src){if(!canShoot())return;audioInit();chg.src=src;chg.t=clockT;chg.k=0;chg.on=false;chg.moved=0}
-function shootCancel(){if(!chg.src&&!chg.on)return;chg.src=null;if(chg.on&&SND)SND.chargeStop();chg.on=false;chg.k=0;GUNS[0].setCharge(0)}
-function shootRelease(){if(!chg.src)return;const big=chg.k>=1;shootCancel();playerShoot(big)}
-function chargeUpd(dt){shotCool-=dt;if(!chg.src)return;if(!canShoot()){shootCancel();return}
- if(clockT-chg.t>.2){if(!chg.on){chg.on=true;if(SND&&!silent)SND.chargeStart()}chg.k=Math.min(1,chg.k+dt/.9);P.aimT=clockT;GUNS[0].setCharge(chg.k);if(SND)SND.charge(chg.k)}}
+const SHOT_DMG=4,RATE0=.16,RATE1=.075,SPINUP=1.1;
+function shootPress(src){if(!canShoot())return;audioInit();Object.assign(AUTO,{src,t:clockT,moved:0,firing:false});if(src!=='m')autoBegin()}
+function autoBegin(){AUTO.firing=true;if(AUTO.cool<=0){playerShoot();AUTO.cool=lerp(RATE0,RATE1,AUTO.spin)}if(SND&&!silent&&!AUTO.snd){SND.spinStart();AUTO.snd=true}}
+function shootCancel(){AUTO.src=null;AUTO.firing=false}
+function shootRelease(){if(!AUTO.src)return;const tap=AUTO.src==='m'&&!AUTO.firing&&AUTO.moved<=8;shootCancel();if(tap&&AUTO.cool<=0){playerShoot();AUTO.cool=RATE0}}
+function autoUpd(dt){AUTO.cool-=dt;if(AUTO.src&&!canShoot())shootCancel();
+ if(AUTO.src==='m'&&!AUTO.firing&&clockT-AUTO.t>.12&&AUTO.moved<=8)autoBegin();
+ if(AUTO.firing){AUTO.spin=Math.min(1,AUTO.spin+dt/SPINUP);P.aimT=clockT;let g=0;while(AUTO.cool<=0&&g++<3){playerShoot();AUTO.cool+=lerp(RATE0,RATE1,AUTO.spin)}}
+ else{AUTO.spin=Math.max(0,AUTO.spin-dt/.55);if(AUTO.cool<0)AUTO.cool=0}
+ GUNS[0].setSpin(AUTO.spin);if(SND){SND.spin(muted?0:AUTO.spin);if(AUTO.snd&&AUTO.spin<=0&&!AUTO.firing){SND.spinStop();AUTO.snd=false}}}
 const aimDir=V3();
-function playerShoot(big){if(!canShoot()||(!big&&shotCool>0))return;shotCool=.19;P.aimT=clockT;const g=GUNS[0];g.fire(big);const from=g.muzzle(V3());
- cam.getWorldDirection(aimDir);const o=cam.position;const opt={big,speed:big?170:240,range:520,onHit:(p,b,on)=>{if(on&&opt.hitFn)opt.hitFn(b?30:6,p,true)}};
+function playerShoot(){if(!canShoot())return;const big=false;P.aimT=clockT;AUTO.n++;const g=GUNS[0];g.fire(false);const from=g.muzzle(V3());
+ cam.getWorldDirection(aimDir);const sp=.004+.014*AUTO.spin;aimDir.x+=(Math.random()-.5)*sp;aimDir.y+=(Math.random()-.5)*sp;aimDir.z+=(Math.random()-.5)*sp;aimDir.normalize();
+ const o=cam.position;const opt={big,speed:260,range:520,onHit:(p,b,on)=>{if(on&&opt.hitFn)opt.hitFn(SHOT_DMG,p,true)}};
  const tg=shootTarget();if(tg){const toC=tg.c.clone().sub(o),ang=aimDir.angleTo(toC);if(ang<Math.atan2(tg.r,toC.length())+(TOUCH?.22:.12)){opt.target=tg.T;opt.to=tg.c;opt.hitFn=tg.hit}}
  if(!opt.target){if(aimDir.y<-.02){const t=-o.y/aimDir.y,hp=o.clone().addScaledVector(aimDir,t);if(t<260&&Math.hypot(hp.x,hp.z)<platR(hp.x,hp.z)+3){opt.to=hp;opt.hitTo=true}}if(!opt.to)opt.to=o.clone().addScaledVector(aimDir,600)}
- FX.shoot(from,opt);if(SND&&!silent)SND.shot(big)}
+ FX.shoot(from,opt);if(SND&&!silent)SND.shot(false,.85,.94+Math.random()*.12+AUTO.spin*.06);postShake=Math.max(postShake,.04*AUTO.spin)}
 
 /* floating damage numbers */
 const dmgL=$('dmgL'),DMG=[];
@@ -2447,9 +2455,9 @@ function updSign(on,s){SG.shown=cl(SG.shown+(on?1:-1)*DT*(on?1.2:3),0,1);const o
  if(s){const v=SIGN_BASE.clone().project(cam);s.look=cl(-v.x,-1,1);s.lookY=cl(v.y,-1,1);s.t=ct;if(s.stat!==SG.stat){SG.stat=s.stat;SG.statT=ct}s.since=ct-SG.statT;s.seed=s.stat.length;
   const key=[s.head,s.stat,s.time,s.hot,s.open,s.glitch,s.eye.toFixed(2),s.pr.toFixed(3),s.look.toFixed(1),s.beat.toFixed(2),Math.min(9,Math.floor(s.since*26))].join('|');
   if(key!==SG.key||ct-SG.last>.07){drawSign(s);SG.key=key;SG.last=ct}}}
-const HINT1=TOUCH?'Links ziehen: laufen · rechts ziehen: umsehen':'WASD laufen · Maus ziehen: umsehen · Leertaste springen · Shift rennen',HINT2=TOUCH?'Links ziehen: laufen · rechts ziehen: zielen · Feuer: schießen, halten: aufladen':'WASD laufen · Maus ziehen: zielen · Klicken oder F: schießen, halten: aufladen · Leertaste springen';hintEl.textContent=HINT1;
+const HINT1=TOUCH?'Links ziehen: laufen · rechts ziehen: umsehen':'WASD laufen · Maus ziehen: umsehen · Leertaste springen · Shift rennen',HINT2=TOUCH?'Links ziehen: laufen · rechts ziehen: zielen · Feuer halten: Dauerfeuer':'WASD laufen · Maus ziehen: zielen · Klicken oder F halten: Dauerfeuer · Leertaste springen';hintEl.textContent=HINT1;
 const bossEl=$('boss'),bossFill=$('bossFill'),bossTrail=$('bossTrail'),bossHp=$('bossHp'),bossSub=$('bossSub'),bossStage=$('bossStage'),bossName=$('bossName'),toastEl=$('toast'),xhEl=$('xh'),phpEl=$('php'),phpFill=$('phpFill'),centerEl=$('center'),dbarEl=$('dbar'),dFill=$('dFill'),dTrail=$('dTrail'),dHp=$('dHp');
-$('toastHint').textContent=TOUCH?'Feuer-Knopf: schießen · halten: aufladen':'Klicken oder F: schießen · gedrückt halten: aufladen';
+$('toastHint').textContent=TOUCH?'Feuer-Knopf halten: Dauerfeuer, wird immer schneller':'Gedrückt halten (Maus oder F): Dauerfeuer, wird immer schneller';
 const MSG2='Ihr seid mir tatsächlich gefolgt … wie niedlich. Dann seht mir ins Gesicht!';
 function hud(){
  const cine=mode==='event'&&((E>=T_CINE&&E<T_FREE)||(E>=T_FACE&&E<T_FIGHT)||CUT.on);fig.classList.toggle('cine',cine);
@@ -2480,7 +2488,7 @@ function hud(){
  const dOn=vd&&S2.on&&S2.barOn&&!(S2.st==='dead'&&S2.deadT>2.5);dbarEl.classList.toggle('show',dOn);
  if(dOn){const f=S2.hp/S2.max;if(clockT-S2.hitT>.5)S2.trail+=(f-S2.trail)*Math.min(1,DT*3.5);if(S2.trail<f)S2.trail=f;dFill.style.width=(f*100).toFixed(2)+'%';dTrail.style.width=(S2.trail*100).toFixed(2)+'%';setT(dHp,Math.ceil(S2.hp).toLocaleString('de-DE')+' / '+S2.max.toLocaleString('de-DE'));dbarEl.classList.toggle('rage',S2.rage);dbarEl.classList.toggle('dead',S2.st==='fall'||S2.st==='dead')}
  toastEl.hidden=!(vd&&E>=T_HAND&&E<T_HAND+4.8);
- const cs=canShoot();xhEl.hidden=!cs;if(cs){xhEl.style.setProperty('--c',(chg.k*360).toFixed(0)+'deg');xhEl.classList.toggle('full',chg.k>=1);xhEl.classList.toggle('hit',clockT-xhHit<.14)}
+ const cs=canShoot();xhEl.hidden=!cs;if(cs){xhEl.style.setProperty('--c',(AUTO.spin*360).toFixed(0)+'deg');xhEl.classList.toggle('full',AUTO.spin>=1);xhEl.classList.toggle('hit',clockT-xhHit<.14)}
  $('fireb').hidden=!(TOUCH&&cs);
  phpEl.hidden=!(vd&&E>=T_FIGHT);if(!phpEl.hidden){phpFill.style.width=P.hp+'%';phpEl.classList.toggle('low',P.hp<=34)}
  const cm=vd&&P.ko>0?{title:'Getroffen!',sub:'Du stehst gleich wieder auf …'}:vd&&centerMsg&&clockT-centerMsg.t0<7?centerMsg:null;centerEl.hidden=!cm;if(cm){setT($('cTitle'),cm.title);setT($('cSub'),cm.sub)}
@@ -2502,7 +2510,7 @@ function frame(){
  if(mode==='event'&&cross(T_CINE)){pos0.copy(P.pos);F.copy(PC).sub(pos0).setY(0).normalize()}
  if(mode==='event'&&cross(T_FREE)){setFreeVoid();blend={p:cam.position.clone(),l:lastLook.clone(),t:0}}
  if(mode==='event'&&cross(T_FACE))faceYaw();if(mode==='event'&&cross(T_MUS))musicStart();if(mode==='event'&&cross(T_FIGHT)){bossStart();blend={p:cam.position.clone(),l:lastLook.clone(),t:0}}
- chargeUpd(dt);
+ autoUpd(dt);
  const prog=mode==='idle'?0:mode==='count'?cl(1-tLeft/TT,0,1):1;
  const W=mode!=='event'||E<T_TUN?'island':E<T_VOID?'tunnel':'void';setWorld(W);
  let cp,cl2;fovAdd=0;camRoll=0;

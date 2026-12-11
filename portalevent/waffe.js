@@ -98,8 +98,15 @@ S.build = function (THREE, o = {}) {
 
   // barrel
   const barrel = part('Lauf', 'Kurzer Lauf mit Goldkragen', [0, 0, .55], [0, .55, 1.9]);
-  mesh(new THREE.CylinderGeometry(.13, .15, 1.15, 18), obs, barrel, 0, .36, 1.88).rotation.x = Math.PI / 2;
+  const barM = obs.clone(), finM = goldD.clone(); barM.emissive = lin(0x07020f); finM.emissive = lin(0x1a0e00);
+  mesh(new THREE.CylinderGeometry(.13, .15, 1.15, 18), barM, barrel, 0, .36, 1.88).rotation.x = Math.PI / 2;
   mesh(new THREE.CylinderGeometry(.19, .19, .12, 18), gold, barrel, 0, .36, 2.42).rotation.x = Math.PI / 2;
+  // cooling fins between the rune rings: they glow orange, then white when the gun runs hot
+  for (const z of [1.38, 1.66, 1.94, 2.22]) mesh(new THREE.CylinderGeometry(.2, .2, .035, 18), finM, barrel, 0, .36, z).rotation.x = Math.PI / 2;
+  // a gold feed rail from the drum down to the barrel: coins visibly slide along it while firing
+  mesh(new THREE.BoxGeometry(.1, .05, .7), goldD, barrel, 0, .72, 1.25);
+  const feed = []; for (let i = 0; i < 3; i++) { const c = mesh(new THREE.CylinderGeometry(.07, .07, .035, 14), [goldD, coinM, coinM], barrel, 0, .78, 1 + i * .25); feed.push(c); }
+  const haze = spr(0xff9a4a, 1.2, 0); haze.position.set(0, .36, 1.9); barrel.add(haze);
 
   // three rune rings that spin around the barrel
   const ringP = part('Runenringe', 'Drei Ringe, die sich beim Aufladen immer schneller drehen', [0, 0, 1.0], [0, .72, 1.8]);
@@ -123,44 +130,53 @@ S.build = function (THREE, o = {}) {
   }
   const ball = spr(0xd7a2ff, .34, .8), ballCore = spr(0xffffff, .16, .95); ball.position.set(0, 0, .2); ballCore.position.copy(ball.position); clawP.add(ball, ballCore);
   const flashS = spr(0xfff0c0, 1.5, 1, X.star); flashS.position.set(0, 0, .55); flashS.visible = false; clawP.add(flashS);
+  const streak = spr(0xffe2a0, 1, 1); streak.position.set(0, 0, .9); streak.visible = false; clawP.add(streak);
   const light = o.light ? new THREE.PointLight(0xffc870, 0, 14, 2) : null; if (light) { light.position.set(0, 0, .5); clawP.add(light); }
 
   parts.forEach((p) => p.userData.home = p.position.clone());
 
-  const st = { rx: 0, rv: 0, drum: 0, drumT: 0, dv: 0, imp: 0, claw: 0, cv: 0, heat: 0, charge: 0, flash: 0, big: false, fr: 0, t: 0, ex: 0 };
+  const st = { rx: 0, rv: 0, drum: 0, drumT: 0, dv: 0, imp: 0, claw: 0, cv: 0, heat: 0, charge: 0, flash: 0, big: false, fr: 0, t: 0, ex: 0, spin: 0, feed: 0 };
   const tmpV = new THREE.Vector3(), tmpQ = new THREE.Quaternion();
-  const ventC = new THREE.Color(), cold = new THREE.Color(0x1c0d08), hot = new THREE.Color(0xff8a2a), white = new THREE.Color(0xfff2c8);
+  const ventC = new THREE.Color(), cold = new THREE.Color(0x1c0d08), hot = new THREE.Color(0xff8a2a), white = new THREE.Color(0xfff2c8), heatC = new THREE.Color();
 
   const gun = {
     root, parts, st,
     update(dt) {
       st.t += dt;
       const a = -260 * st.rx - 21 * st.rv; st.rv += a * dt; st.rx += st.rv * dt;
-      const sh = st.charge > .05 ? (Math.random() - .5) * .025 * st.charge : 0;
+      const sh = st.charge > .05 ? (Math.random() - .5) * .025 * st.charge : st.spin > .05 ? (Math.random() - .5) * .012 * st.spin : 0;
       kick.position.set(sh, st.rx * .05 + sh, -st.rx * .3); kick.rotation.x = -st.rx * .4;
-      st.dv += (-(st.drum - st.drumT) * 340 - st.dv * 24) * dt; st.drum += st.dv * dt; drum.rotation.z = st.drum;
+      if (st.spin > .02) { st.drumT += dt * st.spin * 26; st.drum += (st.drumT - st.drum) * Math.min(1, dt * 30); st.dv = 0; } else { st.dv += (-(st.drum - st.drumT) * 340 - st.dv * 24) * dt; st.drum += st.dv * dt; }
+      drum.rotation.z = st.drum;
+      st.feed = (st.feed + dt * st.spin * 9) % 1; feed.forEach((c, i) => { const u = (i / 3 + st.feed) % 1; c.position.z = 1 + u * .7; c.position.y = .78 - u * .06; c.visible = st.spin > .05 || i === 1; });
       st.imp *= Math.exp(-dt * 2.6);
-      rings.forEach((r, i) => { r.rotation.z += dt * (i % 2 ? -1 : 1) * (1 + st.charge * 15 + st.imp * 20) * (1 + i * .18); });
-      const ct = st.charge * .5; st.cv += (-(st.claw - ct) * 420 - st.cv * 19) * dt; st.claw += st.cv * dt;
+      rings.forEach((r, i) => { r.rotation.z += dt * (i % 2 ? -1 : 1) * (1 + st.charge * 15 + st.imp * 20 + st.spin * 24) * (1 + i * .18); });
+      const ct = st.charge * .5 + st.spin * .28; st.cv += (-(st.claw - ct) * 420 - st.cv * 19) * dt; st.claw += st.cv * dt;
       claws.forEach((c) => c.rotation.x = -Math.max(-.08, st.claw));
-      st.heat = Math.max(0, st.heat - dt * .32);
+      st.heat = Math.max(0, st.heat - dt * (st.spin > .05 ? .12 : .4));
       ventC.copy(cold).lerp(hot, Math.min(1, st.heat * 1.4)); if (st.heat > .7) ventC.lerp(white, (st.heat - .7) * 2); vents.forEach((m) => m.color.copy(ventC));
+      const hk = Math.min(1, st.heat); heatC.copy(cold).lerp(hot, hk); if (st.heat > .8) heatC.lerp(white, Math.min(1, (st.heat - .8) * 2.5)); barM.emissive.copy(heatC).multiplyScalar(.08 + hk * .5); finM.emissive.copy(heatC).multiplyScalar(.1 + hk * 1.1);
+      haze.material.opacity = Math.max(0, hk - .35) * .5 * (.8 + .2 * Math.sin(st.t * 23)); haze.scale.set(1.1 + hk * .5, .7 + hk * .3, 1);
       st.flash = Math.max(0, st.flash - dt * 13);
-      flashS.visible = st.flash > 0; flashS.material.opacity = st.flash; flashS.material.rotation = st.fr; flashS.scale.setScalar((st.big ? 2.8 : 1.5) * (1.25 - st.flash * .25));
-      const pulse = .5 + .5 * Math.sin(st.t * 6.5), jit = st.charge > .05 ? Math.random() * .12 * st.charge : 0;
-      ball.scale.setScalar(.3 + .06 * pulse + st.charge * .9 + st.flash * .9 + jit); ball.material.opacity = Math.min(1, .5 + .25 * pulse + st.charge * .5);
+      flashS.visible = st.flash > 0; flashS.material.opacity = st.flash; flashS.material.rotation = st.fr; flashS.scale.setScalar((st.big ? 2.8 : 1.5) * (1.25 - st.flash * .25) * (st.spin > .3 ? .8 + Math.random() * .4 : 1));
+      streak.visible = st.flash > .25 && st.spin > .2; streak.material.opacity = st.flash * .8; streak.scale.set(.5, 1.6 + st.spin * 1.4, 1); streak.material.rotation = st.fr * .2;
+      const pulse = .5 + .5 * Math.sin(st.t * (6.5 + st.spin * 20)), jit = st.charge > .05 ? Math.random() * .12 * st.charge : st.spin > .05 ? Math.random() * .08 * st.spin : 0;
+      ball.scale.setScalar(.3 + .06 * pulse + st.charge * .9 + st.spin * .25 + st.flash * .9 + jit); ball.material.opacity = Math.min(1, .5 + .25 * pulse + st.charge * .5);
       ball.material.color.setHex(st.charge >= 1 ? 0xffd27a : 0xd7a2ff);
       ballCore.scale.setScalar(.14 + st.charge * .4 + st.flash * .4);
-      crys.emissiveIntensity = 1 + .45 * pulse + st.charge * 3 + st.flash * 2;
+      crys.emissiveIntensity = 1 + .45 * pulse + st.charge * 3 + st.spin * 1.6 + st.flash * 2;
       coreGlow.forEach((g) => { g.material.opacity = .45 + .25 * pulse + st.charge * .5; g.scale.setScalar(.8 + st.charge * .9 + st.flash * .6); });
-      if (light) light.intensity = st.flash * 7 + st.charge * 2.5;
+      if (light) light.intensity = st.flash * 7 + st.charge * 2.5 + st.heat * 1.2;
       parts.forEach((p) => p.position.copy(p.userData.home).addScaledVector(p.userData.ex, st.ex));
     },
     setCharge(k) { st.charge = Math.max(0, Math.min(1, k)); },
+    // automatic fire: 0 = idle, 1 = full rate (drum spins, rings blur, barrel heats up)
+    setSpin(k) { st.spin = Math.max(0, Math.min(1, k)); },
     explode(k) { st.ex = k; },
     fire(big) {
-      st.rv += big ? 14 : 7.5; st.imp += big ? 1.6 : .75; st.drumT += Math.PI / 3; st.cv += big ? 17 : 10;
-      st.heat = Math.min(1.2, st.heat + (big ? .6 : .2)); st.flash = 1; st.big = !!big; st.fr = Math.random() * 6.28; st.charge = 0;
+      const a = st.spin > .05 && !big, kk = a ? 1 - st.spin * .45 : 1;
+      st.rv += (big ? 14 : 7.5) * kk; st.imp += (big ? 1.6 : .75) * kk; if (!a) st.drumT += Math.PI / 3; st.cv += (big ? 17 : 10) * kk;
+      st.heat = Math.min(1.2, st.heat + (big ? .6 : a ? .045 : .2)); st.flash = 1; st.big = !!big; st.fr = Math.random() * 6.28; st.charge = 0;
       if (o.onEject) { root.updateMatrixWorld(true); const p = new THREE.Vector3(.36, .55, .5).applyMatrix4(kick.matrixWorld); kick.getWorldQuaternion(tmpQ); o.onEject(p, new THREE.Vector3(1, 1.1, -.4).normalize().applyQuaternion(tmpQ)); }
     },
     muzzle(v = new THREE.Vector3()) { root.updateMatrixWorld(true); return v.set(0, 0, .45).applyMatrix4(clawP.matrixWorld); },
@@ -305,9 +321,10 @@ S.sounds = function (ctx, out, noise) {
   const now = () => ctx.currentTime;
   function tone(t, f, f2, dur, type, vol) { const t0 = now() + t, o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur); const g = ctx.createGain(); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + dur + .05); }
   function nz(t, dur, type, f, f2, q, vol) { const t0 = now() + t, s = ctx.createBufferSource(); s.buffer = noise; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t0); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t0 + dur); fl.Q.value = q; const g = ctx.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .004); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); s.connect(fl); fl.connect(g); g.connect(out); s.start(t0, Math.random()); s.stop(t0 + dur + .05); }
-  let chg = null;
+  let chg = null, spn = null;
   return {
-    shot(big, v = 1) {
+    shot(big, v = 1, p = 1) {
+      if (!big && p !== 1) { tone(0, 980 * p, 230 * p, .1, 'square', .055 * v); tone(0, 2450 * p, 0, .12, 'triangle', .05 * v); nz(0, .06, 'highpass', 3500 * p, null, .7, .15 * v); tone(.005, 150, 60, .09, 'sine', .28 * v); return; }
       if (big) { tone(0, 520, 70, .55, 'sawtooth', .22 * v); tone(0, 1800, 300, .3, 'square', .05 * v); nz(0, .5, 'lowpass', 2400, 120, .8, .5 * v); tone(.02, 2600, 0, .5, 'triangle', .06 * v); tone(.05, 3900, 0, .4, 'triangle', .04 * v); }
       else { tone(0, 980, 230, .13, 'square', .07 * v); tone(0, 2450, 0, .16, 'triangle', .06 * v); nz(0, .07, 'highpass', 3500, null, .7, .16 * v); tone(.01, 160, 70, .1, 'sine', .25 * v); }
     },
@@ -316,6 +333,9 @@ S.sounds = function (ctx, out, noise) {
     chargeStart() { if (chg) return; const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o2.type = 'triangle'; o.frequency.value = 120; o2.frequency.value = 480; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = 0; o.connect(f); o2.connect(f); f.connect(g); g.connect(out); o.start(); o2.start(); g.gain.setTargetAtTime(.07, now(), .05); chg = { o, o2, g, f }; },
     charge(k) { if (!chg) return; chg.o.frequency.setTargetAtTime(120 + k * 360, now(), .03); chg.o2.frequency.setTargetAtTime(480 + k * 1400, now(), .03); chg.f.frequency.setTargetAtTime(900 + k * 3000, now(), .05); chg.g.gain.setTargetAtTime(.05 + k * .06 + (k >= 1 ? .02 * Math.sin(now() * 40) : 0), now(), .03); },
     chargeStop() { if (!chg) return; const c = chg; chg = null; c.g.gain.setTargetAtTime(0, now(), .03); c.o.stop(now() + .2); c.o2.stop(now() + .2); },
+    spinStart() { if (spn) return; const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(); o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = 70; o2.frequency.value = 35; f.type = 'bandpass'; f.frequency.value = 600; f.Q.value = 2; g.gain.value = 0; o.connect(f); o2.connect(f); f.connect(g); g.connect(out); o.start(); o2.start(); spn = { o, o2, g, f }; },
+    spin(k) { if (!spn) return; spn.o.frequency.setTargetAtTime(70 + k * 260, now(), .05); spn.o2.frequency.setTargetAtTime(35 + k * 130, now(), .05); spn.f.frequency.setTargetAtTime(600 + k * 1800, now(), .08); spn.g.gain.setTargetAtTime(k * .035, now(), .05); },
+    spinStop() { if (!spn) return; const c = spn; spn = null; c.g.gain.setTargetAtTime(0, now(), .12); c.o.frequency.setTargetAtTime(40, now(), .25); c.o.stop(now() + .7); c.o2.stop(now() + .7); tone(0, 520, 180, .5, 'triangle', .025); },
     ready() { tone(0, 1320, 0, .25, 'triangle', .06); tone(.07, 1980, 0, .3, 'triangle', .05); },
     tone, nz,
   };

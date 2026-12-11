@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Siegelbrecher · Portal-Event · Coinmaster Adventure</title>
-<meta name="claude:search" content="3D-Vorschau der Waffe aus dem Portal-Event, Teil 2: der Siegelbrecher, ein Münz-Blaster aus Obsidian und Gold mit Kristallkern, Münztrommel, Runenringen und Klauen. Zeigt Waffendesign mit Explosionsansicht, die Schussanimation in der Hand der Spielfigur und die Projektile: Münzschuss und aufgeladener Siegelschuss.">
+<meta name="claude:search" content="3D-Vorschau der Waffe aus dem Portal-Event, Teil 2: der Siegelbrecher, ein Münz-Blaster aus Obsidian und Gold mit Kristallkern, Münztrommel, Runenringen und Klauen. Zeigt Waffendesign mit Explosionsansicht, die Schussanimation in der Hand der Spielfigur und die Projektile: Münzschüsse im Dauerfeuer, das beim Halten immer schneller wird.">
 <link rel="stylesheet" href="../css/theme.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -44,7 +44,7 @@ button:focus-visible,a:focus-visible,.fig:focus-visible{outline:3px solid var(--
 .title3d{position:absolute;right:16px;bottom:14px;z-index:4;text-align:right;pointer-events:none}
 .title3d b{display:block;font:700 clamp(18px,2.4vw,26px) Cinzel,serif;color:#ffe3a0;letter-spacing:.08em;text-shadow:0 0 18px rgba(255,190,60,.5)}
 .title3d span{font:600 13px Nunito;color:var(--mute)}
-.charge{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;width:min(260px,60%);height:12px;border-radius:99px;background:rgba(10,6,20,.7);border:1px solid #6b4a9a;overflow:hidden;opacity:0;transition:opacity .2s}
+.charge{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);z-index:5;width:min(260px,60%);height:12px;border-radius:99px;background:rgba(10,6,20,.7);border:1px solid #6b4a9a;overflow:hidden;opacity:0;transition:opacity .2s}
 .charge.on{opacity:1}
 .charge i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#8b3dff,#d58bff,#ffd76a)}
 .charge.full i{background:linear-gradient(90deg,#ffd76a,#fff4c8,#ffd76a);box-shadow:0 0 14px #ffd76a}
@@ -103,16 +103,16 @@ code{font:600 14px ui-monospace,Menlo,monospace;color:#d9f6ff;overflow-wrap:anyw
   <div class="load" id="load">Waffe wird gebaut …</div>
  </div>
  <div class="bar" role="group" aria-label="Aktionen">
-  <button class="btn go" id="bFire" type="button">Schießen <small>halten: aufladen</small></button>
-  <button class="btn" id="bBig" type="button">Siegelschuss</button>
+  <button class="btn go" id="bFire" type="button">Schießen <small>halten: Dauerfeuer</small></button>
+  <button class="btn" id="bBig" type="button">Dauerfeuer 3 s</button>
   <button class="btn" id="bEx" type="button" aria-pressed="false">Explosionsansicht</button>
   <button class="btn" id="bSlow" type="button" aria-pressed="false">Zeitlupe</button>
   <span class="sp"></span>
   <button class="btn" id="bAuto" type="button" aria-pressed="true">Vorführung</button>
  </div>
  <div class="facts">
-  <div class="fact"><span>Münzschuss</span><b>6 Schaden, 5 pro Sekunde</b></div>
-  <div class="fact"><span>Siegelschuss</span><b>30 Schaden, 0,9 s aufladen</b></div>
+  <div class="fact"><span>Münzschuss</span><b>4 Schaden</b></div>
+  <div class="fact"><span>Automatik</span><b>6 → 13 Schuss pro Sekunde</b></div>
   <div class="fact"><span>Munition</span><b>Unbegrenzt</b></div>
   <div class="fact"><span>Bekommt man</span><b>Im Event bei 63 s</b></div>
  </div>
@@ -132,14 +132,15 @@ code{font:600 14px ui-monospace,Menlo,monospace;color:#d9f6ff;overflow-wrap:anyw
 
 <section class="band" style="padding-top:8px"><div class="wrap">
  <h2 class="sec">Schussanimation</h2>
- <p class="lead">Ein Münzschuss dauert eine Viertelsekunde, dann ist die Waffe wieder ruhig. Beim Siegelschuss läuft vorher das Aufladen, der Rückstoß ist doppelt so stark.</p>
+ <p class="lead">Ein einzelner Münzschuss dauert eine Viertelsekunde. Wer gedrückt hält, schießt automatisch: die Trommel läuft an, und in gut einer Sekunde steigt die Feuerrate von 6 auf 13 Schuss pro Sekunde. Aufladen gibt es nicht mehr.</p>
  <ol class="steps">
   <li><span class="t">0 ms</span><div><b>Klauen schnappen auf, Mündungsblitz</b><span>Achtstrahliger Blitz, die Energiekugel flammt auf, ein Licht blitzt in der Umgebung.</span></div></li>
   <li><span class="t">0–120 ms</span><div><b>Rückstoß</b><span>Die Waffe ruckt zurück und kippt nach oben, der Arm der Spielfigur federt mit. Eine gedämpfte Feder bringt beides zurück.</span></div></li>
   <li><span class="t">0–150 ms</span><div><b>Münztrommel dreht weiter</b><span>Ein Fach weiter (60°) mit kleinem Nachfedern, die Runenringe drehen kurz schneller.</span></div></li>
   <li><span class="t">20 ms</span><div><b>Leere Münze fliegt raus</b><span>Rechts aus dem Gehäuse, sie springt zweimal klingend über den Boden und verschwindet.</span></div></li>
   <li><span class="t">bis 3 s</span><div><b>Kühlschlitze glühen</b><span>Jeder Schuss heizt sie auf, bei Dauerfeuer werden sie orange bis weiß und kühlen langsam ab.</span></div></li>
-  <li><span class="t">Halten</span><div><b>Aufladen</b><span>Runenringe drehen immer schneller, die Klauen öffnen sich, die Kugel wächst, der Kristall glüht, die Waffe zittert. Voll aufgeladen wird die Kugel golden.</span></div></li>
+  <li><span class="t">Halten</span><div><b>Dauerfeuer</b><span>Die Münztrommel dreht durch, Münzen gleiten über die Zuführschiene, die Runenringe verschwimmen, die Klauen bleiben halb offen. Der Rückstoß pro Schuss wird kleiner, die Waffe vibriert, die Streuung wächst leicht. Lauf und Kühlrippen glühen orange bis weiß, über dem Lauf flimmert Hitze, am Mündungsblitz zieht eine Feuerzunge.</span></div></li>
+  <li><span class="t">Loslassen</span><div><b>Auslaufen</b><span>Die Trommel läuft mit einem sinkenden Surren aus und rastet wieder in ein Fach ein, der Lauf kühlt in einigen Sekunden ab.</span></div></li>
  </ol>
 </div></section>
 
@@ -148,9 +149,9 @@ code{font:600 14px ui-monospace,Menlo,monospace;color:#d9f6ff;overflow-wrap:anyw
  <p class="lead">Beide Geschosse sind Münzen. Sie suchen ihr Ziel leicht nach, damit man im Kampf gegen das Gesicht auch beim Laufen trifft.</p>
  <div class="proj">
   <div class="card"><h3>Münzschuss</h3><p>Eine überschlagende Goldmünze mit goldenem Glühen und einer Spur aus Gold und Violett, die sich spiralförmig um die Flugbahn windet. Beim Treffer: Blitz, goldener Ring, Funken.</p>
-   <table><tr><td>Schaden</td><td>6</td></tr><tr><td>Tempo</td><td>210 Studs/s</td></tr><tr><td>Feuerrate</td><td>5 pro Sekunde</td></tr><tr><td>Reichweite</td><td>420 Studs</td></tr></table></div>
-  <div class="card"><h3>Siegelschuss</h3><p>Eine violette Energiekugel, um die drei Münzen kreisen, mit breiter Doppelspirale. Beim Treffer: großer Blitz, violette Druckwelle, Funkenregen.</p>
-   <table><tr><td>Schaden</td><td>30</td></tr><tr><td>Tempo</td><td>150 Studs/s</td></tr><tr><td>Aufladen</td><td>0,9 s</td></tr><tr><td>Reichweite</td><td>420 Studs</td></tr></table></div>
+   <table><tr><td>Schaden</td><td>4</td></tr><tr><td>Tempo</td><td>260 Studs/s</td></tr><tr><td>Feuerrate</td><td>6–13 pro Sekunde</td></tr><tr><td>Reichweite</td><td>420 Studs</td></tr></table></div>
+  <div class="card"><h3>Dauerfeuer</h3><p>Gedrückt halten: der erste Schuss geht sofort los, dann wird die Waffe schneller. Jeder Schuss hat eine leicht andere Tonhöhe, damit die Salve nicht mechanisch klingt.</p>
+   <table><tr><td>Feuerrate</td><td>6 → 13 pro Sekunde</td></tr><tr><td>Hochlaufen</td><td>1,1 s</td></tr><tr><td>Streuung</td><td>wächst mit der Drehzahl</td></tr><tr><td>Munition</td><td>unbegrenzt, keine Überhitzung</td></tr></table></div>
  </div>
 </div></section>
 
@@ -253,9 +254,9 @@ const tgtObj={pos:v=>v.copy(TGT.position),r:2.3,alive:()=>TGT.visible};
 
 /* ---------- modes, camera ---------- */
 const MODES={
- waffe:{tgt:V3(0,4.4,0),yaw:.85,pitch:.22,dist:MOB?12:9.5,cap:'Ziehen: drehen · Mausrad: zoomen · Klicken oder Leertaste: schießen, halten: aufladen',txt:'Münz-Blaster aus Obsidian und Gold'},
- hand:{tgt:V3(0,4.4,0),yaw:.42,pitch:.14,dist:MOB?34:22,cap:'So hält und schießt die Spielfigur · halten: aufladen',txt:'Halten, zielen, Rückstoß'},
- proj:{tgt:V3(4,5,0),yaw:MOB?.75:0,pitch:.1,dist:MOB?50:42,cap:'Münzschuss und Siegelschuss auf der Teststrecke · Zeitlupe ist an',txt:'Münzschuss und Siegelschuss'}};
+ waffe:{tgt:V3(0,4.4,0),yaw:.85,pitch:.22,dist:MOB?12:9.5,cap:'Ziehen: drehen · Mausrad: zoomen · Klicken oder Leertaste: schießen, halten: Dauerfeuer',txt:'Münz-Blaster aus Obsidian und Gold'},
+ hand:{tgt:V3(0,4.4,0),yaw:.42,pitch:.14,dist:MOB?34:22,cap:'So hält und schießt die Spielfigur · halten: Dauerfeuer',txt:'Halten, zielen, Rückstoß'},
+ proj:{tgt:V3(4,5,0),yaw:MOB?.75:0,pitch:.1,dist:MOB?50:42,cap:'Einzelschuss und Dauerfeuer auf der Teststrecke · Zeitlupe ist an',txt:'Einzelschuss und Dauerfeuer'}};
 let mode='waffe';const CAM={tgt:V3(0,4.4,0),yaw:.85,pitch:.22,dist:9.5};let camGoal=null;
 function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===m));const M=MODES[m];camGoal={tgt:M.tgt.clone(),yaw:M.yaw,pitch:M.pitch,dist:M.dist};$('cap').textContent=M.cap;$('modeTxt').textContent=M.txt;
  if(m!=='waffe'&&ex.on){ex.on=false;$('bEx').setAttribute('aria-pressed',false)}if(m==='proj'&&!slow){setSlow(true)}else if(m!=='proj'&&slow&&slowAuto)setSlow(false);fx.clear();demoT=1;
@@ -271,12 +272,12 @@ let auto=true;$('bAuto').onclick=e=>{auto=!auto;e.currentTarget.setAttribute('ar
 let lastUser=-99,clockT=0;const touchUser=()=>{lastUser=clockT;audioInit()};
 const drag={id:null,x:0,y:0,moved:0,t:0};let press=null;
 cv.addEventListener('pointerdown',e=>{touchUser();drag.id=e.pointerId;drag.x=e.clientX;drag.y=e.clientY;drag.moved=0;press={t:clockT,src:'ptr'};try{cv.setPointerCapture(e.pointerId)}catch(err){}});
-cv.addEventListener('pointermove',e=>{if(e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;if(drag.moved>7&&press&&press.src==='ptr'){press=null;stopCharge()}
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;if(drag.moved>7&&press&&press.src==='ptr'&&!firing){press=null}
  if(drag.moved>7){CAM.yaw-=dx*.007;CAM.pitch=cl(CAM.pitch+dy*.005,-.1,1.2);camGoal=null}});
-const pup=e=>{if(e.pointerId!==drag.id)return;drag.id=null;if(press&&press.src==='ptr')release()};cv.addEventListener('pointerup',pup);cv.addEventListener('pointercancel',e=>{drag.id=null;press=null;stopCharge()});
+const pup=e=>{if(e.pointerId!==drag.id)return;drag.id=null;if(press&&press.src==='ptr')release()};cv.addEventListener('pointerup',pup);cv.addEventListener('pointercancel',e=>{drag.id=null;press=null;firing=false});
 cv.addEventListener('wheel',e=>{CAM.dist=cl(CAM.dist*(1+e.deltaY*.001),5,70);camGoal=null;e.preventDefault()},{passive:false});
 const bF=$('bFire');bF.addEventListener('pointerdown',e=>{touchUser();press={t:clockT,src:'btn'};try{bF.setPointerCapture(e.pointerId)}catch(err){}});
-bF.addEventListener('pointerup',()=>{if(press&&press.src==='btn')release()});bF.addEventListener('pointercancel',()=>{press=null;stopCharge()});
+bF.addEventListener('pointerup',()=>{if(press&&press.src==='btn')release()});bF.addEventListener('pointercancel',()=>{press=null;firing=false});
 bF.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();touchUser();press={t:clockT,src:'key'}}});
 bF.addEventListener('keyup',e=>{if((e.key==='Enter'||e.key===' ')&&press){e.preventDefault();release()}});
 let figOn=false;document.addEventListener('pointerdown',e=>figOn=fig.contains(e.target));fig.addEventListener('focus',()=>figOn=true);
@@ -284,20 +285,20 @@ addEventListener('keydown',e=>{if(!figOn||e.repeat)return;if(e.code==='Space'||e
 addEventListener('keyup',e=>{if((e.code==='Space'||e.code==='KeyF')&&press&&press.src==='key')release()});
 $('bBig').onclick=()=>{touchUser();demoBig()};
 
-const CHG=.9,HOLD=.18;let charge=0,charging=false,cool=0;
+/* automatic fire: hold = the drum spins up and the rate climbs from 6 to 13 shots per second */
+const HOLD=.12,RATE0=.16,RATE1=.075,SPINUP=1.1;let spin=0,firing=false,cool=0,spinSnd=false;
 function curGun(){return mode==='hand'?handGun:showGun}
-function stopCharge(){charging=false;charge=0;curGun().setCharge(0);if(SND)SND.chargeStop()}
-function release(){const big=charge>=1;press=null;stopCharge();fire(big)}
+function release(){const tap=press&&!firing;press=null;firing=false;if(tap&&cool<=0){fire();cool=RATE0}}
 let demoBigT=-1;function demoBig(){press=null;demoBigT=0}
 const tv=V3();
-function fire(big){if(!big&&cool>0)return;cool=.2;const g=curGun();g.fire(big);
- if(mode==='hand')AV.userData.kick=(AV.userData.kick||0)+(big?1:.5);
+function fire(){const big=false,g=curGun();g.fire(false);
+ if(mode==='hand')AV.userData.kick=(AV.userData.kick||0)+.5*(1-spin*.4);
  const from=g.muzzle(V3());let opt;
  if(mode==='waffe'){const d=g.dir(V3());opt={to:from.clone().addScaledVector(d,80),range:70}}
  else opt={target:tgtObj,to:TGT.position,onHit:(p,b)=>hitTarget(p,b)};
  opt.big=big;fx.shoot(from,opt);
- if(SND)SND.shot(big)}
-function hitTarget(p,big){tg.wv+=big?9:3.5;tg.hit=1;spawnDmg(p,big?30:6,big)}
+ if(SND)SND.shot(false,1,.94+Math.random()*.12+spin*.06)}
+function hitTarget(p,big){tg.wv+=2.2;tg.hit=1;spawnDmg(p,4,false)}
 /* floating damage numbers */
 const DM=[];function spawnDmg(p,n,big){const el=document.createElement('div');el.className='dmg'+(big?' big':'');el.textContent=n;$('labels').appendChild(el);DM.push({el,p:p.clone().add(V3((Math.random()-.5)*2,1,(Math.random()-.5)*2)),t:0})}
 
@@ -308,20 +309,22 @@ $('parts').innerHTML=showGun.parts.map(p=>`<div class="card"><h3>${p.userData.na
 /* ---------- loop ---------- */
 let demoT=1.2,demoN=0;const clock=new THREE.Clock();
 function frame(){requestAnimationFrame(frame);const rdt=Math.min(clock.getDelta(),.05);clockT+=rdt;const ts=slow?.3:1,dt=rdt*ts;DT=dt;cool-=dt;
- // charging
- if(press&&clockT-press.t>HOLD){if(!charging){charging=true;if(SND)SND.chargeStart()}charge=Math.min(1,charge+rdt/CHG*(slow?.6:1))}
- if(demoBigT>=0){demoBigT+=rdt;if(!charging){charging=true;if(SND)SND.chargeStart()}charge=Math.min(1,demoBigT/CHG);if(demoBigT>=CHG+.15){demoBigT=-1;charge=1;release()}}
- if(charging){curGun().setCharge(charge);if(SND)SND.charge(charge)}
- $('charge').classList.toggle('on',charging);$('charge').classList.toggle('full',charge>=1);$('chargeFill').style.width=(charge*100).toFixed(1)+'%';
- // demo
- if(auto&&clockT-lastUser>5&&!press&&demoBigT<0){demoT-=rdt;if(demoT<=0){demoN++;if(demoN%4===0){demoBig();demoT=2.6}else{fire(false);demoT=mode==='proj'?1.1:.55+(demoN%4===3?1.2:0)}}}
+ // automatic fire (the 3 s demo button holds the trigger by itself)
+ if(press&&!firing&&(press.src!=='ptr'||clockT-press.t>HOLD)){firing=true}
+ if(demoBigT>=0){demoBigT+=rdt;firing=demoBigT<3;if(!firing)demoBigT=-1}
+ if(firing){if(!spinSnd&&SND){SND.spinStart();spinSnd=true}spin=Math.min(1,spin+dt/SPINUP);let g=0;while(cool<=0&&g++<3){fire();cool+=RATE0+(RATE1-RATE0)*spin}}
+ else{spin=Math.max(0,spin-dt/.55);if(cool<0)cool=0}
+ curGun().setSpin(spin);(mode==='hand'?showGun:handGun).setSpin(0);if(SND){SND.spin(spin);if(spinSnd&&spin<=0&&!firing){SND.spinStop();spinSnd=false}}
+ $('charge').classList.toggle('on',spin>.02);$('charge').classList.toggle('full',spin>=1);$('chargeFill').style.width=(spin*100).toFixed(1)+'%';
+ // demo: two single shots, then a burst
+ if(auto&&clockT-lastUser>5&&!press&&demoBigT<0){demoT-=rdt;if(demoT<=0){demoN++;if(demoN%3===0){demoBigT=0;demoT=4.6}else{fire();demoT=mode==='proj'?1.1:.7}}}
  // weapons
  if(mode==='waffe'&&drag.id===null&&!ex.on)showGun.root.rotation.y+=rdt*.35;
  if(mode==='waffe'){showGun.root.position.y=4.2+Math.sin(clockT*1.3)*.12;showGun.root.rotation.x=lerp(showGun.root.rotation.x,ex.on?-.08:Math.sin(clockT*.7)*.05,.1);showGun.root.rotation.z=0}
  ex.k+=((ex.on?1:0)-ex.k)*Math.min(1,rdt*5);showGun.explode(sm(0,1,ex.k)*1.25);
  showGun.update(dt);handGun.update(dt);
  // avatar
- if(mode==='hand'){const u=AV.userData;u.kick=(u.kick||0)*Math.exp(-dt*7);const r=Math.min(1.2,u.kick)+handGun.st.rx*.6,c=charge;
+ if(mode==='hand'){const u=AV.userData;u.kick=(u.kick||0)*Math.exp(-dt*7);const r=Math.min(1.2,u.kick)+handGun.st.rx*.6,c=spin*.4;
   AV.position.x=-10-Math.min(.6,u.kick*.25);
   pose(AV,{aR:-Math.PI/2-.06-r*.35,aRz:-.05,aL:-Math.PI/2+.08-r*.3,aLz:.62,bx:-r*.1+c*.06,dy:-c*.22-r*.05,lL:.25+c*.15,lR:-.2-c*.1,hx:.05,hy:0,bz:0},Math.min(1,dt*20))}
  // target
@@ -330,11 +333,11 @@ function frame(){requestAnimationFrame(frame);const rdt=Math.min(clock.getDelta(
  TGT.userData.shards.forEach((s,i)=>{const a=clockT*.9+i*1.571;s.position.set(Math.sin(a*1.3)*.4,Math.cos(a)*3.6,Math.sin(a)*3.6);s.rotation.y=a*2});
  // room
  ped.userData.r.rotation.z+=rdt*.2;ped.userData.beam.material.uniforms.uT.value=clockT;ped.userData.beam.visible=mode==='waffe';fr.rotation.z-=rdt*.03;motes.rotation.y+=rdt*.01;motes.position.y=Math.sin(clockT*.2)*.5;
- under.intensity=1.1+showGun.st.charge*2.5+showGun.st.flash*1.5;
+ under.intensity=1.1+showGun.st.heat*1.5+showGun.st.flash*1.5;
  // camera
  if(camGoal){const k=Math.min(1,rdt*3);CAM.tgt.lerp(camGoal.tgt,k);CAM.yaw+=Math.atan2(Math.sin(camGoal.yaw-CAM.yaw),Math.cos(camGoal.yaw-CAM.yaw))*k;CAM.pitch=lerp(CAM.pitch,camGoal.pitch,k);CAM.dist=lerp(CAM.dist,camGoal.dist,k)}
  const cp=Math.cos(CAM.pitch);cam.position.set(CAM.tgt.x+Math.sin(CAM.yaw)*cp*CAM.dist,CAM.tgt.y+Math.sin(CAM.pitch)*CAM.dist,CAM.tgt.z+Math.cos(CAM.yaw)*cp*CAM.dist);cam.position.y=Math.max(.6,cam.position.y);
- const sh=(curGun().st.flash*(curGun().st.big?.06:.015)+charge*.01)*(reduce?.2:1);cam.lookAt(CAM.tgt.x+(Math.random()-.5)*sh,CAM.tgt.y+(Math.random()-.5)*sh,CAM.tgt.z);
+ const sh=(curGun().st.flash*.015+spin*.008)*(reduce?.2:1);cam.lookAt(CAM.tgt.x+(Math.random()-.5)*sh,CAM.tgt.y+(Math.random()-.5)*sh,CAM.tgt.z);
  fx.update(dt,cam,R.domElement.height);
  R.render(scene,cam);
  // labels
