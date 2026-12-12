@@ -202,7 +202,7 @@ code{font:600 14px ui-monospace,Menlo,monospace;color:#d9f6ff;overflow-wrap:anyw
   <div class="joy" id="joy" hidden><i id="knob"></i></div>
   <button class="jumpb" id="jumpb" type="button" hidden>Springen</button>
   <div class="flash" id="flash"></div>
-  <div class="wo" id="wo"><b>Fortsetzung folgt …</b></div>
+  <div class="wo" id="wo"></div>
   <div class="boss" id="boss" aria-hidden="true">
    <div class="bossTop"><span class="bossStage" id="bossStage">Stufe I</span><b class="bossName" id="bossName">Der Unbekannte</b><span class="bossSub" id="bossSub">Das Gesicht aus dem Riss</span></div>
    <div class="bossBar"><div class="bossIn"><i class="bossTrail" id="bossTrail"></i><i class="bossFill" id="bossFill"></i><i class="bossShine"></i><span class="bossTick" style="left:33.333%"></span><span class="bossTick" style="left:66.667%"></span><span class="bossHp" id="bossHp">3.000 / 3.000</span></div><span class="bossGem" style="left:33.333%"></span><span class="bossGem" style="left:66.667%"></span><em class="bossCap l"></em><em class="bossCap r"></em></div>
@@ -294,8 +294,8 @@ const CH=[
  ['fin','Finale','Die Wächterin','Aus dem Nullpunkt schießt ein Licht heran: eine Ritterin in weiß-goldener Rüstung mit geschlossenem Helm, etwas größer als du, mit Jetpack. Ihr Gesicht sieht man nie, nur den leuchtenden Sehschlitz. Sie landet wie eine Heldin und erklärt mit großen Gesten, dass der Nullpunkt alle Realitäten der Münzen zusammenhält, seine Macht aber zu groß ist und er verschlossen werden muss. Lichtsäulen bringen allen ein Jetpack, dann hebt ihr gemeinsam ab und fliegt in einer Kamerafahrt in den Nullpunkt hinein – bis alles weiß wird und ihr im Nichts ankommt.'],
  ['nx','Das Nichts','Hinter dem Nullpunkt','Aus dem Weiß öffnet sich ein Riss, und ihr landet nacheinander mit den Jetpacks auf einem grau-weißen Himmel. Das Nichts ist im Entstehen: Inseln zeichnen sich aus Licht und werden fest, Münzen verdichten sich aus Funken, und am Horizont drehen sich Wolkenwirbel. Sieh dich in Ruhe um – die Wächterin wartet, bis du zu ihr gehst. Dann erklärt sie den Ort, die vier Säulen öffnen sich nacheinander: In jeder steckt ihr Inhalt in einem Eisblock, der von oben nach unten auftaut. Was darin ist, bleibt grau, und jede Säule bekommt ihr eigenes Thema. Danach hast du freie Zeit, sie dir anzusehen, bevor die Abstimmung öffnet. Tipp: Lauf einmal ganz nah an den Thron und hör genau hin.'],
  ['nxv','Abstimmung','Die vier Säulen','Lauf zu einer Säule und leg die Hand an sie (Taste E oder „Hand anlegen“). Deine Figur steigt die Stufen hoch, legt die Hand auf die Symbolplatte, und goldene Energie windet sich um die Kammer in die Rinne der Säule. In der Rinne steigen ständig Goldperlen – die Stimmen aller Münzenwelten. Ist genug Gold darin, fließt ein goldener Strom mit treibenden Münzen zum Thron. Je mehr Stimmen eine Säule hat, desto mehr Farbe kehrt in ihren Inhalt zurück. Über jeder Säule steht ihr Stand, über dem Thron die Summe, das Ziel (5.000 Stimmen) und die Restzeit (45 Sekunden).'],
- ['nxw','Entscheidung','Der Münzfalter','Die erste Säule mit 5.000 Stimmen gewinnt, sonst nach 45 Sekunden die höchste. Ihr Inhalt leuchtet in voller Farbe, die anderen drei Säulen zerfallen von oben nach unten in kleine Würfel und Lichtpartikel. Aus der Gewinner-Säule steigt ein Münzfalter mit Flügeln aus eisblauen Kristallsplittern, die Kamera folgt ihm, wie er zu dir fliegt. Du hebst die Hand, er setzt sich auf deinen Finger – und alles wird weiß.'],
- ['home','Rückkehr','Zurück auf der Insel','Aus dem Weiß tauchen alle hoch über dem Startpunkt auf und sinken an ihren Jetpacks langsam auf die Insel. Wer gelandet ist, jubelt kurz. Unten steht, was gewählt wurde, dann: Fortsetzung folgt … Du kannst dich wieder frei bewegen.']
+ ['nxw','Entscheidung','Der Münzfalter','Die erste Säule mit 5.000 Stimmen gewinnt, sonst nach 45 Sekunden die höchste. Ihr Inhalt leuchtet in voller Farbe, die anderen drei Säulen zerfallen von oben nach unten in kleine Würfel und Lichtpartikel. Aus der Gewinner-Säule steigt ein Münzfalter, faltet seine Kristallflügel auf und fliegt zu dir, eine Spur kleiner Goldmünzen hinter sich. Du hebst die Hand, er setzt sich auf deinen Finger, schließt die Flügel – und zerspringt bei der Berührung in Splitter und Münzen, alles wird weiß.'],
+ ['home','Rückkehr','Zurück auf der Insel','Aus dem Weiß tauchen alle hoch über dem Startpunkt auf und sinken an ihren Jetpacks langsam auf die Insel. Wer gelandet ist, jubelt kurz. Unten steht, was gewählt wurde. Du kannst dich wieder frei bewegen.']
 ];
 const NOTES=[
  ['Countdown-Banner','Ein <code>BillboardGui</code> an einem unsichtbaren Teil über der Stelle, an der das Portal erscheint, mit Überschrift, Stufe, Fortschrittsbalken und Restzeit. <code>MaxDistance</code> und eine Größe in Studs statt Pixeln lassen es mit der Entfernung schrumpfen; ein Skript verkleinert es zusätzlich, je weiter die Kamera weg ist. Der Server legt nur die Endzeit fest (bei einem echten Event Tage im Voraus), jeder Client rechnet mit <code>workspace:GetServerTimeNow()</code> selbst herunter und zeigt Tage, Stunden, Minuten und Sekunden. Die Tafel ist bewusst schlicht: ein <code>Frame</code> mit dunklem Hintergrund und <code>UIStroke</code> als dünner Rand.'],
@@ -315,7 +315,7 @@ const NOTES=[
  ['Nullpunkt','Eine Kugel (<code>Ball</code>, Material <code>ForceField</code>) mit <code>ParticleEmitter</code>n für Plasma und Funken, darum ein Staubring aus <code>Beam</code>s. Die 190 Münzen sind ein Modell, das der Client per <code>BulkMoveTo</code> jedes Frame auf eine liegende Acht setzt (Lemniskate), so belastet es den Server nicht.'],
  ['Das Nichts','Eigener Ort, z. B. ein eigener Place in derselben Experience: <code>TeleportService:TeleportAsync</code> mit einer <code>TeleportOptions</code>-Gruppe bringt den ganzen Server gemeinsam hinüber, der Weißblende-Screen bleibt als <code>TeleportGui</code> stehen. Der Boden ist ein großes Teil mit Wolkentextur, Himmel per <code>Sky</code> und <code>Atmosphere</code> (Dichte hoch, Farbe grau-weiß). Die Säulen sind Zylinder aus Neon und SmoothPlastic mit <code>SurfaceAppearance</code>, das Leuchten kommt von <code>PointLight</code>s und einem <code>Beam</code> nach oben. Die zehn Lamellen der Kammer fahren per <code>TweenService</code> in Boden und oberen Ring, das Thema jeder Säule (Planeten, Rippen, Schwerter, Krone) wächst per Tween aus <code>Size</code> 0. Das „Entstehen“: Inseln als <code>MeshPart</code> mit <code>Transparency</code>-Tween, die Lichtlinien als <code>Beam</code>s oder ein <code>SelectionBox</code>-artiger Umriss, Funken mit <code>ParticleEmitter</code>, Wolkenwirbel als drehende <code>MeshPart</code>-Trichter mit <code>Texture</code>-Scroll. Eisblock: ein <code>MeshPart</code> aus <code>Glass</code>/<code>Ice</code> mit <code>Transparency</code> um 0,3; das Auftauen geht am einfachsten mit mehreren übereinander gestapelten Eisscheiben, die von oben nach unten per Tween schrumpfen und durchsichtig werden, dazu Tropfen und Dampf als <code>ParticleEmitter</code>. Grau bis abgestimmt: der Inhalt bekommt ein <code>Highlight</code> bzw. die Farben werden per Tween von Grau zur echten Farbe gemischt (<code>Color3:Lerp</code>), gesteuert vom Stand. Der Thron ist ein Modell aus Münzstapeln (<code>MeshPart</code>), die Haufen aus wenigen großen Meshes statt vieler Teile. Secret-Funkspruch: ein <code>Sound</code> mit <code>DistortionSoundEffect</code> und <code>EqualizerSoundEffect</code> im Thron, lokal abgespielt; <code>RollOffMinDistance</code>/<code>RollOffMaxDistance</code> sorgen dafür, dass man ihn nur nahe am Thron hört.'],
  ['Abstimmung','Jede Säule hat einen <code>ProximityPrompt</code> „Hand anlegen“; die Figur läuft per <code>Humanoid:MoveTo</code> die Stufen hoch, eine <code>Animation</code> legt die Hand an die Säule; der Server prüft per <code>RemoteEvent</code> Abstand und ob der Spieler schon gewählt hat (eine Stimme pro <code>UserId</code>, gespeichert in einem <code>DataStore</code>, damit es auch nach einem Serverwechsel gilt). Die Summe über alle Server zählt eine <code>MemoryStoreService</code>-SortedMap mit <code>UpdateAsync</code> je Säule; jeder Server liest sie alle paar Sekunden und verteilt sie per <code>MessagingService</code> bzw. Attribute an seine Clients. Balken und goldene Ströme sind Teile bzw. <code>Beam</code>s, deren Länge per Tween dem Stand folgt. Den Stand zeigt eine <code>BillboardGui</code> über jeder Säule und über dem Thron, kein Bildschirm-Panel.'],
- ['Entscheidung und Münzfalter','Der Server entscheidet, sobald eine Säule das Ziel erreicht oder die Zeit abläuft, und schickt das Ergebnis per <code>RemoteEvent</code> an alle Clients, die die Szene lokal abspielen (<code>Camera.CameraType = Scriptable</code>, Kamerafahrt per Tween bzw. <code>RenderStepped</code>). Zerfall der Verlierer: die Säule besteht aus vielen Ringsegmenten, die von oben nach unten abgelöst werden; kleine Würfel als <code>Part</code>s mit <code>AssemblyLinearVelocity</code> nach außen, kurze Lebensdauer per <code>Debris</code>, dazu <code>ParticleEmitter</code>-Staub. Der Münzfalter ist ein kleines Modell aus Kristallsplittern (<code>Glass</code>, Neon-Kanten) und Münzen, die Flügel schlagen per <code>Motor6D</code>-Animation, der Flug folgt einer Bézierkurve. Die Weißblende ist ein <code>Frame</code> in einer <code>ScreenGui</code>.'],
+ ['Entscheidung und Münzfalter','Der Server entscheidet, sobald eine Säule das Ziel erreicht oder die Zeit abläuft, und schickt das Ergebnis per <code>RemoteEvent</code> an alle Clients, die die Szene lokal abspielen (<code>Camera.CameraType = Scriptable</code>, Kamerafahrt per Tween bzw. <code>RenderStepped</code>). Zerfall der Verlierer: die Säule besteht aus vielen Ringsegmenten, die von oben nach unten abgelöst werden; kleine Würfel als <code>Part</code>s mit <code>AssemblyLinearVelocity</code> nach außen, kurze Lebensdauer per <code>Debris</code>, dazu <code>ParticleEmitter</code>-Staub. Der Münzfalter hat Vorder- und Hinterflügel als dünne <code>MeshPart</code>s mit gemalter Textur (<code>SurfaceAppearance</code>, Farbe und Transparenz), Kristallsplitter am Rand (<code>Glass</code>) und einen Körper aus Kristall und Münzen; die Flügel schlagen per <code>Motor6D</code>-Animation, Vorder- und Hinterflügel leicht versetzt, die Münzspur ist ein <code>ParticleEmitter</code> mit Münz-Textur, der Flug folgt einer Bézierkurve. Die Weißblende ist ein <code>Frame</code> in einer <code>ScreenGui</code>.'],
  ['Rückkehr','Zurück auf die Insel per <code>TeleportService</code> (zurück in den Haupt-Place) mit der Weißblende als <code>TeleportGui</code>; im Ziel werden alle per <code>PivotTo</code> hoch über den Spawn gesetzt. Langsames Sinken: eine <code>VectorForce</code> bzw. <code>LinearVelocity</code> mit begrenzter Fallgeschwindigkeit, bis der <code>Humanoid</code> wieder Boden unter den Füßen hat; Jetpack-Flammen als <code>ParticleEmitter</code>.'],
  ['Finale','Die Wächterin ist ein eigenes R6-Rig mit <code>Model:ScaleTo(1.28)</code>: Rüstung aus <code>MeshPart</code>s mit Metall-Material und geschlossener Topfhelm (kein Gesicht, nur ein Sehschlitz aus <code>Neon</code>, der beim Sprechen pulsiert), Umhang mit <code>Bone</code>s. Ihre Gesten beim Reden sind eigene <code>Animation</code>s, die zu den Sätzen gestartet werden. Ihre Sprechblase ist dieselbe <code>ScreenGui</code> wie beim Unbekannten, nur mit anderem Porträt und Farben. Das Jetpack ist ein <code>Tool</code>-freies Accessoire, das per <code>WeldConstraint</code> an den <code>UpperTorso</code> bzw. <code>Torso</code> geschweißt wird; die Flammen sind <code>ParticleEmitter</code> plus <code>Beam</code>. Den Formationsflug fährt jeder Client lokal über dieselbe Kurve (<code>CFrame:Lerp</code> über Bezier-Punkte), die Weißblende ist ein <code>Frame</code> mit <code>TweenService</code>; danach teleportiert der Server alle zusammen per <code>TeleportService</code> in den nächsten Teil.'],
  ['Kamera','Im ganzen Event: frei (Maus ziehen, Rad zoomt) oder mit Taste C bzw. dem Knopf „Kamera“ Fokus, also die Kinokamera der Sequenzen; im Kampf richtet Fokus die Kamera weich auf den Boss. In Roblox ein <code>ContextActionService</code>-Knopf, der zwischen <code>CameraType.Custom</code> und <code>Scriptable</code> wechselt.'],
@@ -2814,35 +2814,110 @@ function nxPillarX(dt){const wt=NX.win>=0?NX.t-NX.win0:-1;nxCubeUpd(dt);
     for(const o of p.pops)if(o.visible&&!o.userData.pp){o.getWorldPosition(nxTv);if(nxTv.y>y+6){o.visible=false;o.userData.pp=1;for(let n=0;n<14;n++)FXN.emit(nxTv.x,nxTv.y,nxTv.z,(Math.random()-.5)*12,(Math.random()-.2)*9,(Math.random()-.5)*12,n%3?0xffffff:0xdde2ea,.7,1.3,1,6)}}}}})}
 function nxPillarReset(){NXCU.forEach(o=>o.on=false);nxCuOn=.1;NXP.forEach(p=>{p.pops.forEach(o=>{if(o.userData.pp){o.visible=true;o.userData.pp=0}});p.dk=0;p.dt0=-1;p.disU.value=1e4;p.sat.value=0;p.it=0})}
 
-// ---- the coin butterfly: wings of ice-blue crystal shards with a gold coin on each, a body of light around a stack of tiny coins
-const BFT=canvasTex(256,256,(x)=>{const g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.1,'rgba(215,248,255,.9)');g.addColorStop(.32,'rgba(90,185,255,.4)');g.addColorStop(.6,'rgba(140,100,255,.16)');g.addColorStop(1,'rgba(120,80,255,0)');
+// ---- the coin butterfly: painted crystal wings (fore and hind, ice white at the root, cobalt and violet at the edge, gold veins,
+// a gold coin as eye spot), shimmering with a moving sheen, crystal shards along the margins, a body of a crystal thorax and coin segments
+const BFT=canvasTex(256,256,(x)=>{const g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,'rgba(215,248,255,.85)');g.addColorStop(.34,'rgba(90,175,255,.32)');g.addColorStop(.62,'rgba(130,95,255,.12)');g.addColorStop(1,'rgba(120,80,255,0)');
  x.fillStyle=g;x.fillRect(0,0,256,256);
- for(const [a,l] of[[-.62,1],[.48,.75]]){x.save();x.translate(128,128);x.rotate(a);const lg=x.createLinearGradient(-128,0,128,0);lg.addColorStop(0,'rgba(180,230,255,0)');lg.addColorStop(.5,'rgba(120,200,255,'+.8*l+')');lg.addColorStop(1,'rgba(180,230,255,0)');x.fillStyle=lg;x.fillRect(-128,-1.4,256,2.8);x.restore()}});
+ for(const [a,l] of[[-.62,1],[.48,.75]]){x.save();x.translate(128,128);x.rotate(a);const lg=x.createLinearGradient(-128,0,128,0);lg.addColorStop(0,'rgba(180,230,255,0)');lg.addColorStop(.5,'rgba(110,190,255,'+.8*l+')');lg.addColorStop(1,'rgba(180,230,255,0)');x.fillStyle=lg;x.fillRect(-128,-1.4,256,2.8);x.restore()}});
+// wing outlines in canvas pixels (root on the left, front at the top), as cubic segments; m marks the outer margin
+const BF_FORE={R:[30,372],S:6,eye:[318,196,30],ang:[-58,-46,-35,-25,-15,-5,8,24,42],rad:[0,70,150,240,330,420,520,700],
+ seg:[[[26,352],[110,250],[270,100],[478,40]],[[478,40],[500,34],[508,58],[498,82],1],[[498,82],[478,170],[456,262],[414,330],1],[[414,330],[330,384],[180,404],[44,394],.35],[[44,394],[30,385],[24,370],[26,352]]],
+ shard:[[488,58,.9],[478,150,.7],[458,240,.62],[420,318,.5],[392,92,.55]]};
+const BF_HIND={R:[30,92],S:5,eye:[282,300,36],ang:[-12,0,12,25,38,50,62,72,82],rad:[0,60,130,210,290,370,460,600],
+ seg:[[[30,78],[150,36],[320,48],[408,128]],[[408,128],[470,190],[430,320],[340,398],1],[[340,398],[290,440],[232,462],[196,470],1],[[196,470],[186,496],[168,512],[148,506]],[[148,506],[132,470],[100,400],[64,300]],[[64,300],[34,220],[24,140],[30,78]]],
+ shard:[[430,200,.6],[400,320,.55],[300,420,.5],[152,500,.45]]};
+function bfWingTex(W,seed){return canvasTex(512,512,(x)=>{let sd=seed;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ const pa=new Path2D();pa.moveTo(...W.seg[0][0]);W.seg.forEach(s=>pa.bezierCurveTo(...s[1],...s[2],...s[3]));pa.closePath();
+ const [rx,ry]=W.R,bz=(s,t)=>{const u=1-t;return [0,1].map(k=>u*u*u*s[0][k]+3*u*u*t*s[1][k]+3*u*t*t*s[2][k]+t*t*t*s[3][k])};
+ // a soft blue halo around the wing (drawn as a shadow, so it works in every browser)
+ x.save();x.shadowColor='rgba(90,175,255,.9)';x.shadowBlur=26;x.fillStyle='rgba(150,215,255,.6)';x.fill(pa);x.restore();
+ x.save();x.clip(pa);
+ const g=x.createRadialGradient(rx,ry,0,rx,ry,W.S>5.5?520:470);[[0,'#ffffff'],[.16,'#d2f5ff'],[.38,'#5cc2ff'],[.62,'#2c66e6'],[.84,'#4a30c8'],[1,'#26176e']].forEach(c=>g.addColorStop(...c));x.fillStyle=g;x.fillRect(0,0,512,512);
+ // crystal facets: cells between the veins, each split in two triangles with their own light
+ const A=W.ang.map(a=>a*Math.PI/180),G=A.map(a=>W.rad.map((r,j)=>{const q=a+(j?(rnd()-.5)*.06:0),rr=j?r+(rnd()-.5)*24:0;return [rx+Math.cos(q)*rr,ry+Math.sin(q)*rr]}));
+ const tri=(p,q,r)=>{const lg=x.createLinearGradient(...p,...[(q[0]+r[0])/2,(q[1]+r[1])/2]);lg.addColorStop(0,'rgba(255,255,255,'+(.08+rnd()*.42)+')');lg.addColorStop(1,'rgba(16,34,130,'+(rnd()*.26)+')');x.fillStyle=lg;x.beginPath();x.moveTo(...p);x.lineTo(...q);x.lineTo(...r);x.closePath();x.fill()};
+ for(let i=0;i<A.length-1;i++)for(let j=0;j<W.rad.length-1;j++){const a=G[i][j],b=G[i][j+1],c=G[i+1][j+1],d=G[i+1][j];if(rnd()<.5){tri(a,b,c);tri(c,d,a)}else{tri(b,c,d);tri(d,a,b)}}
+ // cross veins, then the main veins: white with a gold core
+ x.lineJoin='round';x.lineCap='round';
+ for(let j=1;j<W.rad.length-1;j++){x.beginPath();G.forEach((v,i)=>i?x.lineTo(...v[j]):x.moveTo(...v[j]));x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=1.6;x.stroke()}
+ G.forEach(v=>{x.beginPath();v.forEach((p,j)=>j?x.lineTo(...p):x.moveTo(...p));x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=3.6;x.stroke();x.strokeStyle='#ffd25a';x.lineWidth=1.3;x.stroke()});
+ // the dark margin band with white spots, like a real wing
+ x.strokeStyle='rgba(18,14,86,.62)';x.lineWidth=50;x.stroke(pa);x.strokeStyle='rgba(78,44,196,.55)';x.lineWidth=22;x.stroke(pa);
+ const cx=W.seg.reduce((a,s)=>a+s[0][0],0)/W.seg.length,cy=W.seg.reduce((a,s)=>a+s[0][1],0)/W.seg.length;
+ W.seg.forEach(s=>{if(!s[4])return;const n=Math.round(9*s[4]);for(let k=0;k<n;k++){const t=(k+.5)/9,[px,py]=bz(s,t),dx=cx-px,dy=cy-py,l=Math.hypot(dx,dy);
+  x.fillStyle='rgba(255,255,255,.95)';x.beginPath();x.arc(px+dx/l*15,py+dy/l*15,5.2,0,7);x.fill();x.fillStyle='rgba(150,225,255,.9)';x.beginPath();x.arc(px+dx/l*31,py+dy/l*31,3,0,7);x.fill()}});
+ // the eye spot: a gold coin in a dark and a white ring
+ const [ex,ey,er]=W.eye;x.fillStyle='#101c5c';x.beginPath();x.arc(ex,ey,er+14,0,7);x.fill();x.fillStyle='#e8f8ff';x.beginPath();x.arc(ex,ey,er+7,0,7);x.fill();
+ const cg=x.createRadialGradient(ex-er*.3,ey-er*.35,0,ex,ey,er);cg.addColorStop(0,'#fff6c8');cg.addColorStop(.45,'#ffd24a');cg.addColorStop(1,'#b5760e');x.fillStyle=cg;x.beginPath();x.arc(ex,ey,er,0,7);x.fill();
+ x.strokeStyle='#8a560a';x.lineWidth=3.5;x.stroke();x.strokeStyle='rgba(138,86,10,.7)';x.lineWidth=2;x.beginPath();x.arc(ex,ey,er*.68,0,7);x.stroke();
+ x.fillStyle='rgba(255,255,255,.95)';x.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,r=k%2?er*.13:er*.42;x.lineTo(ex+Math.cos(a)*r,ey+Math.sin(a)*r)}x.closePath();x.fill();
+ x.restore();
+ x.strokeStyle='#0c1a5e';x.lineWidth=6;x.stroke(pa);x.strokeStyle='rgba(235,250,255,.95)';x.lineWidth=1.8;x.stroke(pa)})}
+// the wing material: the painting, an iridescent shift with the viewing angle, a sheen that sweeps across, and a bend toward the tip
+const bfWingM=t=>new THREE.ShaderMaterial({uniforms:{map:{value:t},uT:{value:0},uB:{value:0},uA:{value:1}},transparent:true,depthWrite:false,side:THREE.DoubleSide,
+ vertexShader:'uniform float uB;varying vec2 vU;varying vec3 vN,vV;void main(){vU=uv;vec3 p=position;p.y+=uB*p.x*p.x;vec4 m=modelViewMatrix*vec4(p,1.);vV=-m.xyz;vN=normalMatrix*normalize(vec3(-2.*uB*p.x,1.,0.));gl_Position=projectionMatrix*m;}',
+ fragmentShader:'uniform sampler2D map;uniform float uT,uA;varying vec2 vU;varying vec3 vN,vV;void main(){vec4 t=texture2D(map,vU);if(t.a<.01)discard;float f=1.-abs(dot(normalize(vN),normalize(vV)));'+
+  'vec3 ir=.5+.5*cos(6.283*(f*.9+vU.x*.55+vU.y*.3+uT*.12+vec3(0.,.33,.67)));vec3 c=t.rgb+ir*(.1+.45*f*f)*t.a*.75;'+
+  'float s=vU.x*.85+(1.-vU.y)*.5-mod(uT*.42,2.8)+.5;c+=vec3(.8,.96,1.)*exp(-s*s*70.)*.6*t.a;gl_FragColor=vec4(min(c,vec3(1.)),t.a*uA);}'});
 const BF=new THREE.Group(),BFb=new THREE.Group();BF.add(BFb);BF.visible=false;WN.add(BF);
-const BFW=(()=>{const shM=new THREE.MeshStandardMaterial({color:0x6fcfff,emissive:C(0x1f8cff),emissiveIntensity:.6,metalness:.35,roughness:.08,envMap:ENV,envMapIntensity:1.6,transparent:true,opacity:.9,side:THREE.DoubleSide,flatShading:true,depthWrite:false}),
-  inM=new THREE.MeshBasicMaterial({color:0xeafaff,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}),sg=new THREE.OctahedronGeometry(1,0),cg=new THREE.CylinderGeometry(1,1,.08,24),eg=new THREE.EdgesGeometry(sg),eM=new THREE.LineBasicMaterial({color:0x1d6fd0,transparent:true,opacity:.75,fog:false});
- const wing=s=>{const w=new THREE.Group();w.scale.x=s;BFb.add(w);
-  [[12,3.3,.55],[27,3.9,.62],[42,3.7,.6],[57,3.1,.5],[72,2.2,.4],[-8,2.6,.5],[-23,2.9,.55],[-40,2.4,.48],[-57,1.6,.36],[20,1.8,.34],[50,1.9,.32],[-31,1.5,.3]].forEach(([d,L,wd],k)=>{const a=d*Math.PI/180;
-   for(const [sc,m,o] of[[1,shM,0],[.6,inM,.03]]){const sh=new THREE.Mesh(sg,m);sh.scale.set(L/2*sc,.12*sc,wd*sc);sh.rotation.y=-a;sh.position.set(Math.cos(a)*(.35+L*.46),o+k*.01,Math.sin(a)*(.35+L*.46));w.add(sh);if(m===shM){const e=new THREE.LineSegments(eg,eM);e.scale.copy(sh.scale);e.rotation.copy(sh.rotation);e.position.copy(sh.position);w.add(e)}}});
-  for(const [d,r,R] of[[34,.55,2.2],[-30,.4,1.55]]){const a=d*Math.PI/180,c=new THREE.Mesh(cg,[goldSide,goldFace,goldFace]);c.scale.set(r,1,r);c.position.set(Math.cos(a)*R,.06,Math.sin(a)*R);w.add(c)}
-  return w};
- return [wing(1),wing(-1)]})();
-{const cm=[goldSide,goldFace,goldFace],cg=new THREE.CylinderGeometry(.34,.34,.12,20);for(let k=0;k<3;k++){const c=new THREE.Mesh(cg,cm);c.rotation.x=Math.PI/2;c.position.z=.38-k*.36;BFb.add(c)}
- const lm=new THREE.MeshBasicMaterial({color:0xe2f9ff,fog:false}),ab=new THREE.Mesh(new THREE.SphereGeometry(.2,12,8),lm);ab.scale.set(1,1,4.6);ab.position.z=-1.25;BFb.add(ab);
- const hd=new THREE.Mesh(new THREE.SphereGeometry(.25,12,8),lm);hd.position.z=.78;BFb.add(hd);
- for(const s of[-1,1]){const an=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.6,5).translate(0,.8,0),lm);an.position.set(s*.1,.1,.9);an.rotation.set(1.05,0,-s*.42);BFb.add(an);
-  const tp=glowSpr(0xd8f6ff,.55,.95);tp.position.set(s*.62,.9,1.55);BFb.add(tp)}}
-const BFG=new THREE.Sprite(new THREE.SpriteMaterial({map:BFT,transparent:true,depthWrite:false,fog:false,opacity:.85}));BFG.scale.setScalar(10);BF.add(BFG);
-const BFC=glowSpr(0xffffff,2.6,.9);BF.add(BFC);BF.traverse(o=>o.renderOrder=6);
-function nxBfUpd(dt,beat,up){NX.bfP+=dt*beat;const a=.22+(up>.5?.45:.72)*Math.sin(NX.bfP);BFW[0].rotation.z=a;BFW[1].rotation.z=-a;BFb.rotation.x=-1.2*up;BFb.position.y=-.12*Math.sin(NX.bfP);
- BFG.material.opacity=.7+.15*Math.sin(clockT*3.1);BFG.material.rotation=Math.sin(clockT*.4)*.08;const p=BF.position,sc=BF.scale.x;
- if(Math.random()<dt*28)FXN.emit(p.x+(Math.random()-.5)*sc*2,p.y+(Math.random()-.5)*sc,p.z+(Math.random()-.5)*sc*2,(Math.random()-.5)*1.5,(Math.random()-.5)*1.5-.5,(Math.random()-.5)*1.5,Math.random()<.75?0xe9f8ff:0xffe3a0,.35+Math.random()*.3,.9,1.5,-2)}
+const BFM=[bfWingM(bfWingTex(BF_FORE,7)),bfWingM(bfWingTex(BF_HIND,31))];
+const bfIceM=new THREE.MeshStandardMaterial({color:0xa8e6ff,emissive:C(0x2a7cff),emissiveIntensity:.55,metalness:.3,roughness:.08,envMap:ENV,envMapIntensity:1.7,transparent:true,opacity:.95,flatShading:true}),
+ bfEdgeM=new THREE.LineBasicMaterial({color:0x13307e,transparent:true,opacity:.8,fog:false});
+// wings: BFW[side] = {g: the hinge, f: forewing, h: hindwing}
+const BFW=[1,-1].map(s=>{const g=new THREE.Group();g.scale.x=s;g.position.x=s*.16;BFb.add(g);
+ const half=(W,m,z0,ro)=>{const S=W.S,geo=new THREE.PlaneGeometry(S,S,12,2);geo.rotateX(Math.PI/2);geo.translate(S/2-W.R[0]/512*S,0,-(.5-W.R[1]/512)*S);
+  const h=new THREE.Group();h.position.z=z0;g.add(h);const w=new THREE.Mesh(geo,m);w.renderOrder=ro;h.add(w);
+  const L=(px,py)=>[(px-W.R[0])/512*S,(W.R[1]-py)/512*S],sg=new THREE.OctahedronGeometry(1,0),eg=new THREE.EdgesGeometry(sg);
+  // crystal shards growing out of the margin, pointing away from the root
+  W.shard.forEach(([px,py,l])=>{const [X,Z]=L(px,py),a=Math.atan2(Z,X),k=new THREE.Mesh(sg,bfIceM);k.scale.set(l,.07,l*.26);k.rotation.y=-a;k.position.set(X+Math.cos(a)*l*.55,.02,Z+Math.sin(a)*l*.55);h.add(k);
+   const e=new THREE.LineSegments(eg,bfEdgeM);e.scale.copy(k.scale);e.rotation.copy(k.rotation);e.position.copy(k.position);h.add(e)});
+  // a real gold coin on the painted eye spot, to catch the light
+  const [X,Z]=L(W.eye[0],W.eye[1]),r=W.eye[2]/512*S*.92,c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.05,24),[goldSide,goldFace,goldFace]);c.position.set(X,.04,Z);h.add(c);
+  return h};
+ return {g,f:half(BF_FORE,BFM[0],.25,8),h:half(BF_HIND,BFM[1],-.2,7)}});
+// body: a faceted crystal thorax, head with dark glossy eyes, an abdomen of coins and light, curled gold antennae with coin tips
+{const th=new THREE.Mesh(new THREE.IcosahedronGeometry(.44,0),bfIceM);th.scale.set(.85,.8,1.3);th.position.z=.18;BFb.add(th);
+ const te=new THREE.LineSegments(new THREE.EdgesGeometry(th.geometry),bfEdgeM);te.scale.copy(th.scale);te.position.copy(th.position);BFb.add(te);
+ const lm=new THREE.MeshBasicMaterial({color:0xe6faff,fog:false}),cm=[goldSide,goldFace,goldFace];
+ for(let k=0;k<7;k++){const r=.3*(1-k*.11),z=-.42-k*.36,y=-.015*k*k;let o;
+  if(k%2===0){o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.15,20),cm);o.rotation.x=Math.PI/2}else{o=new THREE.Mesh(new THREE.SphereGeometry(r*.88,14,10),lm);o.scale.z=1.15}
+  o.position.set(0,y,z);BFb.add(o)}
+ const tip=new THREE.Mesh(new THREE.ConeGeometry(.11,.5,6),bfIceM);tip.rotation.x=-Math.PI/2-.2;tip.position.set(0,-.66,-2.9);BFb.add(tip);
+ const hd=new THREE.Mesh(new THREE.SphereGeometry(.27,14,10),lm);hd.position.set(0,.04,.82);BFb.add(hd);
+ const eyM=new THREE.MeshStandardMaterial({color:0x0c1a52,metalness:.4,roughness:.12,envMap:ENV,envMapIntensity:1.4});
+ for(const s of[-1,1]){const ey=new THREE.Mesh(new THREE.SphereGeometry(.14,12,8),eyM);ey.position.set(s*.19,.08,.9);BFb.add(ey);
+  const cu=new THREE.CatmullRomCurve3([V3(s*.09,.18,.98),V3(s*.32,.62,1.42),V3(s*.72,1.02,1.86),V3(s*1.02,1.1,2.22)]),an=new THREE.Mesh(new THREE.TubeGeometry(cu,18,.032,5,false),goldSide);BFb.add(an);
+  const tc=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.05,16),cm);tc.position.set(s*1.06,1.11,2.27);tc.rotation.set(.9,0,-s*.5);BFb.add(tc);
+  const tp=glowSpr(0xd8f6ff,.6,.9);tp.position.copy(tc.position);BFb.add(tp)}}
+const BFG=new THREE.Sprite(new THREE.SpriteMaterial({map:BFT,transparent:true,depthWrite:false,fog:false,opacity:.6}));BFG.scale.setScalar(9);BFG.renderOrder=5;BF.add(BFG);
+const BFC=glowSpr(0xffffff,2.2,.85);BFC.position.z=.2;BFb.add(BFC);BF.traverse(o=>{if(!o.renderOrder)o.renderOrder=6});
+// tiny gold coins that trickle from it while it flies, and crystal shards when it bursts at your touch
+const BFP=[[new THREE.CylinderGeometry(.17,.17,.04,12),goldSide,60],[new THREE.OctahedronGeometry(.32,0),bfIceM,40]].map(([geo,m,n])=>{const im=new THREE.InstancedMesh(geo,m,n);im.frustumCulled=false;im.count=0;im.renderOrder=6;WN.add(im);
+ return {im,n,d:Array.from({length:n},()=>({on:false,p:V3(),v:V3(),r:V3(),w:V3(),t:0,L:1,s:1}))}});
+function bfEmit(kind,p,v,L,s){const P=BFP[kind],o=P.d.find(o=>!o.on);if(!o)return;Object.assign(o,{on:true,t:0,L,s});o.p.copy(p);o.v.copy(v);o.r.set(Math.random()*6,Math.random()*6,0);o.w.set((Math.random()-.5)*12,(Math.random()-.5)*12,(Math.random()-.5)*6)}
+function bfPoolUpd(dt){BFP.forEach(P=>{let c=0;P.d.forEach(o=>{if(!o.on)return;o.t+=dt;if(o.t>o.L){o.on=false;return}o.v.y-=6*dt;o.v.multiplyScalar(Math.exp(-dt*.9));o.p.addScaledVector(o.v,dt);o.r.addScaledVector(o.w,dt);
+  nxD.position.copy(o.p);nxD.rotation.set(o.r.x,o.r.y,o.r.z);nxD.scale.setScalar(Math.max(1e-4,o.s*Math.min(1,o.t*6)*(1-sm(o.L*.6,o.L,o.t))));nxD.updateMatrix();P.im.setMatrixAt(c++,nxD.matrix)});
+  P.im.count=c;P.im.instanceMatrix.needsUpdate=true})}
+function bfPoolReset(){BFP.forEach(P=>{P.d.forEach(o=>o.on=false);P.im.count=0})}
+// one step of the butterfly: beat = wing speed, rest = 0 in flight .. 1 resting on the finger, open = 0 folded .. 1 spread
+function nxBfUpd(dt,beat,rest,open){bfPoolUpd(dt);if(!BF.visible)return;NX.bfP+=dt*beat;const q=NX.bfP,fl=1-rest;
+ const fa=lerp(.75+.42*Math.sin(q),.22+.82*Math.sin(q),fl),ha=lerp(.72+.4*Math.sin(q-.5),.2+.74*Math.sin(q-.45),fl);
+ BFW.forEach(w=>{w.g.rotation.z=lerp(1.5,fa,open);w.h.rotation.z=lerp(-.04,ha-fa,open);w.f.rotation.y=.1*Math.cos(q)*fl*open;w.h.rotation.y=-.06*Math.cos(q-.4)*fl*open});
+ BFM.forEach((m,k)=>{m.uniforms.uT.value=clockT+k*.3;m.uniforms.uB.value=-.03*Math.cos(q-k*.4)*fl*open});
+ BFb.rotation.x=-.16-.3*rest;BFb.rotation.z=.1*Math.sin(q*.37)*fl;BFb.position.y=-.16*Math.sin(q)*fl;
+ BFG.material.opacity=.5+.12*Math.sin(clockT*3.1);BFG.material.rotation=Math.sin(clockT*.4)*.08;BFC.material.opacity=.75+.2*Math.sin(clockT*5);
+ const sc=BF.scale.x,p=BFb.localToWorld(V3(0,-.2,-1.6));WN.worldToLocal(p);
+ if(Math.random()<dt*9*fl*open)bfEmit(0,p,V3((Math.random()-.5)*2,-1-Math.random()*1.5,(Math.random()-.5)*2),1.6+Math.random()*.8,sc*(.5+Math.random()*.4));
+ if(Math.random()<dt*24)FXN.emit(p.x+(Math.random()-.5)*sc*3,p.y+(Math.random()-.5)*sc,p.z+(Math.random()-.5)*sc*3,(Math.random()-.5)*1.5,(Math.random()-.5)*1.5-.5,(Math.random()-.5)*1.5,Math.random()<.75?0xe9f8ff:0xffe3a0,.35+Math.random()*.3,.9,1.5,-2)}
+// the burst when your finger touches it: shards and coins fly apart
+function bfBurst(){const c=BF.position.clone(),sc=BF.scale.x;for(let n=0;n<34;n++){const q=Math.random()*6.283,e=(Math.random()-.25)*2,v=5+Math.random()*9;bfEmit(1,c,V3(Math.cos(q)*Math.cos(e)*v,Math.sin(e)*v+2,Math.sin(q)*Math.cos(e)*v),1+Math.random()*.7,sc*(.6+Math.random()*.8))}
+ for(let n=0;n<40;n++){const q=Math.random()*6.283,e=(Math.random()-.2)*2,v=4+Math.random()*8;bfEmit(0,c,V3(Math.cos(q)*Math.cos(e)*v,Math.sin(e)*v+3,Math.sin(q)*Math.cos(e)*v),1.2+Math.random()*.8,sc*(.8+Math.random()*.6))}}
 
 // ---- the decision: the first pillar to reach the goal, or the highest one when time runs out, wins. The others fall apart,
 // a coin butterfly comes out of the winner and flies to you, you touch it, everything turns white
 Object.assign(NX,{win:-1,win0:0,goHome:false,bfP:0,bf0:V3(),fy:0,w0:[.25,.25,.25,.25]});
 const nxVt=()=>{const s=Math.max(0,Math.ceil(NX_VT-(NX.t-NX.vote0)));return '0:'+String(s).padStart(2,'0')};
-function nxWinStart(w){Object.assign(NX,{win:w,win0:NX.t,ph:'win',ct:0,cine:true,tch:null});NX.en.length=0;NX.focus.copy(NXP[w].g.position).setY(NX_CM);
+function nxWinStart(w){Object.assign(NX,{win:w,win0:NX.t,ph:'win',ct:0,cine:true,tch:null});NX.en.length=0;SAYQ.length=0;if(msgDyn&&msgDyn.who==='w')msgDyn=null;NX.focus.copy(NXP[w].g.position).setY(NX_CM);
  NPC.forEach(n=>{n.tch=null;n.ty=0});[0,1,2,3].filter(i=>i!==w).forEach((i,k)=>NXP[i].dt0=1+k*.5);
  for(let i=0;i<4;i++)nxLabDraw(i);nxTotDraw();postShake=Math.max(postShake,.4);NX.thrF=1;
  const c=NXP[w].g.position.clone().setY(NX_CM);FXN.flashAt(c,0xffffff,90,.8);FXN.flashAt(c,0xffe3a0,150,1.4);NXP[w].shock.scale.setScalar(NX_PR+4);NXP[w].shock.material.opacity=.9;
@@ -2850,15 +2925,14 @@ function nxWinStart(w){Object.assign(NX,{win:w,win0:NX.t,ph:'win',ct:0,cine:true
 function nxWinCam(ct,dt){const w=NX.win,p=NXP[w],Q=p.g.position,s=p.side,C0=Q.clone().setY(NX_CM),W=WARD;
  if(nxOnce('wm',ct>=.4))centerMsg={t0:clockT,title:'Gewählt: '+NX_OPT[w].n,sub:'Säule '+NX_RN[w]+' · '+Math.floor(NX.votes[w]).toLocaleString('de-DE')+' Stimmen aus allen Münzenwelten'};
  if(nxOnce('wm2',ct>=4.3))centerMsg=null;
- if(nxOnce('ws',ct>=1.6))sayW('Die Wahl ist gefallen. Seht, was ihr geweckt habt.');
  [0,1,2,3].forEach(i=>{if(i!==w&&nxOnce('wd'+i,ct>=NXP[i].dt0)&&!silent){sWhoosh(2.4,1600,260,.07);tone({f:150,f2:70,dur:2,type:'sine',vol:.05})}});
  const k=ease3(sm(4.4,7.2,ct)),a=-s*Math.PI/2+.25*s,d=lerp(40,30,sm(4.4,7.6,ct)),cc=V3(Q.x+Math.sin(a)*d,NX_CM+3,Q.z+Math.cos(a)*d);
  const cp=V3(0,24,-34).lerp(V3(0,30,-6),sm(0,4.4,ct)).lerp(cc,k),lk=V3(0,112,150).lerp(C0.clone().setY(NX_CM+1),k);
  // the butterfly wakes inside the winner and climbs out of the chamber
  if(nxOnce('bf',ct>=6.1)){BF.visible=true;NX.bfP=0;FXN.flashAt(C0,0xffffff,34,.6);FXN.flashAt(C0,0xcff4ff,60,1);for(let n=0;n<50;n++){const q=Math.random()*6.283,e=(Math.random()-.5)*2;FXN.emit(C0.x,C0.y,C0.z,Math.cos(q)*Math.cos(e)*14,Math.sin(e)*14,Math.sin(q)*Math.cos(e)*14,n%3?0xffffff:0xe2f6ff,.8,1,1.5,0)}
   if(!silent)[1046,1318,1568,2093].forEach((f,j)=>tone({t:j*.08,f,dur:1.4,type:'sine',vol:.035}))}
- if(BF.visible){const u=ease3(sm(6.1,7.6,ct));BF.position.copy(C0).add(V3(-s*u*9,u*2.5+Math.sin(clockT*2)*.3,0));BF.scale.setScalar(Math.max(.01,1.7*nxBack(cl((ct-6.1)/.8,0,1))));
-  nxTv.copy(BF.position).sub(cp).setY(0).normalize();BF.lookAt(BF.position.clone().add(nxTv));nxBfUpd(dt,9,.75);NX.focus.copy(BF.position)}
+ if(BF.visible){const u=ease3(sm(6.1,7.6,ct));BF.position.copy(C0).add(V3(-s*u*9,u*2.5+Math.sin(clockT*2)*.3,0));BF.scale.setScalar(Math.max(.01,1.7*nxBack(cl((ct-6.1)/.8,0,1))));BF.rotation.z=0;
+  nxTv.copy(BF.position).sub(cp).setY(0).normalize();BF.lookAt(BF.position.clone().add(nxTv));nxBfUpd(dt,lerp(3,10,sm(6.5,7.4,ct)),0,ease3(sm(6.35,7.4,ct)));NX.focus.copy(BF.position)}
  W.rotation.y=angL(W.rotation.y,Math.atan2(NX.focus.x-W.position.x,NX.focus.z-W.position.z),Math.min(1,dt*2.5));
  NX.wardO=mixP({aL:-.15,aR:-.2,aLz:-.2,aRz:.2,hx:-.35},{aR:-2.3,aRz:.05,aL:-.3,aLz:-.3,hx:-.45},sm(.6,1.6,ct)*(1-sm(5,6.2,ct)));
  if(ct>=7.6){NX.ph='fly';NX.ct=0;NX.bf0.copy(BF.position);NX.fy=Math.atan2(BF.position.x-P.pos.x,BF.position.z-P.pos.z);blend={p:cp.clone(),l:lk.clone(),t:0}}
@@ -2868,18 +2942,17 @@ function nxFly(ct,dt){const S=NX.bf0,fy=NX.fy,fw=V3(Math.sin(fy),0,Math.cos(fy))
  P.yaw=angL(P.yaw,fy,Math.min(1,dt*3));ME.position.copy(P.pos);ME.rotation.set(0,P.yaw,0);
  const kr=sm(2.8,4.4,ct),kt=sm(5.7,6.2,ct)*(1-sm(6.6,7.2,ct));pose(ME,mixP(mixP(nxAwe(0,BF.position,P.pos),{aR:-2.25,aRz:-.12,aL:-.25,aLz:-.2,hx:-.42,bx:-.03},kr),{aR:-1.95,aRz:-.05,aL:-.3,aLz:-.25,hx:-.3,bx:.08,dy:-.04},kt),lag(6));
  ME.updateMatrixWorld(true);const H=ME.userData.armR.localToWorld(V3(0,-2.25,0));
- const u=ease3(sm(0,5.4,ct)),D=V3(H.x-S.x,0,H.z-S.z).normalize(),P1=S.clone().addScaledVector(D,20).add(V3(0,24,0)),P2=H.clone().addScaledVector(D,-14).add(V3(0,16,0)),P3=H.clone().add(V3(0,1.15-.35*kt,0));
+ const u=ease3(sm(0,5.4,ct)),D=V3(H.x-S.x,0,H.z-S.z).normalize(),P1=S.clone().addScaledVector(D,20).add(V3(0,24,0)),P2=H.clone().addScaledVector(D,-14).add(V3(0,16,0)),P3=H.clone().add(V3(0,1.15-.3*kt,0));
  const pos=ct<5.4?bez(S,P1,P2,P3,u):P3.clone().add(V3(0,.16*Math.sin(clockT*3),0)),nx2=ct<5.4?bez(S,P1,P2,P3,Math.min(1,u+.02)):pos.clone().addScaledVector(fw,-1);
- BF.position.copy(pos);BF.scale.setScalar(lerp(1.7,.72,sm(3,5.4,ct)));const T=nx2.clone().sub(pos);if(T.lengthSq()<1e-6)T.copy(fw).negate();T.normalize();
- const kh=sm(4.6,5.6,ct),dir=T.clone().lerp(fw.clone().negate(),kh).normalize();BF.lookAt(pos.clone().add(dir));nxBfUpd(dt,lerp(13,7,kh),kh);NX.focus.copy(pos);
+ BF.position.copy(pos);BF.scale.setScalar(Math.max(.001,lerp(1.7,.42,sm(3,5.4,ct))*(1-sm(6.15,6.45,ct))));if(ct>6.45)BF.visible=false;const T=nx2.clone().sub(pos);if(T.lengthSq()<1e-6)T.copy(fw).negate();T.normalize();
+ const kh=sm(4.6,5.6,ct),dir=T.clone().lerp(fw.clone().negate(),kh).normalize();BF.lookAt(pos.clone().add(dir));nxBfUpd(dt,lerp(12,2.6,kh),kh,1-sm(5.9,6.13,ct));NX.focus.copy(pos);
  if(!silent&&Math.random()<dt*4)tone({f:1400+Math.random()*1600,dur:.45,type:'sine',vol:.012});
  if(nxOnce('fn',ct>=0))NPC.forEach((n,i)=>{n.nxT=P.pos.clone().addScaledVector(fw,[-8,-10,-12][i]).addScaledVector(sd,[-4,1,-8][i]).setY(0)});
- if(nxOnce('f1',ct>=.6))sayW('Ein Münzfalter … er hat sich jemanden ausgesucht. Streck die Hand aus.');
- if(nxOnce('ft',ct>=6.15)){FXN.flashAt(H,0xffffff,30,.7);FXN.flashAt(H,0xd8f4ff,70,1.2);postShake=Math.max(postShake,.3);for(let n=0;n<60;n++){const q=Math.random()*6.283,e=(Math.random()-.3)*2,v=6+Math.random()*12;FXN.emit(H.x,H.y+1,H.z,Math.cos(q)*Math.cos(e)*v,Math.sin(e)*v,Math.sin(q)*Math.cos(e)*v,n%4?0xffffff:n%8?0xe2f6ff:0xffe3a0,.9,1.2,1.2,0)}
+ if(nxOnce('ft',ct>=6.15)){bfBurst();FXN.flashAt(H,0xffffff,30,.7);FXN.flashAt(H,0xd8f4ff,70,1.2);postShake=Math.max(postShake,.3);for(let n=0;n<60;n++){const q=Math.random()*6.283,e=(Math.random()-.3)*2,v=6+Math.random()*12;FXN.emit(H.x,H.y+1,H.z,Math.cos(q)*Math.cos(e)*v,Math.sin(e)*v,Math.sin(q)*Math.cos(e)*v,n%4?0xffffff:n%8?0xe2f6ff:0xffe3a0,.9,1.2,1.2,0)}
   if(!silent){sWhoosh(1.6,300,2600,.12);[523,784,1046,1318,1568].forEach((f,j)=>tone({t:j*.06,f,dur:2.4,type:'sine',vol:.05}))}}
  nxWhite=sm(6.2,7.3,ct);
  // camera: behind the butterfly, then over your right shoulder, then close on your hand
- const chase=pos.clone().addScaledVector(T,-15).add(V3(0,5,0)),os=P.pos.clone().addScaledVector(fw,-9).addScaledVector(sd,5.5).add(V3(0,9,0)),osL=H.clone().addScaledVector(fw,5).add(V3(0,1.5,0));
+ const chase=pos.clone().addScaledVector(T,-21).add(V3(0,6.5,0)),os=P.pos.clone().addScaledVector(fw,-9).addScaledVector(sd,5.5).add(V3(0,9,0)),osL=H.clone().addScaledVector(fw,5).add(V3(0,1.5,0));
  const cl0=P.pos.clone().addScaledVector(fw,-.5).addScaledVector(sd,8.5).add(V3(0,7.4,0)),clL=H.clone().lerp(P.pos.clone().add(V3(0,5.6,0)),.35).add(V3(0,.9,0)),k1=ease3(sm(2.6,4.6,ct)),k2=ease3(sm(5,6.4,ct));
  const cp=chase.lerp(os,k1).lerp(cl0,k2),lk=pos.clone().lerp(osL,k1).lerp(clL,k2);
  W.rotation.y=angL(W.rotation.y,Math.atan2(pos.x-W.position.x,pos.z-W.position.z),Math.min(1,dt*2));
@@ -2892,7 +2965,7 @@ function nxWinJump(){const w=Math.floor(Math.random()*4);NX.votes=[0,1,2,3].map(
 
 // ---- home: a white screen, then everyone sinks slowly out of the sky above the spawn on their jetpacks and lands on the island
 let nxWhite=0;const HOME={on:false,t:0,w:-1,glide:false,said:{}},HOME_OFF=[[-8,6,-3],[8,7,4],[2,13,9]];
-function homeStart(w){postReset();mode='home';tLeft=0;E=-1e9;prevE=E;blend=null;resetPlayer();const sp=spawnPt();Object.assign(HOME,{on:true,t:0,w,glide:true,said:{},land:[-1,-1,-1,-1]});nxWhite=1;
+function homeStart(w){postReset();bfPoolReset();mode='home';tLeft=0;E=-1e9;prevE=E;blend=null;resetPlayer();const sp=spawnPt();Object.assign(HOME,{on:true,t:0,w,glide:true,said:{},land:[-1,-1,-1,-1]});nxWhite=1;
  P.pos.y=sp.y+62;P.ground=false;P.vy=-2;CAM.pitch=.42;ME.position.copy(P.pos);
  [ME,...NPC.map(n=>n.av)].forEach((a,i)=>{const j=FIN.packs[i];if(j){a.userData.body.add(j);j.position.set(0,3.05,-.82);j.rotation.set(0,0,0);j.scale.setScalar(1);j.visible=true;jetSet(j,.3)}});
  const hf=V3(Math.sin(P.yaw),0,Math.cos(P.yaw)),hs=V3(Math.cos(P.yaw),0,-Math.sin(P.yaw));NPC.forEach((n,i)=>{WI.add(n.av);const o=HOME_OFF[i];let x=sp.x+hs.x*o[0]+hf.x*o[1],z=sp.z+hs.z*o[0]+hf.z*o[1],g=groundAt(x,z);if(!(g>-1e8)){x=sp.x+o[0]*.3;z=sp.z+o[1]*.3;g=groundAt(x,z);if(!(g>-1e8))g=sp.y}
@@ -2909,8 +2982,7 @@ function homeUpd(dt){HOME.t+=dt;const t=HOME.t;nxWhite=1-sm(.4,2.8,t);const sp=s
   else{const u=t-n.hc,id={hx:-.1,hy:Math.sin(clockT*.5+i)*.3,aLz:-.08,aRz:.08,dy:Math.sin(clockT*1.8+i)*.03};n.yaw=angL(n.yaw,Math.atan2(P.pos.x-n.hp.x,P.pos.z-n.hp.z),Math.min(1,dt*2));
    o=mixP(id,{dy:-.55,bx:.22,lL:.6,lR:.55,aL:-.5,aR:-.5,aLz:-.35,aRz:.35,hx:.12},1-sm(.15,.7,u));const ch=sm(.8,1.1,u)*(1-sm(2.2,2.7,u));if(ch>0)o=mixP(o,{aL:-2.7,aR:-2.7,aLz:-.3,aRz:.3,hx:-.3,dy:.15*Math.abs(Math.sin(clockT*8))},ch)}
   jp(i+1,!n.hl);av.position.copy(n.hp);av.rotation.set(0,n.yaw,0);pose(av,o,lag(9))});
- if(nxOnce2('h1',t>=1.4))centerMsg={t0:clockT,title:'Zurück auf der Insel',sub:HOME.w>=0?'Gewählt wurde '+NX_OPT[HOME.w].n+' – in allen Münzenwelten.':'Ihr seid wieder da.'};
- if(nxOnce2('h2',t>=10))centerMsg={t0:clockT,title:'Fortsetzung folgt …',sub:'Was eure Wahl verändert, zeigt sich bald.'}}
+ if(nxOnce2('h1',t>=1.4))centerMsg={t0:clockT,title:'Zurück auf der Insel',sub:HOME.w>=0?'Gewählt wurde '+NX_OPT[HOME.w].n+' – in allen Münzenwelten.':'Ihr seid wieder da.'}}
 const nxOnce2=(k,c)=>{if(c&&!HOME.said[k]){HOME.said[k]=1;return true}return false};
 
 // ---------- sound: a soft pad in the Nothing, and the secret radio voice near the throne ----------
@@ -2939,7 +3011,7 @@ function nxApply(){NXP.forEach((p,i)=>{const f=NX.fill[i];p.U.uFY.value=f>.002?n
   p.pedM.emissive.setHex(f>.01?0xffd27a:0xffffff);NXR[i].material.uniforms.uP.value=NX.riv[i];NXR[i].material.uniforms.uW.value=(.35+.6*cl(NX.votes[i]/(Math.max(...NX.votes)||1),0,1))*(1-p.dk);NXRE[i].material.opacity=sm(.96,1,NX.riv[i])*(.5+.2*Math.sin(clockT*3+i))*(1-p.dk)})}
 function nxReset(){nxSoundStop();Object.assign(NX,{on:false,ph:'off',cine:false,t:0,ct:0,wo:0,said:{},my:-1,near:-1,orbs:[],endT:-1,outT:-1,cast:0,rift:0,secret:0,tch:null,en:[],swT:-1});
  NPC.forEach(n=>{WV.add(n.av);n.nxT=null;n.tch=null;n.ty=0;n.nxe=undefined;n.nxv=undefined;n.nxDone=false;n.nxW=0;n.nxs=0;n.nxC=0;n.nxCheer=0});WV.add(WARD);
- nxPillarReset();NX.win=-1;NX.goHome=false;BF.visible=false;nxWhite=0;HOME.on=false;NXP.forEach((p,i)=>{nxOpen(i,0);nxItemK(i,0);p.lab.material.opacity=0;p.U.uSw.value=-1e3;p.shock.material.opacity=0});NX.votes=[0,0,0,0];NX.fill=[0,0,0,0];NX.riv=[0,0,0,0];NX.pulse=[0,0,0,0];NX.lab=[0,0,0,0];NX.thr=0;NX.thrF=0;nxApply();nxTotS.material.opacity=0;$('nxp').hidden=true}
+ nxPillarReset();NX.win=-1;NX.goHome=false;BF.visible=false;bfPoolReset();nxWhite=0;HOME.on=false;NXP.forEach((p,i)=>{nxOpen(i,0);nxItemK(i,0);p.lab.material.opacity=0;p.U.uSw.value=-1e3;p.shock.material.opacity=0});NX.votes=[0,0,0,0];NX.fill=[0,0,0,0];NX.riv=[0,0,0,0];NX.pulse=[0,0,0,0];NX.lab=[0,0,0,0];NX.thr=0;NX.thrF=0;nxApply();nxTotS.material.opacity=0;$('nxp').hidden=true}
 function nxStart(vote){postShake=0;FIN.fly=false;FIN.end=false;CUT.on=false;msgDyn=null;centerMsg=null;SAYQ.length=0;shootCancel();blend=null;
  Object.assign(NX,{on:true,t:0,ct:0,ph:vote?'vote':'arrive',cine:!vote,wo:vote?0:1,said:{},my:-1,near:-1,orbs:[],endT:-1,outT:-1,vote0:0,thr:0,thrF:0,votes:[0,0,0,0],fill:[0,0,0,0],riv:[0,0,0,0],pulse:[0,0,0,0],lab:[0,0,0,0],servers:vote?1180:0,cast:0,rift:vote?0:1,waveZ:-1e3,waveT:0,secret:0,tch:null,en:[],swT:-1,ib:[0,0,0,0],blD:0,bwD:0,gcT:0});
  [ME,...NPC.map(n=>n.av)].forEach((a,i)=>{a.rotation.order='XYZ';a.rotation.set(0,0,0);const j=FIN.packs[i];if(j&&j.parent!==a.userData.body){a.userData.body.add(j);j.position.set(0,3.05,-.82);j.rotation.set(0,0,0);j.scale.setScalar(1)}if(j){j.visible=true;jetSet(j,0)}});
@@ -3123,7 +3195,6 @@ function nxOutro(ct,dt){const i=NX.my>=0?NX.my:0,u=ease3(sm(0,6,ct)),p=nxRiv(i,u
  else{const k=ease3(sm(6,8.6,ct)),e=nxRiv(i,1);cp=e.clone().add(V3(0,5.5,0)).lerp(V3(NXP[i].side*14,34,226),k);lk=nxRiv(i,1).add(V3(0,2.6,0)).lerp(V3(0,72,300),k)}
  NX.focus.set(0,60,300);
  if(nxOnce('of',ct>=6.1)){NX.thrF=1;FXN.flashAt(V3(0,80,296),0xffe3a0,90,1);if(!silent){sBoom(.4);[262,392,523,659,784].forEach((f,j)=>tone({t:j*.09,f,dur:2.6,type:'sine',vol:.05}))}}
- if(nxOnce('oc',ct>=7))centerMsg={t0:clockT,title:'Fortsetzung folgt …',sub:'Die Abstimmung läuft weiter – in allen Münzenwelten.'};
  W.position.lerp(NX_WAIT,Math.min(1,dt*2));W.rotation.y=angL(W.rotation.y,0,Math.min(1,dt*2.5));const kn=sm(1.2,2.4,ct);NX.wardO=mixP({aL:-.15,aR:-.2,aLz:-.2,aRz:.2,hx:-.2},{dy:-1.55,lL:-1.35,lR:.9,bx:.22,aR:-.25,aRz:.1,aL:.35,aLz:-.2,hx:.35},kn);
  return [cp,lk]}
 const NX_FOLLOW=[V3(-7,0,-5),V3(7,0,-6),V3(12,0,-2)];

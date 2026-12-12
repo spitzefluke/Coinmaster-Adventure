@@ -1736,19 +1736,23 @@ Kanten, über die in Abständen eine Lichtwelle läuft.
   Strömen treiben Münzen zum Thron; erreicht ein Strom den Thron, flammt er mit Funken und einem Akkord auf.
 - **Entscheidung** (Sprungmarke „Entscheidung · Der Münzfalter“): Es gewinnt die Säule, die zuerst **5.000 Stimmen** hat
   (Rinne voll); ist nach **45 Sekunden** keine so weit, gewinnt die höchste. Läuft gerade noch deine eigene Berührung, wartet die
-  Entscheidung, bis deine Stimme gezählt ist. „Gewählt: …“ mit Stimmenzahl, Wächterin: „Die Wahl ist gefallen. Seht, was ihr
-  geweckt habt.“ Die Gewinner-Säule flammt auf und bekommt ihre volle Farbe zurück. Die anderen drei **zerfallen nacheinander
+  Entscheidung, bis deine Stimme gezählt ist. „Gewählt: …“ mit Stimmenzahl. Die Gewinner-Säule flammt auf und bekommt ihre volle Farbe zurück. Die anderen drei **zerfallen nacheinander
   von oben nach unten**: Der Schaft löst sich in kleine Würfel mit glühender Kante auf, Stein- und Goldwürfel brechen ab, wirbeln
   nach außen und treiben nach oben weg, dazu Lichtstaub; Strahl, Leuchten, Ströme und Schilder verblassen.
-- **Der Münzfalter**: Aus der Kammer der Gewinner-Säule steigt ein Schmetterling – Flügel aus eisblauen Kristallsplittern mit
-  dunkelblauen Kanten und je einer Goldmünze, ein Körper aus kleinen gestapelten Münzen und Licht, Fühler mit Lichtspitzen, um ihn
-  ein cyan-violetter Schein mit zwei feinen Lichtstreifen. Er fliegt in einem Bogen zu dir, die Kamera folgt ihm, dann über deine
-  Schulter und seitlich auf die Hand. Die anderen Spieler treten zurück und schauen zu, die Wächterin kniet. Wächterin: „Ein
-  Münzfalter … er hat sich jemanden ausgesucht. Streck die Hand aus.“ Du hebst die Hand, er schwebt aufrecht davor, dein Finger
-  berührt ihn – Lichtblitz, Klang, und alles wird **weiß**.
+- **Der Münzfalter**: Aus der Kammer der Gewinner-Säule steigt ein Schmetterling mit zusammengeklappten Flügeln und faltet sie
+  auf. Vorder- und Hinterflügel sind gemalt: weiß-eisblau an der Wurzel, nach außen Kobaltblau und Violett, kristallene Facetten
+  zwischen weißen Adern mit Goldkern, ein dunkler Rand mit weißen Punkten, je Flügel eine Goldmünze als Augenfleck, am Rand
+  Kristallsplitter. Die Flügel schimmern je nach Blickwinkel in Regenbogenfarben, ein Lichtschein wandert über sie, die Spitzen
+  biegen sich beim Schlag, Vorder- und Hinterflügel schlagen leicht versetzt. Der Körper: Brust aus facettiertem Kristall, Kopf mit
+  dunkel glänzenden Augen, ein Hinterleib aus Münzen und Lichtperlen, geschwungene goldene Fühler mit Münzspitzen. Er fliegt in
+  einem Bogen zu dir und verliert dabei eine Spur kleiner Goldmünzen, die Kamera folgt ihm, dann über deine Schulter und seitlich
+  auf die Hand. Die anderen Spieler treten zurück und schauen zu, die Wächterin kniet schweigend. Er setzt sich auf deinen
+  erhobenen Finger und öffnet und schließt langsam die Flügel. Dein Finger berührt ihn, er klappt die Flügel zu und zerspringt in
+  Kristallsplitter und Münzen – Lichtblitz, Klang, und alles wird **weiß**. Während Entscheidung und Münzfalter sagt die Wächterin
+  nichts.
 - **Rückkehr** (Sprungmarke „Rückkehr · Zurück auf der Insel“): Aus dem Weiß tauchen alle hoch über dem Startpunkt der Insel auf
   und sinken an ihren Jetpacks langsam herunter (Gleitpose mit ausgebreiteten Armen, man kann schon lenken). Wer landet, wirbelt
-  Staub auf und jubelt kurz, dann verschwinden die Jetpacks. „Zurück auf der Insel · Gewählt wurde …“, später „Fortsetzung folgt …“.
+  Staub auf und jubelt kurz, dann verschwinden die Jetpacks. „Zurück auf der Insel · Gewählt wurde …“.
   Danach läuft man frei auf der Insel herum.
 - Die filmischen Kamerafahrten sieht man in der Kamera „Fokus“ (Taste C); in „Frei“ bleibt die Kamera bei der Figur.
 
