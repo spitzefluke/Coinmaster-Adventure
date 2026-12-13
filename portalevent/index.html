@@ -40,7 +40,35 @@ button:focus-visible,select:focus-visible,.fig:focus-visible{outline:3px solid v
 .fig.cine .msg{bottom:calc(10.5% + 12px)}
 .bars{position:absolute;inset:0;pointer-events:none;z-index:6}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7}
-.banner{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.banner{position:absolute;left:50%;top:12px;z-index:5;width:min(430px,calc(100% - 340px));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:13px 18px 13px 18px;pointer-events:none;isolation:isolate;
+ filter:drop-shadow(0 0 16px rgba(150,50,255,.55)) drop-shadow(0 4px 10px rgba(0,0,0,.6));opacity:0;transform:translate(-50%,-18px);transition:transform 1s cubic-bezier(.2,1,.3,1),opacity 1s,filter .4s}
+.banner.show{opacity:1;transform:translate(-50%,0)}
+.banner::before,.banner::after{content:"";position:absolute;inset:0;z-index:-1;clip-path:polygon(0 10%,4% 0,21% 3%,25% 0,58% 2%,62% 0,95% 4%,100% 0,99% 45%,100% 90%,96% 100%,71% 97%,67% 100%,31% 98%,27% 100%,3% 97%,0 100%,1% 52%);pointer-events:none}
+.banner::before{background:radial-gradient(circle at 18% 30%,rgba(140,40,220,.5),transparent 42%),radial-gradient(circle at 82% 75%,rgba(210,40,170,.32),transparent 48%),linear-gradient(100deg,#050108,#13041d 55%,#080210);background-size:220% 220%,240% 240%,100% 100%;animation:mist 9s ease-in-out infinite alternate}
+.banner::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23d9a8ff' vector-effect='non-scaling-stroke'%3E%3Cpolygon points='0,10%204,0%2021,3%2025,0%2058,2%2062,0%2095,4%20100,0%2099,45%20100,90%2096,100%2071,97%2067,100%2031,98%2027,100%203,97%200,100%201,52' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M0 14L9 34L16 28L26 52M4 0L10 18M100 6L91 30L93 50L84 66M100 90L90 76L80 80M62 0L60 16L66 24' stroke-width='1' opacity='.5' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.7}
+.bmid small{display:inline-flex;align-items:center;gap:6px;font:800 10px Nunito;letter-spacing:.2em;text-transform:uppercase;color:#cfa6ff;margin-bottom:2px}
+.bmid small i{width:7px;height:7px;border-radius:50%;background:#ff4df0;box-shadow:0 0 8px #ff4df0;animation:pulse 1.6s ease-in-out infinite}
+.bmid h3{font:700 clamp(16px,2vw,21px)/1.15 Cinzel,Georgia,serif;letter-spacing:.06em;color:#f3e6ff;text-shadow:0 0 12px rgba(200,100,255,.75)}
+.bmid p{margin:3px 0 7px;font:italic 600 13px Nunito;color:#b99ce0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bbar{position:relative;height:10px}
+.bbar::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(217,168,255,.18)}
+.bbar i{position:relative;display:block;height:100%;width:0;background:linear-gradient(90deg,#5a1fb0,#e05cff,#fff);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 10'%3E%3Cpolyline points='0,5 5,2 9,8 14,3 18,7 24,5' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E") 0 0/24px 10px repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 10'%3E%3Cpolyline points='0,5 5,2 9,8 14,3 18,7 24,5' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E") 0 0/24px 10px repeat-x;filter:drop-shadow(0 0 4px #e05cff)}
+.btime{text-align:center;padding-left:16px;border-left:1px solid rgba(217,168,255,.2)}
+.btime small{display:block;font:700 10px Nunito;letter-spacing:.16em;text-transform:uppercase;color:#b99ce0;margin-bottom:3px}
+.btime b{display:block;font:700 clamp(20px,2.6vw,28px)/1 Cinzel,Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:.03em;color:#fbf2ff;text-shadow:-1.5px 0 rgba(0,240,255,.4),1.5px 0 rgba(255,0,200,.5),0 0 18px rgba(214,91,255,.9)}
+.banner.glitch .bmid h3,.banner.glitch .btime b{translate:2px 0;text-shadow:-3px 0 rgba(0,240,255,.75),3px 0 rgba(255,0,200,.85)}
+.banner.glitch::before{translate:-3px 0}
+.banner.hot{filter:drop-shadow(0 0 18px rgba(255,40,80,.6)) drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.banner.hot::after{filter:hue-rotate(-75deg) saturate(1.6)}
+.banner.hot::before{background:radial-gradient(circle at 18% 30%,rgba(220,30,70,.45),transparent 42%),radial-gradient(circle at 82% 75%,rgba(160,20,120,.35),transparent 48%),linear-gradient(100deg,#070105,#1d0410 55%,#0d0208);background-size:220% 220%,240% 240%,100% 100%}
+.banner.hot .btime b{color:#ffe1e7;text-shadow:-1.5px 0 rgba(0,240,255,.4),1.5px 0 rgba(255,0,80,.6),0 0 18px rgba(255,50,90,.95)}
+.banner.hot .bbar i{background:linear-gradient(90deg,#8a0f2c,#ff4d6d,#fff)}
+.banner.open{filter:drop-shadow(0 0 22px rgba(255,200,255,.85)) drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.banner.open .bbar i{background:#fff}
+@keyframes mist{0%{background-position:0% 0%,100% 100%,0 0}100%{background-position:100% 60%,0% 30%,0 0}}
+@keyframes pulse{50%{opacity:.25}}
+@media(max-width:760px){.banner{top:62px;width:min(430px,calc(100% - 24px));padding:11px 14px;gap:2px 10px}.btime{padding-left:10px}}
+@media(prefers-reduced-motion:reduce){.banner::before,.bmid small i{animation:none}.banner{transition:opacity .3s}}
 .vig{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(70,6,110,.55) 80%,rgba(20,0,40,.85))}
 
 .msg{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:5;width:min(620px,calc(100% - 28px));display:flex;gap:14px;align-items:center;padding:14px 18px 14px 14px;background:linear-gradient(135deg,rgba(20,6,36,.94),rgba(48,10,70,.9));border:2px solid #b45cff;border-radius:16px;box-shadow:0 0 0 4px rgba(0,0,0,.35),0 0 40px rgba(180,92,255,.5);pointer-events:none}
@@ -51,7 +79,13 @@ button:focus-visible,select:focus-visible,.fig:focus-visible{outline:3px solid v
 .msg.glitch{animation:gl .35s steps(2) 2}
 .msg .pw{display:none}.msg.ally .pw{display:block}.msg.ally .pu{display:none}.msg.ally{border-color:#ffd36a;background:linear-gradient(135deg,rgba(10,22,48,.94),rgba(30,60,110,.9))}.msg.ally .who{color:#ffe29a}.msg.ally .who span{color:#a9c8f0}
 .msg .pr{display:none}.msg.radio .pr{display:block}.msg.radio .pu,.msg.radio .pw{display:none}.msg.radio{border-color:#9aa2b4;background:linear-gradient(135deg,rgba(30,33,40,.9),rgba(58,62,72,.86));opacity:.8}.msg.radio .who{color:#a8ffcf}.msg.radio .who span{color:#b9c0cc}.msg.radio p{font-family:'Courier New',monospace;color:#dfe6ea;letter-spacing:.04em}
-.nxp{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:10px;padding:11px 18px;border-radius:999px;border:2px solid #ffe29a;background:linear-gradient(135deg,#f6c24a,#d98a12);color:#2a1600;font:700 16px Fredoka;box-shadow:0 0 22px rgba(255,200,80,.55);cursor:pointer}
+.nxp{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:10px;padding:13px;border-radius:999px;border:2px solid #ffe29a;background:linear-gradient(135deg,#f6c24a,#d98a12);color:#2a1600;font:700 16px Fredoka;box-shadow:0 0 22px rgba(255,200,80,.55);cursor:pointer}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}.ic .f{fill:currentColor;stroke:none}
+#bMute .off,#bMute[aria-pressed=true] .on{display:none}#bMute[aria-pressed=true] .off{display:inline}
+.nxp .ic{width:30px;height:30px}.nxp .chk,.nxp.done .hand{display:none}.nxp.done .chk{display:block}.nxp.wait{opacity:.55}
+.jumpb .ic{width:34px;height:34px;margin:auto}.fireb .ic{width:38px;height:38px;margin:auto}.panel .go .ic{width:34px;height:34px}.bar .ic{width:20px;height:20px}
+.chd{width:16px;height:16px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--panel2);cursor:pointer}.chd:hover,.chd:focus-visible{border-color:var(--mag);background:var(--mag)}
+.load::after{content:"";width:34px;height:34px;border-radius:50%;border:3px solid rgba(200,160,255,.25);border-top-color:#c58cff;animation:lsp 1s linear infinite}@keyframes lsp{to{transform:rotate(1turn)}}
 .nxp kbd{font:700 13px Nunito;background:#fff6d6;border-radius:6px;padding:2px 7px;border:1px solid #b07a10}.nxp.done{background:linear-gradient(135deg,#f2f2f5,#cfd3dc);border-color:#fff;box-shadow:none;cursor:default}.nxp.done kbd{display:none}.nxp.wait{background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(225,228,238,.92));border-color:#e6c97e;color:#5a4320;box-shadow:none;cursor:default}.nxp.wait kbd{display:none}
 @media(pointer:coarse){.nxp kbd{display:none}.nxp{bottom:auto;top:58%}}
 .wo{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9;display:flex;align-items:center;justify-content:center}.wo b{font:700 clamp(22px,3.6vw,40px) Cinzel,serif;color:#6a4a9a;letter-spacing:.14em;opacity:0;transition:opacity 1.8s}.wo.txt b{opacity:1}
@@ -189,7 +223,7 @@ code{font:600 14px ui-monospace,Menlo,monospace;color:#d9f6ff;overflow-wrap:anyw
   <div class="vig" id="vig"></div>
   <div class="banner" id="banner" role="timer" aria-live="off">
    
-   <div class="bmid"><small>Unbekanntes Signal</small><h3 id="bhead">Etwas will herein</h3><p id="bstat">Ein leises Knacken am Himmel …</p><div class="bbar"><i id="bfill"></i></div></div>
+   <div class="bmid"><small><i></i>Unbekanntes Signal</small><h3 id="bhead">Etwas will herein</h3><p id="bstat">Ein leises Knacken am Himmel …</p><div class="bbar"><i id="bfill"></i></div></div>
    <div class="btime"><small id="blab">Es kommt in</small><b id="tnum">01:00</b></div>
   </div>
   <div class="msg" id="msg" hidden>
@@ -200,7 +234,7 @@ code{font:600 14px ui-monospace,Menlo,monospace;color:#d9f6ff;overflow-wrap:anyw
   </div>
   <div class="hint" id="hint" hidden></div>
   <div class="joy" id="joy" hidden><i id="knob"></i></div>
-  <button class="jumpb" id="jumpb" type="button" hidden>Springen</button>
+  <button class="jumpb" id="jumpb" type="button" aria-label="Springen" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-7 7 7M5 20l7-7 7 7"/></svg></button>
   <div class="flash" id="flash"></div>
   <div class="wo" id="wo"></div>
   <div class="boss" id="boss" aria-hidden="true">
@@ -212,26 +246,23 @@ code{font:600 14px ui-monospace,Menlo,monospace;color:#d9f6ff;overflow-wrap:anyw
   <div class="toast" id="toast" hidden><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M4 13h30l5-4h15v7h-5v5h5v7H40l-4-3H24l-4 13h-9l3-13H4z" fill="#ffc93c" stroke="#5a3200" stroke-width="2" stroke-linejoin="round"/><circle cx="27" cy="18" r="4" fill="#b45cff"/><circle cx="58" cy="18.5" r="3" fill="#e9c8ff"/></svg><div><small>Neue Waffe</small><b>Siegelbrecher</b><span id="toastHint"></span></div></div>
   <div class="xh" id="xh" hidden><b></b><i></i></div>
   <div class="php" id="php" hidden><span>Du</span><div><i id="phpFill"></i></div></div>
-  <button class="nxp" id="nxp" type="button" hidden><kbd>E</kbd><span id="nxpT"></span></button>
+  <button class="nxp" id="nxp" type="button" aria-label="Hand an die Säule legen" hidden><svg class="ic hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11V4a1.5 1.5 0 0 1 3 0v7V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7S5.5 18.5 4 15.5l-1.2-2.3a1.4 1.4 0 0 1 2.4-1.4z"/></svg><svg class="ic chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
   <div class="center" id="center" hidden><b id="cTitle"></b><span id="cSub"></span></div>
   <div class="dmgL" id="dmgL"></div>
-  <button class="fireb" id="fireb" type="button" hidden>Feuer</button>
-  <div class="corner"><button class="btn" id="bCam" type="button" aria-pressed="false" title="Taste C: zwischen freier Kamera und Kinokamera wechseln">Kamera: Frei</button><button class="btn" id="bMute" type="button" aria-pressed="false">Ton aus</button><button class="btn" id="bFull" type="button">Vollbild</button></div>
+  <button class="fireb" id="fireb" type="button" aria-label="Feuer" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg></button>
+  <div class="corner"><button class="btn" id="bCam" type="button" aria-pressed="false" aria-label="Kinokamera (Taste C)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></button><button class="btn" id="bMute" type="button" aria-pressed="false" aria-label="Ton aus"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M3 9.5h4l5-4v13l-5-4H3z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button class="btn" id="bFull" type="button" aria-label="Vollbild"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button></div>
   <button class="camhint" id="camhint" type="button" hidden><kbd>C</kbd> Fokus: Kinokamera</button>
   <div class="panel" id="panel" hidden><div>
-   <p>Über der Insel Normal bekommt der Himmel Risse. Je weiter der Timer fällt, desto mehr bricht er auf. Du kannst dabei frei herumlaufen. „3 Tage“ zeigt den echten Ablauf im Zeitraffer.</p>
-   <div class="chips" role="group" aria-label="Timer-Länge" id="chips"></div>
-   <button class="btn go" id="bStart" type="button">Event starten</button>
+   <div class="chips" id="chips" hidden></div>
+   <button class="btn go" id="bStart" type="button" aria-label="Event starten"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M7 4.5v15l13-7.5z"/></svg></button>
   </div></div>
-  <div class="load" id="load">Insel wird geladen …</div>
+  <div class="load" id="load" role="status" aria-label="Insel wird geladen"></div>
  </div>
  <div class="bar" role="group" aria-label="Kapitel">
-  <button class="btn" id="bRestart" type="button">Neu starten</button>
-  <span class="lab">Springen zu</span>
+  <button class="btn" id="bRestart" type="button" aria-label="Neu starten"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
   <div id="chapBtns" style="display:contents"></div>
   <span class="sp"></span>
-  <label class="lab" for="tsel">Timer</label>
-  <select id="tsel"><option value="20">20 Sekunden</option><option value="60" selected>1 Minute</option><option value="180">3 Minuten</option><option value="d3">3 Tage (Zeitraffer)</option></select>
+  <select id="tsel" hidden><option value="20">20 Sekunden</option><option value="60" selected>1 Minute</option><option value="180">3 Minuten</option><option value="d3">3 Tage (Zeitraffer)</option></select>
  </div>
  <div class="facts">
   <div class="fact"><span>Insel</span><b>Normal, alle Teile aus Roblox</b></div>
@@ -275,7 +306,7 @@ let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 
 /* ---------- static content ---------- */
 const CH=[
- ['count','Start','Countdown','Über der Stelle, an der das Portal entsteht, hängt an einem feinen Faden eine schlichte schwarze Tafel mit dünnem, hellem Rand. Oben ein schmaler Augenschlitz, der sich mit der Zeit öffnet, darunter „Unbekanntes Signal“ und die Restzeit in Tagen, Stunden, Minuten und Sekunden, dann „Etwas will herein“ und Hinweise, die sich aus Runen entschlüsseln. Leere Stellen vorne bleiben gedimmt. Es hängt in der Welt, nicht auf dem Bildschirm, und wird kleiner, je weiter du weg bist. Feine Risse ziehen sich durch die Luft, dann brechen die ersten Scherben heraus.'],
+ ['count','Start','Countdown','Oben im Bild hängt ein dunkles, gerissenes Banner: „Unbekanntes Signal“, „Etwas will herein“, ein Hinweis zum Stand, eine zackige Fortschrittslinie und die Restzeit in Tagen, Stunden, Minuten und Sekunden. In den letzten zehn Sekunden glüht es rot. Über dem Himmel schwebt ein schwacher Ring mit Kristallsplittern. Feine Risse ziehen sich durch die Luft, dann brechen die ersten Scherben heraus.'],
  ['last10','−10 s','Letzte 10 Sekunden','Die Tafel glüht rot, die Sekunden schlagen wie ein Herz, der schwache Ring dahinter wird heller und Funken zucken, jede Sekunde pulsiert das Portal. Blitze zucken am Rand, in den letzten Sekunden wird Licht ins Zentrum gesogen, kurz vor null wird es still.'],
  [0,'0 s','Das Portal öffnet sich','Das Siegel bebt, flammt auf und wird wirbelnd ins Portal gerissen. Das Portal zieht sich zusammen und springt auf: greller Kern, Lichtstrahlen, vier Druckwellen, Blitze schlagen auf der Insel ein. Eine unbekannte Gestalt meldet sich: „Hahaha … endlich hab ich die Münzenwelt erreicht!“'],
  [5.5,'5 s','Der Sog','Erst die Münzen, dann Fässer, Kisten, Steine, Pflanzen und ganze Bäume. Erdbrocken reißen aus der Insel, der Wind zieht an dir.'],
@@ -298,7 +329,7 @@ const CH=[
  ['home','Rückkehr','Zurück auf der Insel','Aus dem Weiß tauchen alle hoch über dem Startpunkt auf und sinken an ihren Jetpacks langsam auf die Insel. Wer gelandet ist, jubelt kurz. Unten steht, was gewählt wurde. Du kannst dich wieder frei bewegen.']
 ];
 const NOTES=[
- ['Countdown-Banner','Ein <code>BillboardGui</code> an einem unsichtbaren Teil über der Stelle, an der das Portal erscheint, mit Überschrift, Stufe, Fortschrittsbalken und Restzeit. <code>MaxDistance</code> und eine Größe in Studs statt Pixeln lassen es mit der Entfernung schrumpfen; ein Skript verkleinert es zusätzlich, je weiter die Kamera weg ist. Der Server legt nur die Endzeit fest (bei einem echten Event Tage im Voraus), jeder Client rechnet mit <code>workspace:GetServerTimeNow()</code> selbst herunter und zeigt Tage, Stunden, Minuten und Sekunden. Die Tafel ist bewusst schlicht: ein <code>Frame</code> mit dunklem Hintergrund und <code>UIStroke</code> als dünner Rand.'],
+ ['Countdown-Banner','Eine <code>ScreenGui</code> oben in der Mitte mit Überschrift, Stufe, Fortschrittsbalken und Restzeit; das Gerissene ist ein Bild mit <code>ScaleType.Slice</code>. Der Server legt nur die Endzeit fest (bei einem echten Event Tage im Voraus), jeder Client rechnet mit <code>workspace:GetServerTimeNow()</code> selbst herunter und zeigt Tage, Stunden, Minuten und Sekunden. In den letzten zehn Sekunden färbt ein <code>TweenService</code>-Tween Rand und Zahl rot. Sonst stehen im Bild nur Dialoge: keine großen Einblendungen, keine Schilder an Säulen und Thron, Knöpfe nur als <code>ImageButton</code> mit Symbol.'],
  ['Risse und Öffnung','Die Portalscheibe besteht aus 75 Scherben mit Neon-Rändern, die je nach Restzeit per <code>TweenService</code> wegfliegen. Die Öffnung: Größe per Tween mit Überschwingen, Druckwellen als wachsende Ringe, Blitze als <code>Beam</code> mit kurzer Lebensdauer.'],
  ['Botschaft','Ein <code>RemoteEvent</code> an alle Spieler öffnet das Dialogfenster in der GameUI, Text Buchstabe für Buchstabe, dazu ein Lachen als Sound.'],
  ['Der Sog','Münzen, Deko und Bäume werden auf dem Client geklont und Richtung Portal bewegt, die Originale werden nur kurz unsichtbar. Erdbrocken und Blätter sind <code>ParticleEmitter</code> und lose Teile.'],
@@ -324,7 +355,7 @@ const NOTES=[
 ];
 $('seq').innerHTML=CH.map((c,i)=>`<li><button type="button" data-ch="${i}"><span class="t">${c[1]}</span><b>${c[2]}</b><span>${c[3]}</span></button></li>`).join('');
 $('notes').innerHTML=NOTES.map(n=>`<div class="note"><h3>${n[0]}</h3><p>${n[1]}</p></div>`).join('');
-$('chapBtns').innerHTML=CH.slice(1).map((c,i)=>`<button class="btn" type="button" data-ch="${i+1}">${c[2]}</button>`).join('');
+$('chapBtns').innerHTML=CH.slice(1).map((c,i)=>`<button class="chd" type="button" data-ch="${i+1}" aria-label="${c[2]}"></button>`).join('');
 const TOPT=[[20,'20 s'],[60,'1 Min.'],[180,'3 Min.'],['d3','3 Tage']];
 $('chips').innerHTML=TOPT.map(t=>`<button class="btn" type="button" data-t="${t[0]}" aria-pressed="${t[0]===60}" title="${t[0]==='d3'?'3 Tage im Zeitraffer: 45 Sekunden, die letzten 20 in Echtzeit':''}">${t[1]}</button>`).join('');
 
@@ -1259,7 +1290,7 @@ let TL=false;const TL_A=Math.log(259181)/25;
 function shownLeft(){return TL&&tLeft>20?20+Math.exp((tLeft-20)*TL_A)-1:tLeft}
 function setTT(v){v=String(v);TL=v==='d3';TT=TL?45:+v;$('tsel').value=v;$('chips').querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===v));if(mode==='idle')tLeft=TT}
 $('bFull').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else fig.requestFullscreen().catch(()=>{})}catch(e){}};
-$('bMute').onclick=e=>{muted=!muted;e.currentTarget.setAttribute('aria-pressed',muted);e.currentTarget.textContent=muted?'Ton an':'Ton aus';if(MG)MG.gain.value=muted?0:.8};
+$('bMute').onclick=e=>{muted=!muted;e.currentTarget.setAttribute('aria-pressed',muted);e.currentTarget.setAttribute('aria-label',muted?'Ton an':'Ton aus');if(MG)MG.gain.value=muted?0:.8};
 
 /* ---------- input ---------- */
 const keys=new Set();let figActive=false,jumpReq=false;const joy={id:null,x:0,y:0,cx:0,cy:0},look={id:null,x:0,y:0};
@@ -1280,7 +1311,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{if(CAMM.was&&!CAMM.focus){CAMM.d=cl(CAMM.d+e.deltaY*.03,8,90);e.preventDefault();return}if(!canMove())return;CAM.dist=cl(CAM.dist+e.deltaY*.02,8,40);e.preventDefault()},{passive:false});
 $('jumpb').addEventListener('pointerdown',e=>{jumpReq=true;e.stopPropagation()});
 const CAMM={focus:false,y:0,p:.25,d:24,was:false,hintT:-9,blendT:0};
-function camToggle(){CAMM.focus=!CAMM.focus;const b=$('bCam');b.setAttribute('aria-pressed',CAMM.focus);b.textContent=CAMM.focus?'Kamera: Fokus':'Kamera: Frei';if(CAMM.was&&!CAMM.focus)camOrbInit();blend={p:cam.position.clone(),l:lastLook.clone(),t:0};CAMM.hintT=-9}
+function camToggle(){CAMM.focus=!CAMM.focus;const b=$('bCam');b.setAttribute('aria-pressed',CAMM.focus);if(CAMM.was&&!CAMM.focus)camOrbInit();blend={p:cam.position.clone(),l:lastLook.clone(),t:0};CAMM.hintT=-9}
 $('bCam').onclick=camToggle;$('camhint').onclick=camToggle;
 const canMove=()=>NX.on?mode==='event'&&!NX.cine&&!NX.tch:mode==='count'||mode==='home'||(mode==='event'&&!CUT.on&&(E<T_CINE||(E>=T_FREE&&(E<T_FACE||E>=T_FIGHT)&&P.ko<=0)));
 {const fb=$('fireb');fb.addEventListener('pointerdown',e=>{e.stopPropagation();shootPress('t');try{fb.setPointerCapture(e.pointerId)}catch(err){}});fb.addEventListener('pointerup',()=>{if(AUTO.src==='t')shootRelease()});fb.addEventListener('pointercancel',()=>shootCancel())}
@@ -2547,7 +2578,7 @@ const NXP=NX_POS.map((p,i)=>{const g=new THREE.Group();g.position.copy(p);WN.add
    vec3 c=mix(uC*.16,mix(uC,vec3(1.),.35),g*(.45+.35*sw));c=mix(c,vec3(1.,.8,.35),uGold*.35*g);c*=.3+.7*uO;gl_FragColor=vec4(c,1.);}`}));core.position.y=NX_CH/2;ch.add(core);
  const glow=glowSpr(NX_OPT[i].c,46,0);glow.position.y=NX_CH/2;ch.add(glow);
  const item=nxItem(i);item.position.y=NX_CH/2;item.scale.setScalar(.001);item.visible=false;ch.add(item);
- const L=nxLabTex(512,200),lab=new THREE.Sprite(new THREE.SpriteMaterial({map:L.t,transparent:true,depthWrite:false,fog:false,opacity:0}));lab.scale.set(44,17.2,1);lab.position.set(-side*(NX_PR+15),NX_C1+15,0);g.add(lab);
+ const L=nxLabTex(512,200),lab=new THREE.Sprite(new THREE.SpriteMaterial({map:L.t,transparent:true,depthWrite:false,fog:false,opacity:0}));lab.scale.set(44,17.2,1);lab.position.set(-side*(NX_PR+15),NX_C1+15,0);lab.visible=false;g.add(lab);
  const shock=new THREE.Mesh(new THREE.RingGeometry(.86,1,96),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));shock.rotation.x=-Math.PI/2;shock.position.y=.35;g.add(shock);
  return {g,mat,matL,U,pet,core,glow,item,lab,L,beam,crown,cry,aura,hoops,hoopM,pedM,shock,side,front:V3(p.x-side*(NX_PR+13),0,p.z)}});
 function nxLabDraw(i){const L=NXP[i].L,x=L.x,mine=NX.my===i,tot=NX.votes.reduce((a,b)=>a+b,0)||1;x.clearRect(0,0,512,200);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
@@ -2654,7 +2685,7 @@ const nxSeatB=new THREE.Mesh(new THREE.CylinderGeometry(6,8.5,56,24,1,true).tran
 const nxHalo=glowSpr(0xffe3a0,190,.35);nxHalo.position.set(0,40,24);TH.add(nxHalo);
 const NXRAYS=[-14,0,14].map((x,i)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(5+i%2*3,24,460,24,1,true).translate(0,230,0),nxBeamM());m.position.set(x,6,6+i*4);m.rotation.z=x*.004;m.material.uniforms.uC.value.setHex(0xffe0a0);TH.add(m);return m});
 // the live count of all servers, floating high above the throne
-const nxTot=nxLabTex(1024,200),nxTotS=new THREE.Sprite(new THREE.SpriteMaterial({map:nxTot.t,transparent:true,depthWrite:false,fog:false,opacity:0}));nxTotS.scale.set(80,15.6,1);nxTotS.position.set(0,122,296);WN.add(nxTotS);
+const nxTot=nxLabTex(1024,200),nxTotS=new THREE.Sprite(new THREE.SpriteMaterial({map:nxTot.t,transparent:true,depthWrite:false,fog:false,opacity:0}));nxTotS.scale.set(80,15.6,1);nxTotS.position.set(0,122,296);nxTotS.visible=false;WN.add(nxTotS);
 function nxTotDraw(){const x=nxTot.x,tot=Math.floor(NX.votes.reduce((a,b)=>a+b,0)),T=(t,y,f,c)=>{x.font=f;x.strokeText(t,512,y);x.fillStyle=c;x.fillText(t,512,y)};x.clearRect(0,0,1024,200);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=12;x.strokeStyle='rgba(255,255,255,.92)';
  T('Abstimmung aller Münzenwelten',38,'700 40px Cinzel, serif','#5a4320');
  if(NX.ph==='explore'){T('Öffnet in '+nxCd(),110,'800 54px Nunito, sans-serif','#8a5a00');nxTot.t.needsUpdate=true;return}
@@ -3324,7 +3355,7 @@ function nxClamp(p){p.x=cl(p.x,-150,150);p.z=cl(p.z,-90,330);const dx=p.x,dz=p.z
 const NX_HINT=TOUCH?'Links ziehen: laufen · rechts ziehen: umsehen':'WASD laufen · Maus ziehen: umsehen · Leertaste springen · Shift rennen',NX_HINT2=TOUCH?'Zu einer Säule laufen und „Hand anlegen“ tippen':'Zu einer Säule laufen · E: Hand an die Säule legen';
 function nxHud(){const on=NX.on,ex=on&&NX.ph==='explore',vis=on&&(NX.ph==='vote'||NX.ph==='done'),pr=$('nxp');
  if(on&&canMove())setT(hintEl,vis?NX_HINT2:ex?'Sieh dir die Säulen an · Abstimmung öffnet in '+nxCd():NX.ph==='walk'?'Sieh dich frei um · geh zur Wächterin, wenn du bereit bist':NX_HINT);
- const showP=(vis||ex)&&canMove()&&NX.near>=0;pr.hidden=!showP;if(showP&&ex){pr.disabled=true;setT($('nxpT'),NX_OPT[NX.near].n+' · Abstimmung in '+nxCd());pr.classList.remove('done');pr.classList.add('wait')}else if(showP){pr.classList.remove('wait');const mine=NX.my>=0;pr.disabled=mine;setT($('nxpT'),mine?(NX.my===NX.near?'Deine Stimme ist hier':'Du hast schon abgestimmt'):'Hand anlegen: '+NX_OPT[NX.near].n);pr.classList.toggle('done',mine)}}
+ const showP=(vis||ex)&&canMove()&&NX.near>=0;pr.hidden=!showP;if(showP&&ex){pr.disabled=true;pr.classList.remove('done');pr.classList.add('wait')}else if(showP){pr.classList.remove('wait');const mine=NX.my>=0;pr.disabled=mine;pr.classList.toggle('done',mine)}}
 addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat&&figActive&&NX.on)nxVoteTry()});
 $('nxp').addEventListener('click',e=>{e.stopPropagation();nxVoteTry()});
 $('nxp').addEventListener('pointerdown',e=>e.stopPropagation());
@@ -3378,7 +3409,7 @@ const scramble=t=>{const g='▓▒░#?%&';let r='';for(let i=0;i<t.length;i++){
 const SG={c:document.createElement('canvas'),shown:0,last:-1,key:'',stat:'',statT:0,cache:{}};SG.c.width=1024;SG.c.height=760;const sgx=SG.c.getContext('2d');
 const signTex=new THREE.CanvasTexture(SG.c);signTex.encoding=THREE.sRGBEncoding;signTex.anisotropy=4;
 const SIGN_W=165,SIGN_H=SIGN_W*760/1024,signG=new THREE.Group(),sign=new THREE.Mesh(new THREE.PlaneGeometry(SIGN_W,SIGN_H),new THREE.MeshBasicMaterial({map:signTex,transparent:true,depthWrite:false,fog:false,opacity:0}));
-sign.renderOrder=14;signG.add(sign);signG.visible=false;WI.add(signG);
+sign.renderOrder=14;sign.visible=false;signG.add(sign);signG.visible=false;WI.add(signG);
 const SIGN_BASE=PC.clone().addScaledVector(PY,PR*1.04).addScaledVector(PN,10),SIGN_TIP=SIGN_H*(320/760);// the plaque's bottom tip sits 320 px below the canvas centre
 // rune circle behind the plaque
 const sRuneTex=canvasTex(1024,64,(x)=>{x.fillStyle='#000';x.fillRect(0,0,1024,64);x.strokeStyle='#fff';x.lineWidth=4;x.lineCap='round';
@@ -3475,7 +3506,7 @@ function hud(){
  const cine=mode==='event'&&(NX.on?NX.cine:(E>=T_CINE&&E<T_FREE)||(E>=T_FACE&&E<T_FIGHT)||CUT.on);fig.classList.toggle('cine',cine);
  const bOn=mode==='count'||(mode==='event'&&E<2.6);bannerEl.classList.toggle('show',bOn);
  if(bOn&&!reduce&&clockT>glitchUntil&&Math.random()<DT*(bannerEl.classList.contains('hot')?1.6:.35)){glitchUntil=clockT+.08+Math.random()*.1;glitchSeed=Math.random()*99}
- glitchOn=bOn&&clockT<glitchUntil;let sgs=null;
+ glitchOn=bOn&&clockT<glitchUntil;bannerEl.classList.toggle('glitch',glitchOn);let sgs=null;
  if(bOn){const op=mode==='event',sec=Math.ceil(tLeft),pr=op?1:cl(1-tLeft/TT,0,1);
   const ss=Math.ceil(shownLeft()),p2=n=>String(n).padStart(2,'0');setT(tnum,p2(Math.floor(ss/86400))+':'+p2(Math.floor(ss%86400/3600))+':'+p2(Math.floor(ss%3600/60))+':'+p2(ss%60));
   bannerEl.classList.toggle('hot',!op&&sec<=10);bannerEl.classList.toggle('open',op);
@@ -3503,7 +3534,7 @@ function hud(){
  const cs=canShoot();xhEl.hidden=!cs;if(cs){xhEl.style.setProperty('--c',(AUTO.spin*360).toFixed(0)+'deg');xhEl.classList.toggle('full',AUTO.spin>=1);xhEl.classList.toggle('hit',clockT-xhHit<.14)}
  $('fireb').hidden=!(TOUCH&&cs);
  phpEl.hidden=!(vd&&E>=T_FIGHT);if(!phpEl.hidden){phpFill.style.width=P.hp+'%';phpEl.classList.toggle('low',P.hp<=34)}
- const cm=vd&&P.ko>0?{title:'Getroffen!',sub:'Du stehst gleich wieder auf …'}:(vd||NX.on||mode==='home')&&centerMsg&&clockT-centerMsg.t0<7?centerMsg:null;centerEl.hidden=!cm;if(cm){setT($('cTitle'),cm.title);setT($('cSub'),cm.sub)}
+ centerEl.hidden=true;
  nxHud();
  {const Wd=fig.clientWidth,Hd=fig.clientHeight;for(let i=DMG.length-1;i>=0;i--){const d=DMG[i];d.t+=DT;if(d.t>1.1||world!=='void'){d.el.remove();DMG.splice(i,1);continue}tmp.copy(d.p);tmp.y+=d.t*14;tmp.project(cam);
   d.el.style.left=((tmp.x+1)/2*Wd).toFixed(1)+'px';d.el.style.top=((1-tmp.y)/2*Hd).toFixed(1)+'px';d.el.style.opacity=(1-sm(.7,1.1,d.t)).toFixed(2);d.el.style.transform='translate(-50%,-50%) scale('+(1+.5*Math.exp(-d.t*10)).toFixed(2)+')'}}

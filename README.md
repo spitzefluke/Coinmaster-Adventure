@@ -1564,11 +1564,7 @@ Gold-Form, Weltraum-Finale mit explodierendem Ringplaneten und Siegerfeier mit d
 ## Portal-Event (`portalevent/`)
 
 Live-Event, Teil 1 und 2, auf der Insel „Normal“ in Originalgröße (dieselben Teile und Modelle wie in der Lobby). Über der Insel
-läuft ein Countdown (20 s, 1 Min., 3 Min. oder „3 Tage“ im Zeitraffer: 45 s, die letzten 20 in Echtzeit) auf einem Siegel, das in der Welt über der Stelle schwebt, an der das Portal erscheint (kein Bildschirm-HUD: es dreht sich zur Kamera, Bäume und Häuser können es verdecken, und wer wegschaut, sieht es nicht). Eine schlichte schwarze Tafel mit dünnem hellem Rand und Eckmarken, die an einem feinen Faden über dem Portal hängt: oben ein schmaler Augenschlitz, der sich mit dem Fortschritt öffnet, „Unbekanntes Signal“, darunter die Restzeit als Tage : Stunden : Minuten : Sekunden (leere Stellen vorne gedimmt), „Etwas will herein“, Hinweise, die sich aus Runen entschlüsseln, und eine dünne Fortschrittslinie. Dahinter ein schwacher Ring.
-Glitch-Schrift flackert gelegentlich. Je weiter die Kamera vom Portal entfernt ist, desto
-kleiner wird es, deutlich stärker als durch die Perspektive allein (in Roblox ein `BillboardGui` an einem Teil über dem Portal).
-In den letzten 10 Sekunden glüht es rot, die Sekunden schlagen wie ein Herz, der Ring wird heller und
-Funken zucken. Bei null bebt das Siegel, flammt auf und wird wirbelnd ins Portal gerissen. Je weniger Zeit übrig ist, desto weiter baut sich
+läuft ein Countdown (20 s, 1 Min., 3 Min. oder „3 Tage“ im Zeitraffer: 45 s, die letzten 20 in Echtzeit) in einem Banner oben in der Mitte des Bildschirms: ein dunkles, gerissenes Band mit violettem Nebel, „Unbekanntes Signal“ mit pulsierendem Punkt, „Etwas will herein“, ein Hinweis zum Stand, eine zackige Fortschrittslinie und rechts die Restzeit als Tage : Stunden : Minuten : Sekunden („Es kommt in“). Glitch-Schrift flackert gelegentlich. In den letzten 10 Sekunden glüht das Banner rot; bei null steht dort „Es ist hier.“, dann verschwindet es (in Roblox eine `ScreenGui`). Über dem Portal schwebt nur noch ein schwacher Ring mit Kristallsplittern, keine Tafel mehr. Je weniger Zeit übrig ist, desto weiter baut sich
 am Himmel ein großes Portal auf: erst feine Risse, dann brechen 75 Scherben einzeln heraus, zuletzt schließt sich ein
 Energiering, Blitze zucken am Rand und Licht wird ins Zentrum gesogen. Zwei Runenringe drehen sich gegenläufig um das Portal, und durch die Öffnung sieht man einen spiralförmigen Tunnel in die Tiefe (nur durch das Loch sichtbar, von der Seite bleibt das Portal flach). Kurz vor null wird es still, das Portal zieht sich
 zusammen und springt mit grellem Kern, Lichtstrahlen, vier Druckwellen und Blitzen auf die Insel auf. Bei null:
@@ -1583,7 +1579,7 @@ zusammen und springt mit grellem Kern, Lichtstrahlen, vier Druckwellen und Blitz
 | 40,6 s | Steuerung zurück, dann 10 s Stille (nur leiser Wind), die Plattform hat eine unsichtbare Rand-Sperre |
 | 50,6 s | Das Beben: die Plattform rüttelt, tiefes Grollen, die Spieler taumeln. Acht Obsidian-Platten steigen nacheinander aus der Tiefe und erweitern die Plattform (Radius 30 → 60), mit großer Rune in der Mitte |
 | 53,5 s | Der Drache: in der Ferne zieht ein riesiger Drache (Körper und Schwanz folgen der Flugbahn, Flügelschlag mit kräftigem Abschlag, Gleiten, Schräglage) als schwarze Silhouette vor dem Nebelleuchten vorbei, Brüllen, Blitze; sein Schatten wandert über die Plattform und das Licht wird dunkler. Die Kamera hilft kurz beim Hinsehen. Danach bleibt er: er kreist weit draußen um die Plattform, gleitet, steigt mit Flügelschlägen und kommt immer näher, bis er in Stufe 2 stirbt (in Zwischensequenz 1 → 2 fliegt er direkt aus seiner Kreisbahn an) |
-| 62,5 s | Die Waffe: über jedem Spieler fällt eine Lichtsäule herab, der *Siegelbrecher* setzt sich aus seinen Teilen zusammen und landet in der Hand (Einblendung „Neue Waffe“) |
+| 62,5 s | Die Waffe: über jedem Spieler fällt eine Lichtsäule herab, der *Siegelbrecher* setzt sich aus seinen Teilen zusammen und landet in der Hand (Meldung „Neue Waffe“) |
 | 65 s | Die Stimme: „Ihr seid mir tatsächlich gefolgt … wie niedlich. Dann seht mir ins Gesicht!“ |
 | 68,2 s | Kampfmusik (146 BPM, d-Moll, mit Web Audio erzeugt) |
 | 69 s | Das Gesicht: ein Portal reißt in der Ferne auf, das riesige verhüllte Gesicht schiebt sich heraus (Kapuze mit Falten und Goldsaum, Schlitzpupillen, die den Spielern folgen, Brauen, Zähne, Runenring) und zwei Hände mit Ärmeln greifen den Portalrand, Augen zünden, das Grinsen öffnet sich |
@@ -1631,7 +1627,7 @@ erscheint („Darf ich vorstellen …“). Danach gleitet die Kamera zurück zum
 **Zwischensequenz Stufe 2 → 3** (12,6 s): Über der Plattform reißt ein Portal auf („Genug! Wenn man etwas richtig machen
 will …“), der Unbekannte fällt heraus und landet mit Blitz, Druckwelle und Beben, die Spieler werden weggeschleudert. Er kniet,
 steht langsam auf („… muss man es eben selbst tun.“), hinter ihm lodert der Nullpunkt auf: „Willkommen am Nullpunkt.
-Hier endet eure Münzenwelt!“ Einblendung „Stufe III · Der Unbekannte kommt selbst“.
+Hier endet eure Münzenwelt!“
 
 **Bosskampf, Stufe 3 – der Unbekannte** (Sprungmarke „Bosskampf · Stufe 3“): eine Roblox-Figur, doppelt so groß wie die
 Spieler, mit Kapuze und Leerengesicht, Plattenrüstung (Brustplatte mit ∞-Zeichen, mehrlagige Schulterstücke, Armschienen, Knieschützer,
@@ -1651,8 +1647,7 @@ Er läuft auf sein Ziel zu und wechselt zwischen vier Moves:
 - *Wirbelschlag*: verschwindet, taucht neben einem Spieler auf (Ring am Boden) und dreht sich mit ausgestreckten Armen (18 Schaden).
 - Unter 35 % wird er rasend („Ihr wagt es?! Ich bin der UNBEKANNTE!“): kürzere Warnzeiten, mehr Münzen. Bei 0 stirbt er: er
   taumelt zurück, bricht mit einem Aufprall in die Knie, schreit „Nein … nein … NEEEIN!“, während Licht und weiße Adern aus ihm
-  brechen, und zerspringt in einem Blitz zu Scherben mit einem Ring aus Licht; Asche steigt auf. Einblendung „Sieg!“ –
-  „Der Unbekannte ist besiegt.“ (Er wird nicht mehr in den Nullpunkt gezogen.)
+  brechen, und zerspringt in einem Blitz zu Scherben mit einem Ring aus Licht; Asche steigt auf. (Er wird nicht mehr in den Nullpunkt gezogen.)
 - Die anderen Spieler weichen Zielkreis, Warnbahn, Ring und Münzen aus und springen über die Druckwelle.
 - Hände: Panzerhandschuhe mit Handfläche, vier Fingern mit je zwei Gelenken und goldenen Krallen und einem Daumen. Beim Gehen
   und Spotten macht er Gesten (zeigt auf einen Spieler, winkt heran „Kommt her. Alle.“, öffnet die Hand, ballt die Faust), rasend
@@ -1674,15 +1669,14 @@ Er hält alle Realitäten der Münzen zusammen – jede Münzenwelt, die es gibt
 hat sie gespürt … und andere werden kommen.“, „Wir müssen den Nullpunkt verschließen, damit ihn niemand mehr missbrauchen kann!“,
 „Nehmt diese Jetpacks. Wir fliegen hinein – gemeinsam!“ Dabei gestikuliert sie: breitet die Arme aus, legt die Hand auf die Brust,
 wendet sich mit erhobenen Armen dem Nullpunkt zu, ballt die Faust und zeigt hinein. Über jedem Spieler
-fällt eine Lichtsäule, ein Jetpack setzt sich auf den Rücken (Einblendung „Neues Item · Jetpack“). Dann heben alle ab, und eine
+fällt eine Lichtsäule, ein Jetpack setzt sich auf den Rücken. Dann heben alle ab, und eine
 Kamerafahrt begleitet die Formation an der Wächterin vorbei bis in den Nullpunkt, der immer heller aufflammt. Im Inneren wird
 das Bild weiß – und geht nahtlos ins Nichts über.
 
 **Das Nichts** (Sprungmarke „Das Nichts · Hinter dem Nullpunkt“): Aus dem Weiß öffnet sich ein Riss im Himmel, alle sinken
 nacheinander mit den Jetpacks herab und landen in eigenen Posen (Knie am Boden, Hand aufgestützt), die Wächterin zuletzt in einer
 Heldenlandung; danach dreht sie sich um und zeigt den Weg. Die Kamera fährt von oben herab, geht auf Bodenhöhe und steigt als Kran
-über Weg, Säulen und Thron. Wächterin: „Wir sind durch … Das hier liegt hinter dem Nullpunkt.“, Einblendung „Das Nichts · Folge
-dem Weg.“ Der Ort ist dunkler und filmischer als vorher: Himmelskuppel, zwei riesige Ringe in der Ferne, ferne Lichtschächte,
+über Weg, Säulen und Thron. Wächterin: „Wir sind durch … Das hier liegt hinter dem Nullpunkt.“ Der Ort ist dunkler und filmischer als vorher: Himmelskuppel, zwei riesige Ringe in der Ferne, ferne Lichtschächte,
 schwebende Felsen, drei Nebelschichten, Staub in der Luft. Der Weg besteht aus schwach sichtbaren Steinplatten mit goldenen
 Kanten, über die in Abständen eine Lichtwelle läuft.
 
@@ -1722,27 +1716,24 @@ Kanten, über die in Abständen eine Lichtwelle läuft.
   steht der Eisblock; er **taut von oben nach unten** auf (nasse, glänzende Schmelzkante, Tropfen fallen, Dampf steigt), ein Rest
   Eis bleibt unten liegen. Der Inhalt wird sichtbar, bleibt aber grau und bewegt sich erst, wenn er frei ist: I · Neue Welt,
   II · Uraltes Ei, III · Die Klinge, IV · Die Krone (Platzhalter). Die Kamera beginnt tief unten
-  und kreist dann auf Kammerhöhe; die Wächterin hebt die Hand zur jeweiligen Säule. Zum Schluss steigt ein Kran über alles: „Seht sie euch an“.
-- **Erkundung vor der Abstimmung** (40 s): Man kann frei zu den Säulen laufen und sich die Inhalte ansehen; die Schilder zeigen
-  Name und Beschreibung, über dem Thron läuft „Öffnet in 0:40“ herunter, an einer Säule steht „Abstimmung in 0:23“. Die anderen
-  Spieler wandern von Säule zu Säule. Dann: „Die Abstimmung ist offen!“ – Gong, ein Lichtband läuft alle Säulen hoch, der Thron
+  und kreist dann auf Kammerhöhe; die Wächterin hebt die Hand zur jeweiligen Säule. Zum Schluss steigt ein Kran über alles.
+- **Erkundung vor der Abstimmung** (40 s): Man kann frei zu den Säulen laufen und sich die Inhalte ansehen. Die anderen
+  Spieler wandern von Säule zu Säule. Dann öffnet die Abstimmung – Gong, ein Lichtband läuft alle Säulen hoch, der Thron
   flammt auf, Wächterin: „Jetzt! Legt die Hand an eure Säule.“
-- **Abstimmung** (Sprungmarke „Abstimmung · Die vier Säulen“): zu einer Säule laufen, E drücken oder „Hand anlegen“ antippen.
+- **Abstimmung** (Sprungmarke „Abstimmung · Die vier Säulen“): zu einer Säule laufen, E drücken oder den Hand-Knopf antippen (nach der Stimme wird er zum Haken).
   Die Figur läuft die Stufen hoch und legt die Hand auf die Symbolplatte: Die Platte und die Runen leuchten auf, Funken sprühen,
   ein tiefer Ton. Goldene Energie windet sich in einer Spirale um die Kammer bis in die goldene Rinne, der Inhalt in der Kammer
-  pulsiert, „Stimme gezählt“. Danach tritt die Figur die Stufen wieder herunter. Die anderen Spieler machen es genauso an ihren
-  Säulen. Kein Panel oben rechts: Der Stand steht in der Welt – über jeder Säule ein Schild mit Name, Stimmen und Anteil (mit
-  „deine Wahl“, Balken bis zum Ziel), über dem Thron die Summe „Abstimmung aller Münzenwelten“ mit Servern, „live“, dem Ziel
-  und der Restzeit. Die Stimmen der anderen Server sind in der Vorschau simuliert, die Gewichte der Säulen sind in jedem Durchlauf
+  pulsiert. Danach tritt die Figur die Stufen wieder herunter. Die anderen Spieler machen es genauso an ihren
+  Säulen. Keine Schilder und kein Panel: Den Stand zeigen nur die goldenen Rinnen an den Säulen. Die Stimmen der anderen Server sind in der Vorschau simuliert, die Gewichte der Säulen sind in jedem Durchlauf
   zufällig, damit mal die eine, mal die andere gewinnt.
 - **Balken und Ströme**: In der goldenen Rinne steigen ständig Goldperlen zum Füllstand hoch – je mehr Stimmen gerade aus allen
   Servern kommen, desto dichter. Bei 25, 50 und 75 % läuft ein Goldring um die Säule und es klingt ein Ton. Auf den goldenen
   Strömen treiben Münzen zum Thron; erreicht ein Strom den Thron, flammt er mit Funken und einem Akkord auf.
 - **Entscheidung** (Sprungmarke „Entscheidung · Der Münzfalter“): Es gewinnt die Säule, die zuerst **5.000 Stimmen** hat
   (Rinne voll); ist nach **45 Sekunden** keine so weit, gewinnt die höchste. Läuft gerade noch deine eigene Berührung, wartet die
-  Entscheidung, bis deine Stimme gezählt ist. „Gewählt: …“ mit Stimmenzahl. Die Gewinner-Säule flammt auf und bekommt ihre volle Farbe zurück. Die anderen drei **zerfallen nacheinander
+  Entscheidung, bis deine Stimme gezählt ist. Die Gewinner-Säule flammt auf und bekommt ihre volle Farbe zurück. Die anderen drei **zerfallen nacheinander
   von oben nach unten**: Der Schaft löst sich in kleine Würfel mit glühender Kante auf, Stein- und Goldwürfel brechen ab, wirbeln
-  nach außen und treiben nach oben weg, dazu Lichtstaub; Strahl, Leuchten, Ströme und Schilder verblassen.
+  nach außen und treiben nach oben weg, dazu Lichtstaub; Strahl, Leuchten und Ströme verblassen.
 - **Der Münzfalter**: Farbige Lichtfunken strömen aus der Kammer der Gewinner-Säule und formen davor eine **Kristallpuppe** –
   ein facettierter Eistropfen mit einem Band aus Goldpunkten an einem goldenen Faden. Sie pulsiert dreimal wie ein Herzschlag,
   immer schneller und heller, zittert und **zerspringt in Zeitlupe** (Splitter, Münzen, Glitzer, Lichtstrahlen, Schockring). Der
@@ -1765,7 +1756,7 @@ Kanten, über die in Abständen eine Lichtwelle läuft.
   Wächterin nichts.
 - **Rückkehr** (Sprungmarke „Rückkehr · Zurück auf der Insel“): Aus dem Weiß tauchen alle hoch über dem Startpunkt der Insel auf
   und sinken an ihren Jetpacks langsam herunter (Gleitpose mit ausgebreiteten Armen, man kann schon lenken). Wer landet, wirbelt
-  Staub auf und jubelt kurz, dann verschwinden die Jetpacks. „Zurück auf der Insel · Gewählt wurde …“.
+  Staub auf und jubelt kurz, dann verschwinden die Jetpacks.
   Danach läuft man frei auf der Insel herum.
 - Die filmischen Kamerafahrten sieht man in der Kamera „Fokus“ (Taste C); in „Frei“ bleibt die Kamera bei der Figur.
 
@@ -1782,9 +1773,15 @@ Münzen gleiten über die Zufuhrschiene), die Rate steigt von 6 auf 13 Schuss pr
 über dem Lauf flimmert die Luft; danach läuft die Trommel mit sinkendem Surren aus. Knöpfe „Schießen · halten: Dauerfeuer“ und
 „Dauerfeuer 3 s“. Projektile: Münze mit Spiralspur, Einschlag mit Funken, Ring und Licht.
 
+- **Nur Dialoge als Text**: Im Bild stehen keine großen Titel-Einblendungen mehr, kein Ladetext (nur ein Kreisel), keine
+  Schilder an Säulen und Thron und keine Tafel über dem Portal. Geblieben sind die Dialoge, der Countdown-Banner, die Namen von
+  Boss und Drache an ihren Lebensbalken, Steuerungs-Hinweise, Schadenszahlen, kleine Meldungen und die Namensschilder über den
+  Spielern. Alle Knöpfe sind nur noch Symbole: Kamera, Ton, Vollbild, Springen, Feuer, Hand anlegen, Start (Play) und Neu
+  starten; die Kapitel unter dem Bild sind Punkte (die Namen stehen im Ablauf darunter). Das Start-Panel hat keinen Text und
+  keine Timer-Auswahl mehr.
 - Laufen mit WASD, Maus ziehen zum Umsehen, Leertaste springen; auf dem Handy Joystick links und Umsehen rechts.
 - Kamera im ganzen Event: standardmäßig frei (auch in Zwischensequenzen und Kamerafahrten: Maus ziehen kreist um die eigene Figur,
-  Mausrad zoomt; wer nichts tut, wird langsam in Blickrichtung der Szene gedreht). Mit Taste C oder dem Knopf „Kamera: Frei/Fokus“
+  Mausrad zoomt; wer nichts tut, wird langsam in Blickrichtung der Szene gedreht). Mit Taste C oder dem Kamera-Knopf oben rechts
   wechselt man auf Fokus, die Kinokamera; im Kampf richtet Fokus den Blick weich auf den Boss. Ein Hinweis „C Fokus: Kinokamera“
   erscheint zu Beginn jeder Sequenz.
 - Die Figur bewegt sich mit: sie beschleunigt und bremst weich, beim Anlaufen lehnt sie sich nach vorn, beim Abbremsen kurz zurück und
