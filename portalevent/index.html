@@ -311,7 +311,7 @@ const NOTES=[
  ['Das Gesicht','Ein Modell, das sich per <code>CFrame</code>-Animation aus dem Portal schiebt. Damit nichts hinter dem Portal herausschaut, werden die Teile erst sichtbar, wenn sie durch die Portalscheibe sind (oder eine Hülle aus <code>ForceField</code>-Material verdeckt sie).'],
  ['Lebensbalken','Ein <code>ScreenGui</code> oben in der Mitte, drei Stufen mit Edelsteinen dazwischen. Der Server hält das Leben in einem <code>NumberValue</code>, der Client zeigt den Schaden zuerst als goldenen Rest, der verzögert nachrutscht.'],
  ['Zwischensequenzen','Zwischen den Stufen übernimmt ein <code>RemoteEvent</code> die Kamera aller Spieler (<code>CameraType = Scriptable</code>), die Einstellungen liegen als Keyframes (Zeit, CFrame, Blickziel) in einem ModuleScript und werden mit <code>TweenService</code> oder Bezierkurven abgespielt. Die Steuerung ist gesperrt, die Spieler bleiben unverwundbar, und am Ende gleitet die Kamera zurück zum Spieler.'],
- ['Stufe 3: der Riese','Der Unbekannte ist ein R15-Rig mit <code>Model:ScaleTo(2)</code> (Knie und Ellbogen für echte Gelenke): Plattenrüstung aus <code>MeshPart</code>s, Kapuze, zerrissener Umhang mit <code>Bone</code>s, leuchtende Augen per <code>SurfaceGui</code>. Die Füße setzt <code>IKControl</code> auf den Boden, damit sie beim Laufen nicht rutschen; die Schrittlänge folgt der Geschwindigkeit. Der Tod ist eine <code>Animation</code> mit Markern (Knie aufsetzen, Schrei, Zerspringen), an denen der Client Partikel und Beben auslöst. Der Server wählt die Moves und schickt Ziel und Startzeit, die Clients zeigen Warnkreis, Warnbahn und Druckwelle. Ob die Druckwelle trifft, prüft der Server über Abstand zum Ring und Höhe des Spielers.'],
+ ['Stufe 3: der Riese','Sein Gesicht ist eine <code>SurfaceGui</code> auf dem Kopf mit eigenen <code>ImageLabel</code>s für Augen, Zähne und Kiefer, die ein LocalScript je nach Zustand (Reden, Angriff, Treffer, Tod) verschiebt, staucht und austauscht. Der Unbekannte ist ein R15-Rig mit <code>Model:ScaleTo(2)</code> (Knie und Ellbogen für echte Gelenke): Plattenrüstung aus <code>MeshPart</code>s, Kapuze, zerrissener Umhang mit <code>Bone</code>s, leuchtende Augen per <code>SurfaceGui</code>. Die Füße setzt <code>IKControl</code> auf den Boden, damit sie beim Laufen nicht rutschen; die Schrittlänge folgt der Geschwindigkeit. Der Tod ist eine <code>Animation</code> mit Markern (Knie aufsetzen, Schrei, Zerspringen), an denen der Client Partikel und Beben auslöst. Der Server wählt die Moves und schickt Ziel und Startzeit, die Clients zeigen Warnkreis, Warnbahn und Druckwelle. Ob die Druckwelle trifft, prüft der Server über Abstand zum Ring und Höhe des Spielers.'],
  ['Nullpunkt','Eine Kugel (<code>Ball</code>, Material <code>ForceField</code>) mit <code>ParticleEmitter</code>n für Plasma und Funken, darum ein Staubring aus <code>Beam</code>s. Die 190 Münzen sind ein Modell, das der Client per <code>BulkMoveTo</code> jedes Frame auf eine liegende Acht setzt (Lemniskate), so belastet es den Server nicht.'],
  ['Das Nichts','Eigener Ort, z. B. ein eigener Place in derselben Experience: <code>TeleportService:TeleportAsync</code> mit einer <code>TeleportOptions</code>-Gruppe bringt den ganzen Server gemeinsam hinüber, der Weißblende-Screen bleibt als <code>TeleportGui</code> stehen. Der Boden ist ein großes Teil mit Wolkentextur, Himmel per <code>Sky</code> und <code>Atmosphere</code> (Dichte hoch, Farbe grau-weiß). Die Säulen sind Zylinder aus Neon und SmoothPlastic mit <code>SurfaceAppearance</code>, das Leuchten kommt von <code>PointLight</code>s und einem <code>Beam</code> nach oben. Die zehn Lamellen der Kammer fahren per <code>TweenService</code> in Boden und oberen Ring, das Thema jeder Säule (Planeten, Rippen, Schwerter, Krone) wächst per Tween aus <code>Size</code> 0. Das „Entstehen“: Inseln als <code>MeshPart</code> mit <code>Transparency</code>-Tween, die Lichtlinien als <code>Beam</code>s oder ein <code>SelectionBox</code>-artiger Umriss, Funken mit <code>ParticleEmitter</code>, Wolkenwirbel als drehende <code>MeshPart</code>-Trichter mit <code>Texture</code>-Scroll. Eisblock: ein <code>MeshPart</code> aus <code>Glass</code>/<code>Ice</code> mit <code>Transparency</code> um 0,3; das Auftauen geht am einfachsten mit mehreren übereinander gestapelten Eisscheiben, die von oben nach unten per Tween schrumpfen und durchsichtig werden, dazu Tropfen und Dampf als <code>ParticleEmitter</code>. Grau bis abgestimmt: der Inhalt bekommt ein <code>Highlight</code> bzw. die Farben werden per Tween von Grau zur echten Farbe gemischt (<code>Color3:Lerp</code>), gesteuert vom Stand. Der Thron ist ein Modell aus Münzstapeln (<code>MeshPart</code>), die Haufen aus wenigen großen Meshes statt vieler Teile. Secret-Funkspruch: ein <code>Sound</code> mit <code>DistortionSoundEffect</code> und <code>EqualizerSoundEffect</code> im Thron, lokal abgespielt; <code>RollOffMinDistance</code>/<code>RollOffMaxDistance</code> sorgen dafür, dass man ihn nur nahe am Thron hört.'],
  ['Abstimmung','Jede Säule hat einen <code>ProximityPrompt</code> „Hand anlegen“; die Figur läuft per <code>Humanoid:MoveTo</code> die Stufen hoch, eine <code>Animation</code> legt die Hand an die Säule; der Server prüft per <code>RemoteEvent</code> Abstand und ob der Spieler schon gewählt hat (eine Stimme pro <code>UserId</code>, gespeichert in einem <code>DataStore</code>, damit es auch nach einem Serverwechsel gilt). Die Summe über alle Server zählt eine <code>MemoryStoreService</code>-SortedMap mit <code>UpdateAsync</code> je Säule; jeder Server liest sie alle paar Sekunden und verteilt sie per <code>MessagingService</code> bzw. Attribute an seine Clients. Balken und goldene Ströme sind Teile bzw. <code>Beam</code>s, deren Länge per Tween dem Stand folgt. Den Stand zeigt eine <code>BillboardGui</code> über jeder Säule und über dem Thron, kein Bildschirm-Panel.'],
@@ -1390,10 +1390,10 @@ function freeMove(dt){if(FIN.fly)return;if(world==='nichts'&&NX.tch){nxTouchMe(d
  const wasG=P.ground,vyIn=P.vy,gl=mode==='home'&&HOME.glide;P.vy-=196.2*dt*(gl?.1:1);if(gl)P.vy=Math.max(P.vy,-8.5);P.pos.y+=P.vy*dt;const g=isl?groundAt(P.pos.x,P.pos.z):0;if(P.pos.y<=g){P.pos.y=g;P.vy=0;P.ground=true}else P.ground=P.pos.y-g<.2;if(gl&&P.ground)HOME.glide=false;
  if(P.ground&&!wasG&&P.airT>.18)P.land=cl(-vyIn/70,.35,1);P.airT=P.ground?0:P.airT+dt;P.land=Math.max(0,P.land-dt*3.2);
  const hs=Math.hypot(vx,vz),mv=len>.05||hs>2.5,y0=P.yaw;if(hs>.8)P.yaw=angL(P.yaw,Math.atan2(vx,vz),Math.min(1,dt*(P.ground?11:5)));const turn=dt>0?angL(0,P.yaw-y0,1)/dt:0;P.lean+=(cl(-turn*.05,-.22,.22)*Math.min(1,hs/16)-P.lean)*lag(6);ME.position.copy(P.pos);ME.rotation.set(0,P.yaw,0);
- const run=keys.has('run'),sk=cl(hs/16,0,1.6);P.mvk+=((mv?1:0)-P.mvk)*lag(9);P.wt+=dt*(4+7*sk)*(P.mvk>.05?1:0);let o;
+ const run=keys.has('run'),sk=cl(hs/16,0,1.6),pacc=dt>0&&P.hsP!==undefined?(hs-P.hsP)/dt:0;P.hsP=hs;P.accL=(P.accL||0)+(cl(pacc/45,-1,1)-(P.accL||0))*lag(5);P.mvk+=((mv?1:0)-P.mvk)*lag(9);P.wt+=dt*(4+7*sk)*(P.mvk>.05?1:0);let o;
  if(!P.ground&&gl){const s=Math.sin(clockT*1.3);o=Object.assign({},HOME_GLIDE,{bz:.08*s+P.lean})}
  else if(!P.ground){const up=cl(P.vy/50,-1,1);o={lL:lerp(-.15,-.75,up>0?up:0)+(up<0?.25*-up:0),lR:lerp(.45,.15,up>0?up:0),aL:lerp(-1.6,-2.6,up>0?up:0)+(up<0?.6*-up:0),aR:lerp(-1.4,-2.4,up>0?up:0)+(up<0?.6*-up:0),aLz:-.45-.25*(up<0?-up:0),aRz:.45+.25*(up<0?-up:0),hx:-.15+.25*(up<0?-up:0),bx:.06*up,bz:P.lean}}
- else{const b=Math.sin(clockT*2.1),id={dy:b*.04,aL:b*.05,aR:-b*.05,aLz:-.07,aRz:.07,hy:Math.sin(clockT*.45)*.35,hx:Math.sin(clockT*.3)*.08},sw=Math.sin(P.wt)*(.45+.4*Math.min(sk,1.3)),wk={lL:sw,lR:-sw,aL:-sw*.9,aR:sw*.9,aLz:-.08,aRz:.08,dy:Math.abs(Math.cos(P.wt))*(.08+.08*sk),bx:.03+.1*sk,bz:Math.sin(P.wt)*.04+P.lean,hy:-Math.sin(P.wt)*.08};o=P.mvk>.98?wk:P.mvk<.02?id:mixP(id,wk,P.mvk)}
+ else{const b=Math.sin(clockT*2.1),id={dy:b*.04,aL:b*.05,aR:-b*.05,aLz:-.07,aRz:.07,hy:Math.sin(clockT*.45)*.35,hx:Math.sin(clockT*.3)*.08},sw=Math.sin(P.wt)*(.45+.4*Math.min(sk,1.3)),wk={lL:sw,lR:-sw,aL:-sw*.9,aR:sw*.9,aLz:-.08,aRz:.08,dy:Math.abs(Math.cos(P.wt))*(.08+.08*sk),bx:.03+.1*sk,bz:Math.sin(P.wt)*.04+P.lean,hy:-Math.sin(P.wt)*.08};o=P.mvk>.98?wk:P.mvk<.02?id:mixP(id,wk,P.mvk);o.bx=(o.bx||0)+.15*P.accL;o.aL=(o.aL||0)+.3*Math.min(0,P.accL);o.aR=(o.aR||0)+.3*Math.min(0,P.accL)}
  if(P.land>0){const k=Math.sin(Math.min(1,P.land)*Math.PI*.5);o=mixP(o,{dy:-.55,bx:.22,lL:.6,lR:.55,aL:-.5,aR:-.5,aLz:-.35,aRz:.35,hx:.12},k*.9)}
  if(isl&&mode!=='idle'&&mode!=='home'&&!(mode==='event'&&E>=T_CINE)){
   const d=PC.clone().sub(P.pos),la=angL(0,Math.atan2(d.x,d.z)-P.yaw,1),look=(mode==='count'?sm(.05,.4,cl(1-tLeft/TT,0,1)):1);
@@ -1910,9 +1910,7 @@ const GIANT=(()=>{const g=new THREE.Group(),cloak=SM(0x23133b,{roughness:.72,emi
   x.fillStyle='rgba(255,255,255,.05)';x.fillRect(8,8,112,30);x.shadowColor='#d07bff';x.shadowBlur=16;x.strokeStyle='#f0c8ff';x.lineWidth=8;emb(x)});
  const chestE=canvasTex(128,128,(x)=>{x.fillStyle='#000';x.fillRect(0,0,128,128);x.shadowColor='#fff';x.shadowBlur=14;x.strokeStyle='#fff';x.lineWidth=8;emb(x)});
  const front=new THREE.MeshStandardMaterial({map:chestT,roughness:.35,metalness:.6,envMap:ENV,emissive:C(0xc77bff),emissiveMap:chestE,emissiveIntensity:1});
- const faceT=canvasTex(128,128,(x)=>{const gr=x.createRadialGradient(64,70,4,64,64,84);gr.addColorStop(0,'#2c0b48');gr.addColorStop(1,'#040107');x.fillStyle=gr;x.fillRect(0,0,128,128);
-  x.shadowColor='#ff4de0';x.shadowBlur=14;x.fillStyle='#ffc0f6';for(const s of[-1,1]){x.beginPath();x.moveTo(64+s*10,54);x.lineTo(64+s*46,38);x.lineTo(64+s*40,60);x.closePath();x.fill()}
-  x.shadowColor='#c06bff';x.fillStyle='#f6e6ff';x.beginPath();x.moveTo(26,80);for(let i=0;i<=12;i++)x.lineTo(26+i*6.33,i%2?97:84);x.lineTo(102,80);x.quadraticCurveTo(64,112,26,80);x.fill();x.fillStyle='#3a0a40';x.beginPath();x.moveTo(34,88);x.quadraticCurveTo(64,104,94,88);x.quadraticCurveTo(64,96,34,88);x.fill()});
+ const faceT=canvasTex(128,128,()=>{});
  const faceM=new THREE.MeshStandardMaterial({map:faceT,roughness:.5,emissive:C(0xffffff),emissiveMap:faceT,emissiveIntensity:.9});
  const box=(w,h,d,m,par,x,y,z,rx=0,ry=0,rz=0)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.rotation.set(rx,ry,rz);par.add(b);return b};
  const veinM=new THREE.MeshBasicMaterial({color:0xc77bff,fog:false});
@@ -1970,7 +1968,42 @@ const GIANT=(()=>{const g=new THREE.Group(),cloak=SM(0x23133b,{roughness:.72,emi
   x.lineWidth=8;x.beginPath();for(let i=0;i<=80;i++){const t=i/80*Math.PI*2,s=Math.sin(t),c=Math.cos(t),d=1+s*s;i?x.lineTo(80*c/d,80*s*c/d):x.moveTo(80*c/d,80*s*c/d)}x.stroke()});
  const sigil=new THREE.Mesh(new THREE.PlaneGeometry(9,9),new THREE.MeshBasicMaterial({map:sigT,color:0xb46cff,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));sigil.rotation.x=-Math.PI/2;sigil.position.y=.05;sigil.renderOrder=4;g.add(sigil);
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.scale.setScalar(2);g.visible=false;WV.add(g);
- sigil.castShadow=false;g.userData={body,torso,legL,legR,armL,armR,head,cape,capeBase,eyes,handG,crown,cloak,aura,buckle,veinM,sigil,shards,plate,hoodG,fz:[0,0],fy:[0,0]};return g})();
+ sigil.castShadow=false;g.userData={body,torso,legL,legR,armL,armR,head,cape,capeBase,eyes,handG,crown,cloak,aura,buckle,veinM,sigil,shards,plate,hoodG,faceT,fz:[0,0],fy:[0,0]};return g})();
+// his face lives: he blinks, his eyes follow you, they narrow when he attacks or rages, squeeze shut when he is hit, his jaw
+// moves with his words and drops for a roar or the last scream. The canvas is redrawn only when the expression changes.
+const G3F={eo:1,sq:.25,pn:0,mo:0,lx:0,ly:2,wd:1,rage:0,bl:0,nb:2.5,t:0,key:''};
+function g3FaceDraw(F){const x=GIANT.userData.faceT.image.getContext('2d');x.save();x.shadowBlur=0;
+ const gr=x.createRadialGradient(64,70,4,64,64,84);gr.addColorStop(0,'#2c0b48');gr.addColorStop(1,'#040107');x.fillStyle=gr;x.fillRect(0,0,128,128);
+ const lx=F.lx,ly=F.ly,h=Math.max(.06,F.eo)*(1-.78*F.pn),rg=F.rage>.5;
+ x.shadowColor=rg?'#ff3a6a':'#ff4de0';x.shadowBlur=14;x.fillStyle=rg?'#ffc6d2':'#ffc0f6';
+ for(const s of[-1,1]){const P0=[64+s*(10+2*F.sq)+lx,52+13*F.sq-3*F.pn+ly],P1=[64+s*46+lx,40-7*F.sq+ly],P2=[64+s*(40-3*F.sq)+lx,60+ly],cy=(P0[1]+P1[1]+P2[1])/3;
+  x.beginPath();[P0,P1,P2].forEach((p,i)=>{const y=cy+(p[1]-cy)*h;i?x.lineTo(p[0],y):x.moveTo(p[0],y)});x.closePath();x.fill()}
+ // the grin: upper teeth along a smile, a glowing throat, lower teeth that drop with the jaw
+ const w=38*F.wd,jw=F.mo*20,base=xx=>80+10*(1-((xx-64)/w)**2),N=12;
+ if(F.mo>.02){x.shadowColor='#ff4de0';x.shadowBlur=18;x.fillStyle='#1c0030';x.beginPath();x.moveTo(64-w,base(64-w));for(let i=0;i<=N;i++){const xx=64-w+i*2*w/N;x.lineTo(xx,base(xx)+3)}for(let i=N;i>=0;i--){const xx=64-w+i*2*w/N;x.lineTo(xx,base(xx)+14+jw)}x.closePath();x.fill();
+  const tg=x.createRadialGradient(64,base(64)+8+jw*.6,1,64,base(64)+8+jw*.6,10+jw);tg.addColorStop(0,'rgba(255,120,230,'+(.25+.5*F.mo)+')');tg.addColorStop(1,'rgba(255,80,220,0)');x.fillStyle=tg;x.fillRect(64-w,60,2*w,68)}
+ x.shadowColor='#c06bff';x.shadowBlur=12;x.fillStyle='#f6e6ff';
+ x.beginPath();x.moveTo(64-w,base(64-w)-2);for(let i=0;i<=N;i++){const xx=64-w+i*2*w/N;x.lineTo(xx,base(xx)+(i%2?9:1))}for(let i=N;i>=0;i--){const xx=64-w+i*2*w/N;x.lineTo(xx,base(xx)-3)}x.closePath();x.fill();
+ x.beginPath();for(let i=0;i<=N;i++){const xx=64-w+i*2*w/N,y=base(xx)+17+jw-(i%2?0:8);i?x.lineTo(xx,y):x.moveTo(xx,y)}for(let i=N;i>=0;i--){const xx=64-w+i*2*w/N;x.lineTo(xx,base(xx)+21+jw)}x.closePath();x.fill();
+ x.restore();GIANT.userData.faceT.needsUpdate=true}
+function g3FaceUpd(dt){const F=G3F,U=GIANT.userData,t=clockT,st=G3.st,T=G3.t,dn=st==='down';
+ F.nb-=dt;if(F.nb<=0){F.bl=.17;F.nb=2.2+Math.random()*3.2}F.bl=Math.max(0,F.bl-dt);const blink=F.bl>0?Math.sin(F.bl/.17*Math.PI):0;
+ let eo=1-blink,sq=.25+.55*(G3.atk||0)+(G3.rage?.25:0),pn=sm(.55,.95,G3.hit),wd=1,
+  mo=faceTalk*(.2+.75*Math.abs(Math.sin(t*13))*(.6+.4*Math.sin(t*3.1)));
+ if(!CUT.on){
+  if(st==='slam'){if(T<.6)sq=1;if(T>1.7&&T<2.5)mo=Math.max(mo,.9*(1-sm(2.1,2.5,T)))}
+  if(st==='rain'){mo=Math.max(mo,.45+.1*Math.sin(t*9));wd=1.08}
+  if(st==='dash'&&T<.9){sq=1;mo=Math.max(mo,.3)}
+  if(st==='spin'){wd=1.12;mo=Math.max(mo,.2)}
+  if(dn){if(T<2.3){pn=1;mo=Math.max(mo,.35+.2*Math.abs(Math.sin(t*17)))}else{pn=0;sq=0;eo=1.15;mo=1;wd=1.1}}}
+ // the eyes look at you, relative to where his head already points
+ const hy=U.head.rotation.y||0,hd=Math.atan2(P.pos.x-G3.p.x,P.pos.z-G3.p.z),rel=Math.atan2(Math.sin(hd-G3.yaw-hy),Math.cos(hd-G3.yaw-hy));
+ const lx=dn&&T>2.3?0:cl(rel*14,-7,7),ly=dn&&T>2.3?-3:cl(3-(P.pos.y-G3.y)*.25,-2,4),k=Math.min(1,dt*10);
+ F.eo+=(eo-F.eo)*Math.min(1,dt*30);F.sq+=(sq-F.sq)*k;F.pn+=(pn-F.pn)*Math.min(1,dt*14);F.mo+=(mo-F.mo)*Math.min(1,dt*18);F.wd+=(wd-F.wd)*k;F.lx+=(lx-F.lx)*Math.min(1,dt*6);F.ly+=(ly-F.ly)*Math.min(1,dt*6);F.rage=G3.rage?1:0;
+ U.eyes.forEach((e,i)=>{e.position.x=(i?1:-1)*.3+F.lx/128*1.2;e.position.y=.78-F.ly/128*1.2});
+ F.t+=dt;const key=[F.eo,F.sq,F.pn,F.mo,F.wd,F.lx/4,F.ly/4].map(v=>Math.round(v*20)).join()+F.rage;
+ if(F.t>.05&&key!==F.key&&GIANT.visible){F.key=key;F.t=0;g3FaceDraw(F)}}
+g3FaceDraw(G3F);
 // afterimages for the dash: clones that keep a pose for a moment and fade out
 const G3GHOST=[];{const nodes=[];GIANT.traverse(o=>nodes.push(o));for(let i=0;i<5;i++){const c=GIANT.clone(true),m=new THREE.MeshBasicMaterial({color:0x9b4dff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});const cn=[];
  c.traverse(o=>{cn.push(o);if(o.isMesh){if(o.material.transparent)o.visible=false;o.material=m}if(o.isSprite)o.visible=false;o.castShadow=false});c.visible=false;WV.add(c);G3GHOST.push({c,m,cn,nodes,a:0})}}
@@ -2076,7 +2109,7 @@ function g3Upd(dt){const U=GIANT.userData,t=clockT;if(!G3.on&&!(CUT.on&&CUT.id==
  ca.needsUpdate=true;U.cape.geometry.computeVertexNormals();
  U.crown.forEach((c,i)=>{const a=t*.9+i/5*Math.PI*2;c.position.set(Math.cos(a)*.95,2.25+Math.sin(a*2+i)*.12,Math.sin(a)*.95);c.rotation.y=a*2});
  U.shards.forEach((c,i)=>{const a=t*(.6+G3.atk*1.4)+i/6*Math.PI*2,r=2.3+.3*Math.sin(t*.8+i);c.position.set(Math.cos(a)*r,2.6+Math.sin(t*1.3+i*1.7)*.7,Math.sin(a)*r);c.rotation.y=t*2+i;c.rotation.x=.3*Math.sin(t+i);c.visible=G3.st!=='down'||G3.t<2.3});U.hoodG.material.opacity=.3+.15*Math.sin(t*2.3)+G3.atk*.2;
- U.eyes.forEach(e=>{e.material.opacity=(G3.st==='down'?.4:1)*(t%4.4<.1?.15:1);e.scale.setScalar(1+.15*Math.sin(t*6)+(G3.rage?.4:0))});
+ g3FaceUpd(dt);U.eyes.forEach(e=>{e.material.opacity=(G3.st==='down'&&G3.t<2.3?.4:1)*G3F.eo*(1-.7*G3F.pn);e.scale.setScalar(1+.15*Math.sin(t*6)+(G3.rage?.4:0))});
  const atk=G3.st==='slam'||G3.st==='dash'||G3.st==='rain'||G3.st==='spin'?1:0;G3.atk=(G3.atk||0)+(atk-(G3.atk||0))*Math.min(1,dt*4);
  U.veinM.color.setRGB(.55+.35*Math.sin(t*5)+G3.atk*.4,.25+G3.atk*.15+G3.hit*.5,1);if(G3.rage)U.veinM.color.setRGB(1,.25+.15*Math.sin(t*8),.4);
  U.sigil.rotation.z=t*(.6+G3.atk*2);U.sigil.material.opacity=(.3+G3.atk*.5)*(G3.st==='fall'||G3.y>1?0:1);U.sigil.scale.setScalar(1+G3.atk*.5+.04*Math.sin(t*3));U.sigil.material.color.setHex(G3.rage?0xff4a6a:0xb46cff);
@@ -2150,7 +2183,7 @@ function g3Upd(dt){const U=GIANT.userData,t=clockT;if(!G3.on&&!(CUT.on&&CUT.id==
  // body: stay on the platform, push the player away, face the target
  inPlat(pos,5);const dpx=P.pos.x-pos.x,dpz=P.pos.z-pos.z,dpp=Math.hypot(dpx,dpz);if(dpp<5.2&&dpp>.01&&G3.st!=='down'){P.pos.x=pos.x+dpx/dpp*5.2;P.pos.z=pos.z+dpz/dpp*5.2}
  if(face){const fy=Math.atan2(face.x-pos.x,face.z-pos.z),df=Math.atan2(Math.sin(fy-G3.yaw),Math.cos(fy-G3.yaw)),r=G3.st==='dash'?10:6;G3.yawV+=(cl(df*r,-7,7)-G3.yawV)*Math.min(1,dt*9);G3.yaw+=G3.yawV*dt}else if(G3.st!=='walk'&&G3.st!=='spin')G3.yawV*=1-Math.min(1,dt*5);
- if(o){const hd=Math.atan2(P.pos.x-pos.x,P.pos.z-pos.z);if(!('hy' in o)&&(G3.st==='walk'||(G3.st==='slam'&&T<.6)))o.hy=cl(Math.atan2(Math.sin(hd-G3.yaw),Math.cos(hd-G3.yaw)),-.7,.7)-(o.by||0);if(G3.st!=='down'){o.bx=(o.bx||0)-G3.hit*.22;o.hx=(o.hx||0)-G3.hit*.3}g3Pose(o,G3.st==='dash'||G3.st==='spin'?16:G3.st==='walk'?14:9)}
+ if(o){const hd=Math.atan2(P.pos.x-pos.x,P.pos.z-pos.z);if(!('hy' in o)&&(G3.st==='walk'||(G3.st==='slam'&&T<.6)))o.hy=cl(Math.atan2(Math.sin(hd-G3.yaw),Math.cos(hd-G3.yaw)),-.7,.7)-(o.by||0);if(G3.st!=='down'){o.bx=(o.bx||0)-G3.hit*.22;o.hx=(o.hx||0)-G3.hit*.3+faceTalk*.08*Math.sin(t*6.3)}g3Pose(o,G3.st==='dash'||G3.st==='spin'?16:G3.st==='walk'?14:9)}
  U.torso.rotation.x=(.035+(G3.rage?.03:0))*Math.sin(t*(G3.rage?2.2:1.3))*(G3.st==='walk'?1:.4);U.torso.position.y=(U.torso.userData.y0===undefined?(U.torso.userData.y0=U.torso.position.y):U.torso.userData.y0)+.04*Math.sin(t*(G3.rage?2.2:1.3));
  const vs=1-G3.vanish;GIANT.visible=G3.st!=='gone'&&vs>.03&&!(G3.st==='down'&&G3.boom);GIANT.scale.setScalar(2*(.25+.75*vs));const jt=G3.st==='down'?(G3.jit||0):0;GIANT.position.set(pos.x+(Math.random()-.5)*jt,G3.y,pos.z+(Math.random()-.5)*jt);GIANT.rotation.set(0,G3.yaw,0);
  if(G3.st!=='down'){U.aura.material.opacity=(G3.rage?.35:.18)+G3.hit*.3;U.aura.material.color.setHex(G3.rage?0xff3a6a:0x8a3dff);U.aura.scale.setScalar(14)}}
@@ -2877,20 +2910,31 @@ const BFW=[1,-1].map(s=>{const g=new THREE.Group();g.scale.x=s;g.position.x=s*.1
   const [X,Z]=L(W.eye[0],W.eye[1]),r=W.eye[2]/512*S*.92,c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.05,24),[goldSide,goldFace,goldFace]);c.position.set(X,.04,Z);h.add(c);
   return h};
  return {g,f:half(BF_FORE,BFM[0],.25,8),h:half(BF_HIND,BFM[1],-.2,7)}});
-// body: a faceted crystal thorax, head with dark glossy eyes, an abdomen of coins and light, curled gold antennae with coin tips
+// body: a faceted crystal thorax, head with dark glossy eyes and a coiled gold proboscis, six thin legs (tucked in flight, reaching
+// out to land), an abdomen of coins and light that sways with the beat, curled gold antennae with coin tips that bob
+const BFab=new THREE.Group(),BFan=[],BFL=[];BFab.position.z=-.3;BFb.add(BFab);
 {const th=new THREE.Mesh(new THREE.IcosahedronGeometry(.44,0),bfIceM);th.scale.set(.85,.8,1.3);th.position.z=.18;BFb.add(th);
  const te=new THREE.LineSegments(new THREE.EdgesGeometry(th.geometry),bfEdgeM);te.scale.copy(th.scale);te.position.copy(th.position);BFb.add(te);
  const lm=new THREE.MeshBasicMaterial({color:0xe6faff,fog:false}),cm=[goldSide,goldFace,goldFace];
- for(let k=0;k<7;k++){const r=.3*(1-k*.11),z=-.42-k*.36,y=-.015*k*k;let o;
+ for(let k=0;k<7;k++){const r=.3*(1-k*.11),z=-.12-k*.36,y=-.015*k*k;let o;
   if(k%2===0){o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.15,20),cm);o.rotation.x=Math.PI/2}else{o=new THREE.Mesh(new THREE.SphereGeometry(r*.88,14,10),lm);o.scale.z=1.15}
-  o.position.set(0,y,z);BFb.add(o)}
- const tip=new THREE.Mesh(new THREE.ConeGeometry(.11,.5,6),bfIceM);tip.rotation.x=-Math.PI/2-.2;tip.position.set(0,-.66,-2.9);BFb.add(tip);
+  o.position.set(0,y,z);BFab.add(o)}
+ const tip=new THREE.Mesh(new THREE.ConeGeometry(.11,.5,6),bfIceM);tip.rotation.x=-Math.PI/2-.2;tip.position.set(0,-.66,-2.6);BFab.add(tip);
  const hd=new THREE.Mesh(new THREE.SphereGeometry(.27,14,10),lm);hd.position.set(0,.04,.82);BFb.add(hd);
  const eyM=new THREE.MeshStandardMaterial({color:0x0c1a52,metalness:.4,roughness:.12,envMap:ENV,envMapIntensity:1.4});
+ const pc=[];for(let i=0;i<=48;i++){const a=i/48*Math.PI*4,r=.2*(1-i/56);pc.push(V3(0,-.32+Math.cos(a)*r,1.02+Math.sin(a)*r))}BFb.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pc),64,.02,5,false),goldSide));
  for(const s of[-1,1]){const ey=new THREE.Mesh(new THREE.SphereGeometry(.14,12,8),eyM);ey.position.set(s*.19,.08,.9);BFb.add(ey);
-  const cu=new THREE.CatmullRomCurve3([V3(s*.09,.18,.98),V3(s*.32,.62,1.42),V3(s*.72,1.02,1.86),V3(s*1.02,1.1,2.22)]),an=new THREE.Mesh(new THREE.TubeGeometry(cu,18,.032,5,false),goldSide);BFb.add(an);
-  const tc=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.05,16),cm);tc.position.set(s*1.06,1.11,2.27);tc.rotation.set(.9,0,-s*.5);BFb.add(tc);
-  const tp=glowSpr(0xd8f6ff,.6,.9);tp.position.copy(tc.position);BFb.add(tp)}}
+  const ag=new THREE.Group(),b0=V3(s*.09,.18,.98);ag.position.copy(b0);BFb.add(ag);BFan.push({g:ag,s});
+  const cu=new THREE.CatmullRomCurve3([V3(0,0,0),V3(s*.23,.44,.44),V3(s*.63,.84,.88),V3(s*.93,.92,1.24)]);ag.add(new THREE.Mesh(new THREE.TubeGeometry(cu,18,.032,5,false),goldSide));
+  const tc=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.05,16),cm);tc.position.set(s*.97,.93,1.29);tc.rotation.set(.9,0,-s*.5);ag.add(tc);
+  const tp=glowSpr(0xd8f6ff,.6,.9);tp.position.copy(tc.position);ag.add(tp);
+  // legs: a gold thigh and a dark shin, three on each side under the thorax
+  for(let i=0;i<3;i++){const g=new THREE.Group();g.position.set(s*.2,-.26,.46-i*.26);BFb.add(g);
+   const fm=new THREE.Mesh(new THREE.CylinderGeometry(.045,.036,.6,6).translate(0,-.3,0),goldSide);g.add(fm);
+   const kn=new THREE.Group();kn.position.y=-.6;g.add(kn);kn.add(new THREE.Mesh(new THREE.CylinderGeometry(.034,.016,.66,6).translate(0,-.33,0),eyM));BFL.push({g,kn,s,i})}}}
+// legs: 0 tucked back under the body, 1 reaching down and out to grip
+function bfLegs(k){BFL.forEach(L=>{const s=L.s;L.g.rotation.x=lerp(1.25,[-.55,.05,.6][L.i],k);L.g.rotation.z=s*lerp(.22,.95,k);L.kn.rotation.x=lerp(.35,0,k);L.kn.rotation.z=-s*lerp(.25,1.35,k)})}
+bfLegs(0);
 const BFG=new THREE.Sprite(new THREE.SpriteMaterial({map:BFT,transparent:true,depthWrite:false,fog:false,opacity:.6}));BFG.scale.setScalar(9);BFG.renderOrder=5;BF.add(BFG);
 const BFC=glowSpr(0xffffff,2.2,.85);BFC.position.z=.2;BFb.add(BFC);BF.traverse(o=>{if(!o.renderOrder)o.renderOrder=6});
 // tiny gold coins that trickle from it while it flies, crystal shards when it bursts, and coloured glitter (blue, violet, gold)
@@ -2932,13 +2976,15 @@ const BFK=new THREE.Group();BFK.visible=false;WN.add(BFK);
  const th=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,3,6),goldSide);th.position.y=3.6;BFK.add(th);
  const hz=new THREE.Sprite(new THREE.SpriteMaterial({map:BFT,transparent:true,depthWrite:false,fog:false,opacity:.55}));hz.scale.set(6,9,1);hz.renderOrder=5;BFK.add(hz);
  const gl=glowSpr(0xffffff,3,.9);BFK.add(gl);BFK.traverse(o=>{if(!o.renderOrder)o.renderOrder=6})}
-function bfPoolReset(){BFP.forEach(P=>{P.d.forEach(o=>o.on=false);P.im.count=0});BFRM.uniforms.uO.value=0;BFR.forEach(r=>{r.on=false;r.m.visible=false});BFS.t=9;BFS.ring.visible=BFS.ray.visible=false;BFK.visible=false;NX.slo=1}
+function bfPoolReset(){BFP.forEach(P=>{P.d.forEach(o=>o.on=false);P.im.count=0});BFRM.uniforms.uO.value=0;BFR.forEach(r=>{r.on=false;r.m.visible=false});BFS.t=9;BFS.ring.visible=BFS.ray.visible=false;BFK.visible=false;NX.slo=1;NX.bfLeg=NX.bfLg=0;bfLegs(0)}
 // one step of the butterfly: beat = wing speed, rest = 0 in flight .. 1 resting, open = 0 folded .. 1 spread
-function nxBfUpd(dt,beat,rest,open){bfPoolUpd(dt);bfShockUpd(dt);bfRibUpd(dt,BF.visible&&rest<.2&&open>.6);if(!BF.visible)return;NX.bfP+=dt*beat;const q=NX.bfP,fl=1-rest;
- const fa=lerp(.75+.42*Math.sin(q),.22+.82*Math.sin(q),fl),ha=lerp(.72+.4*Math.sin(q-.5),.2+.74*Math.sin(q-.45),fl);
- BFW.forEach(w=>{w.g.rotation.z=lerp(1.5,fa,open);w.h.rotation.z=lerp(-.04,ha-fa,open);w.f.rotation.y=.1*Math.cos(q)*fl*open;w.h.rotation.y=-.06*Math.cos(q-.4)*fl*open});
- BFM.forEach((m,k)=>{m.uniforms.uT.value=clockT+k*.3;m.uniforms.uB.value=-.03*Math.cos(q-k*.4)*fl*open});
- BFb.rotation.x=-.16-.3*rest;BFb.rotation.z=.1*Math.sin(q*.37)*fl;BFb.position.y=-.16*Math.sin(q)*fl;
+function nxBfUpd(dt,beat,rest,open,gl=0){bfPoolUpd(dt);bfShockUpd(dt);bfRibUpd(dt,BF.visible&&rest<.2&&open>.6);if(!BF.visible)return;NX.bfP+=dt*beat*(1-.8*gl);const q=NX.bfP,fl=1-rest,fg=fl*(1-gl);
+ const fa=lerp(lerp(.75+.42*Math.sin(q),.22+.82*Math.sin(q),fl),.36+.04*Math.sin(clockT*3),gl*fl),ha=lerp(lerp(.72+.4*Math.sin(q-.5),.2+.74*Math.sin(q-.45),fl),.3,gl*fl);
+ BFW.forEach(w=>{w.g.rotation.z=lerp(1.5,fa,open);w.h.rotation.z=lerp(-.04,ha-fa,open);w.f.rotation.y=.1*Math.cos(q)*fg*open;w.h.rotation.y=-.06*Math.cos(q-.4)*fg*open});
+ BFM.forEach((m,k)=>{m.uniforms.uT.value=clockT+k*.3;m.uniforms.uB.value=-.03*Math.cos(q-k*.4)*fg*open});
+ BFb.rotation.x=-.16-.3*rest+.07*Math.cos(q)*fg;BFb.rotation.z=.1*Math.sin(q*.37)*fl;BFb.position.y=-.16*Math.sin(q)*fg;
+ BFab.rotation.x=.1*Math.sin(q+1.2)*fg+.05*Math.sin(clockT*1.3)*(1-fg);BFan.forEach(a=>{a.g.rotation.x=.14*Math.sin(q+.6)*fg+.07*Math.sin(clockT*2.3+a.s);a.g.rotation.z=a.s*.06*Math.sin(clockT*1.7+a.s)});
+ NX.bfLg+=((NX.bfLeg||0)-NX.bfLg)*Math.min(1,dt*5);bfLegs(NX.bfLg);
  BFG.material.opacity=.5+.12*Math.sin(clockT*3.1);BFG.material.rotation=Math.sin(clockT*.4)*.08;BFC.material.opacity=.75+.2*Math.sin(clockT*5);
  const sc=BF.scale.x,p=BFb.localToWorld(V3(0,-.2,-1.6));WN.worldToLocal(p);
  if(Math.random()<dt*9*fl*open)bfEmit(0,p,V3((Math.random()-.5)*2,-1-Math.random()*1.5,(Math.random()-.5)*2),1.6+Math.random()*.8,sc*(.5+Math.random()*.4));
@@ -2952,7 +2998,7 @@ function bfBurst(c,sc,k=1){for(let n=0;n<34*k;n++){const q=Math.random()*6.283,e
 
 // ---- the decision: the first pillar to reach the goal, or the highest one when time runs out, wins. The others fall apart,
 // a coin butterfly comes out of the winner and flies to you, you touch it, everything turns white
-Object.assign(NX,{win:-1,win0:0,goHome:false,bfP:0,bf0:V3(),fy:0,w0:[.25,.25,.25,.25],slo:1,bfQ0:new THREE.Quaternion(),bfH:0,bfRoll:0});const nxM4=new THREE.Matrix4();
+Object.assign(NX,{win:-1,win0:0,goHome:false,bfP:0,bf0:V3(),fy:0,w0:[.25,.25,.25,.25],slo:1,bfQ0:new THREE.Quaternion(),bfH:0,bfRoll:0,bfLeg:0,bfLg:0});const nxM4=new THREE.Matrix4();
 const nxVt=()=>{const s=Math.max(0,Math.ceil(NX_VT-(NX.t-NX.vote0)));return '0:'+String(s).padStart(2,'0')};
 function nxWinStart(w){Object.assign(NX,{win:w,win0:NX.t,ph:'win',ct:0,cine:true,tch:null});NX.en.length=0;SAYQ.length=0;if(msgDyn&&msgDyn.who==='w')msgDyn=null;NX.focus.copy(NXP[w].g.position).setY(NX_CM);
  NPC.forEach(n=>{n.tch=null;n.ty=0});[0,1,2,3].filter(i=>i!==w).forEach((i,k)=>NXP[i].dt0=1+k*.5);
@@ -2980,7 +3026,7 @@ function nxWinCam(ct,dt){const w=NX.win,p=NXP[w],Q=p.g.position,s=p.side,C0=Q.cl
  NX.slo=1-.68*sm(8.4,8.47,ct)*(1-sm(8.95,9.9,ct));
  if(BF.visible){const up=ease3(sm(10.5,11.4,ct));BF.position.copy(E0).add(V3(0,up*4+Math.sin(clockT*1.4)*.15,0)).addScaledVector(yb,up*2.5);BF.scale.setScalar(1.7);BF.rotation.z=0;
   nxM4.makeBasis(V3().crossVectors(yb,UP),yb,UP);BF.quaternion.setFromRotationMatrix(nxM4);
-  const op=ease3(sm(8.6,10.3,ct)),rest=1-sm(10.3,10.8,ct);nxBfUpd(dt,lerp(lerp(.8,2.4,op),11,1-rest),rest,op);
+  const op=ease3(sm(8.6,10.3,ct)),rest=1-sm(10.3,10.8,ct);NX.bfLeg=1-sm(10.4,11,ct);nxBfUpd(dt,lerp(lerp(.8,2.4,op),11,1-rest),rest,op);
   BFM.forEach((m,j)=>m.uniforms.uPu.value=ct<10.8?(ct-8.75-j*.15)*.95:-1);NX.focus.copy(BF.position);
   if(nxOnce('tk',ct>=10.5)&&!silent)[0,.18,.36].forEach(t=>sWhoosh(.35,500,1500,.05))}
  else{nxBfUpd(dt,0,0,0);if(ct>=6)NX.focus.copy(E0)}
@@ -3003,7 +3049,7 @@ function nxFly(ct,dt){const S=NX.bf0,fy=NX.fy,fw=V3(Math.sin(fy),0,Math.cos(fy))
  BF.position.copy(pos);BF.scale.setScalar(Math.max(.001,lerp(1.7,.42,sm(.9,4.4,ct))*(1-sm(6.15,6.45,ct))));if(ct>6.45)BF.visible=false;const T=nx2.clone().sub(pos);if(T.lengthSq()<1e-6)T.copy(fw).negate();T.normalize();
  const kh=sm(4.6,5.6,ct),dir=T.clone().lerp(fw.clone().negate(),kh).normalize();BF.lookAt(pos.clone().add(dir));
  {const h=Math.atan2(dir.x,dir.z),dh=isNaN(NX.bfH)?0:Math.atan2(Math.sin(h-NX.bfH),Math.cos(h-NX.bfH));NX.bfH=h;NX.bfRoll=lerp(NX.bfRoll,cl(-dh/Math.max(dt,1e-3)*.3,-.75,.75)*(1-kh),Math.min(1,dt*4));BF.rotateZ(NX.bfRoll);
-  if(ct<1.2){const qq=BF.quaternion.clone();BF.quaternion.copy(NX.bfQ0).slerp(qq,ease3(sm(0,1.2,ct)))}}nxBfUpd(dt,lerp(12,2.6,kh),kh,1-sm(5.9,6.13,ct));NX.focus.copy(pos);
+  if(ct<1.2){const qq=BF.quaternion.clone();BF.quaternion.copy(NX.bfQ0).slerp(qq,ease3(sm(0,1.2,ct)))}}NX.bfLeg=sm(4.3,5.2,ct);nxBfUpd(dt,lerp(12,2.6,kh),kh,1-sm(5.9,6.13,ct),sm(.35,.8,.5+.5*Math.sin(ct*1.9-1))*sm(1,1.6,ct)*(1-sm(3.6,4.2,ct)));NX.focus.copy(pos);
  if(!silent&&Math.random()<dt*4)tone({f:1400+Math.random()*1600,dur:.45,type:'sine',vol:.012});
  if(nxOnce('fn',ct>=0))NPC.forEach((n,i)=>{n.nxT=P.pos.clone().addScaledVector(fw,[-8,-10,-12][i]).addScaledVector(sd,[-4,1,-8][i]).setY(0)});
  if(nxOnce('ft',ct>=6.15)){bfBurst(BF.position.clone(),BF.scale.x);bfShock(H,9,V3(0,1,0));FXN.flashAt(H,0xffffff,30,.7);FXN.flashAt(H,0xd8f4ff,70,1.2);postShake=Math.max(postShake,.3);for(let n=0;n<60;n++){const q=Math.random()*6.283,e=(Math.random()-.3)*2,v=6+Math.random()*12;FXN.emit(H.x,H.y+1,H.z,Math.cos(q)*Math.cos(e)*v,Math.sin(e)*v,Math.sin(q)*Math.cos(e)*v,n%4?0xffffff:n%8?0xe2f6ff:0xffe3a0,.9,1.2,1.2,0)}

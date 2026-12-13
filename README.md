@@ -1638,7 +1638,11 @@ Spieler, mit Kapuze und Leerengesicht, Plattenrüstung (Brustplatte mit ∞-Zeic
 Stiefel, Beintaschen, Halsberge), sechs kreisenden Kristallen und einem zerrissenen Umhang, der bei Drehungen nachschwingt.
 Er hat echte Knie und Ellbogen: die Füße bleiben beim Laufen auf dem Boden (Bein-IK), die Schrittfrequenz folgt der
 Geschwindigkeit, jeder Schritt wirbelt Staub auf und lässt den Boden beben. Er beschleunigt und bremst weich, dreht sich
-mit Schwung und zuckt bei Treffern. Er läuft auf sein Ziel zu und wechselt zwischen vier Moves:
+mit Schwung und zuckt bei Treffern. **Sein Gesicht lebt**: Er blinzelt, die leuchtenden Augen folgen dir, wenn sein Kopf nicht
+weiter drehen kann, sie verengen sich zornig beim Angriff und in der Wut-Phase (dann rötlich), kneifen sich bei harten Treffern
+zu Schlitzen zusammen; der Kiefer bewegt sich mit jedem Satz (untere Zahnreihe, glühender Rachen), dazu nickt er beim Reden.
+Nach dem Stampfer brüllt er, beim Münzregen grinst er mit offenem Maul, beim letzten Schrei reißt er Augen und Maul auf.
+Er läuft auf sein Ziel zu und wechselt zwischen vier Moves:
 
 - *Stampfer*: geht in die Hocke, springt hoch (Zielkreis am Boden) und landet mit 24 Schaden; eine Druckwelle läuft nach
   außen, über die man springen muss (14 Schaden).
@@ -1749,7 +1753,9 @@ Kanten, über die in Abständen eine Lichtwelle läuft.
   eine Goldmünze als Augenfleck, am Rand Kristallsplitter. Die Flügel schimmern je nach Blickwinkel in Regenbogenfarben, ein
   Lichtschein wandert über sie, einzelne Funkeln blitzen auf, die Spitzen biegen sich beim Schlag, Vorder- und Hinterflügel
   schlagen leicht versetzt. Der Körper: Brust aus facettiertem Kristall, Kopf mit dunkel glänzenden Augen, ein Hinterleib aus
-  Münzen und Lichtperlen, geschwungene goldene Fühler mit Münzspitzen. Er fliegt in einer **Spirale** zu dir, legt sich in die
+  Münzen und Lichtperlen, der im Flügelschlag mitschwingt, ein goldener Rollrüssel, sechs Beine (im Flug angelegt, beim Schlüpfen
+  und Landen ausgestreckt) und geschwungene goldene Fühler mit Münzspitzen, die mitwippen. Er wechselt zwischen Flatterschlägen und
+  kurzen Gleitphasen mit ruhig gehaltenen Flügeln und fliegt in einer **Spirale** zu dir, legt sich in die
   Kurven (die Kamera neigt sich mit), hinter den Flügelspitzen ziehen **Lichtschweife**, er schüttelt blauen, violetten und goldenen
   Glitzer ab und verliert eine Spur kleiner Goldmünzen. Die Kamera bleibt erst bei der Säule, folgt ihm dann und schwenkt in einem
   Bogen über deine Schulter, zuletzt seitlich auf die Hand. Die anderen Spieler treten zurück und schauen zu, die Wächterin kniet
@@ -1781,7 +1787,8 @@ Münzen gleiten über die Zufuhrschiene), die Rate steigt von 6 auf 13 Schuss pr
   Mausrad zoomt; wer nichts tut, wird langsam in Blickrichtung der Szene gedreht). Mit Taste C oder dem Knopf „Kamera: Frei/Fokus“
   wechselt man auf Fokus, die Kinokamera; im Kampf richtet Fokus den Blick weich auf den Boss. Ein Hinweis „C Fokus: Kinokamera“
   erscheint zu Beginn jeder Sequenz.
-- Die Figur bewegt sich mit: sie beschleunigt und bremst weich, die Schrittweite wächst mit dem Tempo, in Kurven legt sie sich schräg,
+- Die Figur bewegt sich mit: sie beschleunigt und bremst weich, beim Anlaufen lehnt sie sich nach vorn, beim Abbremsen kurz zurück und
+  fängt sich mit den Armen, die Schrittweite wächst mit dem Tempo, in Kurven legt sie sich schräg,
   beim Sprung zieht sie im Steigen die Beine an und rudert im Fallen, bei der Landung federt sie in die Knie. Wippen und Vorlehnen beim Laufen, Arme hoch beim Sprung, Atmen im Stand, der Kopf folgt dem
   Portal. Bei der Öffnung schützt sie das Gesicht, im Sog stemmt sie sich dagegen und rudert mit den Armen.
 - Die anderen Spieler beschleunigen und bremsen ebenfalls weich und laufen mit Schrittanimation zu ihren Plätzen, statt zu gleiten.
