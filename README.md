@@ -1739,17 +1739,24 @@ Kanten, über die in Abständen eine Lichtwelle läuft.
   Entscheidung, bis deine Stimme gezählt ist. „Gewählt: …“ mit Stimmenzahl. Die Gewinner-Säule flammt auf und bekommt ihre volle Farbe zurück. Die anderen drei **zerfallen nacheinander
   von oben nach unten**: Der Schaft löst sich in kleine Würfel mit glühender Kante auf, Stein- und Goldwürfel brechen ab, wirbeln
   nach außen und treiben nach oben weg, dazu Lichtstaub; Strahl, Leuchten, Ströme und Schilder verblassen.
-- **Der Münzfalter**: Aus der Kammer der Gewinner-Säule steigt ein Schmetterling mit zusammengeklappten Flügeln und faltet sie
-  auf. Vorder- und Hinterflügel sind gemalt: weiß-eisblau an der Wurzel, nach außen Kobaltblau und Violett, kristallene Facetten
-  zwischen weißen Adern mit Goldkern, ein dunkler Rand mit weißen Punkten, je Flügel eine Goldmünze als Augenfleck, am Rand
-  Kristallsplitter. Die Flügel schimmern je nach Blickwinkel in Regenbogenfarben, ein Lichtschein wandert über sie, die Spitzen
-  biegen sich beim Schlag, Vorder- und Hinterflügel schlagen leicht versetzt. Der Körper: Brust aus facettiertem Kristall, Kopf mit
-  dunkel glänzenden Augen, ein Hinterleib aus Münzen und Lichtperlen, geschwungene goldene Fühler mit Münzspitzen. Er fliegt in
-  einem Bogen zu dir und verliert dabei eine Spur kleiner Goldmünzen, die Kamera folgt ihm, dann über deine Schulter und seitlich
-  auf die Hand. Die anderen Spieler treten zurück und schauen zu, die Wächterin kniet schweigend. Er setzt sich auf deinen
-  erhobenen Finger und öffnet und schließt langsam die Flügel. Dein Finger berührt ihn, er klappt die Flügel zu und zerspringt in
-  Kristallsplitter und Münzen – Lichtblitz, Klang, und alles wird **weiß**. Während Entscheidung und Münzfalter sagt die Wächterin
-  nichts.
+- **Der Münzfalter**: Farbige Lichtfunken strömen aus der Kammer der Gewinner-Säule und formen davor eine **Kristallpuppe** –
+  ein facettierter Eistropfen mit einem Band aus Goldpunkten an einem goldenen Faden. Sie pulsiert dreimal wie ein Herzschlag,
+  immer schneller und heller, zittert und **zerspringt in Zeitlupe** (Splitter, Münzen, Glitzer, Lichtstrahlen, Schockring). Der
+  Falter hängt zuerst mit zusammengeklappten Flügeln da und **entfaltet sie langsam**, während ein Lichtimpuls von der Wurzel bis
+  in die Spitzen durch die Adern läuft; die Kamera fährt dabei von der Seite um ihn herum auf seinen Rücken und zieht sich zurück.
+  Mit ein paar kräftigen Schlägen hebt er ab. Vorder- und Hinterflügel sind gemalt: weiß-eisblau an der Wurzel, nach außen
+  Kobaltblau und Violett, kristallene Facetten zwischen weißen Adern mit Goldkern, ein dunkler Rand mit weißen Punkten, je Flügel
+  eine Goldmünze als Augenfleck, am Rand Kristallsplitter. Die Flügel schimmern je nach Blickwinkel in Regenbogenfarben, ein
+  Lichtschein wandert über sie, einzelne Funkeln blitzen auf, die Spitzen biegen sich beim Schlag, Vorder- und Hinterflügel
+  schlagen leicht versetzt. Der Körper: Brust aus facettiertem Kristall, Kopf mit dunkel glänzenden Augen, ein Hinterleib aus
+  Münzen und Lichtperlen, geschwungene goldene Fühler mit Münzspitzen. Er fliegt in einer **Spirale** zu dir, legt sich in die
+  Kurven (die Kamera neigt sich mit), hinter den Flügelspitzen ziehen **Lichtschweife**, er schüttelt blauen, violetten und goldenen
+  Glitzer ab und verliert eine Spur kleiner Goldmünzen. Die Kamera bleibt erst bei der Säule, folgt ihm dann und schwenkt in einem
+  Bogen über deine Schulter, zuletzt seitlich auf die Hand. Die anderen Spieler treten zurück und schauen zu, die Wächterin kniet
+  schweigend. Er setzt sich auf deinen erhobenen Finger und öffnet und schließt langsam die Flügel. Die Kamera zoomt heran, die
+  Zeit wird langsam, dein Finger berührt ihn, er klappt die Flügel zu und zerspringt in Kristallsplitter, Münzen und Glitzer, ein
+  Schockring läuft über den Boden – Lichtblitz, Klang, und alles wird **weiß**. Während Entscheidung und Münzfalter sagt die
+  Wächterin nichts.
 - **Rückkehr** (Sprungmarke „Rückkehr · Zurück auf der Insel“): Aus dem Weiß tauchen alle hoch über dem Startpunkt der Insel auf
   und sinken an ihren Jetpacks langsam herunter (Gleitpose mit ausgebreiteten Armen, man kann schon lenken). Wer landet, wirbelt
   Staub auf und jubelt kurz, dann verschwinden die Jetpacks. „Zurück auf der Insel · Gewählt wurde …“.
