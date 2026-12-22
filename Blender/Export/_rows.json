@@ -1,0 +1,4124 @@
+[
+ {
+  "id": "normal-hund",
+  "name": "Hund",
+  "egg": "normal",
+  "folder": "NormalEgg",
+  "rarity": "common",
+  "blend": "Pets/NormalEgg/Hund.blend",
+  "fbx": "Export/NormalEgg/Hund.fbx",
+  "tris_in": 16044,
+  "tris": 7740,
+  "meshes": [
+   "Body_Solid",
+   "Head_Metal",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 17,
+  "size": [
+   2.15,
+   3.156,
+   4.054
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.837,
+    -0.673
+   ],
+   "Tail": [
+    -0.0,
+    0.192,
+    1.61
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "normal-hase",
+  "name": "Hase",
+  "egg": "normal",
+  "folder": "NormalEgg",
+  "rarity": "uncommon",
+  "blend": "Pets/NormalEgg/Hase.blend",
+  "fbx": "Export/NormalEgg/Hase.fbx",
+  "tris_in": 12722,
+  "tris": 6454,
+  "meshes": [
+   "Body_Solid",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 16,
+  "size": [
+   1.459,
+   3.336,
+   2.92
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.055,
+    -0.559
+   ],
+   "Tail": [
+    -0.0,
+    -0.463,
+    1.115
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "normal-fuchs",
+  "name": "Fuchs",
+  "egg": "normal",
+  "folder": "NormalEgg",
+  "rarity": "rare",
+  "blend": "Pets/NormalEgg/Fuchs.blend",
+  "fbx": "Export/NormalEgg/Fuchs.fbx",
+  "tris_in": 14728,
+  "tris": 6978,
+  "meshes": [
+   "Body_Metal",
+   "Body_Solid",
+   "Head_Metal",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 16,
+  "size": [
+   1.587,
+   3.503,
+   5.007
+  ],
+  "joints": {
+   "Head": [
+    0.047,
+    0.553,
+    -1.062
+   ],
+   "Tail": [
+    0.047,
+    -0.004,
+    1.359
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "normal-panda",
+  "name": "Panda",
+  "egg": "normal",
+  "folder": "NormalEgg",
+  "rarity": "epic",
+  "blend": "Pets/NormalEgg/Panda.blend",
+  "fbx": "Export/NormalEgg/Panda.fbx",
+  "tris_in": 11808,
+  "tris": 6438,
+  "meshes": [
+   "Body_Solid",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 19,
+  "size": [
+   2.147,
+   4.174,
+   4.157
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.384,
+    -0.656
+   ],
+   "Tail": [
+    -0.0,
+    -0.415,
+    1.657
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "normal-einhorn",
+  "name": "Einhorn",
+  "egg": "normal",
+  "folder": "NormalEgg",
+  "rarity": "legendary",
+  "blend": "Pets/NormalEgg/Einhorn.blend",
+  "fbx": "Export/NormalEgg/Einhorn.fbx",
+  "tris_in": 20380,
+  "tris": 9214,
+  "meshes": [
+   "Body_Glow_ff9ad5",
+   "Body_Glow_ffd34d",
+   "Body_Solid",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 16,
+  "size": [
+   1.65,
+   3.924,
+   4.771
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.507,
+    -1.297
+   ],
+   "Tail": [
+    -0.0,
+    -0.049,
+    1.241
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "normal-goldener-drache",
+  "name": "Goldener Drache",
+  "egg": "normal",
+  "folder": "NormalEgg",
+  "rarity": "mythic",
+  "blend": "Pets/NormalEgg/Goldener Drache.blend",
+  "fbx": "Export/NormalEgg/Goldener Drache.fbx",
+  "tris_in": 18976,
+  "tris": 9250,
+  "meshes": [
+   "Body_Metal",
+   "Body_Solid",
+   "Head_Glow_ffb02e",
+   "Head_Glow_ffe07a",
+   "Head_Solid",
+   "Tail_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 19,
+  "size": [
+   5.054,
+   4.213,
+   6.298
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.918,
+    -1.128
+   ],
+   "WingR": [
+    0.472,
+    -0.157,
+    0.421
+   ],
+   "WingL": [
+    -0.472,
+    -0.157,
+    0.421
+   ],
+   "Tail": [
+    -0.0,
+    -0.337,
+    1.433
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "normal-regenbogen-phoenix",
+  "name": "Regenbogen-Phönix",
+  "egg": "normal",
+  "folder": "NormalEgg",
+  "rarity": "divine",
+  "blend": "Pets/NormalEgg/Regenbogen-Phönix.blend",
+  "fbx": "Export/NormalEgg/Regenbogen-Phönix.fbx",
+  "tris_in": 12768,
+  "tris": 6878,
+  "meshes": [
+   "Body_Glow_4ad1ff",
+   "Body_Glow_6fd36a",
+   "Body_Glow_ff4f4f",
+   "Body_Glow_ff6a1a",
+   "Body_Glow_ff8a3a",
+   "Body_Glow_ffbc6a",
+   "Body_Glow_ffd23f",
+   "Body_Metal",
+   "Body_Solid",
+   "Head_Glow_4ad1ff",
+   "Head_Glow_ff4f4f",
+   "Head_Glow_ff6a1a",
+   "Head_Glow_ffbc6a",
+   "Head_Glow_ffd23f",
+   "Head_Solid",
+   "Tail_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 13,
+  "size": [
+   8.676,
+   5.821,
+   5.303
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.747,
+    -1.061
+   ],
+   "WingR": [
+    0.765,
+    -0.142,
+    -0.601
+   ],
+   "WingL": [
+    -0.765,
+    -0.142,
+    -0.601
+   ],
+   "Tail": [
+    -0.0,
+    -0.985,
+    0.434
+   ]
+  },
+  "outline": false,
+  "float": true
+ },
+ {
+  "id": "normal-ewiger-weltendrache",
+  "name": "Ewiger Weltendrache",
+  "egg": "normal",
+  "folder": "NormalEgg",
+  "rarity": "celestial",
+  "blend": "Pets/NormalEgg/Ewiger Weltendrache.blend",
+  "fbx": "Export/NormalEgg/Ewiger Weltendrache.fbx",
+  "tris_in": 19026,
+  "tris": 9132,
+  "meshes": [
+   "Body_Glow_ffd86b",
+   "Body_Glow_ffe07a",
+   "Body_Solid",
+   "Head_Glow_ffd86b",
+   "Head_Solid",
+   "Tail_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 19,
+  "size": [
+   7.37,
+   6.096,
+   7.646
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.909,
+    -2.078
+   ],
+   "WingR": [
+    0.731,
+    -0.479,
+    0.141
+   ],
+   "WingL": [
+    -0.731,
+    -0.479,
+    0.141
+   ],
+   "Tail": [
+    -0.0,
+    -0.76,
+    1.678
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "normal-der-urhund",
+  "name": "Der Urhund",
+  "egg": "normal",
+  "folder": "NormalEgg",
+  "rarity": "secret",
+  "blend": "Pets/NormalEgg/Der Urhund.blend",
+  "fbx": "Export/NormalEgg/Der Urhund.fbx",
+  "tris_in": 13776,
+  "tris": 6130,
+  "meshes": [
+   "Body_Glow_ffe9a8",
+   "Body_Solid",
+   "Head_Glow_ffe07a",
+   "Head_Glow_ffe9a8",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 13,
+  "size": [
+   3.983,
+   4.969,
+   5.126
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.7,
+    -0.824
+   ],
+   "Tail": [
+    -0.0,
+    -0.131,
+    2.036
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "wald-igel",
+  "name": "Igel",
+  "egg": "wald",
+  "folder": "WaldEgg",
+  "rarity": "common",
+  "blend": "Pets/WaldEgg/Igel.blend",
+  "fbx": "Export/WaldEgg/Igel.fbx",
+  "tris_in": 11398,
+  "tris": 6036,
+  "meshes": [
+   "Body_Solid",
+   "Head_Solid"
+  ],
+  "colors": 17,
+  "size": [
+   1.764,
+   2.358,
+   2.743
+  ],
+  "joints": {
+   "Head": [
+    0.03,
+    0.376,
+    -0.267
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "wald-reh",
+  "name": "Reh",
+  "egg": "wald",
+  "folder": "WaldEgg",
+  "rarity": "uncommon",
+  "blend": "Pets/WaldEgg/Reh.blend",
+  "fbx": "Export/WaldEgg/Reh.fbx",
+  "tris_in": 13948,
+  "tris": 6768,
+  "meshes": [
+   "Body_Solid",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 15,
+  "size": [
+   1.496,
+   3.847,
+   3.806
+  ],
+  "joints": {
+   "Head": [
+    0.039,
+    0.694,
+    -0.801
+   ],
+   "Tail": [
+    0.039,
+    0.154,
+    1.498
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "wald-wolf",
+  "name": "Wolf",
+  "egg": "wald",
+  "folder": "WaldEgg",
+  "rarity": "rare",
+  "blend": "Pets/WaldEgg/Wolf.blend",
+  "fbx": "Export/WaldEgg/Wolf.fbx",
+  "tris_in": 14454,
+  "tris": 6860,
+  "meshes": [
+   "Body_Glow_fff3c4",
+   "Body_Solid",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 17,
+  "size": [
+   1.965,
+   3.75,
+   5.272
+  ],
+  "joints": {
+   "Head": [
+    -0.143,
+    0.653,
+    -1.009
+   ],
+   "Tail": [
+    -0.143,
+    0.008,
+    1.491
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "wald-eule",
+  "name": "Eule",
+  "egg": "wald",
+  "folder": "WaldEgg",
+  "rarity": "epic",
+  "blend": "Pets/WaldEgg/Eule.blend",
+  "fbx": "Export/WaldEgg/Eule.fbx",
+  "tris_in": 11422,
+  "tris": 6220,
+  "meshes": [
+   "Body_Glow_ffcf5a",
+   "Body_Metal",
+   "Body_Solid",
+   "Head_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 15,
+  "size": [
+   4.54,
+   3.633,
+   2.528
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.547,
+    0.126
+   ],
+   "WingR": [
+    0.675,
+    -0.132,
+    0.301
+   ],
+   "WingL": [
+    -0.675,
+    -0.132,
+    0.301
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "wald-baer",
+  "name": "Bär",
+  "egg": "wald",
+  "folder": "WaldEgg",
+  "rarity": "legendary",
+  "blend": "Pets/WaldEgg/Bär.blend",
+  "fbx": "Export/WaldEgg/Bär.fbx",
+  "tris_in": 12956,
+  "tris": 6980,
+  "meshes": [
+   "Body_Solid",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 23,
+  "size": [
+   3.7,
+   4.635,
+   5.135
+  ],
+  "joints": {
+   "Head": [
+    0.625,
+    0.756,
+    -0.835
+   ],
+   "Tail": [
+    0.625,
+    -0.188,
+    2.041
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "wald-waldgeist",
+  "name": "Waldgeist",
+  "egg": "wald",
+  "folder": "WaldEgg",
+  "rarity": "mythic",
+  "blend": "Pets/WaldEgg/Waldgeist.blend",
+  "fbx": "Export/WaldEgg/Waldgeist.fbx",
+  "tris_in": 4404,
+  "tris": 2768,
+  "meshes": [
+   "Body_Glow_6fd36a",
+   "Body_Glow_7fffd0",
+   "Body_Glow_9cff6a",
+   "Body_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 16,
+  "size": [
+   3.013,
+   2.865,
+   3.165
+  ],
+  "joints": {
+   "Tail": [
+    -0.0,
+    -0.544,
+    0.0
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "wald-uralter-baumwaechter",
+  "name": "Uralter Baumwächter",
+  "egg": "wald",
+  "folder": "WaldEgg",
+  "rarity": "divine",
+  "blend": "Pets/WaldEgg/Uralter Baumwächter.blend",
+  "fbx": "Export/WaldEgg/Uralter Baumwächter.fbx",
+  "tris_in": 16068,
+  "tris": 6954,
+  "meshes": [
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Glow_9cff6a",
+   "Body_Glow_b6ff6a",
+   "Body_Solid",
+   "Head_Glow_9cff6a",
+   "Head_Solid"
+  ],
+  "colors": 16,
+  "size": [
+   4.022,
+   6.93,
+   2.502
+  ],
+  "joints": {
+   "ArmR": [
+    1.498,
+    -0.435,
+    -0.117
+   ],
+   "ArmL": [
+    -1.498,
+    -0.435,
+    -0.117
+   ],
+   "Head": [
+    -0.0,
+    0.752,
+    -0.158
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "wald-naturgott-sylvanus",
+  "name": "Naturgott Sylvanus",
+  "egg": "wald",
+  "folder": "WaldEgg",
+  "rarity": "celestial",
+  "blend": "Pets/WaldEgg/Naturgott Sylvanus.blend",
+  "fbx": "Export/WaldEgg/Naturgott Sylvanus.fbx",
+  "tris_in": 18944,
+  "tris": 8666,
+  "meshes": [
+   "ArmL_Glow_ff9ad5",
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Solid",
+   "Head_Glow_ffd86b",
+   "Head_Glow_ffe07a",
+   "Head_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 15,
+  "size": [
+   5.83,
+   5.921,
+   2.995
+  ],
+  "joints": {
+   "ArmR": [
+    0.936,
+    -0.062,
+    -0.076
+   ],
+   "ArmL": [
+    -0.936,
+    -0.062,
+    -0.076
+   ],
+   "Head": [
+    -0.0,
+    0.921,
+    -0.109
+   ],
+   "WingR": [
+    0.363,
+    -0.255,
+    0.464
+   ],
+   "WingL": [
+    -0.363,
+    -0.255,
+    0.464
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "wald-das-herz-des-waldes",
+  "name": "Das Herz des Waldes",
+  "egg": "wald",
+  "folder": "WaldEgg",
+  "rarity": "secret",
+  "blend": "Pets/WaldEgg/Das Herz des Waldes.blend",
+  "fbx": "Export/WaldEgg/Das Herz des Waldes.fbx",
+  "tris_in": 5760,
+  "tris": 2782,
+  "meshes": [
+   "Body_Glow_d6ff7a",
+   "Body_Glow_ff5a8a",
+   "Body_Solid"
+  ],
+  "colors": 8,
+  "size": [
+   3.489,
+   4.05,
+   3.799
+  ],
+  "joints": {},
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "eis-pinguin",
+  "name": "Pinguin",
+  "egg": "eis",
+  "folder": "EisEgg",
+  "rarity": "common",
+  "blend": "Pets/EisEgg/Pinguin.blend",
+  "fbx": "Export/EisEgg/Pinguin.fbx",
+  "tris_in": 10182,
+  "tris": 5678,
+  "meshes": [
+   "Body_Solid",
+   "Head_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 12,
+  "size": [
+   3.69,
+   3.215,
+   2.495
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.731,
+    0.11
+   ],
+   "WingR": [
+    0.675,
+    0.077,
+    0.285
+   ],
+   "WingL": [
+    -0.675,
+    0.077,
+    0.285
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "eis-robbe",
+  "name": "Robbe",
+  "egg": "eis",
+  "folder": "EisEgg",
+  "rarity": "uncommon",
+  "blend": "Pets/EisEgg/Robbe.blend",
+  "fbx": "Export/EisEgg/Robbe.fbx",
+  "tris_in": 6800,
+  "tris": 3794,
+  "meshes": [
+   "Body_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 13,
+  "size": [
+   2.733,
+   2.61,
+   4.587
+  ],
+  "joints": {
+   "Tail": [
+    -0.0,
+    -0.131,
+    1.374
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "eis-eisbaer",
+  "name": "Eisbär",
+  "egg": "eis",
+  "folder": "EisEgg",
+  "rarity": "rare",
+  "blend": "Pets/EisEgg/Eisbär.blend",
+  "fbx": "Export/EisEgg/Eisbär.fbx",
+  "tris_in": 12484,
+  "tris": 6460,
+  "meshes": [
+   "Body_Solid",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 14,
+  "size": [
+   3.065,
+   4.493,
+   4.723
+  ],
+  "joints": {
+   "Head": [
+    0.365,
+    0.521,
+    -0.762
+   ],
+   "Tail": [
+    0.365,
+    -0.323,
+    1.877
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "eis-frostwolf",
+  "name": "Frostwolf",
+  "egg": "eis",
+  "folder": "EisEgg",
+  "rarity": "epic",
+  "blend": "Pets/EisEgg/Frostwolf.blend",
+  "fbx": "Export/EisEgg/Frostwolf.fbx",
+  "tris_in": 12616,
+  "tris": 5480,
+  "meshes": [
+   "Body_Glow_3fd0ff",
+   "Body_Solid",
+   "Head_Glow_3fd0ff",
+   "Head_Glow_bff6ff",
+   "Head_Glow_e8fbff",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 12,
+  "size": [
+   1.771,
+   3.65,
+   6.122
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.562,
+    -0.737
+   ],
+   "Tail": [
+    -0.0,
+    0.005,
+    1.916
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "eis-eisdrache",
+  "name": "Eisdrache",
+  "egg": "eis",
+  "folder": "EisEgg",
+  "rarity": "legendary",
+  "blend": "Pets/EisEgg/Eisdrache.blend",
+  "fbx": "Export/EisEgg/Eisdrache.fbx",
+  "tris_in": 17880,
+  "tris": 8118,
+  "meshes": [
+   "Body_Glow_7ff0ff",
+   "Body_Solid",
+   "Head_Glow_3fb6ff",
+   "Head_Solid",
+   "Tail_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 12,
+  "size": [
+   5.164,
+   3.953,
+   6.047
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.862,
+    -1.859
+   ],
+   "WingR": [
+    0.382,
+    -0.177,
+    -0.012
+   ],
+   "WingL": [
+    -0.382,
+    -0.177,
+    -0.012
+   ],
+   "Tail": [
+    -0.0,
+    -0.312,
+    1.308
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "eis-kristall-yeti",
+  "name": "Kristall-Yeti",
+  "egg": "eis",
+  "folder": "EisEgg",
+  "rarity": "mythic",
+  "blend": "Pets/EisEgg/Kristall-Yeti.blend",
+  "fbx": "Export/EisEgg/Kristall-Yeti.fbx",
+  "tris_in": 10526,
+  "tris": 4622,
+  "meshes": [
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Glow_5ff3ff",
+   "Body_Solid",
+   "Head_Glow_5ff3ff",
+   "Head_Solid"
+  ],
+  "colors": 12,
+  "size": [
+   4.081,
+   5.099,
+   2.911
+  ],
+  "joints": {
+   "ArmR": [
+    1.566,
+    0.526,
+    0.424
+   ],
+   "ArmL": [
+    -1.209,
+    0.526,
+    0.424
+   ],
+   "Head": [
+    0.178,
+    1.625,
+    0.386
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "eis-blizzard-titan",
+  "name": "Blizzard-Titan",
+  "egg": "eis",
+  "folder": "EisEgg",
+  "rarity": "divine",
+  "blend": "Pets/EisEgg/Blizzard-Titan.blend",
+  "fbx": "Export/EisEgg/Blizzard-Titan.fbx",
+  "tris_in": 12170,
+  "tris": 5100,
+  "meshes": [
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Glow_7ff0ff",
+   "Body_Solid",
+   "Head_Glow_7ff0ff",
+   "Head_Solid"
+  ],
+  "colors": 10,
+  "size": [
+   4.639,
+   7.113,
+   3.103
+  ],
+  "joints": {
+   "ArmR": [
+    1.754,
+    0.011,
+    0.524
+   ],
+   "ArmL": [
+    -1.465,
+    0.011,
+    0.524
+   ],
+   "Head": [
+    0.144,
+    1.286,
+    0.479
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "eis-polarlicht-phoenix",
+  "name": "Polarlicht-Phönix",
+  "egg": "eis",
+  "folder": "EisEgg",
+  "rarity": "celestial",
+  "blend": "Pets/EisEgg/Polarlicht-Phönix.blend",
+  "fbx": "Export/EisEgg/Polarlicht-Phönix.fbx",
+  "tris_in": 11146,
+  "tris": 6240,
+  "meshes": [
+   "Body_Glow_3fffc0",
+   "Body_Glow_7a5cff",
+   "Body_Glow_ff5ad8",
+   "Body_Glow_ffb5b6",
+   "Body_Solid",
+   "Head_Glow_3fffc0",
+   "Head_Glow_ff5ad8",
+   "Head_Glow_ffb5b6",
+   "Head_Solid",
+   "Tail_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 9,
+  "size": [
+   9.187,
+   5.821,
+   5.303
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.747,
+    -1.061
+   ],
+   "WingR": [
+    0.765,
+    -0.142,
+    -0.601
+   ],
+   "WingL": [
+    -0.765,
+    -0.142,
+    -0.601
+   ],
+   "Tail": [
+    -0.0,
+    -0.985,
+    0.434
+   ]
+  },
+  "outline": false,
+  "float": true
+ },
+ {
+  "id": "eis-der-ewige-winter",
+  "name": "Der Ewige Winter",
+  "egg": "eis",
+  "folder": "EisEgg",
+  "rarity": "secret",
+  "blend": "Pets/EisEgg/Der Ewige Winter.blend",
+  "fbx": "Export/EisEgg/Der Ewige Winter.fbx",
+  "tris_in": 7462,
+  "tris": 3486,
+  "meshes": [
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Glow_bff6ff",
+   "Body_Glow_e8fbff",
+   "Body_Solid",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 8,
+  "size": [
+   3.828,
+   6.626,
+   1.916
+  ],
+  "joints": {
+   "ArmR": [
+    1.19,
+    0.529,
+    0.051
+   ],
+   "ArmL": [
+    -1.189,
+    0.529,
+    0.051
+   ],
+   "Head": [
+    0.0,
+    1.594,
+    0.015
+   ],
+   "Tail": [
+    0.0,
+    -0.973,
+    0.051
+   ]
+  },
+  "outline": false,
+  "float": true
+ },
+ {
+  "id": "engel-engelchen",
+  "name": "Engelchen",
+  "egg": "engel",
+  "folder": "EngelEgg",
+  "rarity": "common",
+  "blend": "Pets/EngelEgg/Engelchen.blend",
+  "fbx": "Export/EngelEgg/Engelchen.fbx",
+  "tris_in": 17372,
+  "tris": 8456,
+  "meshes": [
+   "ArmL_Metal",
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Metal",
+   "Body_Solid",
+   "Head_Glow_ffe07a",
+   "Head_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 13,
+  "size": [
+   4.008,
+   3.516,
+   1.844
+  ],
+  "joints": {
+   "ArmR": [
+    0.732,
+    -0.204,
+    -0.127
+   ],
+   "ArmL": [
+    -0.732,
+    -0.204,
+    -0.127
+   ],
+   "Head": [
+    -0.0,
+    0.585,
+    -0.155
+   ],
+   "WingR": [
+    0.302,
+    -0.332,
+    0.233
+   ],
+   "WingL": [
+    -0.302,
+    -0.332,
+    0.233
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "engel-himmelstaube",
+  "name": "Himmelstaube",
+  "egg": "engel",
+  "folder": "EngelEgg",
+  "rarity": "uncommon",
+  "blend": "Pets/EngelEgg/Himmelstaube.blend",
+  "fbx": "Export/EngelEgg/Himmelstaube.fbx",
+  "tris_in": 10024,
+  "tris": 5670,
+  "meshes": [
+   "Body_Metal",
+   "Body_Solid",
+   "Head_Solid",
+   "Tail_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 17,
+  "size": [
+   5.529,
+   3.132,
+   3.976
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.732,
+    -0.663
+   ],
+   "WingR": [
+    0.637,
+    -0.009,
+    -0.279
+   ],
+   "WingL": [
+    -0.637,
+    -0.009,
+    -0.279
+   ],
+   "Tail": [
+    -0.0,
+    -0.711,
+    0.583
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "engel-lichtkatze",
+  "name": "Lichtkatze",
+  "egg": "engel",
+  "folder": "EngelEgg",
+  "rarity": "rare",
+  "blend": "Pets/EngelEgg/Lichtkatze.blend",
+  "fbx": "Export/EngelEgg/Lichtkatze.fbx",
+  "tris_in": 14764,
+  "tris": 7122,
+  "meshes": [
+   "Body_Glow_ffd34d",
+   "Body_Glow_ffe07a",
+   "Body_Solid",
+   "Head_Glow_ffd34d",
+   "Head_Glow_ffe07a",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 13,
+  "size": [
+   1.812,
+   3.17,
+   4.565
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.437,
+    -1.455
+   ],
+   "Tail": [
+    -0.0,
+    -0.049,
+    0.824
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "engel-seraph",
+  "name": "Seraph",
+  "egg": "engel",
+  "folder": "EngelEgg",
+  "rarity": "epic",
+  "blend": "Pets/EngelEgg/Seraph.blend",
+  "fbx": "Export/EngelEgg/Seraph.fbx",
+  "tris_in": 15148,
+  "tris": 7844,
+  "meshes": [
+   "Body_Glow_ffd34d",
+   "Body_Glow_ffe07a",
+   "Body_Metal",
+   "Body_Solid",
+   "WingL2_Solid",
+   "WingL3_Solid",
+   "WingL_Solid",
+   "WingR2_Solid",
+   "WingR3_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 8,
+  "size": [
+   5.431,
+   3.932,
+   3.202
+  ],
+  "joints": {
+   "WingR": [
+    0.558,
+    0.038,
+    0.615
+   ],
+   "WingL": [
+    -0.558,
+    0.038,
+    0.615
+   ],
+   "WingR2": [
+    0.558,
+    0.188,
+    0.735
+   ],
+   "WingL2": [
+    -0.558,
+    0.188,
+    0.735
+   ],
+   "WingR3": [
+    0.558,
+    0.338,
+    0.855
+   ],
+   "WingL3": [
+    -0.558,
+    0.338,
+    0.855
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "engel-erzengel",
+  "name": "Erzengel",
+  "egg": "engel",
+  "folder": "EngelEgg",
+  "rarity": "legendary",
+  "blend": "Pets/EngelEgg/Erzengel.blend",
+  "fbx": "Export/EngelEgg/Erzengel.fbx",
+  "tris_in": 17560,
+  "tris": 8544,
+  "meshes": [
+   "ArmL_Glow_ff4a1c",
+   "ArmL_Glow_ff7a2a",
+   "ArmL_Glow_ffe07a",
+   "ArmL_Metal",
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Metal",
+   "Body_Solid",
+   "Head_Glow_ffe07a",
+   "Head_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 15,
+  "size": [
+   6.286,
+   4.321,
+   3.467
+  ],
+  "joints": {
+   "ArmR": [
+    0.915,
+    0.045,
+    0.164
+   ],
+   "ArmL": [
+    -0.915,
+    0.045,
+    0.164
+   ],
+   "Head": [
+    -0.0,
+    0.864,
+    0.136
+   ],
+   "WingR": [
+    0.378,
+    -0.116,
+    0.614
+   ],
+   "WingL": [
+    -0.378,
+    -0.116,
+    0.614
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "engel-goettlicher-phoenix",
+  "name": "Göttlicher Phönix",
+  "egg": "engel",
+  "folder": "EngelEgg",
+  "rarity": "mythic",
+  "blend": "Pets/EngelEgg/Göttlicher Phönix.blend",
+  "fbx": "Export/EngelEgg/Göttlicher Phönix.fbx",
+  "tris_in": 12102,
+  "tris": 6674,
+  "meshes": [
+   "Body_Glow_ff8a00",
+   "Body_Glow_ffc960",
+   "Body_Glow_ffe07a",
+   "Body_Metal",
+   "Body_Solid",
+   "Head_Glow_ff8a00",
+   "Head_Glow_ffc960",
+   "Head_Glow_ffe07a",
+   "Head_Metal",
+   "Head_Solid",
+   "Tail_Glow_ff4a1c",
+   "Tail_Glow_ffb02e",
+   "Tail_Glow_fff1a8",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 14,
+  "size": [
+   8.421,
+   5.336,
+   4.861
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.685,
+    -0.973
+   ],
+   "WingR": [
+    0.701,
+    -0.13,
+    -0.551
+   ],
+   "WingL": [
+    -0.701,
+    -0.13,
+    -0.551
+   ],
+   "Tail": [
+    -0.0,
+    -0.903,
+    0.398
+   ]
+  },
+  "outline": false,
+  "float": true
+ },
+ {
+  "id": "engel-thron-waechter",
+  "name": "Thron-Wächter",
+  "egg": "engel",
+  "folder": "EngelEgg",
+  "rarity": "divine",
+  "blend": "Pets/EngelEgg/Thron-Wächter.blend",
+  "fbx": "Export/EngelEgg/Thron-Wächter.fbx",
+  "tris_in": 15806,
+  "tris": 7240,
+  "meshes": [
+   "ArmL_Glow_7fd8ff",
+   "ArmL_Metal",
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Glow_7fd8ff",
+   "Body_Metal",
+   "Body_Solid",
+   "Head_Glow_7fd8ff",
+   "Head_Solid",
+   "WingL_Metal",
+   "WingL_Solid",
+   "WingR_Metal",
+   "WingR_Solid"
+  ],
+  "colors": 12,
+  "size": [
+   6.731,
+   6.03,
+   3.026
+  ],
+  "joints": {
+   "ArmR": [
+    1.443,
+    0.183,
+    -0.308
+   ],
+   "ArmL": [
+    -1.443,
+    0.183,
+    -0.308
+   ],
+   "Head": [
+    -0.0,
+    1.326,
+    -0.348
+   ],
+   "WingR": [
+    0.601,
+    -0.09,
+    0.394
+   ],
+   "WingL": [
+    -0.601,
+    -0.09,
+    0.394
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "engel-himmelsrichter",
+  "name": "Himmelsrichter",
+  "egg": "engel",
+  "folder": "EngelEgg",
+  "rarity": "celestial",
+  "blend": "Pets/EngelEgg/Himmelsrichter.blend",
+  "fbx": "Export/EngelEgg/Himmelsrichter.fbx",
+  "tris_in": 14752,
+  "tris": 6644,
+  "meshes": [
+   "ArmL_Metal",
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Metal",
+   "Body_Solid",
+   "Head_Glow_b49cff",
+   "Head_Metal",
+   "Head_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 10,
+  "size": [
+   6.012,
+   5.152,
+   2.824
+  ],
+  "joints": {
+   "ArmR": [
+    1.098,
+    0.07,
+    -0.161
+   ],
+   "ArmL": [
+    -1.098,
+    0.07,
+    -0.161
+   ],
+   "Head": [
+    -0.0,
+    1.053,
+    -0.195
+   ],
+   "WingR": [
+    0.454,
+    -0.123,
+    0.379
+   ],
+   "WingL": [
+    -0.454,
+    -0.123,
+    0.379
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "engel-der-erste-engel",
+  "name": "Der Erste Engel",
+  "egg": "engel",
+  "folder": "EngelEgg",
+  "rarity": "secret",
+  "blend": "Pets/EngelEgg/Der Erste Engel.blend",
+  "fbx": "Export/EngelEgg/Der Erste Engel.fbx",
+  "tris_in": 11122,
+  "tris": 5634,
+  "meshes": [
+   "Body_Glow_ffd34d",
+   "Body_Glow_ffe07a",
+   "Body_Glow_fff1a8",
+   "Body_Metal",
+   "Body_Solid",
+   "WingL2_Solid",
+   "WingL_Solid",
+   "WingR2_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 5,
+  "size": [
+   9.624,
+   5.332,
+   5.054
+  ],
+  "joints": {
+   "WingR": [
+    0.67,
+    -0.261,
+    0.76
+   ],
+   "WingL": [
+    -0.67,
+    -0.261,
+    0.76
+   ],
+   "WingR2": [
+    0.67,
+    -0.081,
+    0.904
+   ],
+   "WingL2": [
+    -0.67,
+    -0.081,
+    0.904
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "galaxie-mond-hase",
+  "name": "Mond-Hase",
+  "egg": "galaxie",
+  "folder": "GalaxieEgg",
+  "rarity": "common",
+  "blend": "Pets/GalaxieEgg/Mond-Hase.blend",
+  "fbx": "Export/GalaxieEgg/Mond-Hase.fbx",
+  "tris_in": 12096,
+  "tris": 6198,
+  "meshes": [
+   "Body_Solid",
+   "Head_Glow_fff1a8",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 14,
+  "size": [
+   1.958,
+   3.439,
+   2.841
+  ],
+  "joints": {
+   "Head": [
+    0.281,
+    0.024,
+    -0.594
+   ],
+   "Tail": [
+    0.281,
+    -0.479,
+    1.076
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "galaxie-alien-blob",
+  "name": "Alien-Blob",
+  "egg": "galaxie",
+  "folder": "GalaxieEgg",
+  "rarity": "uncommon",
+  "blend": "Pets/GalaxieEgg/Alien-Blob.blend",
+  "fbx": "Export/GalaxieEgg/Alien-Blob.fbx",
+  "tris_in": 3500,
+  "tris": 2336,
+  "meshes": [
+   "Body_Glass_bff6ff_74",
+   "Body_Glow_5ff3ff",
+   "Body_Glow_d6ff7a",
+   "Body_Glow_ff4f7b",
+   "Body_Glow_ffe07a",
+   "Body_Solid"
+  ],
+  "colors": 14,
+  "size": [
+   2.684,
+   3.405,
+   2.411
+  ],
+  "joints": {},
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "galaxie-astro-hund",
+  "name": "Astro-Hund",
+  "egg": "galaxie",
+  "folder": "GalaxieEgg",
+  "rarity": "rare",
+  "blend": "Pets/GalaxieEgg/Astro-Hund.blend",
+  "fbx": "Export/GalaxieEgg/Astro-Hund.fbx",
+  "tris_in": 14676,
+  "tris": 7026,
+  "meshes": [
+   "Body_Glow_3fb6ff",
+   "Body_Glow_ff4f7b",
+   "Body_Glow_ffb02e",
+   "Body_Glow_ffe07a",
+   "Body_Solid",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 19,
+  "size": [
+   2.635,
+   3.733,
+   4.002
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.549,
+    -0.703
+   ],
+   "Tail": [
+    -0.0,
+    -0.096,
+    1.579
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "galaxie-nebel-fuchs",
+  "name": "Nebel-Fuchs",
+  "egg": "galaxie",
+  "folder": "GalaxieEgg",
+  "rarity": "epic",
+  "blend": "Pets/GalaxieEgg/Nebel-Fuchs.blend",
+  "fbx": "Export/GalaxieEgg/Nebel-Fuchs.fbx",
+  "tris_in": 14764,
+  "tris": 6930,
+  "meshes": [
+   "Body_Glow_bff8ff",
+   "Body_Glow_fff1a8",
+   "Body_Solid",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 14,
+  "size": [
+   1.493,
+   3.567,
+   5.212
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.521,
+    -1.151
+   ],
+   "Tail": [
+    -0.0,
+    -0.036,
+    1.27
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "galaxie-schwarzes-loch-drache",
+  "name": "Schwarzes-Loch-Drache",
+  "egg": "galaxie",
+  "folder": "GalaxieEgg",
+  "rarity": "legendary",
+  "blend": "Pets/GalaxieEgg/Schwarzes-Loch-Drache.blend",
+  "fbx": "Export/GalaxieEgg/Schwarzes-Loch-Drache.fbx",
+  "tris_in": 20584,
+  "tris": 9184,
+  "meshes": [
+   "Body_Glow_b49cff",
+   "Body_Glow_ff8a3a",
+   "Body_Glow_ff8ad8",
+   "Body_Solid",
+   "Head_Glow_b49cff",
+   "Head_Solid",
+   "Tail_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 15,
+  "size": [
+   5.054,
+   4.213,
+   5.947
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.918,
+    -1.303
+   ],
+   "WingR": [
+    0.472,
+    -0.157,
+    0.245
+   ],
+   "WingL": [
+    -0.472,
+    -0.157,
+    0.245
+   ],
+   "Tail": [
+    -0.0,
+    -0.337,
+    1.258
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "galaxie-kosmischer-wal",
+  "name": "Kosmischer Wal",
+  "egg": "galaxie",
+  "folder": "GalaxieEgg",
+  "rarity": "mythic",
+  "blend": "Pets/GalaxieEgg/Kosmischer Wal.blend",
+  "fbx": "Export/GalaxieEgg/Kosmischer Wal.fbx",
+  "tris_in": 7508,
+  "tris": 4106,
+  "meshes": [
+   "Body_Glow_8fb8ff",
+   "Body_Glow_bff8ff",
+   "Body_Glow_ffe07a",
+   "Body_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 13,
+  "size": [
+   3.69,
+   5.629,
+   7.297
+  ],
+  "joints": {
+   "Tail": [
+    -0.0,
+    -0.218,
+    2.407
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "galaxie-supernova-titan",
+  "name": "Supernova-Titan",
+  "egg": "galaxie",
+  "folder": "GalaxieEgg",
+  "rarity": "divine",
+  "blend": "Pets/GalaxieEgg/Supernova-Titan.blend",
+  "fbx": "Export/GalaxieEgg/Supernova-Titan.fbx",
+  "tris_in": 11166,
+  "tris": 4892,
+  "meshes": [
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Glow_ffe07a",
+   "Body_Solid",
+   "Head_Glow_ffe07a",
+   "Head_Solid"
+  ],
+  "colors": 9,
+  "size": [
+   4.171,
+   6.782,
+   2.168
+  ],
+  "joints": {
+   "ArmR": [
+    1.554,
+    0.053,
+    0.092
+   ],
+   "ArmL": [
+    -1.554,
+    0.053,
+    0.092
+   ],
+   "Head": [
+    -0.0,
+    1.284,
+    0.049
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "galaxie-sternenschmied",
+  "name": "Sternenschmied",
+  "egg": "galaxie",
+  "folder": "GalaxieEgg",
+  "rarity": "celestial",
+  "blend": "Pets/GalaxieEgg/Sternenschmied.blend",
+  "fbx": "Export/GalaxieEgg/Sternenschmied.fbx",
+  "tris_in": 11984,
+  "tris": 5246,
+  "meshes": [
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Glow_ffb02e",
+   "Body_Glow_ffe07a",
+   "Body_Solid",
+   "Head_Glow_5ff3ff",
+   "Head_Solid"
+  ],
+  "colors": 15,
+  "size": [
+   4.252,
+   5.099,
+   2.894
+  ],
+  "joints": {
+   "ArmR": [
+    1.151,
+    0.526,
+    0.561
+   ],
+   "ArmL": [
+    -1.624,
+    0.526,
+    0.561
+   ],
+   "Head": [
+    -0.237,
+    1.625,
+    0.523
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "galaxie-urknall-entitaet",
+  "name": "Urknall-Entität",
+  "egg": "galaxie",
+  "folder": "GalaxieEgg",
+  "rarity": "secret",
+  "blend": "Pets/GalaxieEgg/Urknall-Entität.blend",
+  "fbx": "Export/GalaxieEgg/Urknall-Entität.fbx",
+  "tris_in": 4800,
+  "tris": 2008,
+  "meshes": [
+   "Body_Glow_5ff3ff",
+   "Body_Glow_ff5af0",
+   "Body_Glow_ffe07a",
+   "Body_Solid"
+  ],
+  "colors": 6,
+  "size": [
+   5.808,
+   5.284,
+   4.157
+  ],
+  "joints": {},
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "candy-gummibaer",
+  "name": "Gummibär",
+  "egg": "candy",
+  "folder": "CandyEgg",
+  "rarity": "common",
+  "blend": "Pets/CandyEgg/Gummibär.blend",
+  "fbx": "Export/CandyEgg/Gummibär.fbx",
+  "tris_in": 12580,
+  "tris": 6106,
+  "meshes": [
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Solid",
+   "Head_Solid"
+  ],
+  "colors": 11,
+  "size": [
+   2.533,
+   3.781,
+   1.526
+  ],
+  "joints": {
+   "ArmR": [
+    0.943,
+    0.017,
+    0.071
+   ],
+   "ArmL": [
+    -0.943,
+    0.017,
+    0.071
+   ],
+   "Head": [
+    -0.0,
+    0.857,
+    0.041
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "candy-keks-hund",
+  "name": "Keks-Hund",
+  "egg": "candy",
+  "folder": "CandyEgg",
+  "rarity": "uncommon",
+  "blend": "Pets/CandyEgg/Keks-Hund.blend",
+  "fbx": "Export/CandyEgg/Keks-Hund.fbx",
+  "tris_in": 13952,
+  "tris": 6800,
+  "meshes": [
+   "Body_Solid",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 16,
+  "size": [
+   2.53,
+   3.081,
+   4.132
+  ],
+  "joints": {
+   "Head": [
+    0.19,
+    0.8,
+    -0.638
+   ],
+   "Tail": [
+    0.19,
+    0.154,
+    1.644
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "candy-donut-hamster",
+  "name": "Donut-Hamster",
+  "egg": "candy",
+  "folder": "CandyEgg",
+  "rarity": "rare",
+  "blend": "Pets/CandyEgg/Donut-Hamster.blend",
+  "fbx": "Export/CandyEgg/Donut-Hamster.fbx",
+  "tris_in": 12372,
+  "tris": 6354,
+  "meshes": [
+   "Body_Solid",
+   "Head_Solid"
+  ],
+  "colors": 20,
+  "size": [
+   2.235,
+   3.022,
+   2.306
+  ],
+  "joints": {
+   "Head": [
+    0.034,
+    0.332,
+    -0.18
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "candy-cupcake-einhorn",
+  "name": "Cupcake-Einhorn",
+  "egg": "candy",
+  "folder": "CandyEgg",
+  "rarity": "epic",
+  "blend": "Pets/CandyEgg/Cupcake-Einhorn.blend",
+  "fbx": "Export/CandyEgg/Cupcake-Einhorn.fbx",
+  "tris_in": 16896,
+  "tris": 8070,
+  "meshes": [
+   "Body_Solid",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 20,
+  "size": [
+   1.68,
+   3.952,
+   4.598
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.439,
+    -1.128
+   ],
+   "Tail": [
+    -0.0,
+    -0.206,
+    1.155
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "candy-karamell-drache",
+  "name": "Karamell-Drache",
+  "egg": "candy",
+  "folder": "CandyEgg",
+  "rarity": "legendary",
+  "blend": "Pets/CandyEgg/Karamell-Drache.blend",
+  "fbx": "Export/CandyEgg/Karamell-Drache.fbx",
+  "tris_in": 20466,
+  "tris": 9884,
+  "meshes": [
+   "Body_Solid",
+   "Head_Solid",
+   "Tail_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 20,
+  "size": [
+   5.054,
+   4.213,
+   5.498
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.918,
+    -1.528
+   ],
+   "WingR": [
+    0.472,
+    -0.157,
+    0.02
+   ],
+   "WingL": [
+    -0.472,
+    -0.157,
+    0.02
+   ],
+   "Tail": [
+    -0.0,
+    -0.337,
+    1.033
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "candy-eiscreme-phoenix",
+  "name": "Eiscreme-Phönix",
+  "egg": "candy",
+  "folder": "CandyEgg",
+  "rarity": "mythic",
+  "blend": "Pets/CandyEgg/Eiscreme-Phönix.blend",
+  "fbx": "Export/CandyEgg/Eiscreme-Phönix.fbx",
+  "tris_in": 12432,
+  "tris": 6850,
+  "meshes": [
+   "Body_Glow_ff7ac8",
+   "Body_Glow_ffc2b0",
+   "Body_Solid",
+   "Head_Glow_ff7ac8",
+   "Head_Glow_ffc2b0",
+   "Head_Solid",
+   "Tail_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 19,
+  "size": [
+   7.592,
+   5.094,
+   4.64
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.654,
+    -0.928
+   ],
+   "WingR": [
+    0.669,
+    -0.124,
+    -0.526
+   ],
+   "WingL": [
+    -0.669,
+    -0.124,
+    -0.526
+   ],
+   "Tail": [
+    -0.0,
+    -0.862,
+    0.38
+   ]
+  },
+  "outline": false,
+  "float": true
+ },
+ {
+  "id": "candy-zuckerkoenig",
+  "name": "Zuckerkönig",
+  "egg": "candy",
+  "folder": "CandyEgg",
+  "rarity": "divine",
+  "blend": "Pets/CandyEgg/Zuckerkönig.blend",
+  "fbx": "Export/CandyEgg/Zuckerkönig.fbx",
+  "tris_in": 13540,
+  "tris": 6536,
+  "meshes": [
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Solid",
+   "Head_Glow_ffd34d",
+   "Head_Metal",
+   "Head_Solid"
+  ],
+  "colors": 19,
+  "size": [
+   3.576,
+   5.563,
+   1.89
+  ],
+  "joints": {
+   "ArmR": [
+    1.332,
+    0.171,
+    0.094
+   ],
+   "ArmL": [
+    -1.332,
+    0.171,
+    0.094
+   ],
+   "Head": [
+    -0.0,
+    1.226,
+    0.057
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "candy-regenbogen-zuckerengel",
+  "name": "Regenbogen-Zuckerengel",
+  "egg": "candy",
+  "folder": "CandyEgg",
+  "rarity": "celestial",
+  "blend": "Pets/CandyEgg/Regenbogen-Zuckerengel.blend",
+  "fbx": "Export/CandyEgg/Regenbogen-Zuckerengel.fbx",
+  "tris_in": 17112,
+  "tris": 8430,
+  "meshes": [
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Solid",
+   "Head_Glow_ffe07a",
+   "Head_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 20,
+  "size": [
+   6.012,
+   5.185,
+   2.536
+  ],
+  "joints": {
+   "ArmR": [
+    1.098,
+    0.054,
+    -0.305
+   ],
+   "ArmL": [
+    -1.098,
+    0.054,
+    -0.305
+   ],
+   "Head": [
+    -0.0,
+    1.037,
+    -0.339
+   ],
+   "WingR": [
+    0.454,
+    -0.139,
+    0.235
+   ],
+   "WingL": [
+    -0.454,
+    -0.139,
+    0.235
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "candy-der-goldene-lollipop",
+  "name": "Der Goldene Lollipop",
+  "egg": "candy",
+  "folder": "CandyEgg",
+  "rarity": "secret",
+  "blend": "Pets/CandyEgg/Der Goldene Lollipop.blend",
+  "fbx": "Export/CandyEgg/Der Goldene Lollipop.fbx",
+  "tris_in": 5562,
+  "tris": 3400,
+  "meshes": [
+   "Body_Metal",
+   "Body_Solid"
+  ],
+  "colors": 14,
+  "size": [
+   3.986,
+   3.924,
+   1.296
+  ],
+  "joints": {},
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "admin-mod-katze",
+  "name": "Mod-Katze",
+  "egg": "admin",
+  "folder": "AdminEgg",
+  "rarity": "common",
+  "blend": "Pets/AdminEgg/Mod-Katze.blend",
+  "fbx": "Export/AdminEgg/Mod-Katze.fbx",
+  "tris_in": 14524,
+  "tris": 6906,
+  "meshes": [
+   "Body_Glow_4aa8ff",
+   "Body_Solid",
+   "Head_Glow_4aa8ff",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 11,
+  "size": [
+   1.515,
+   3.174,
+   4.493
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.451,
+    -1.39
+   ],
+   "Tail": [
+    -0.0,
+    -0.051,
+    0.788
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "admin-debug-kaefer",
+  "name": "Debug-Käfer",
+  "egg": "admin",
+  "folder": "AdminEgg",
+  "rarity": "uncommon",
+  "blend": "Pets/AdminEgg/Debug-Käfer.blend",
+  "fbx": "Export/AdminEgg/Debug-Käfer.fbx",
+  "tris_in": 7220,
+  "tris": 3768,
+  "meshes": [
+   "Body_Glass_bff6ff_74",
+   "Body_Glow_a8ff6a",
+   "Body_Solid",
+   "Head_Glow_a8ff6a",
+   "Head_Solid"
+  ],
+  "colors": 12,
+  "size": [
+   2.253,
+   2.323,
+   3.352
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    -0.176,
+    -1.012
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "admin-script-fuchs",
+  "name": "Script-Fuchs",
+  "egg": "admin",
+  "folder": "AdminEgg",
+  "rarity": "rare",
+  "blend": "Pets/AdminEgg/Script-Fuchs.blend",
+  "fbx": "Export/AdminEgg/Script-Fuchs.fbx",
+  "tris_in": 12912,
+  "tris": 5474,
+  "meshes": [
+   "Body_Glass_5ff3ff_74",
+   "Body_Glow_5ff3ff",
+   "Body_Glow_bff8ff",
+   "Body_Glow_ff8ad8",
+   "Body_Glow_ffe07a",
+   "Body_Solid",
+   "Head_Glow_5ff3ff",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 12,
+  "size": [
+   2.67,
+   3.527,
+   5.02
+  ],
+  "joints": {
+   "Head": [
+    0.225,
+    0.501,
+    -1.055
+   ],
+   "Tail": [
+    0.225,
+    -0.056,
+    1.365
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "admin-glitch-wolf",
+  "name": "Glitch-Wolf",
+  "egg": "admin",
+  "folder": "AdminEgg",
+  "rarity": "epic",
+  "blend": "Pets/AdminEgg/Glitch-Wolf.blend",
+  "fbx": "Export/AdminEgg/Glitch-Wolf.fbx",
+  "tris_in": 16504,
+  "tris": 7192,
+  "meshes": [
+   "Body_Glow_3ff7ff",
+   "Body_Glow_ff40c8",
+   "Body_Solid",
+   "Head_Glow_3ff7ff",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 9,
+  "size": [
+   2.925,
+   3.835,
+   4.984
+  ],
+  "joints": {
+   "Head": [
+    -0.038,
+    0.573,
+    -0.935
+   ],
+   "Tail": [
+    -0.038,
+    -0.073,
+    1.348
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "admin-admin-dominus",
+  "name": "Admin-Dominus",
+  "egg": "admin",
+  "folder": "AdminEgg",
+  "rarity": "legendary",
+  "blend": "Pets/AdminEgg/Admin-Dominus.blend",
+  "fbx": "Export/AdminEgg/Admin-Dominus.fbx",
+  "tris_in": 14624,
+  "tris": 6270,
+  "meshes": [
+   "ArmL_Metal",
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Metal",
+   "Body_Solid",
+   "Head_Glow_ff4058",
+   "Head_Metal",
+   "Head_Solid"
+  ],
+  "colors": 13,
+  "size": [
+   2.557,
+   4.252,
+   1.566
+  ],
+  "joints": {
+   "ArmR": [
+    0.957,
+    0.079,
+    0.045
+   ],
+   "ArmL": [
+    -0.873,
+    0.079,
+    0.045
+   ],
+   "Head": [
+    0.042,
+    0.898,
+    0.017
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "admin-owner-krone",
+  "name": "Owner-Krone",
+  "egg": "admin",
+  "folder": "AdminEgg",
+  "rarity": "mythic",
+  "blend": "Pets/AdminEgg/Owner-Krone.blend",
+  "fbx": "Export/AdminEgg/Owner-Krone.fbx",
+  "tris_in": 3584,
+  "tris": 2494,
+  "meshes": [
+   "Body_Glow_ff4058",
+   "Body_Metal",
+   "Body_Solid"
+  ],
+  "colors": 10,
+  "size": [
+   2.46,
+   2.242,
+   2.46
+  ],
+  "joints": {},
+  "outline": false,
+  "float": true
+ },
+ {
+  "id": "admin-server-zerstoerer",
+  "name": "Server-Zerstörer",
+  "egg": "admin",
+  "folder": "AdminEgg",
+  "rarity": "divine",
+  "blend": "Pets/AdminEgg/Server-Zerstörer.blend",
+  "fbx": "Export/AdminEgg/Server-Zerstörer.fbx",
+  "tris_in": 17564,
+  "tris": 8264,
+  "meshes": [
+   "Body_Glow_3fff8a",
+   "Body_Glow_ff4058",
+   "Body_Metal",
+   "Body_Solid",
+   "Head_Glow_ff4058",
+   "Head_Metal",
+   "Head_Solid",
+   "Tail_Metal",
+   "WingL_Metal",
+   "WingL_Solid",
+   "WingR_Metal",
+   "WingR_Solid"
+  ],
+  "colors": 11,
+  "size": [
+   6.863,
+   5.757,
+   7.387
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    1.237,
+    -1.879
+   ],
+   "WingR": [
+    0.761,
+    -0.207,
+    0.146
+   ],
+   "WingL": [
+    -0.761,
+    -0.207,
+    0.146
+   ],
+   "Tail": [
+    -0.0,
+    -0.5,
+    1.463
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "admin-der-code-gott",
+  "name": "Der Code-Gott",
+  "egg": "admin",
+  "folder": "AdminEgg",
+  "rarity": "celestial",
+  "blend": "Pets/AdminEgg/Der Code-Gott.blend",
+  "fbx": "Export/AdminEgg/Der Code-Gott.fbx",
+  "tris_in": 8552,
+  "tris": 3684,
+  "meshes": [
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Glow_3fff8a",
+   "Body_Solid",
+   "Head_Glow_3fff8a",
+   "Head_Glow_ffe07a",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 8,
+  "size": [
+   4.735,
+   6.488,
+   3.541
+  ],
+  "joints": {
+   "ArmR": [
+    1.144,
+    0.45,
+    -0.0
+   ],
+   "ArmL": [
+    -1.144,
+    0.45,
+    -0.0
+   ],
+   "Head": [
+    -0.0,
+    1.474,
+    -0.035
+   ],
+   "Tail": [
+    -0.0,
+    -0.994,
+    -0.0
+   ]
+  },
+  "outline": false,
+  "float": true
+ },
+ {
+  "id": "admin-error-404-pet-nicht-gefunden",
+  "name": "Error 404: Pet nicht gefunden",
+  "egg": "admin",
+  "folder": "AdminEgg",
+  "rarity": "secret",
+  "blend": "Pets/AdminEgg/Error 404 Pet nicht gefunden.blend",
+  "fbx": "Export/AdminEgg/Error 404 Pet nicht gefunden.fbx",
+  "tris_in": 3300,
+  "tris": 1686,
+  "meshes": [
+   "Body_Glow_3ff7ff",
+   "Body_Glow_ff5af0",
+   "Body_Solid"
+  ],
+  "colors": 5,
+  "size": [
+   3.835,
+   3.906,
+   2.535
+  ],
+  "joints": {},
+  "outline": false,
+  "float": true
+ },
+ {
+  "id": "release-partyhut-hund",
+  "name": "Partyhut-Hund",
+  "egg": "release",
+  "folder": "ReleaseEgg",
+  "rarity": "common",
+  "blend": "Pets/ReleaseEgg/Partyhut-Hund.blend",
+  "fbx": "Export/ReleaseEgg/Partyhut-Hund.fbx",
+  "tris_in": 14096,
+  "tris": 6786,
+  "meshes": [
+   "Body_Solid",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 18,
+  "size": [
+   2.215,
+   4.162,
+   4.909
+  ],
+  "joints": {
+   "Head": [
+    -0.032,
+    0.297,
+    -0.249
+   ],
+   "Tail": [
+    -0.032,
+    -0.349,
+    2.033
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "release-geschenkbox-pet",
+  "name": "Geschenkbox-Pet",
+  "egg": "release",
+  "folder": "ReleaseEgg",
+  "rarity": "uncommon",
+  "blend": "Pets/ReleaseEgg/Geschenkbox-Pet.blend",
+  "fbx": "Export/ReleaseEgg/Geschenkbox-Pet.fbx",
+  "tris_in": 5564,
+  "tris": 3362,
+  "meshes": [
+   "Body_Solid"
+  ],
+  "colors": 9,
+  "size": [
+   1.86,
+   2.46,
+   1.89
+  ],
+  "joints": {},
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "release-feuerwerk-hase",
+  "name": "Feuerwerk-Hase",
+  "egg": "release",
+  "folder": "ReleaseEgg",
+  "rarity": "rare",
+  "blend": "Pets/ReleaseEgg/Feuerwerk-Hase.blend",
+  "fbx": "Export/ReleaseEgg/Feuerwerk-Hase.fbx",
+  "tris_in": 12616,
+  "tris": 6278,
+  "meshes": [
+   "Body_Glow_ffb02e",
+   "Body_Solid",
+   "Head_Glow_fff35a",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 17,
+  "size": [
+   1.437,
+   3.363,
+   3.368
+  ],
+  "joints": {
+   "Head": [
+    0.02,
+    0.096,
+    -0.726
+   ],
+   "Tail": [
+    0.02,
+    -0.407,
+    1.34
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "release-neon-drache",
+  "name": "Neon-Drache",
+  "egg": "release",
+  "folder": "ReleaseEgg",
+  "rarity": "epic",
+  "blend": "Pets/ReleaseEgg/Neon-Drache.blend",
+  "fbx": "Export/ReleaseEgg/Neon-Drache.fbx",
+  "tris_in": 20756,
+  "tris": 9970,
+  "meshes": [
+   "Body_Glow_3ff7ff",
+   "Body_Glow_ff40c8",
+   "Body_Glow_fff35a",
+   "Body_Solid",
+   "Head_Solid",
+   "Tail_Solid",
+   "WingL_Glass_3ff7ff_70",
+   "WingL_Solid",
+   "WingR_Glass_3ff7ff_70",
+   "WingR_Solid"
+  ],
+  "colors": 14,
+  "size": [
+   6.262,
+   4.213,
+   5.498
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.918,
+    -1.528
+   ],
+   "WingR": [
+    0.472,
+    -0.157,
+    0.02
+   ],
+   "WingL": [
+    -0.472,
+    -0.157,
+    0.02
+   ],
+   "Tail": [
+    -0.0,
+    -0.337,
+    1.033
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "release-goldenes-ticket",
+  "name": "Goldenes Ticket",
+  "egg": "release",
+  "folder": "ReleaseEgg",
+  "rarity": "legendary",
+  "blend": "Pets/ReleaseEgg/Goldenes Ticket.blend",
+  "fbx": "Export/ReleaseEgg/Goldenes Ticket.fbx",
+  "tris_in": 1964,
+  "tris": 1808,
+  "meshes": [
+   "Body_Glow_ff8a00",
+   "Body_Glow_fff1a8",
+   "Body_Metal",
+   "Body_Solid"
+  ],
+  "colors": 11,
+  "size": [
+   3.105,
+   2.58,
+   0.81
+  ],
+  "joints": {},
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "release-founder-phoenix",
+  "name": "Founder-Phönix",
+  "egg": "release",
+  "folder": "ReleaseEgg",
+  "rarity": "mythic",
+  "blend": "Pets/ReleaseEgg/Founder-Phönix.blend",
+  "fbx": "Export/ReleaseEgg/Founder-Phönix.fbx",
+  "tris_in": 10252,
+  "tris": 5950,
+  "meshes": [
+   "Body_Glow_ff4058",
+   "Body_Glow_ffab83",
+   "Body_Glow_ffb02e",
+   "Body_Metal",
+   "Body_Solid",
+   "Head_Glow_ff4058",
+   "Head_Glow_ffab83",
+   "Head_Metal",
+   "Head_Solid",
+   "Tail_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 13,
+  "size": [
+   7.655,
+   4.851,
+   4.419
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.623,
+    -0.884
+   ],
+   "WingR": [
+    0.637,
+    -0.119,
+    -0.501
+   ],
+   "WingL": [
+    -0.637,
+    -0.119,
+    -0.501
+   ],
+   "Tail": [
+    -0.0,
+    -0.821,
+    0.362
+   ]
+  },
+  "outline": false,
+  "float": true
+ },
+ {
+  "id": "release-release-titan",
+  "name": "Release-Titan",
+  "egg": "release",
+  "folder": "ReleaseEgg",
+  "rarity": "divine",
+  "blend": "Pets/ReleaseEgg/Release-Titan.blend",
+  "fbx": "Export/ReleaseEgg/Release-Titan.fbx",
+  "tris_in": 11026,
+  "tris": 4632,
+  "meshes": [
+   "ArmL_Glow_ff4f7b",
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Glow_ff4f7b",
+   "Body_Glow_ffb02e",
+   "Body_Metal",
+   "Body_Solid",
+   "Head_Glow_ff4f7b",
+   "Head_Metal",
+   "Head_Solid"
+  ],
+  "colors": 10,
+  "size": [
+   4.423,
+   6.722,
+   3.483
+  ],
+  "joints": {
+   "ArmR": [
+    1.661,
+    0.206,
+    0.371
+   ],
+   "ArmL": [
+    -1.558,
+    0.206,
+    0.371
+   ],
+   "Head": [
+    0.051,
+    1.481,
+    0.327
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "release-der-erste-tag",
+  "name": "Der Erste Tag",
+  "egg": "release",
+  "folder": "ReleaseEgg",
+  "rarity": "celestial",
+  "blend": "Pets/ReleaseEgg/Der Erste Tag.blend",
+  "fbx": "Export/ReleaseEgg/Der Erste Tag.fbx",
+  "tris_in": 3400,
+  "tris": 1714,
+  "meshes": [
+   "Body_Glow_ffb02e",
+   "Body_Glow_ffe07a",
+   "Body_Metal",
+   "Body_Solid"
+  ],
+  "colors": 7,
+  "size": [
+   4.049,
+   3.636,
+   1.41
+  ],
+  "joints": {},
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "release-das-allererste-pet",
+  "name": "Das Allererste Pet",
+  "egg": "release",
+  "folder": "ReleaseEgg",
+  "rarity": "secret",
+  "blend": "Pets/ReleaseEgg/Das Allererste Pet.blend",
+  "fbx": "Export/ReleaseEgg/Das Allererste Pet.fbx",
+  "tris_in": 8388,
+  "tris": 4710,
+  "meshes": [
+   "Body_Glow_ffe07a",
+   "Body_Metal",
+   "Body_Solid"
+  ],
+  "colors": 20,
+  "size": [
+   4.452,
+   2.943,
+   4.484
+  ],
+  "joints": {},
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "atlantis-seepferdchen",
+  "name": "Seepferdchen",
+  "egg": "atlantis",
+  "folder": "AtlantisEgg",
+  "rarity": "common",
+  "blend": "Pets/AtlantisEgg/Seepferdchen.blend",
+  "fbx": "Export/AtlantisEgg/Seepferdchen.fbx",
+  "tris_in": 10436,
+  "tris": 5132,
+  "meshes": [
+   "Body_Solid",
+   "Head_Solid"
+  ],
+  "colors": 12,
+  "size": [
+   1.81,
+   4.12,
+   1.913
+  ],
+  "joints": {
+   "Head": [
+    0.106,
+    1.091,
+    -0.019
+   ]
+  },
+  "outline": false,
+  "float": true
+ },
+ {
+  "id": "atlantis-qualle",
+  "name": "Qualle",
+  "egg": "atlantis",
+  "folder": "AtlantisEgg",
+  "rarity": "uncommon",
+  "blend": "Pets/AtlantisEgg/Qualle.blend",
+  "fbx": "Export/AtlantisEgg/Qualle.fbx",
+  "tris_in": 6192,
+  "tris": 3042,
+  "meshes": [
+   "Body_Glow_bff8ff",
+   "Body_Solid",
+   "Tentacle1_Solid",
+   "Tentacle2_Solid",
+   "Tentacle3_Solid",
+   "Tentacle4_Solid",
+   "Tentacle5_Solid",
+   "Tentacle6_Solid"
+  ],
+  "colors": 8,
+  "size": [
+   2.76,
+   2.67,
+   2.632
+  ],
+  "joints": {
+   "Tentacle1": [
+    -0.576,
+    -0.21,
+    0.0
+   ],
+   "Tentacle2": [
+    -0.288,
+    -0.21,
+    -0.499
+   ],
+   "Tentacle3": [
+    0.288,
+    -0.21,
+    -0.499
+   ],
+   "Tentacle4": [
+    0.576,
+    -0.21,
+    0.0
+   ],
+   "Tentacle5": [
+    0.288,
+    -0.21,
+    0.499
+   ],
+   "Tentacle6": [
+    -0.288,
+    -0.21,
+    0.499
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "atlantis-delfin",
+  "name": "Delfin",
+  "egg": "atlantis",
+  "folder": "AtlantisEgg",
+  "rarity": "rare",
+  "blend": "Pets/AtlantisEgg/Delfin.blend",
+  "fbx": "Export/AtlantisEgg/Delfin.fbx",
+  "tris_in": 9688,
+  "tris": 5056,
+  "meshes": [
+   "Body_Glass_bff6ff_74",
+   "Body_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 12,
+  "size": [
+   2.85,
+   2.992,
+   5.403
+  ],
+  "joints": {
+   "Tail": [
+    -0.0,
+    0.056,
+    1.782
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "atlantis-meerjungfrau-katze",
+  "name": "Meerjungfrau-Katze",
+  "egg": "atlantis",
+  "folder": "AtlantisEgg",
+  "rarity": "epic",
+  "blend": "Pets/AtlantisEgg/Meerjungfrau-Katze.blend",
+  "fbx": "Export/AtlantisEgg/Meerjungfrau-Katze.fbx",
+  "tris_in": 8788,
+  "tris": 4824,
+  "meshes": [
+   "Body_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 14,
+  "size": [
+   2.208,
+   3.055,
+   4.266
+  ],
+  "joints": {
+   "Tail": [
+    -0.0,
+    0.19,
+    1.213
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "atlantis-poseidon-hai",
+  "name": "Poseidon-Hai",
+  "egg": "atlantis",
+  "folder": "AtlantisEgg",
+  "rarity": "legendary",
+  "blend": "Pets/AtlantisEgg/Poseidon-Hai.blend",
+  "fbx": "Export/AtlantisEgg/Poseidon-Hai.fbx",
+  "tris_in": 6854,
+  "tris": 3928,
+  "meshes": [
+   "Body_Glow_ffd34d",
+   "Body_Metal",
+   "Body_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 15,
+  "size": [
+   2.57,
+   3.712,
+   4.369
+  ],
+  "joints": {
+   "Tail": [
+    0.181,
+    -0.139,
+    1.265
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "atlantis-atlantis-kraken",
+  "name": "Atlantis-Kraken",
+  "egg": "atlantis",
+  "folder": "AtlantisEgg",
+  "rarity": "mythic",
+  "blend": "Pets/AtlantisEgg/Atlantis-Kraken.blend",
+  "fbx": "Export/AtlantisEgg/Atlantis-Kraken.fbx",
+  "tris_in": 6432,
+  "tris": 4090,
+  "meshes": [
+   "Body_Glow_ffd34d",
+   "Body_Metal",
+   "Body_Solid",
+   "Tentacle1_Solid",
+   "Tentacle2_Solid",
+   "Tentacle3_Solid",
+   "Tentacle4_Solid",
+   "Tentacle5_Solid",
+   "Tentacle6_Solid",
+   "Tentacle7_Solid",
+   "Tentacle8_Solid"
+  ],
+  "colors": 13,
+  "size": [
+   4.16,
+   3.484,
+   3.536
+  ],
+  "joints": {
+   "Tentacle1": [
+    -1.072,
+    -0.384,
+    0.129
+   ],
+   "Tentacle2": [
+    -0.842,
+    -0.384,
+    -0.427
+   ],
+   "Tentacle3": [
+    -0.286,
+    -0.384,
+    -0.657
+   ],
+   "Tentacle4": [
+    0.27,
+    -0.384,
+    -0.427
+   ],
+   "Tentacle5": [
+    0.501,
+    -0.384,
+    0.129
+   ],
+   "Tentacle6": [
+    0.27,
+    -0.384,
+    0.686
+   ],
+   "Tentacle7": [
+    -0.286,
+    -0.384,
+    0.916
+   ],
+   "Tentacle8": [
+    -0.842,
+    -0.384,
+    0.686
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "atlantis-leviathan",
+  "name": "Leviathan",
+  "egg": "atlantis",
+  "folder": "AtlantisEgg",
+  "rarity": "divine",
+  "blend": "Pets/AtlantisEgg/Leviathan.blend",
+  "fbx": "Export/AtlantisEgg/Leviathan.fbx",
+  "tris_in": 11536,
+  "tris": 5038,
+  "meshes": [
+   "Body_Glass_ffffff_74",
+   "Body_Glow_9cfff0",
+   "Body_Solid",
+   "Head_Glow_9cfff0",
+   "Head_Solid"
+  ],
+  "colors": 8,
+  "size": [
+   5.46,
+   4.696,
+   6.349
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.952,
+    -1.675
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "atlantis-tiefsee-gott-nereus",
+  "name": "Tiefsee-Gott Nereus",
+  "egg": "atlantis",
+  "folder": "AtlantisEgg",
+  "rarity": "celestial",
+  "blend": "Pets/AtlantisEgg/Tiefsee-Gott Nereus.blend",
+  "fbx": "Export/AtlantisEgg/Tiefsee-Gott Nereus.fbx",
+  "tris_in": 13296,
+  "tris": 5784,
+  "meshes": [
+   "ArmL_Metal",
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Glass_3fd6c8_74",
+   "Body_Glass_9cfff0_74",
+   "Body_Glow_9cfff0",
+   "Body_Metal",
+   "Body_Solid",
+   "Head_Glow_ffd34d",
+   "Head_Metal",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 12,
+  "size": [
+   3.936,
+   6.262,
+   2.498
+  ],
+  "joints": {
+   "ArmR": [
+    0.722,
+    0.563,
+    -0.021
+   ],
+   "ArmL": [
+    -1.566,
+    0.563,
+    -0.021
+   ],
+   "Head": [
+    -0.422,
+    1.587,
+    -0.056
+   ],
+   "Tail": [
+    -0.422,
+    -2.006,
+    -0.115
+   ]
+  },
+  "outline": false,
+  "float": true
+ },
+ {
+  "id": "atlantis-das-herz-von-atlantis",
+  "name": "Das Herz von Atlantis",
+  "egg": "atlantis",
+  "folder": "AtlantisEgg",
+  "rarity": "secret",
+  "blend": "Pets/AtlantisEgg/Das Herz von Atlantis.blend",
+  "fbx": "Export/AtlantisEgg/Das Herz von Atlantis.fbx",
+  "tris_in": 8008,
+  "tris": 3578,
+  "meshes": [
+   "Body_Glow_9cfff0",
+   "Body_Glow_ffe07a",
+   "Body_Metal",
+   "Body_Solid"
+  ],
+  "colors": 7,
+  "size": [
+   3.96,
+   3.2,
+   3.799
+  ],
+  "joints": {},
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "lava-feuerkaefer",
+  "name": "Feuerkäfer",
+  "egg": "lava",
+  "folder": "LavaEgg",
+  "rarity": "common",
+  "blend": "Pets/LavaEgg/Feuerkäfer.blend",
+  "fbx": "Export/LavaEgg/Feuerkäfer.fbx",
+  "tris_in": 6932,
+  "tris": 3622,
+  "meshes": [
+   "Body_Glow_ff4a1c",
+   "Body_Glow_ff6a2a",
+   "Body_Glow_ffb02e",
+   "Body_Solid",
+   "Head_Glow_ffd34d",
+   "Head_Solid"
+  ],
+  "colors": 12,
+  "size": [
+   2.473,
+   2.323,
+   3.318
+  ],
+  "joints": {
+   "Head": [
+    0.11,
+    -0.176,
+    -1.03
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "lava-glut-hund",
+  "name": "Glut-Hund",
+  "egg": "lava",
+  "folder": "LavaEgg",
+  "rarity": "uncommon",
+  "blend": "Pets/LavaEgg/Glut-Hund.blend",
+  "fbx": "Export/LavaEgg/Glut-Hund.fbx",
+  "tris_in": 13770,
+  "tris": 6116,
+  "meshes": [
+   "Body_Glow_ff6a2a",
+   "Body_Glow_ffb02e",
+   "Body_Glow_ffe07a",
+   "Body_Solid",
+   "Head_Glow_ffb02e",
+   "Head_Glow_ffd34d",
+   "Head_Solid",
+   "Tail_Glow_ff4a1c",
+   "Tail_Glow_ffb02e",
+   "Tail_Glow_fff1a8"
+  ],
+  "colors": 15,
+  "size": [
+   1.68,
+   3.76,
+   4.591
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.535,
+    -0.904
+   ],
+   "Tail": [
+    -0.0,
+    -0.11,
+    1.378
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "lava-lava-fuchs",
+  "name": "Lava-Fuchs",
+  "egg": "lava",
+  "folder": "LavaEgg",
+  "rarity": "rare",
+  "blend": "Pets/LavaEgg/Lava-Fuchs.blend",
+  "fbx": "Export/LavaEgg/Lava-Fuchs.fbx",
+  "tris_in": 12426,
+  "tris": 6020,
+  "meshes": [
+   "Body_Glow_ff6a2a",
+   "Body_Glow_ffb02e",
+   "Body_Solid",
+   "Head_Glow_ff6a2a",
+   "Head_Glow_ffb02e",
+   "Head_Solid",
+   "Tail_Glow_ff4a1c",
+   "Tail_Glow_ffb02e",
+   "Tail_Glow_fff1a8"
+  ],
+  "colors": 14,
+  "size": [
+   1.493,
+   3.567,
+   5.984
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.521,
+    -1.491
+   ],
+   "Tail": [
+    -0.0,
+    -0.036,
+    0.929
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "lava-inferno-wolf",
+  "name": "Inferno-Wolf",
+  "egg": "lava",
+  "folder": "LavaEgg",
+  "rarity": "epic",
+  "blend": "Pets/LavaEgg/Inferno-Wolf.blend",
+  "fbx": "Export/LavaEgg/Inferno-Wolf.fbx",
+  "tris_in": 17132,
+  "tris": 7274,
+  "meshes": [
+   "Body_Glow_ff6a2a",
+   "Body_Glow_ffb02e",
+   "Body_Solid",
+   "Head_Glow_ff4a1c",
+   "Head_Glow_ffb02e",
+   "Head_Solid",
+   "Tail_Glow_ff4a1c",
+   "Tail_Glow_ffb02e",
+   "Tail_Glow_fff1a8"
+  ],
+  "colors": 12,
+  "size": [
+   2.11,
+   3.835,
+   4.865
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.573,
+    -0.875
+   ],
+   "Tail": [
+    -0.0,
+    -0.073,
+    1.515
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "lava-magma-drache",
+  "name": "Magma-Drache",
+  "egg": "lava",
+  "folder": "LavaEgg",
+  "rarity": "legendary",
+  "blend": "Pets/LavaEgg/Magma-Drache.blend",
+  "fbx": "Export/LavaEgg/Magma-Drache.fbx",
+  "tris_in": 18180,
+  "tris": 8556,
+  "meshes": [
+   "Body_Glow_ff6a2a",
+   "Body_Glow_ffb02e",
+   "Body_Glow_ffe07a",
+   "Body_Solid",
+   "Head_Glow_ff6a2a",
+   "Head_Glow_ffd34d",
+   "Head_Solid",
+   "Tail_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 13,
+  "size": [
+   5.279,
+   4.429,
+   5.599
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.951,
+    -1.486
+   ],
+   "WingR": [
+    0.585,
+    -0.159,
+    0.071
+   ],
+   "WingL": [
+    -0.585,
+    -0.159,
+    0.071
+   ],
+   "Tail": [
+    -0.0,
+    -0.384,
+    1.084
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "lava-vulkan-phoenix",
+  "name": "Vulkan-Phönix",
+  "egg": "lava",
+  "folder": "LavaEgg",
+  "rarity": "mythic",
+  "blend": "Pets/LavaEgg/Vulkan-Phönix.blend",
+  "fbx": "Export/LavaEgg/Vulkan-Phönix.fbx",
+  "tris_in": 11614,
+  "tris": 6530,
+  "meshes": [
+   "Body_Glow_ff3a00",
+   "Body_Glow_ff4a1c",
+   "Body_Glow_ff6a2a",
+   "Body_Glow_ffa960",
+   "Body_Glow_ffb02e",
+   "Body_Solid",
+   "Head_Glow_ff3a00",
+   "Head_Glow_ffa960",
+   "Head_Solid",
+   "Tail_Glow_ff4a1c",
+   "Tail_Glow_ffb02e",
+   "Tail_Glow_fff1a8",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 14,
+  "size": [
+   8.038,
+   5.094,
+   4.64
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.654,
+    -0.928
+   ],
+   "WingR": [
+    0.669,
+    -0.124,
+    -0.526
+   ],
+   "WingL": [
+    -0.669,
+    -0.124,
+    -0.526
+   ],
+   "Tail": [
+    -0.0,
+    -0.862,
+    0.38
+   ]
+  },
+  "outline": false,
+  "float": true
+ },
+ {
+  "id": "lava-ifrit-der-verbrenner",
+  "name": "Ifrit der Verbrenner",
+  "egg": "lava",
+  "folder": "LavaEgg",
+  "rarity": "divine",
+  "blend": "Pets/LavaEgg/Ifrit der Verbrenner.blend",
+  "fbx": "Export/LavaEgg/Ifrit der Verbrenner.fbx",
+  "tris_in": 10316,
+  "tris": 4672,
+  "meshes": [
+   "ArmL_Metal",
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Glow_ff6a2a",
+   "Body_Glow_ffd34d",
+   "Body_Glow_ffe07a",
+   "Body_Metal",
+   "Body_Solid",
+   "Head_Glow_ff9a2a",
+   "Head_Glow_ffd34d",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 12,
+  "size": [
+   4.05,
+   6.252,
+   2.596
+  ],
+  "joints": {
+   "ArmR": [
+    1.144,
+    0.568,
+    0.31
+   ],
+   "ArmL": [
+    -1.144,
+    0.568,
+    0.31
+   ],
+   "Head": [
+    -0.0,
+    1.592,
+    0.275
+   ],
+   "Tail": [
+    -0.0,
+    -0.876,
+    0.31
+   ]
+  },
+  "outline": false,
+  "float": true
+ },
+ {
+  "id": "lava-weltenbrand-titan",
+  "name": "Weltenbrand-Titan",
+  "egg": "lava",
+  "folder": "LavaEgg",
+  "rarity": "celestial",
+  "blend": "Pets/LavaEgg/Weltenbrand-Titan.blend",
+  "fbx": "Export/LavaEgg/Weltenbrand-Titan.fbx",
+  "tris_in": 12600,
+  "tris": 5634,
+  "meshes": [
+   "ArmL_Glow_ff6a2a",
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Glow_ff4a1c",
+   "Body_Glow_ff6a2a",
+   "Body_Glow_ffb02e",
+   "Body_Solid",
+   "Head_Glow_ff6a2a",
+   "Head_Glow_ffd34d",
+   "Head_Solid"
+  ],
+  "colors": 14,
+  "size": [
+   4.362,
+   6.943,
+   3.52
+  ],
+  "joints": {
+   "ArmR": [
+    1.631,
+    0.095,
+    0.732
+   ],
+   "ArmL": [
+    -1.588,
+    0.095,
+    0.732
+   ],
+   "Head": [
+    0.021,
+    1.37,
+    0.688
+   ]
+  },
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "lava-der-erdkern",
+  "name": "Der Erdkern",
+  "egg": "lava",
+  "folder": "LavaEgg",
+  "rarity": "secret",
+  "blend": "Pets/LavaEgg/Der Erdkern.blend",
+  "fbx": "Export/LavaEgg/Der Erdkern.fbx",
+  "tris_in": 6284,
+  "tris": 2632,
+  "meshes": [
+   "Body_Glow_7fd8ff",
+   "Body_Glow_ff4a1c",
+   "Body_Glow_ff6a2a",
+   "Body_Glow_ffb02e",
+   "Body_Glow_ffe07a",
+   "Body_Solid"
+  ],
+  "colors": 8,
+  "size": [
+   5.053,
+   3.987,
+   4.881
+  ],
+  "joints": {},
+  "outline": false,
+  "float": false
+ },
+ {
+  "id": "cartoon-kritzel-hund",
+  "name": "Kritzel-Hund",
+  "egg": "cartoon",
+  "folder": "CartoonEgg",
+  "rarity": "common",
+  "blend": "Pets/CartoonEgg/Kritzel-Hund.blend",
+  "fbx": "Export/CartoonEgg/Kritzel-Hund.fbx",
+  "tris_in": 13140,
+  "tris": 6300,
+  "meshes": [
+   "Body_Solid",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 12,
+  "size": [
+   2.659,
+   3.28,
+   4.058
+  ],
+  "joints": {
+   "Head": [
+    0.054,
+    0.775,
+    -0.675
+   ],
+   "Tail": [
+    0.054,
+    0.13,
+    1.608
+   ]
+  },
+  "outline": true,
+  "float": false
+ },
+ {
+  "id": "cartoon-pixel-hase",
+  "name": "Pixel-Hase",
+  "egg": "cartoon",
+  "folder": "CartoonEgg",
+  "rarity": "uncommon",
+  "blend": "Pets/CartoonEgg/Pixel-Hase.blend",
+  "fbx": "Export/CartoonEgg/Pixel-Hase.fbx",
+  "tris_in": 19772,
+  "tris": 9554,
+  "meshes": [
+   "Body_Solid",
+   "Head_Glow_ff4f7b",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 15,
+  "size": [
+   2.368,
+   3.956,
+   3.807
+  ],
+  "joints": {
+   "Head": [
+    0.362,
+    0.113,
+    -0.932
+   ],
+   "Tail": [
+    0.362,
+    -0.478,
+    1.498
+   ]
+  },
+  "outline": true,
+  "float": false
+ },
+ {
+  "id": "cartoon-toon-fuchs",
+  "name": "Toon-Fuchs",
+  "egg": "cartoon",
+  "folder": "CartoonEgg",
+  "rarity": "rare",
+  "blend": "Pets/CartoonEgg/Toon-Fuchs.blend",
+  "fbx": "Export/CartoonEgg/Toon-Fuchs.fbx",
+  "tris_in": 14262,
+  "tris": 6688,
+  "meshes": [
+   "Body_Solid",
+   "Head_Glass_7fd8ff_74",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 13,
+  "size": [
+   2.391,
+   4.332,
+   5.02
+  ],
+  "joints": {
+   "Head": [
+    -0.134,
+    0.098,
+    -1.055
+   ],
+   "Tail": [
+    -0.134,
+    -0.459,
+    1.365
+   ]
+  },
+  "outline": true,
+  "float": false
+ },
+ {
+  "id": "cartoon-skizzen-einhorn",
+  "name": "Skizzen-Einhorn",
+  "egg": "cartoon",
+  "folder": "CartoonEgg",
+  "rarity": "epic",
+  "blend": "Pets/CartoonEgg/Skizzen-Einhorn.blend",
+  "fbx": "Export/CartoonEgg/Skizzen-Einhorn.fbx",
+  "tris_in": 15068,
+  "tris": 6186,
+  "meshes": [
+   "Body_Solid",
+   "Head_Solid",
+   "Tail_Solid"
+  ],
+  "colors": 14,
+  "size": [
+   3.001,
+   4.102,
+   4.598
+  ],
+  "joints": {
+   "Head": [
+    0.057,
+    0.514,
+    -1.128
+   ],
+   "Tail": [
+    0.057,
+    -0.131,
+    1.155
+   ]
+  },
+  "outline": true,
+  "float": false
+ },
+ {
+  "id": "cartoon-neon-toon-drache",
+  "name": "Neon-Toon-Drache",
+  "egg": "cartoon",
+  "folder": "CartoonEgg",
+  "rarity": "legendary",
+  "blend": "Pets/CartoonEgg/Neon-Toon-Drache.blend",
+  "fbx": "Export/CartoonEgg/Neon-Toon-Drache.fbx",
+  "tris_in": 18884,
+  "tris": 9088,
+  "meshes": [
+   "Body_Solid",
+   "Head_Glow_ff40c8",
+   "Head_Glow_fff35a",
+   "Head_Solid",
+   "Tail_Solid",
+   "WingL_Solid",
+   "WingR_Solid"
+  ],
+  "colors": 14,
+  "size": [
+   5.054,
+   4.221,
+   7.2
+  ],
+  "joints": {
+   "Head": [
+    -0.0,
+    0.914,
+    -0.676
+   ],
+   "WingR": [
+    0.472,
+    -0.16,
+    0.872
+   ],
+   "WingL": [
+    -0.472,
+    -0.16,
+    0.872
+   ],
+   "Tail": [
+    -0.0,
+    -0.34,
+    1.884
+   ]
+  },
+  "outline": true,
+  "float": false
+ },
+ {
+  "id": "cartoon-cartoon-dimensionswaechter",
+  "name": "Cartoon-Dimensionswächter",
+  "egg": "cartoon",
+  "folder": "CartoonEgg",
+  "rarity": "mythic",
+  "blend": "Pets/CartoonEgg/Cartoon-Dimensionswächter.blend",
+  "fbx": "Export/CartoonEgg/Cartoon-Dimensionswächter.fbx",
+  "tris_in": 13708,
+  "tris": 6094,
+  "meshes": [
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Glow_3ff7ff",
+   "Body_Glow_ff40c8",
+   "Body_Solid",
+   "Head_Glow_3ff7ff",
+   "Head_Solid"
+  ],
+  "colors": 13,
+  "size": [
+   3.399,
+   5.545,
+   2.541
+  ],
+  "joints": {
+   "ArmR": [
+    1.007,
+    -0.347,
+    -0.099
+   ],
+   "ArmL": [
+    -1.007,
+    -0.347,
+    -0.099
+   ],
+   "Head": [
+    -0.0,
+    0.554,
+    -0.13
+   ]
+  },
+  "outline": true,
+  "float": false
+ },
+ {
+  "id": "cartoon-radiergummi-gott",
+  "name": "Radiergummi-Gott",
+  "egg": "cartoon",
+  "folder": "CartoonEgg",
+  "rarity": "divine",
+  "blend": "Pets/CartoonEgg/Radiergummi-Gott.blend",
+  "fbx": "Export/CartoonEgg/Radiergummi-Gott.fbx",
+  "tris_in": 4400,
+  "tris": 2726,
+  "meshes": [
+   "Body_Glow_ffe07a",
+   "Body_Solid"
+  ],
+  "colors": 9,
+  "size": [
+   4.185,
+   2.858,
+   3.492
+  ],
+  "joints": {},
+  "outline": true,
+  "float": false
+ },
+ {
+  "id": "cartoon-der-zeichner",
+  "name": "Der Zeichner",
+  "egg": "cartoon",
+  "folder": "CartoonEgg",
+  "rarity": "celestial",
+  "blend": "Pets/CartoonEgg/Der Zeichner.blend",
+  "fbx": "Export/CartoonEgg/Der Zeichner.fbx",
+  "tris_in": 12432,
+  "tris": 6190,
+  "meshes": [
+   "ArmL_Solid",
+   "ArmR_Solid",
+   "Body_Solid",
+   "Head_Solid"
+  ],
+  "colors": 17,
+  "size": [
+   4.211,
+   4.853,
+   2.294
+  ],
+  "joints": {
+   "ArmR": [
+    1.469,
+    0.22,
+    0.028
+   ],
+   "ArmL": [
+    -0.727,
+    0.22,
+    0.028
+   ],
+   "Head": [
+    0.371,
+    1.203,
+    -0.006
+   ]
+  },
+  "outline": true,
+  "float": false
+ },
+ {
+  "id": "cartoon-das-leere-blatt",
+  "name": "Das Leere Blatt",
+  "egg": "cartoon",
+  "folder": "CartoonEgg",
+  "rarity": "secret",
+  "blend": "Pets/CartoonEgg/Das Leere Blatt.blend",
+  "fbx": "Export/CartoonEgg/Das Leere Blatt.fbx",
+  "tris_in": 1594,
+  "tris": 792,
+  "meshes": [
+   "Body_Glow_4a3aff",
+   "Body_Glow_7fd8ff",
+   "Body_Glow_b77bff",
+   "Body_Glow_ff5a8a",
+   "Body_Glow_ffe07a",
+   "Body_Solid"
+  ],
+  "colors": 12,
+  "size": [
+   4.201,
+   3.708,
+   0.706
+  ],
+  "joints": {},
+  "outline": true,
+  "float": false
+ }
+]

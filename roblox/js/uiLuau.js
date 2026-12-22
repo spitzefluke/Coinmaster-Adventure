@@ -823,16 +823,13 @@ local function pct(chance)
 	return string.format("%.2f %%", chance):gsub("%.", ",")
 end
 
--- Haustier als 3D-Modell: echtes Modell aus „Haustiere“ (PetBuilder), sonst ein Block-Tier in der Farbe der
--- Seltenheit; seltene Tiere (Epic) bekommen Krone und Lichtring. Die Vorderseite schaut nach −Z (zur Kamera).
+-- Haustier als 3D-Modell: echtes Modell (PetBuilder: ReplicatedStorage > Pets oder „Haustiere“), sonst ein Block-Tier
+-- in der Farbe der Seltenheit; seltene Tiere (Epic) bekommen Krone und Lichtring. Die Vorderseite schaut nach −Z (zur Kamera).
 local function petModel(pet)
-	local folder = root:FindFirstChild("Haustiere")
-	if folder and folder:FindFirstChild(pet.Id) then
-		local ok, PB = pcall(function() return require(root:FindFirstChild("PetBuilder")) end)
-		if ok and PB then
-			local ok2, m = pcall(PB.Build, pet.Id)
-			if ok2 and m then return m end
-		end
+	local ok, PB = pcall(function() return require(root:FindFirstChild("PetBuilder")) end)
+	if ok and PB and PB.Has and PB.Has(pet.Id) then
+		local ok2, m = pcall(PB.Build, pet.Id)
+		if ok2 and m then return m end
 	end
 	local m = Instance.new("Model")
 	local function part(size, pos, color, mat, shape, rot)
