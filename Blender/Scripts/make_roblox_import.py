@@ -314,7 +314,218 @@ for _, w in ipairs(warnings) do
 end
 '''
 
+TEST = r'''-- Coinmaster Adventure · Pet-Test in Studio (Befehlsleiste, nach PetImport.lua)
+-- Automatisch erzeugt von Blender/Scripts/make_roblox_import.py für %(n)d Pets.
+--
+-- Prüft jedes Pet in ReplicatedStorage > Pets und baut einen Schaukasten vor der Kamera
+-- (Workspace > PetTestShowcase, Zeile = Ei, Spalte = Seltenheit, Namen darüber). Der Schaukasten ist ausgewählt:
+-- F drückt die Kamera hin. Löschen: einfach PetTestShowcase entfernen.
+-- Geprüft: vorhanden, PrimaryPart = Root (verankert, unsichtbar, Unterseite auf y = 0), Höhe wie in Blender,
+-- MeshParts mit Textur, Motor6D, Teile ohne Kollision, und ob PetBuilder (neue Version) die Modelle findet.
+
+local DATA = {
+%(data)s
+}
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Selection = game:GetService("Selection")
+local RAR = { common = 0, uncommon = 1, rare = 2, epic = 3, legendary = 4, mythic = 5, divine = 6, celestial = 7, secret = 8 }
+local GAP = 11
+
+local pets = ReplicatedStorage:FindFirstChild("Pets")
+local good, problems, missing = 0, {}, {}
+local function problem(e, msg)
+	table.insert(problems, e.Name .. ": " .. msg)
+end
+
+local old = workspace:FindFirstChild("PetTestShowcase")
+if old then
+	old:Destroy()
+end
+local show = Instance.new("Model")
+show.Name = "PetTestShowcase"
+
+-- Schaukasten vor der Kamera, auf dem Boden, Pets schauen zur Kamera
+local cam = workspace.CurrentCamera
+local look = Vector3.new(cam.CFrame.LookVector.X, 0, cam.CFrame.LookVector.Z)
+look = look.Magnitude > 0.01 and look.Unit or Vector3.new(0, 0, -1)
+local base = cam.CFrame.Position + look * 60
+local hit = workspace:Raycast(base + Vector3.new(0, 200, 0), Vector3.new(0, -600, 0))
+base = Vector3.new(base.X, hit and hit.Position.Y or cam.CFrame.Position.Y - 10, base.Z)
+local frame = CFrame.lookAt(base, base - look)
+
+local rows = {}
+for _, e in ipairs(DATA) do
+	if not rows[e.Folder] then
+		local n = 0
+		for _ in pairs(rows) do
+			n = n + 1
+		end
+		rows[e.Folder] = n
+	end
+	local folder = pets and pets:FindFirstChild(e.Folder)
+	local m = folder and folder:FindFirstChild(e.Name)
+	if not m then
+		table.insert(missing, e.Name)
+	else
+		local bad = false
+		local root = m.PrimaryPart
+		if not root or root.Name ~= "Root" then
+			problem(e, "PrimaryPart ist nicht Root")
+			bad = true
+		else
+			if not root.Anchored then problem(e, "Root ist nicht verankert"); bad = true end
+			if root.Transparency < 1 then problem(e, "Root ist sichtbar"); bad = true end
+			if math.abs(root.Size.Y - e.Size.Y) > 0.05 then
+				problem(e, string.format("Höhe %%.2f statt %%.2f Studs", root.Size.Y, e.Size.Y)); bad = true
+			end
+			local bottom = root.Position.Y - root.Size.Y / 2
+			if math.abs(bottom) > 0.05 then
+				problem(e, string.format("Unterseite von Root bei y = %%.2f statt 0", bottom)); bad = true
+			end
+		end
+		local motors, meshes, untextured, solid = 0, 0, 0, 0
+		for _, d in ipairs(m:GetDescendants()) do
+			if d:IsA("Motor6D") then
+				motors = motors + 1
+			elseif d:IsA("BasePart") and d ~= root then
+				meshes = meshes + 1
+				if d.CanCollide then problem(e, d.Name .. " hat Kollision"); bad = true end
+				if string.find(d.Name, "_Solid") or string.find(d.Name, "_Metal") then
+					solid = solid + 1
+					local tex = (d:IsA("MeshPart") and d.TextureID ~= "") or d:FindFirstChildOfClass("SurfaceAppearance") ~= nil
+					if not tex then untextured = untextured + 1 end
+				end
+			end
+		end
+		if meshes == 0 then problem(e, "keine MeshParts"); bad = true end
+		if solid == 0 then problem(e, "kein *_Solid-Teil (Namen beim Import verändert?)"); bad = true end
+		if untextured > 0 then problem(e, untextured .. " Teil(e) ohne Palettentextur"); bad = true end
+		if motors == 0 then problem(e, "keine Motor6D"); bad = true end
+		if not bad then good = good + 1 end
+		local c = m:Clone()
+		local col, row = RAR[e.Rarity] or 0, rows[e.Folder]
+		c:PivotTo(frame * CFrame.new(-(col - 4) * GAP, e.Size.Y / 2, row * GAP))
+		local bb = Instance.new("BillboardGui")
+		bb.Size, bb.StudsOffset, bb.AlwaysOnTop, bb.LightInfluence = UDim2.new(0, 160, 0, 36), Vector3.new(0, e.Size.Y / 2 + 1, 0), true, 0
+		local t = Instance.new("TextLabel")
+		t.Size, t.BackgroundTransparency, t.TextScaled = UDim2.new(1, 0, 1, 0), 1, true
+		t.Text, t.TextColor3, t.TextStrokeTransparency, t.Font = e.Name .. (bad and " ⚠" or ""), Color3.new(1, 1, 1), 0.3, Enum.Font.GothamBold
+		t.Parent = bb
+		bb.Adornee = c.PrimaryPart
+		bb.Parent = c
+		c.Parent = show
+	end
+end
+show.Parent = workspace
+Selection:Set({ show })
+
+-- PetBuilder: neue Version (mit Has) und findet sie die Modelle?
+local ca = ReplicatedStorage:FindFirstChild("CoinmasterAdventure")
+local pbModule = ca and ca:FindFirstChild("PetBuilder")
+local builderNote
+if not pbModule then
+	builderNote = "ReplicatedStorage > CoinmasterAdventure > PetBuilder fehlt: Installer von der Roblox-Seite übertragen"
+else
+	local ok, PB = pcall(require, pbModule)
+	if not ok then
+		builderNote = "PetBuilder lädt nicht: " .. tostring(PB)
+	elseif not PB.Has then
+		builderNote = "alte PetBuilder-Version (sucht nur in „Haustiere“): Installer von der Roblox-Seite neu übertragen"
+	else
+		local found = 0
+		for _, e in ipairs(DATA) do
+			if PB.Has(e.Id) then found = found + 1 end
+		end
+		builderNote = string.format("PetBuilder findet %%d von %%d Pets", found, #DATA)
+	end
+end
+
+print(string.format("Pet-Test: %%d von %%d Pets in Ordnung, %%d fehlen, %%d Probleme. %%s.", good, #DATA, #missing, #problems, builderNote))
+if #missing > 0 then
+	print("Fehlen in ReplicatedStorage > Pets: " .. table.concat(missing, ", "))
+end
+for _, p in ipairs(problems) do
+	warn("Pet-Test · " .. p)
+end
+'''
+
+CLIENT = r'''-- Coinmaster Adventure · Pet-Test im Spiel
+-- Als LocalScript nach StarterPlayer > StarterPlayerScripts legen, dann Play drücken.
+-- Drei Pets folgen dir und bewegen Flügel, Schweif und Kopf (PetFollow + PetAnimate).
+--   Taste P: die nächsten drei Pets (der Reihe nach durch alle 99)
+--   Taste O: Pets entfernen
+-- Die Ausgabe nennt die Pets; „Ersatzkugel“ heißt: Modell fehlt in ReplicatedStorage > Pets.
+-- Nach dem Test wieder löschen: Das Spiel selbst hat noch kein Ausrüsten von Pets.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local root = ReplicatedStorage:WaitForChild("CoinmasterAdventure", 20)
+if not root then
+	warn("Pet-Test: ReplicatedStorage > CoinmasterAdventure fehlt. Installer von der Roblox-Seite übertragen.")
+	return
+end
+local PetData = require(root:WaitForChild("PetData"))
+local PetBuilder = require(root:WaitForChild("PetBuilder"))
+local followModule, animateModule = root:WaitForChild("PetFollow", 5), root:WaitForChild("PetAnimate", 5)
+if not followModule or not animateModule or not PetBuilder.Has then
+	warn("Pet-Test: PetFollow/PetAnimate fehlen oder PetBuilder ist alt. Installer von der Roblox-Seite neu übertragen.")
+	return
+end
+local PetFollow, PetAnimate = require(followModule), require(animateModule)
+
+local player = Players.LocalPlayer
+local index, current = 0, {}
+
+local function clear()
+	for _, m in ipairs(current) do
+		PetAnimate.Stop(m)
+		PetFollow.Remove(m)
+	end
+	current = {}
+end
+
+local function nextSet()
+	clear()
+	local names = {}
+	for _ = 1, 3 do
+		index = index %% #PetData.Pets + 1
+		local pet = PetData.Pets[index]
+		local model = PetBuilder.Build(pet.Id)
+		PetFollow.Add(player, model)
+		PetAnimate.Play(model)
+		table.insert(current, model)
+		table.insert(names, string.format("%%d/%%d %%s (%%s)%%s", index, #PetData.Pets, pet.Name, pet.Rarity, PetBuilder.Has(pet.Id) and "" or " – Ersatzkugel"))
+	end
+	print("Pet-Test: " .. table.concat(names, " · "))
+end
+
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then
+		return
+	end
+	if input.KeyCode == Enum.KeyCode.P then
+		nextSet()
+	elseif input.KeyCode == Enum.KeyCode.O then
+		clear()
+	end
+end)
+
+if not player.Character then
+	player.CharacterAdded:Wait()
+end
+task.wait(1)
+nextSet()
+print("Pet-Test: P = nächste drei Pets, O = Pets entfernen")
+'''
+
 os.makedirs(os.path.join(OUT, 'Roblox'), exist_ok=True)
 with open(os.path.join(OUT, 'Roblox', 'PetImport.lua'), 'w', encoding='utf-8') as f:
     f.write(LUA % {'n': len(rows), 'data': '\n'.join(data)})
-print('PetImport.lua:', len(rows), 'Pets')
+with open(os.path.join(OUT, 'Roblox', 'PetTest.lua'), 'w', encoding='utf-8') as f:
+    f.write(TEST % {'n': len(rows), 'data': '\n'.join(data)})
+with open(os.path.join(OUT, 'Roblox', 'PetTestClient.lua'), 'w', encoding='utf-8') as f:
+    f.write(CLIENT.replace('%%', '%'))
+print('PetImport.lua, PetTest.lua, PetTestClient.lua:', len(rows), 'Pets')

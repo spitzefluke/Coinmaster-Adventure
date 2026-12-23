@@ -17,6 +17,8 @@ Blender/
   Export/Uebersicht.md / .csv   Pet, Ei, Seltenheit, Blender-Datei, FBX-Datei, Dreiecke, Meshes, Größe
   Export/PetRigData.lua         Größe und Gelenke je Pet (Studs)
   Roblox/PetImport.lua          Befehlsleisten-Skript: richtet die importierten Pets in ReplicatedStorage ein
+  Roblox/PetTest.lua            Befehlsleisten-Skript: prüft alle Pets und baut einen Schaukasten
+  Roblox/PetTestClient.lua      LocalScript: Pets folgen dir im Spieltest (P/O)
   Quelle/pet-werkstatt.html     Bauplan-Code der Pet-Werkstatt (Quelle der Modelle)
   Scripts/                      die Pipeline (siehe unten)
 ```
@@ -62,6 +64,21 @@ CartoonEgg. In Dateinamen fehlen Zeichen, die Windows nicht erlaubt („Error 40
    Schlüpf-Animation und Inventar-Vorschau zeigen damit automatisch die neuen Modelle. Die Neon-Kugel erscheint nur
    noch für Pets, die noch nicht importiert sind.
 
+## In Studio testen
+
+1. **Prüfen** (nach dem Import, Befehlsleiste): `Roblox/PetTest.lua` einfügen, Enter. Das Skript prüft jedes Pet:
+   - Root, Höhe, Boden, Texturen, Motor6D, Kollision
+   - ob `PetBuilder` die Modelle findet
+
+   Danach baut es vor der Kamera einen Schaukasten mit allen Pets: eine Zeile pro Ei, eine Spalte pro Seltenheit,
+   Namen darüber. Mit F springt die Kamera hin. Die Ausgabe nennt fehlende Pets und Probleme, auffällige Pets haben ein ⚠.
+   Zum Aufräumen `Workspace > PetTestShowcase` löschen.
+2. **Im Spiel** (Folgen und Animation): `Roblox/PetTestClient.lua` als LocalScript nach
+   `StarterPlayer > StarterPlayerScripts` legen und Play drücken. Drei Pets folgen dir, P zeigt die nächsten drei,
+   O entfernt sie. Danach das LocalScript wieder löschen.
+
+Beide Skripte brauchen den aktuellen Installer von der Roblox-Seite. Er bringt PetBuilder, PetFollow und PetAnimate mit.
+
 **Animation:** `PetAnimate.Play(model)` lässt Flügel schlagen, den Schweif wedeln, den Kopf nicken und Tentakel schwingen.
 Es nutzt die Motor6D, ein Heartbeat reicht für alle Pets. Eigene Animationen laufen über den Animator.
 
@@ -82,7 +99,7 @@ python Blender/Scripts/build_pets.py <glb-ordner> Blender        # .blend, Textu
 python Blender/Scripts/assemble_project.py Blender               # Coinmaster_Pets.blend, Materialbibliothek
 python Blender/Scripts/check_fbx.py Blender                      # prüft alle FBX
 python Blender/Scripts/render_pets.py Blender                    # Renders und Gesamtbild
-python Blender/Scripts/make_roblox_import.py Blender             # Roblox/PetImport.lua
+python Blender/Scripts/make_roblox_import.py Blender             # Roblox/PetImport.lua, PetTest.lua, PetTestClient.lua
 ```
 
 `build_pets.py` und `render_pets.py` nehmen auch einzelne Pet-Ids (z. B. `normal-hund,eis-eisdrache`), um nur diese neu zu bauen.
