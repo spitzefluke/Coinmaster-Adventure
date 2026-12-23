@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Der Ursprung · Live-Ansicht</title>
+<style>@font-face{font-family:"Marcellus SC";src:url(marcellus.woff2)}@font-face{font-family:"Grenze Gotisch";font-weight:700;src:url(grenze.woff2)}body{margin:0;background:#000;color:#ccc;font:14px system-ui}canvas{display:block;width:100%}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+// Entwickleransicht: film.html?t=42 zeigt ein Bild, film.html?live spielt ab. render.mjs steuert window.bild(T).
+import { Prolog, marken, DAUER } from './film.js';
+const q = new URLSearchParams(location.search), b = +(q.get('b') || 1920); await Promise.all([document.fonts.load('46px "Marcellus SC"'), document.fonts.load('700 168px "Grenze Gotisch"')]);
+const p = new Prolog(document.getElementById('c'), { b, h: Math.round(b * 816 / 1920) }); window.marken = marken; window.prolog = p;
+window.bild = (T) => { const n = p.zeige(T); const g = p.f.r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); return n; };
+if (q.has('live')) { const s = performance.now(); const l = () => { p.zeige(((performance.now() - s) / 1000) % DAUER); requestAnimationFrame(l); }; l(); } else if (q.has('t')) p.zeige(+q.get('t'));
+window.fertig = 1;
+</script></body></html>

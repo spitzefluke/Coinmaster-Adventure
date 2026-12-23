@@ -46,6 +46,7 @@ das Spiel weiter mit der Roblox-Engine.
 | Event-Läden | `eventlaeden/` | Vorschau, Zeiträume in Supabase (`eventlaeden/supabase.sql`) |
 | Event-Shops | `eventshops/` | Vorschau (aus dem Artifact), Spawn-Test auf der Event-Baufläche |
 | Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
+| Der Ursprung (Film) | `prolog/` | Vorschau |
 | Nach Roblox Studio übertragen | `roblox/` | nur mit Code |
 
 **Startseite und „In Roblox übertragen“:** Auf der Startseite stehen nur die Bereiche, die noch nach Roblox
@@ -1565,6 +1566,26 @@ Gold-Form, Weltraum-Finale mit explodierendem Ringplaneten und Siegerfeier mit d
 - Unter dem Film: Gewinner wählbar, Drehbuch mit Sprungmarken, Dialog, Kampfstile, Admin-Befehle.
 - **Die Skins** in einer drehbaren 3D-Vorschau (Posen, Waffen, Gold-Form), darunter die Vorlagen `fluke.png` und `axsel.png`.
 - Die Bildqualität passt sich automatisch an die Leistung des Geräts an.
+
+## Der Ursprung (`prolog/`)
+
+Film zur Vorgeschichte (1:46 min, 1600 × 680, 24 Bilder/s): Ein vermummter Wanderer zieht durch eine riesige Welt und
+findet eine Münze in Form einer Unendlichkeit. In seinem Turmlabor untersucht er sie mit Lupe und Strahlen, ein Versuch
+gerät außer Kontrolle, die Münze zerspringt in Millionen kleiner Münzen und fliegt ins All.
+
+- `ursprung.mp4` ist der fertige Film, `index.html` zeigt ihn mit Sprungmarken zu den Szenen.
+- `quelle/` enthält alles, woraus der Film entsteht. Bild: three.js 0.170, Drehbuch und Schnitt in `film.js`, dazu Welt,
+  Labor, All, Figur und Münze. Jedes Bild hängt nur von der Filmzeit ab. `quelle/film.html?live` spielt den Film direkt im
+  Browser (braucht eine starke Grafikkarte), `film.html?t=42` zeigt ein einzelnes Bild. Ton: `ton.py` (numpy, scipy)
+  erzeugt Musik und Geräusche, ohne fremde Aufnahmen.
+- Neu rendern (Node mit Playwright, `THREE_DIR` = entpacktes npm-Paket `three@0.170.0`), aus `prolog/quelle/`:
+
+  ```bash
+  node render.mjs bilder 0 2544 1 1600
+  node render.mjs . --marken
+  python3 ton.py marken.json ton.wav
+  ffmpeg -framerate 24 -i bilder/%05d.jpg -i ton.wav -af volume=-1.5dB -c:v libx264 -crf 23 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart ../ursprung.mp4
+  ```
 
 ## Lobby & Spiel (`lobby/`)
 

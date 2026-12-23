@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Der Ursprung · Coinmaster Adventure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Grenze+Gotisch:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Marcellus+SC&display=swap">
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main>
+  <video id="film" controls playsinline preload="metadata" poster="bilder/titel.jpg" src="ursprung.mp4" aria-label="Der Ursprung, Film, 1 Minute 46"></video>
+
+  <header>
+    <h1>Der Ursprung</h1>
+    <p>Vor langer Zeit gab es nur eine einzige Münze. Ein Wanderer hat sie gefunden, und seitdem liegen Millionen davon auf allen Welten verstreut.</p>
+    <button class="btn btn-primary" type="button" id="start">Film abspielen</button>
+  </header>
+
+  <section aria-labelledby="h-szenen">
+    <h2 id="h-szenen">Szenen</h2>
+    <ol id="szenen"></ol>
+  </section>
+</main>
+
+<script type="module" src="film.js"></script>
+<script type="module" src="../js/nav.js"></script>
+</body>
+</html>
