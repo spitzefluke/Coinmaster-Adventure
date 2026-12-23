@@ -1794,6 +1794,15 @@ Münzen gleiten über die Zufuhrschiene), die Rate steigt von 6 auf 13 Schuss pr
 - Unter der Vorschau Sprungmarken zu jedem Abschnitt. Alle Töne sind mit Web Audio erzeugt (keine Dateien).
 - Die Insel lädt `normal-teile.txt`, `normal-modelle.txt` und `sky/normal/` aus `lobby/` (im Artifact liegen sie unter `insel/`).
 
+### Bildqualität
+
+- **Bildkette (`POST`)**: Jede Szene wird mit Kantenglättung in ein HDR-Bild gerendert, danach folgen Umgebungsverdeckung, Leuchten in 6 Stufen, Lichtstrahlen, Tiefenunschärfe (nur in Sequenzen, nur der Hintergrund), Farbstimmung, Vignette und feines Korn. Die Werte je Welt stehen in `LOOK`.
+- **Qualitätsstufen**: 2 (voll), 1 (Startwert auf dem Handy), 0 (sparsam). Läuft es zu langsam, geht die Stufe von selbst herunter, zuletzt sinkt die Auflösung auf 0,8. Ein auf 30 Bilder begrenztes Display zählt nicht als langsam. `window.__q` (0–2, vor dem Laden gesetzt) legt die Stufe zum Testen fest. Ohne Halbfloat-Unterstützung wird direkt gerendert, wie früher.
+- **Umgebungslicht**: `envFor(welt)` malt je Welt einen kleinen Himmel und beleuchtet damit alle Materialien (Spiegelungen auf Münzen, Gold und Rüstung).
+- **Himmel**: Die Nebel von Weltraum und Tunnel werden einmal in eine Würfeltextur gemalt (`bakeSky`), nur die Sterne laufen live. Neue Rauschhimmel ebenso einbacken, sonst kosten sie jedes Bild.
+- **Figuren und Kulisse**: Figuren mit Haaren (`HAIR`), Gesicht, Ärmeln, Gürtel und Schuhen, Kanten über `rbox` gerundet. Geprägte Münzen, Felsen mit glühenden Adern (auch bei den Brocken des Riesen), schwebende Inselstücke mit Tannen im Tunnel, Marmorweg mit Goldadern im Nichts.
+- **Zufall**: `rnd()` ist gemeinsam und gesetzt. Zusätzliche Aufrufe müssen `seed` sichern und zurücksetzen, sonst verschiebt sich die ganze Kulisse.
+
 ## Lobby & Spiel (`lobby/`)
 
 Spielbare Vorschau, die als Artifact entstanden ist: Ladebildschirm in der Mystery-Galaxie (Münzen füllen den Balken,
