@@ -1764,14 +1764,24 @@ Kanten, über die in Abständen eine Lichtwelle läuft.
 pulsierendem Herzschlag-Ring und Staubscheibe. 190 Münzen kreisen auf einer leuchtenden Bahn in Form einer liegenden Acht
 (Lemniskate) um ihn, dazu 360 Funken. Beim Münzregen und in den Zwischensequenzen flammt er auf.
 
-**Waffen-Vorschau** (`waffe.html`, Modell und Effekte in `waffe.js`, von beiden Seiten genutzt): der *Siegelbrecher*
-auf einem Drehsockel mit Explosionsansicht und beschrifteten Teilen (Griff, Gehäuse, Kristallkern, Münztrommel, Lauf,
-3 Runenringe, 3 Klauen, 4 Kühlrippen, Zufuhrschiene), „In der Hand“ an einer Figur und eine Projektil-Teststrecke mit Zeitlupe.
-Schussanimation: Rückstoß über eine Feder, Trommel dreht weiter, Mündungsstern und Mündungsstreifen, Hülse fliegt heraus,
-Lüftungsschlitze glühen nach. Automatik statt Aufladen: halten lässt die Trommel hochdrehen (Ringe schneller, Klauen öffnen sich,
-Münzen gleiten über die Zufuhrschiene), die Rate steigt von 6 auf 13 Schuss pro Sekunde, Lauf und Rippen glühen mit der Hitze,
-über dem Lauf flimmert die Luft; danach läuft die Trommel mit sinkendem Surren aus. Knöpfe „Schießen · halten: Dauerfeuer“ und
-„Dauerfeuer 3 s“. Projektile: Münze mit Spiralspur, Einschlag mit Funken, Ring und Licht.
+**Waffen-Vorschau** (`waffe.html`, Modell und Effekte in `waffe.js`, Klänge in `klang.js`, von beiden Seiten genutzt): der
+*Siegelbrecher* auf einem Drehsockel mit Explosionsansicht und beschrifteten Teilen, „In der Hand“ an einer Figur, eine
+Projektil-Teststrecke mit Zeitlupe und ein Bereich „Klang“ zum Anhören der einzelnen Töne.
+- Modell: geschwungener Griff mit Rippen und beweglichem Abzug, Obsidian-Gehäuse mit gravierten Goldplatten, durch deren Runen Licht
+  zur Mündung läuft, Kristallkern im runden Fenster, offene Trommel mit sechs Münzen, Lichtrohr im Goldkäfig, drei gravierte
+  Runenringe, drei gebogene Klauen mit Kristallspitzen und Blitzen dazwischen, Energiezelle am Vordergriff.
+- Schuss: Lauf gleitet zurück, Waffe kippt über eine Feder, Mündungsfeuer aus Stern, drei Flammen und Ring, Münze fliegt heraus.
+  Dauerfeuer steigert die Rate von 6 auf 13 Schuss pro Sekunde; bei Hitze öffnen sich Kühlklappen, danach steigt Rauch auf.
+  Bei voller Drehzahl ist jede achte Münze größer, heller und tiefer im Klang (gleicher Schaden).
+- Treffer: Blitz, zwei Ringe, Funken zurück zum Schützen, die Münze zerspringt in goldene Splitter.
+- Feste Teile gleichen Materials werden zu einem Netz verschmolzen (90 Zeichenaufrufe statt 93, bei 2,5-mal so vielen Dreiecken).
+
+**Klang** (`klang.js`): alle Töne werden berechnet, es gibt keine Audiodateien. Rezepte (`KLANG.make`) mit mehreren Varianten je
+Klang, dazu ein Mischpult (`KLANG.create`) mit Gruppen für Effekte, Waffe, Umgebung und Musik, eigenem Hall je Welt, Kompressor
+und Begrenzer. Drache, Riese, Einschläge und Schüsse der anderen kommen aus ihrer Richtung und werden mit der Entfernung leiser
+und dumpfer. Dazu Schritte, Sprung, Landung, Vögel (verstummen, wenn das Portal wächst), Herzschlag bei wenig Leben, Jetpack,
+Flügelschläge und Silben unter den Dialogen. Die Kampfmusik (146 BPM, d-Moll, 16 Takte) hat vier Stufen: Zwischensequenz, Gesicht,
+Drache, Riese; bei großen Explosionen tritt sie kurz zurück.
 
 - **Nur Dialoge als Text**: Im Bild stehen keine großen Titel-Einblendungen mehr, kein Ladetext (nur ein Kreisel), keine
   Schilder an Säulen und Thron und keine Tafel über dem Portal. Geblieben sind die Dialoge, der Countdown-Banner, die Namen von
