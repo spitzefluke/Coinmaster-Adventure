@@ -56,7 +56,7 @@ export class Labor {
     // Mondlichtkegel durchs Fenster
     const keg = new THREE.Mesh(new THREE.CylinderGeometry(FR * 0.92, FR * 1.5, 7, 40, 1, true), glut('float k=pow(abs(dot(vN,normalize(cameraPosition-vW))),2.);float n=.5+.7*fbm3(vW*1.2+vec3(uT*.08,0.,0.));c=vec4(vec3(.10,.20,.32)*k*n*vUv.y,.55);')); keg.position.set(0, 1.35, -3.2); keg.rotation.x = 1.5708 - 0.42 + Math.PI; s.add(keg);
     this.baueMaschine(s, messing, eisen, kupfer, gummi, keramik); this.bauePult(s, holz, messing, eisen, gummi); this.baueDeko(s, holz, messing, eisen, kupfer, Z);
-    this.f = new Figur({ laterne: false, gepaeck: false }); s.add(this.f.w);
+    this.f = new Figur({ laterne: false }); s.add(this.f.w);
     // Lupe
     const lu = this.lupe = new THREE.Group(); lu.add(setz(zyl(0.012, 0.016, 0.2, holz, 14), 0, -0.2, 0), setz(torus(0.095, 0.011, messing, 48), 0, 0, 0)); const gl = new THREE.Mesh(new THREE.CircleGeometry(0.093, 40), glut('float r=length(vUv-.5)*2.;c=vec4(vec3(.5,.7,.75)*(.05+.35*pow(r,6.))+vec3(.9)*smoothstep(.12,.0,length(vUv-vec2(.33,.68)))*.6,1.);')); lu.add(gl); s.add(lu);
     // Licht

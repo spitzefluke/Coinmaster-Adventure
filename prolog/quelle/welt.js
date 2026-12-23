@@ -1,7 +1,7 @@
 // Die riesige Welt: Gelände, Gras, Ruinen, Kolosse, schwebende Inseln und der Sternwarten-Turm.
 import * as THREE from 'three';
 import { V, C, U, mat, glut, mix, weich, klemm, fbm, rausch, zufall, himmel, GL } from './kern.js';
-import { Figur } from './figur.js';
+import { Figur, Netz } from './figur.js';
 
 export const wegX = (z) => 7 * Math.sin(z * 0.017) + 2.2 * Math.sin(z * 0.047 + 1);
 const wegY = (z) => 26 + 3 * Math.sin(z * 0.021 + 0.6) + 1.2 * Math.sin(z * 0.06);
@@ -78,7 +78,8 @@ export class Draussen {
     this.f = new Figur(); s.add(this.f.w); this.boden = {}; this.gr = {};
     const st = steinMat('#94826f', 0.6), st2 = steinMat('#7e7068', 0.3), fg = mat({ color: '#fff', roughness: 1, envMapIntensity: 0.6 }, { farbe: 'vec3 nn=normalize(cross(dFdx(vWP),dFdy(vWP)));float sc=fbm3(vec3(vWP.x*.02,vWP.y*.12,vWP.z*.02));diffuseColor.rgb=mix(mix(vec3(.10,.07,.06),vec3(.27,.19,.15),sc),mix(vec3(.12,.12,.035),vec3(.25,.19,.06),fbm3(vWP*.05)),smoothstep(.45,.75,nn.y));', hoehe: '1.6*fbm3(vWP*.12)' });
     // Zwei Kolosse mit Kapuze: Wächter einer alten Zeit
-    this.koloss = []; const k0 = new Figur({ stein: st2, laterne: false, gepaeck: false }); k0.pose({ t: 3, flatter: 0, wind: V(0, 0, 0), neig: 0.12, kopf: [0, 0.28], haende: [{ p: V(0.09, 1.16, 0.36), dir: V(-0.8, 0.1, 0.4), auf: V(0, 1, 0.1), greif: 0.2 }, { p: V(-0.09, 1.13, 0.36), dir: V(0.8, 0.1, 0.4), auf: V(0, 1, 0.1), greif: 0.2 }] });
+    this.koloss = []; const aus = Netz.aus; Netz.aus = false; const k0 = new Figur({ stein: st2, laterne: false }); k0.pose({ t: 3, flatter: 0, offen: 0.45, wind: V(0, 0, 0), neig: 0.12, kopf: [0, 0.28], haende: [{ p: V(0.09, 1.16, 0.36), dir: V(-0.8, 0.1, 0.4), auf: V(0, 1, 0.1), greif: 0.2 }, { p: V(-0.09, 1.13, 0.36), dir: V(0.8, 0.1, 0.4), auf: V(0, 1, 0.1), greif: 0.2 }] });
+    for (let i = 0; i < 380; i++) k0.schritt(1 / 192); k0.male(); Netz.aus = aus;
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 12, 48), st2); ring.position.set(0, 1.42, 0.40); k0.w.add(ring); k0.w.traverse((o) => { o.castShadow = true; });
     for (const [x, z, h, ry, ne] of [[-150, -420, 118, 0.45, 0.02], [190, -560, 128, -0.42, -0.05]]) { const k = k0.w.clone(); k.scale.setScalar(h / 1.85); k.position.set(x, hoehe(x, z) - h * 0.1, z); k.rotation.set(0, ry, ne); s.add(k); this.koloss.push(k); }
     // Riesiges Tor über dem Weg

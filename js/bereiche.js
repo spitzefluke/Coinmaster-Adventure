@@ -45,7 +45,7 @@ export const BEREICHE = [
   { gruppe: 'Spiel', titel: 'Admin gegen Admin', href: 'adminevent/', status: 'vorschau', alias: 'event anime kampf film zwischensequenz cutscene spitze_fluke axseleins admin abuse skins münze muenze limitiert planet',
     kurz: 'Anime-Event als 3D-Zwischensequenz: spitze_fluke gegen axseleins rund um die Insel Normal, mit Drehbuch, Skins in 3D und limitierter Münze.', eckdaten: ['3:04 min', '2 Skins in 3D', 'Limitierte Münze'] },
   { gruppe: 'Spiel', titel: 'Der Ursprung', href: 'prolog/', status: 'vorschau', alias: 'prolog film kino cinematic trailer intro animation video geschichte unendlich labor experiment',
-    kurz: 'Der Film zur Vorgeschichte: Ein Wanderer findet die Unendlichkeits-Münze, ein Experiment geht schief und Millionen Münzen fliegen ins All.', eckdaten: ['1:46 min', '19 Einstellungen', 'Mit Ton'] },
+    kurz: 'Der Film zur Vorgeschichte: Ein Wanderer findet die Unendlichkeits-Münze, ein Experiment geht schief und Millionen Münzen fliegen ins All.', eckdaten: ['1:46 min', '21 Einstellungen', 'Mit Ton'] },
   { gruppe: 'Roblox', titel: 'Vorschau-Galerie', href: 'galerie/', status: 'vorschau', alias: 'roblox galerie zaeune tore baeume fruechte pet hand ernte 3d',
     kurz: 'Zäune, Tore, Bäume und Früchte in 3D, dazu Pet-Labor, Spieler-Hand und Ernte-Simulator.', eckdaten: ['11 Früchte', '15 Zäune', '12 Bäume'] },
   { gruppe: 'Export', titel: 'Roblox Studio', href: 'roblox/', status: 'code', alias: 'export luau installer',

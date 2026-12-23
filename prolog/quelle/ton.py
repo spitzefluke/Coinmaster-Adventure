@@ -70,6 +70,19 @@ for t, g in M['schritte']:  # Schritte im trockenen Gras
     d = 0.24; z = zeit(d); x = filt(rausch(d), 'bandpass', [500, 4200]) * (np.exp(-z * 26) + 0.6 * np.exp(-((z - 0.085) / 0.028) ** 2)) * (rng.random(len(z)) ** 2.0) * 2 + 0.9 * np.sin(2 * np.pi * 68 * z) * np.exp(-z * 34); dazu(x, t, 0.17 * g * rng.uniform(0.8, 1.15), rng.uniform(-0.15, 0.15), 0.06)
     if g > 0.45 and rng.random() < 0.6: z = zeit(0.12); dazu(np.sin(2 * np.pi * rng.uniform(1900, 2500) * z) * np.exp(-z * 45), t + 0.1, 0.012, 0.3, 0.4)  # Laterne klirrt
 
+# ── Der Mann: Stoff, Atem hinter der Maske, Sohlen auf Stein, Klapplupe ─────
+def stoffe(t, d, g, f=900, pan=0.0):
+    n = int(d * SR); e = np.sin(np.linspace(0, np.pi, n)) ** 1.6 * (0.6 + 0.4 * np.interp(np.arange(n), np.linspace(0, n, 14), rng.random(14))); dazu(filt(rausch(d)[:n], 'bandpass', [f * 0.35, f * 2.4]) * e, t, g, pan, 0.25)
+for t, g in M['schritte']:
+    if g > 0.45: stoffe(t + 0.12, 0.42, 0.030 * g, rng.uniform(600, 1000), rng.uniform(-0.2, 0.2))
+for t, d, g in ((30.1, 0.9, 0.035), (31.9, 1.5, 0.045), (35.2, 1.0, 0.025), (45.3, 0.8, 0.025), (48.2, 0.9, 0.022), (60.6, 0.6, 0.040), (61.75, 0.5, 0.075), (62.3, 1.1, 0.060), (66.4, 0.6, 0.07), (69.95, 0.7, 0.12), (70.7, 1.2, 0.08), (77.2, 1.3, 0.10), (79.1, 1.4, 0.07)): stoffe(t, d, g)
+def atem(t, d, g, aus):
+    n = int(d * SR); z = np.linspace(0, 1, n); e = (z ** 0.7 * (1 - z) ** (1.6 if aus else 0.7)) * 3.0; x = rausch(d)[:n]; x = filt(x, 'bandpass', [260, 900] if aus else [700, 2300]) + 0.35 * filt(x, 'bandpass', [2600, 4200]); dazu(x * e, t, g, 0.05, 0.35)
+for a, b, takt, g in ((34.9, 39.6, 3.3, 0.040), (45.3, 49.8, 3.3, 0.045), (60.6, 61.7, 2.2, 0.045), (79.2, 81.7, 1.5, 0.060)):
+    for t in np.arange(a, b, takt): atem(t, takt * 0.36, g, False); atem(t + takt * 0.46, takt * 0.48, g * 1.2, True)
+for t, g in M['stein']: z = zeit(0.3); dazu(1.3 * np.sin(2 * np.pi * 84 * z) * np.exp(-z * 30) + filt(rausch(0.3), 'bandpass', [240, 2600]) * np.exp(-z * 38), t, 0.34 * g, 0.1, 0.6)
+for t, f in ((45.76, 3100), (46.05, 4200), (46.12, 2700)): z = zeit(0.10); dazu(np.sin(2 * np.pi * f * z) * np.exp(-z * 70) + 0.5 * filt(rausch(0.10), 'high', 2500) * np.exp(-z * 120), t, 0.035, 0.1, 0.5)
+
 # ── Teil 1: die Welt ───────────────────────────────────────────────────────
 streicher([26, 38, 45], 0.0, 11, 0.055, 3.5, 1.5, 700); streicher([57, 62, 65], 2.2, 8.4, 0.030, 3, 1.4, 1500); streicher([34, 46, 53, 58, 62, 65], 9.8, 6.4, 0.036, 1.0, 1.2, 1500)
 streicher([31, 43, 50, 58, 62, 67], 15.4, 3.7, 0.036, 0.7, 0.9, 1500); streicher([29, 41, 48, 57, 60, 65, 69], 18.4, 3.8, 0.040, 0.8, 1.0, 1900); streicher([36, 43, 55, 60, 64, 67, 72], 21.7, 3.9, 0.042, 0.8, 1.2, 2200)

@@ -1575,13 +1575,15 @@ gerät außer Kontrolle, die Münze zerspringt in Millionen kleiner Münzen und 
 
 - `ursprung.mp4` ist der fertige Film (`bilder/` = Szenenbilder), `index.html` zeigt ihn mit Sprungmarken zu den Szenen.
 - `quelle/` enthält alles, woraus der Film entsteht. Bild: three.js 0.170, Drehbuch und Schnitt in `film.js`, dazu Welt,
-  Labor, All, Figur und Münze. Jedes Bild hängt nur von der Filmzeit ab. `quelle/film.html?live` spielt den Film direkt im
+  Labor, All, Figur und Münze. Umhang, Mantel und Schal sind echte Stoffsimulationen (`stoff.js`), die in festen Schritten
+  von 1/192 s rechnen; jedes Bild hängt deshalb weiter nur von der Filmzeit ab. Die Bewegungsunschärfe entsteht aus 2 oder 4
+  Zwischenbildern (`UNSCHARF` in `film.js`). `quelle/film.html?live` spielt den Film direkt im
   Browser (braucht eine starke Grafikkarte), `film.html?t=42` zeigt ein einzelnes Bild. Ton: `ton.py` (numpy, scipy)
   erzeugt Musik und Geräusche, ohne fremde Aufnahmen.
 - Neu rendern (Node mit Playwright, `THREE_DIR` = entpacktes npm-Paket `three@0.170.0`), aus `prolog/quelle/`:
 
   ```bash
-  node render.mjs bilder 0 2544 1 1600
+  for i in 1 2 3 4; do node render.mjs bilder 0 2544 1 1600 & done; wait   # die Prozesse teilen sich die Bilder auf
   node render.mjs . --marken
   python3 ton.py marken.json ton.wav
   V="-c:v libx264 -preset slow -b:v 2250k -maxrate 6500k -bufsize 13000k -pix_fmt yuv420p -vf hqdn3d=2.5:2:5:4 -aq-mode 3"

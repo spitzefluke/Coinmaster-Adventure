@@ -144,7 +144,7 @@ export class Film {
     this.b = b; this.h = h; U.uPx.value = h;
     const T = (w, hh, o = {}) => new THREE.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, hh | 0), { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, ...o });
     this.a = T(b, h, { samples: 4, depthBuffer: true, depthTexture: new THREE.DepthTexture(b, h, THREE.UnsignedIntType) });
-    this.k = T(b, h); this.d = T(b / 2, h / 2); this.ao = T(b / 2, h / 2); this.g = T(b / 4, h / 4); this.g2 = T(b / 4, h / 4);
+    this.k = T(b, h); this.su = T(b, h); this.d = T(b / 2, h / 2); this.d2 = T(b / 2, h / 2); this.ao = T(b / 2, h / 2); this.g = T(b / 4, h / 4); this.g2 = T(b / 4, h / 4);
     this.m = []; for (let i = 0, w = b / 2, hh = h / 2; i < 6; i++, w /= 2, hh /= 2) this.m.push([T(w, hh), T(w, hh)]);
     this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.q.frustumCulled = false; this.sz = new THREE.Scene(); this.sz.add(this.q); this.oc = new THREE.Camera();
     const M = (u, f) => new THREE.ShaderMaterial({ uniforms: Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v }])), vertexShader: VS, fragmentShader: `varying vec2 v;${GL}${f}`, depthTest: false, depthWrite: false });
@@ -161,12 +161,14 @@ export class Film {
     this.mKomp = M({ ta: null, tao: null, tz: null, nah: 0.1, fern: 1e4, px: new THREE.Vector2(2 / b, 2 / h), st: 1 }, `uniform sampler2D ta,tao,tz;uniform vec2 px;uniform float st;${Z}
       void main(){vec4 c=texture2D(ta,v);if(!(c.r>=0.&&c.g>=0.&&c.b>=0.))c=vec4(0.);float d=tiefe(v),s=0.,w=0.;for(int x=-1;x<=2;x++)for(int y=-1;y<=2;y++){vec2 q=v+(vec2(x,y)-.5)*px;float g=1./(1e-3+abs(tiefe(q)-d)/d*20.+.03);s+=g*texture2D(tao,q).r;w+=g;}
       float a=mix(1.,s/w,st*smoothstep(140.,40.,d));float l=dot(c.rgb,vec3(.3,.6,.1));a=mix(a,1.,smoothstep(1.,4.,l));gl_FragColor=vec4(min(c.rgb*a,vec3(60.)),1.);}`);
-    this.mDof = M({ ta: null, tz: null, nah: 0.1, fern: 1e4, fok: 5, bl: 0, ar: b / h }, `uniform sampler2D ta,tz;uniform float fok,bl,ar;${Z}
+    this.mSum = M({ ta: null, td: null, dof: 0, g: 1 }, 'uniform sampler2D ta,td;uniform float g,dof;void main(){vec3 c=texture2D(ta,v).rgb;if(dof>0.){vec4 d=texture2D(td,v);c=mix(c,d.rgb,smoothstep(.0008,.003,d.a));}gl_FragColor=vec4(c*g,1.);}'); Object.assign(this.mSum, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, transparent: true });
+    this.mDof = M({ ta: null, tz: null, nah: 0.1, fern: 1e4, fok: 5, bl: 0, wn: 0, ar: b / h }, `uniform sampler2D ta,tz;uniform float fok,bl,ar,wn;${Z}
       float zk(float d){return clamp((d-fok)/d*bl,-.022,.022);}
-      void main(){float c0=zk(tiefe(v));vec3 s=texture2D(ta,v).rgb;float w=1.,j=h21(gl_FragCoord.xy)*6.283;
+      void main(){float c0=zk(tiefe(v));vec3 s=texture2D(ta,v).rgb;float w=1.,j=h21(gl_FragCoord.xy)*6.283+wn;
       for(int i=0;i<40;i++){float r=sqrt((float(i)+.5)/40.)*.022,a=j+float(i)*2.39996;vec2 q=v+vec2(cos(a),sin(a)*ar)*r;float d=zk(tiefe(q));float k=d>c0?min(abs(d),abs(c0)*1.5+.001):abs(d);
         float g=smoothstep(r-.002,r+.002,k)+1e-4;vec3 c=min(texture2D(ta,q).rgb,vec3(14.));s+=c*g;w+=g;}
       gl_FragColor=vec4(s/w,abs(c0));}`);
+    this.mGl = M({ ta: null, px: new THREE.Vector2(2 / b, 2 / h) }, `uniform sampler2D ta;uniform vec2 px;void main(){vec4 c=texture2D(ta,v),s=vec4(0.);float w=0.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){vec4 q=texture2D(ta,v+vec2(x,y)*px*1.35);float g=(x==0?2.:1.)*(y==0?2.:1.)*smoothstep(.0005,.004,max(q.a,c.a)+.0006);g*=1./(1.+max(q.r,max(q.g,q.b)));s+=q*g;w+=g;}gl_FragColor=w>0.?s/w:c;}`); // glättet das Korn der Tiefenunschärfe
     this.mHell = M({ ta: null, td: null, dof: 0, sch: 1 }, `uniform sampler2D ta,td;uniform float dof,sch;void main(){vec3 c=texture2D(ta,v).rgb;if(dof>0.){vec4 d=texture2D(td,v);c=mix(c,d.rgb,smoothstep(.0008,.003,d.a));}
       float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*(smoothstep(sch*.6,sch*2.2,l)*.9+.06),1.);}`);
     this.mAb = M({ ta: null, px: new THREE.Vector2() }, `uniform sampler2D ta;uniform vec2 px;
@@ -198,13 +200,22 @@ export class Film {
     this.text = document.createElement('canvas'); this.text.width = b; this.text.height = h; this.tt = new THREE.CanvasTexture(this.text); this.tt.colorSpace = THREE.NoColorSpace; this.tt.premultiplyAlpha = true; this.tt.generateMipmaps = false; this.tt.minFilter = THREE.LinearFilter;
   }
   pass(m, u, ziel) { for (const k in u) { const x = m.uniforms[k]; if (Array.isArray(u[k])) x.value.set(...u[k]); else x.value = u[k]; } this.q.material = m; this.r.setRenderTarget(ziel); this.r.render(this.sz, this.oc); }
-  bild(szene, kam, o, t) {
+  szene(szene, kam, o, i = 0) {
+    this.r.shadowMap.autoUpdate = !i; // Zwischenbilder teilen sich die Schatten
     const p = { ...this.standard, ...o }, r = this.r, nf = { nah: kam.near, fern: kam.far }, tz = this.a.depthTexture;
     r.setRenderTarget(this.a); r.setClearColor(0, 1); r.clear(); r.render(szene, kam);
-    let bild = this.a.texture;
     if (p.ao > 0) { this.pass(this.mAO, { tz, ...nf, inv: kam.projectionMatrixInverse, rad: p.aoR }, this.ao); }
-    this.pass(this.mKomp, { ta: bild, tao: this.ao.texture, tz, ...nf, st: p.ao }, this.k); bild = this.k.texture;
-    if (p.dof > 0) this.pass(this.mDof, { ta: bild, tz, ...nf, fok: p.fok, bl: p.dof }, this.d);
+    this.pass(this.mKomp, { ta: this.a.texture, tao: this.ao.texture, tz, ...nf, st: p.ao }, this.k);
+  }
+  // Bewegungsunschärfe: Zwischenbild i von n dazurechnen, die Tiefenunschärfe gleich mit
+  sammle(szene, kam, o, i, n) {
+    this.szene(szene, kam, o, i); const p = { ...this.standard, ...o }; if (p.dof > 0) this.scharf(p, this.k.texture, kam, i); if (!i) { this.r.setRenderTarget(this.su); this.r.setClearColor(0, 1); this.r.clear(); }
+    this.r.autoClear = false; this.pass(this.mSum, { ta: this.k.texture, td: this.d.texture, dof: p.dof, g: 1 / n }, this.su); this.r.autoClear = true;
+  }
+  scharf(p, ta, kam, i = 0) { this.pass(this.mDof, { ta, tz: this.a.depthTexture, nah: kam.near, fern: kam.far, fok: p.fok, bl: p.dof, wn: i * 1.7 }, this.d2); this.pass(this.mGl, { ta: this.d2.texture }, this.d); }
+  bild(szene, kam, o, t, gesammelt = false) {
+    const p = { ...this.standard, ...o }, nf = { nah: kam.near, fern: kam.far }, tz = this.a.depthTexture; if (!gesammelt) this.szene(szene, kam, o); const bild = (gesammelt ? this.su : this.k).texture;
+    if (gesammelt) p.dof = 0; else if (p.dof > 0) this.scharf(p, bild, kam);
     this.pass(this.mHell, { ta: bild, td: this.d.texture, dof: p.dof, sch: p.hell }, this.m[0][0]);
     for (let i = 1; i < 6; i++) { const q = this.m[i - 1][0]; this.pass(this.mAb, { ta: q.texture, px: [1 / q.width, 1 / q.height] }, this.m[i][0]); }
     let u = this.m[5][0];
