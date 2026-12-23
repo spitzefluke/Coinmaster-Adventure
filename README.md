@@ -1573,7 +1573,7 @@ Film zur Vorgeschichte (1:46 min, 1600 × 680, 24 Bilder/s): Ein vermummter Wand
 findet eine Münze in Form einer Unendlichkeit. In seinem Turmlabor untersucht er sie mit Lupe und Strahlen, ein Versuch
 gerät außer Kontrolle, die Münze zerspringt in Millionen kleiner Münzen und fliegt ins All.
 
-- `ursprung.mp4` ist der fertige Film, `index.html` zeigt ihn mit Sprungmarken zu den Szenen.
+- `ursprung.mp4` ist der fertige Film (`bilder/` = Szenenbilder), `index.html` zeigt ihn mit Sprungmarken zu den Szenen.
 - `quelle/` enthält alles, woraus der Film entsteht. Bild: three.js 0.170, Drehbuch und Schnitt in `film.js`, dazu Welt,
   Labor, All, Figur und Münze. Jedes Bild hängt nur von der Filmzeit ab. `quelle/film.html?live` spielt den Film direkt im
   Browser (braucht eine starke Grafikkarte), `film.html?t=42` zeigt ein einzelnes Bild. Ton: `ton.py` (numpy, scipy)
@@ -1584,7 +1584,9 @@ gerät außer Kontrolle, die Münze zerspringt in Millionen kleiner Münzen und 
   node render.mjs bilder 0 2544 1 1600
   node render.mjs . --marken
   python3 ton.py marken.json ton.wav
-  ffmpeg -framerate 24 -i bilder/%05d.jpg -i ton.wav -af volume=-1.5dB -c:v libx264 -crf 23 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart ../ursprung.mp4
+  V="-c:v libx264 -preset slow -b:v 2250k -maxrate 6500k -bufsize 13000k -pix_fmt yuv420p -vf hqdn3d=2.5:2:5:4 -aq-mode 3"
+  ffmpeg -framerate 24 -i bilder/%05d.jpg $V -pass 1 -an -f null -
+  ffmpeg -framerate 24 -i bilder/%05d.jpg -i ton.wav $V -pass 2 -af "volume=-1.5dB,aresample=192000,alimiter=limit=0.74:attack=3:release=60:level=false,aresample=44100" -c:a aac -b:a 160k -movflags +faststart ../ursprung.mp4
   ```
 
 ## Lobby & Spiel (`lobby/`)

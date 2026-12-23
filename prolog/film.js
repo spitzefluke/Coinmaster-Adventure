@@ -15,6 +15,7 @@ const SZENEN = [
   [82, 'Aus dem Turm'],
   [88, 'Ins All'],
   [95, 'Millionen Münzen'],
+  [101, 'Der Titel'],
 ];
 
 const film = document.getElementById('film'), liste = document.getElementById('szenen');

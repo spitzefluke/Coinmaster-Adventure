@@ -15,12 +15,13 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 max(16px, env(safe-area-ins
 header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 32px; padding: 28px 0 8px; }
 h1 { margin: 0; font: 700 clamp(2.5rem, 6vw, 3.5rem)/1 var(--font-display); color: #f3d48c; }
 header p { grid-column: 1; margin: 0; max-width: 62ch; font-size: 1.0625rem; color: var(--ink); }
-header .btn { grid-column: 2; grid-row: 1 / span 2; min-height: 48px; padding-inline: 26px; font-size: 1rem; }
+header .hinweis { color: var(--muted); font-size: .9375rem; }
+header .btn { grid-column: 2; grid-row: 1 / span 3; min-height: 48px; padding-inline: 26px; font-size: 1rem; }
 
 h2 { margin: 40px 0 16px; font: 700 1.75rem/1.1 var(--font-display); }
 #szenen { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px; }
 #szenen button { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-#szenen img { display: block; width: 100%; aspect-ratio: 1600 / 680; object-fit: cover; border-radius: 4px; outline: 2px solid transparent; outline-offset: 3px; transition: outline-color .15s, filter .15s; filter: brightness(.86); }
+#szenen img { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 680; object-fit: cover; border-radius: 4px; outline: 2px solid transparent; outline-offset: 3px; transition: outline-color .15s, filter .15s; filter: brightness(.86); }
 #szenen button:hover img { filter: none; }
 #szenen [aria-current] img { outline-color: var(--brass); filter: none; }
 #szenen span { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-weight: 600; }
