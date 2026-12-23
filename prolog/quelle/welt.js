@@ -1,7 +1,11 @@
 // Die riesige Welt: Gelände, Gras, Ruinen, Kolosse, schwebende Inseln und der Sternwarten-Turm.
 import * as THREE from 'three';
-import { V, C, U, mat, glut, mix, weich, klemm, fbm, rausch, zufall, himmel, GL } from './kern.js';
+import { V, C, U, mat, mix, weich, klemm, fbm, fbm3, rausch, zufall, himmel } from './kern.js';
+import { Rochen, fliege } from './wesen.js';
+import { Nebelmeer, wasserfall, Regen, Himmelsblitz } from './wetter.js';
 import { Figur, Netz } from './figur.js';
+import { starr, netzAus, eins } from './form.js';
+import { acht } from './muenze.js';
 
 export const wegX = (z) => 7 * Math.sin(z * 0.017) + 2.2 * Math.sin(z * 0.047 + 1);
 const wegY = (z) => 26 + 3 * Math.sin(z * 0.021 + 0.6) + 1.2 * Math.sin(z * 0.06);
@@ -61,14 +65,17 @@ export function bogen(R, breite, tiefe, m, seed = 1, fehlt = []) {
   for (const s of [-1, 1]) g.add(setz(kl(breite * 1.35, 1.6, tiefe * 1.3), s * R, 0.1, 0));
   return g;
 }
-export function insel(seed, r, mFels, mGras) {
-  const g = new THREE.Group(), q = new THREE.CylinderGeometry(1, 0.02, 1, 72, 34, false), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const v = V().fromBufferAttribute(p, i), t = 0.5 - v.y, a = Math.atan2(v.z, v.x), ra = Math.hypot(v.x, v.z); if (ra > 0.001) { const n = fbm(Math.cos(a) * 1.7 + seed * 5, Math.sin(a) * 1.7 + t * 2.2 + seed, 4), prof = t < 0.02 ? ra : Math.pow(1 - t, 0.72) * (0.62 + 0.75 * n) * (1 - 0.1 * Math.sin(t * 22)); const f = (t < 0.02 ? Math.min(ra, 1) * (0.62 + 0.75 * fbm(Math.cos(a) * 1.7 + seed * 5, Math.sin(a) * 1.7 + seed, 4)) : prof) / ra; v.x *= f; v.z *= f; } v.y = -t * (1.15 + 0.5 * fbm(v.x * 3 + seed, v.z * 3, 3)); if (t < 0.02) v.y = 0.10 * fbm(v.x * 3 + 9, v.z * 3 + seed, 4) * (1 - ra * 0.6); p.setXYZ(i, v.x * r, v.y * r, v.z * r); }
-  q.computeVertexNormals(); g.add(new THREE.Mesh(q, mGras)); const R = zufall(seed * 13);
-  const stamm = mat({ color: '#3a2a20', roughness: 1 }), laub = mat({ color: '#4c4a1c', roughness: 1 }, { farbe: 'diffuseColor.rgb*=.6+.9*fbm3(vWP*.3);' });
-  for (let i = 0; i < 26; i++) { const a = R() * 6.28, d = Math.sqrt(R()) * 0.55 * r, h = r * (0.05 + 0.08 * R()); g.add(setz(new THREE.Mesh(new THREE.IcosahedronGeometry(h * 0.62, 2), laub), Math.cos(a) * d, r * 0.05 + h, Math.sin(a) * d, 0, a, 0, [1, 1.25, 1])); }
-  g.traverse((o) => { o.castShadow = false; }); return g;
+// Schwebende Insel: Felskeile, unten zerklüftet, oben Wiese mit Bäumen und Ruinen. Drei Grundformen, je Insel gedreht und gestreckt.
+const _insel = {}; export function insel(seed, r, mFels) {
+  const art = seed % 3, top = (x, z) => 0.045 + 0.16 * (fbm(x * 2.1 + art * 9, z * 2.1 + 4, 4) - 0.42) - 0.10 * weich(0.55, 1.15, Math.hypot(x, z));
+  if (!_insel[art]) { const R = zufall(art * 31 + 7), K = [[0, 0, 0.86, 1.25]]; for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + R() * 0.7, d = 0.42 + 0.38 * R(); K.push([Math.cos(a) * d, Math.sin(a) * d, 0.26 + 0.24 * R(), 0.35 + 0.75 * R()]); }
+    const f = (x, y, z) => { let d = 9; for (const [cx, cz, kr, kh] of K) { const ra = Math.hypot(x - cx - y * cx * 0.35, z - cz - y * cz * 0.35), q = Math.max(0, 1 + y / kh), e = Math.max((ra - kr * Math.pow(q, 0.62)) * 0.72, -y - kh); d = eins(d, e, 0.16); } const n = fbm3(x * 2.3 + art * 5, y * 1.5 + 3, z * 2.3 + 8, 4), st = Math.abs((((y * 9 + n * 2.4) % 1) + 1) % 1 - 0.5); return Math.max(d - 0.34 * (n - 0.44) + 0.030 * st, y - top(x, z)); };
+    _insel[art] = netzAus(f, [-1.5, -1.6, -1.5], [1.5, 0.3, 1.5], 0.040); }
+  const g = new THREE.Group(), q = new THREE.Mesh(_insel[art], mFels); g.add(q); g.scale.setScalar(r); const Z = zufall(seed * 13), n = 60, stamm = mat({ color: '#33251c', roughness: 1 }), laub = mat({ color: '#4c4a1c', roughness: 1 }, { farbe: 'float lb=fbm3(vO*5.+vIn*.7);diffuseColor.rgb*=.45+1.1*lb;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.20,.05),.55*step(.62,h31(floor(vIn*.31))));', hoehe: '.35*fbm3(vWP*.35)' });
+  const kr = new THREE.IcosahedronGeometry(1, 3), p = kr.attributes.position; for (let i = 0; i < p.count; i++) { const v = V().fromBufferAttribute(p, i); v.multiplyScalar(0.72 + 0.62 * fbm3(v.x * 1.7 + 4, v.y * 1.7, v.z * 1.7 + 9, 3)); v.y *= 0.82; p.setXYZ(i, v.x, v.y, v.z); } kr.computeVertexNormals(); const L = new THREE.InstancedMesh(kr, laub, n * 3), S = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.35, 0.6, 1, 6), stamm, n), M = new THREE.Matrix4(), Q = new THREE.Quaternion(); let o = 0;
+  for (let i = 0; i < n; i++) { const a = Z() * 6.283, d = Math.sqrt(Z()) * 0.82, x = Math.cos(a) * d, z = Math.sin(a) * d, h = (5 + 6 * Z()) / r, y = top(x, z) - 0.01; if (fbm(x * 3 + seed, z * 3, 2) < 0.33) { M.makeScale(0, 0, 0); S.setMatrixAt(i, M); for (let k = 0; k < 3; k++) L.setMatrixAt(o++, M); continue; } S.setMatrixAt(i, M.compose(V(x, y + h * 0.4, z), Q.identity(), V(0.12 * h, h * 0.9, 0.12 * h))); for (let k = 0; k < 3; k++) { const s = h * (0.34 + 0.16 * Z()); L.setMatrixAt(o++, M.compose(V(x + (Z() - 0.5) * h * 0.5, y + h * (0.72 + 0.22 * k), z + (Z() - 0.5) * h * 0.5), Q.setFromAxisAngle(V(0, 1, 0), Z() * 6), V(s, s, s))); } } g.add(L, S); if (seed % 2) for (let i = 0; i < 5; i++) { const b = 7 / r, w = new THREE.Mesh(new THREE.CylinderGeometry(0.13 * b, 0.16 * b, b * (0.7 + Z()), 9), mFels); const a = i * 0.5, x = 0.25 + Math.cos(a) * 0.12, z = 0.1 + Math.sin(a) * 0.12; w.position.set(x, top(x, z) + b * 0.4, z); g.add(w); }
+  g.traverse((o) => { o.castShadow = false; o.receiveShadow = false; }); return g;
 }
-export const wasserfall = (b, h) => new THREE.Mesh(new THREE.PlaneGeometry(b, h, 1, 1), glut('float s=n2(vec2(vUv.x*14.,vUv.y*5.+uT*.9))*n2(vec2(vUv.x*31.,vUv.y*11.+uT*1.6));float r=smoothstep(0.,.3,vUv.x)*smoothstep(1.,.7,vUv.x)*smoothstep(0.,.45,vUv.y);c=vec4(uHor*.8+.12,(.18+1.3*s)*r*.5);'));
 
 export class Draussen {
   constructor(r) {
@@ -79,14 +86,14 @@ export class Draussen {
     const st = steinMat('#94826f', 0.6), st2 = steinMat('#7e7068', 0.3), fg = mat({ color: '#fff', roughness: 1, envMapIntensity: 0.6 }, { farbe: 'vec3 nn=normalize(cross(dFdx(vWP),dFdy(vWP)));float sc=fbm3(vec3(vWP.x*.02,vWP.y*.12,vWP.z*.02));diffuseColor.rgb=mix(mix(vec3(.10,.07,.06),vec3(.27,.19,.15),sc),mix(vec3(.12,.12,.035),vec3(.25,.19,.06),fbm3(vWP*.05)),smoothstep(.45,.75,nn.y));', hoehe: '1.6*fbm3(vWP*.12)' });
     // Zwei Kolosse mit Kapuze: Wächter einer alten Zeit
     this.koloss = []; const aus = Netz.aus; Netz.aus = false; const k0 = new Figur({ stein: st2, laterne: false }); k0.pose({ t: 3, flatter: 0, offen: 0.45, wind: V(0, 0, 0), neig: 0.12, kopf: [0, 0.28], haende: [{ p: V(0.09, 1.16, 0.36), dir: V(-0.8, 0.1, 0.4), auf: V(0, 1, 0.1), greif: 0.2 }, { p: V(-0.09, 1.13, 0.36), dir: V(0.8, 0.1, 0.4), auf: V(0, 1, 0.1), greif: 0.2 }] });
-    for (let i = 0; i < 380; i++) k0.schritt(1 / 192); k0.male(); Netz.aus = aus;
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 12, 48), st2); ring.position.set(0, 1.42, 0.40); k0.w.add(ring); k0.w.traverse((o) => { o.castShadow = true; });
+    for (let i = 0; i < 380; i++) k0.schritt(1 / 192); k0.male(); for (const h of k0.hand) { k0.w.add(starr(h.m)); k0.w.remove(h.m); } Netz.aus = aus; // geklonte Kolosse brauchen starre Hände
+    const zeichen = []; for (let i = 0; i < 90; i++) { const a = i / 90 * 6.2832, q = acht(a, 0.27); zeichen.push(V(q[0], q[1], 0.03 * Math.sin(a) * Math.exp(-Math.pow(q[0] / 0.07, 2)))); } const ring = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(zeichen, true), 140, 0.036, 12, true), st2); ring.position.set(0, 1.34, 0.40); k0.w.add(ring); k0.w.traverse((o) => { o.castShadow = true; });
     for (const [x, z, h, ry, ne] of [[-150, -420, 118, 0.45, 0.02], [190, -560, 128, -0.42, -0.05]]) { const k = k0.w.clone(); k.scale.setScalar(h / 1.85); k.position.set(x, hoehe(x, z) - h * 0.1, z); k.rotation.set(0, ry, ne); s.add(k); this.koloss.push(k); }
     // Riesiges Tor über dem Weg
     const bz = -150, bx = wegX(bz), t = this.tor = bogen(23, 6, 7, st, 4, [10, 11]); t.position.set(bx, hoehe(bx, bz) + 17, bz); t.rotation.y = 0.12; s.add(t);
     const R = zufall(31); for (let i = 0; i < 34; i++) { const z = 30 - R() * 260, sg = R() < 0.5 ? -1 : 1, x = wegX(z) + sg * (4.5 + R() * 34), g = 0.4 + R() * R() * 3.4; const q = fels(i, i % 3 ? st : st2, 0.8); s.add(setz(q, x, hoehe(x, z) + g * 0.08, z, R(), R() * 6, 0, g)); }
     for (let i = 0; i < 9; i++) { const z = -12 - i * 31 - R() * 9, sg = i % 2 ? -1 : 1, x = wegX(z) + sg * (8 + R() * 5), h = 5 + R() * 8; const q = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.0, h, 9, 6), st); s.add(setz(q, x, hoehe(x, z) + h * 0.42, z, (R() - 0.5) * 0.25, R(), (R() - 0.5) * 0.3)); s.add(setz(new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.8, 2.3, 2, 2, 2), st), x, hoehe(x, z) + 0.2, z, 0, R(), 0)); }
-    this.inseln = []; for (const [x, y, z, g, se] of [[-520, 250, -1150, 120, 1], [330, 330, -1500, 170, 2], [-190, 420, -2100, 190, 3], [760, 260, -900, 95, 4], [-980, 330, -1750, 210, 5], [120, 205, -820, 46, 6], [-330, 170, -640, 34, 7], [1250, 420, -1900, 240, 8]]) { const q = insel(se, g, fg, fg); q.position.set(x, y, z); s.add(q); this.inseln.push([q, y, se]); if (se < 6 || se === 8) { const w = wasserfall(g * 0.13, g * 1.9); w.position.set(x + g * 0.3, y - g * 0.93, z + g * 0.62); s.add(w); } }
+    this.inseln = []; for (const [x, y, z, g, se] of [[-520, 250, -1150, 120, 1], [330, 330, -1500, 170, 2], [-190, 420, -2100, 190, 3], [760, 260, -900, 95, 4], [-980, 330, -1750, 210, 5], [120, 205, -820, 46, 6], [-330, 170, -640, 34, 7], [1250, 420, -1900, 240, 8]]) { const q = insel(se, g, fg); q.position.set(x, y, z); q.rotation.y = se * 1.9; s.add(q); const e = [q, y, se]; this.inseln.push(e); if (se < 6 || se === 8) { const w = wasserfall(g * 0.12, g * 2.1, { seed: se }); w.position.set(x + g * 0.25, y - g * 1.05, z + g * 0.72); w.rotation.y = 0.25; s.add(w); e.push(w, y - g * 1.05); } }
     // Vögel und schwebende Pollen
     this.voegel = []; const vg = new THREE.BufferGeometry(); vg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.35, 0, 0, -0.35, 1.3, 0, -0.1, 0, 0, -0.35, 0, 0, 0.35, -1.3, 0, -0.1], 3)); vg.computeVertexNormals(); const vm = mat({ color: '#15131a', side: THREE.DoubleSide }); for (let i = 0; i < 26; i++) { const q = new THREE.Mesh(vg.clone(), vm); this.voegel.push([q, R(), R(), R()]); s.add(q); }
     const n = 1500, pg = new THREE.BufferGeometry(), pp = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) pp[i] = R(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); this.uP = { uMi: { value: V() }, uHe: { value: 1 } };
@@ -123,7 +130,7 @@ export class Draussen {
   }
   schatten(ziel, g, hoch = 60) { const s = this.sonne, d = U.uSun.value.clone(); d.y = Math.max(d.y, 0.17); d.normalize(); s.target.position.copy(ziel); s.position.copy(ziel).addScaledVector(d, hoch); Object.assign(s.shadow.camera, { left: -g, right: g, top: g, bottom: -g, near: 0.5, far: hoch * 2.5 }); s.shadow.camera.updateProjectionMatrix(); s.shadow.normalBias = g * 0.0025; }
   lebe(t, mitte, wind) {
-    U.uWind.value.copy(wind); this.uP.uMi.value.copy(mitte); for (const [q, y, k] of this.inseln) q.position.y = y + 3 * Math.sin(t * 0.25 + k * 2);
+    U.uWind.value.copy(wind); this.uP.uMi.value.copy(mitte); for (const [q, y, k, w, yw] of this.inseln) { const d = 3 * Math.sin(t * 0.25 + k * 2); q.position.y = y + d; if (w) w.position.y = yw + d; }
     this.voegel.forEach(([q, a, b, c], i) => { const w = t * (0.05 + 0.02 * a) + (i < 17 ? 0.4 : 3) + a * 0.55, r = 170 + 60 * b; q.position.set(-40 + Math.sin(w) * r, 92 + 24 * c + 3 * Math.sin(t + a * 9), -330 + Math.cos(w) * r); q.rotation.set(0, w + 1.57, -0.2); q.scale.setScalar(1.5); const p = q.geometry.attributes.position, f = Math.sin(t * (7 + 2 * a) + b * 9) * 0.6; p.setY(2, f); p.setY(5, f); p.needsUpdate = true; });
   }
 }

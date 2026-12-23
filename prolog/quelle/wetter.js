@@ -1,0 +1,43 @@
+// Wetter: Nebelmeer in den Tälern, Wolkendecke, Wasserfälle mit Gischt, Regen und Blitze.
+import * as THREE from 'three';
+import { V, C, U, GL, dunst, glut, mix, weich, zufall } from './kern.js';
+
+const BALL = 'float ball(vec2 q){float s=0.,a=.56;for(int i=0;i<4;i++){s+=a*abs(2.*n2(q)-1.);q=mat2(1.6,1.2,-1.2,1.6)*q+3.1;a*=.5;}return s;}'; // Haufen mit scharfen Tälern
+// Schichten waagrechter Nebelflächen. grund(x, z) = Geländehöhe; am Hang läuft der Nebel weich aus.
+export class Nebelmeer {
+  constructor(grund, { x = 0, z = 0, weite = 1500, y = 2, dy = 2.6, n = 8, dicht = 0.42, koern = 0.0042, boden = true } = {}) {
+    const N = 300, d = new Uint16Array(N * N); if (boden) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) d[j * N + i] = THREE.DataUtils.toHalfFloat(grund(x + (i / (N - 1) * 2 - 1) * weite, z + (j / (N - 1) * 2 - 1) * weite) - y); const t = new THREE.DataTexture(boden ? d : new Uint16Array([THREE.DataUtils.toHalfFloat(-999)]), boden ? N : 1, boden ? N : 1, THREE.RedFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
+    this.u = { uHo: { value: t }, uDi: { value: dicht }, uY: { value: y }, uAb: { value: 30 }, uKo: { value: koern }, uDr: { value: 1 } }; const p = [], uv = [], idx = []; for (let k = 0; k < n; k++) { const h = k * dy, o = k * 4, f = k / Math.max(1, n - 1); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { p.push(a * weite, h, b * weite); uv.push(f, k); } idx.push(o, o + 2, o + 1, o, o + 3, o + 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+    this.w = new THREE.Mesh(g, dunst(`vec2 l=vO.xz/${weite.toFixed(1)}*.5+.5;float h=texture2D(uHo,l).r;float d=vO.y-h;if(d<0.)discard;vec3 r=vW-cameraPosition;float e=length(r);r/=e;float k=vUv.x;vec2 dr=uWind.xz*uT*.0035*uDr,q=vW.xz*uKo+dr;q+=.30*vec2(n2(q*1.3+uT*.006*uDr),n2(q*1.3+7.7-uT*.005*uDr));
+      vec2 so=normalize(uSun.xz);float gr=n2(q*.31+3.)*.75-.30,H=ball(q)+gr,H2=ball(q+so*.085)+gr;float u=k*.78;float a=uDi*smoothstep(u-.05,u+.13,H)*smoothstep(0.,6.,d)*smoothstep(uAb*.15,uAb,e)*smoothstep(${weite.toFixed(1)},${(weite * 0.6).toFixed(1)},length(vO.xz));
+      float li=clamp(.42+(H-H2)*2.3,0.,1.),s=max(dot(r,uSun),0.);vec3 g=himmelGrad(normalize(vec3(r.x,.035,r.z)));vec3 du=uZen*.55+g*.26,he=g*.72+uSunC*(.045+.16*pow(s,5.));vec3 f=mix(du,he,li*(.40+.60*k)+.12*pow(s,3.));f+=vec3(.5,.55,.8)*uBl.w*.18*li;c=vec4(nebel(f,vW-cameraPosition),a);`, this.u)); this.w.material.fragmentShader = this.w.material.fragmentShader.replace('varying vec2 vUv;', `${BALL}varying vec2 vUv;`); this.w.position.set(x, y, z); this.w.frustumCulled = false; this.w.renderOrder = 3;
+  }
+}
+// Wasserfall: gewölbte Bahn aus Strähnen, unten Gischt
+export function wasserfall(b, h, { woelb = 0.12, seed = 1, tempo = 1 } = {}) {
+  const w = new THREE.Group(), g = new THREE.PlaneGeometry(b, h, 16, 24), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / b * 2, y = 0.5 - p.getY(i) / h; p.setX(i, p.getX(i) * (0.82 + 0.35 * y)); p.setZ(i, (1 - x * x) * b * woelb + b * 0.55 * Math.pow(y, 0.5)); } g.computeVertexNormals();
+  const st = `float hh=${h.toFixed(1)},bb=${b.toFixed(1)};float y=1.-vUv.y,x=vUv.x*2.-1.;float f=sqrt(y+.02)*hh*.11-uT*${(0.55 * tempo).toFixed(2)};float a=n2(vec2(x*bb*.9+${seed}.,f*1.3)),b2=n2(vec2(x*bb*2.6+4.,f*3.1)),d=n2(vec2(x*bb*6.5+9.,f*7.));float s=a*.50+b2*.36+d*.26;`;
+  const m = new THREE.Mesh(g, dunst(`${st}float ra=smoothstep(1.,.62,abs(x)+.35*(a-.5)+.25*y*b2);float k=smoothstep(.30,.72,s);vec3 r=vW-cameraPosition;c=vec4(nebel((uHor*.62+uZen*.35+vec3(.05,.055,.06))*(.35+1.35*k)+uSunC*.10*k,r),ra*(.30+.68*k)*smoothstep(0.,.03,y)*(1.-.55*smoothstep(.7,1.,y)));`)); m.renderOrder = 2; w.add(m);
+  const gi = new THREE.Mesh(new THREE.PlaneGeometry(b * 3.4, b * 2.2), dunst(`vec2 q=vUv*2.-1.;float n=fbm2(vec2(q.x*1.7+${seed}.,q.y*1.6-uT*.16)+fbm2(q*2.4+uT*.05)*.8);float a=smoothstep(1.,.15,length(q*vec2(1.,1.15)))*smoothstep(.26,.70,n+.22*(1.-length(q)));vec3 r=vW-cameraPosition;c=vec4(nebel(uHor*.80+uZen*.30+vec3(.06)+uSunC*.05,r),a*.62);`)); gi.position.set(0, -h * 0.5 + b * 0.35, b * 1.0); gi.renderOrder = 4; w.add(gi); w.userData.gischt = gi; return w;
+}
+// Regen: Streifen in einem Kasten, der mit der Kamera mitläuft; im Gegenlicht und bei Blitzen hell
+export class Regen {
+  constructor(n = 9000, kasten = [26, 15, 26]) {
+    const R = zufall(9), a = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) a[i] = R(); const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, -1, 1, 0, 1, 1, 0], 3)); g.setIndex([0, 1, 2, 1, 3, 2]); g.setAttribute('aR', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = n; this.u = { uHe: { value: 1 }, uMi: { value: V() }, uV: { value: V(-5, -15, 2) }, uLa: { value: V() }, uLh: { value: 0 } };
+    this.w = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { ...U, ...this.u }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      vertexShader: `uniform float uT,uPx,uHe,uLh;uniform vec3 uMi,uV,uSun,uSunC,uHor,uLa;uniform vec4 uBl;attribute vec4 aR;varying vec3 vC;varying vec2 vQ;void main(){vec3 k=vec3(${kasten.map((q) => q.toFixed(1)).join(',')});vec3 v=uV*(.85+.3*aR.w)+vec3(sin(uT*1.3+aR.x*4.),0.,cos(uT*1.1+aR.z*5.))*.8;vec3 p=mod(aR.xyz*k+v*uT-uMi,k)-k*.5+uMi;vec3 e=p-v*(.018+.012*aR.w);vec4 A=viewMatrix*vec4(p,1.),B=viewMatrix*vec4(e,1.);vec4 m=mix(A,B,position.y);vec2 d=normalize((B.xy/-B.z-A.xy/-A.z)+1e-6);float px=max(.0016,1.05*-m.z/uPx*1.0);m.xy+=vec2(-d.y,d.x)*position.x*px;gl_Position=projectionMatrix*m;
+        vec3 r=normalize(p-cameraPosition);float s=max(dot(r,uSun),0.);float z=-A.z;vec3 l=uLa-p;vC=(uHor*.16+uSunC*(.05+.75*pow(s,5.))+vec3(.55,.6,.85)*uBl.w*.5+vec3(1.,.55,.22)*uLh/(1.+dot(l,l)*1.6))*uHe*smoothstep(.35,1.1,z)*smoothstep(k.x*.52,k.x*.25,z)*min(1.,.0032/px)*(.5+.8*aR.w);vQ=vec2(position.x,position.y);}`,
+      fragmentShader: 'varying vec3 vC;varying vec2 vQ;void main(){gl_FragColor=vec4(vC*(1.-vQ.x*vQ.x)*smoothstep(0.,.15,vQ.y)*(1.-vQ.y*.8),1.);}' })); this.w.frustumCulled = false; this.w.renderOrder = 8;
+  }
+}
+// Blitz am Himmel: verästelte Bänder aus einer Zufallsteilung, zur Kamera gedreht
+export class Himmelsblitz {
+  constructor() { this.g = new THREE.BufferGeometry(); this.u = { uHe: { value: 0 } }; this.w = new THREE.Mesh(this.g, glut('float x=abs(vUv.x*2.-1.);c=vec4(vec3(.55,.62,1.)*exp(-x*x*7.)*1.2+vec3(1.)*exp(-x*x*90.)*9.,uHe*vUv.y);', this.u)); this.w.frustumCulled = false; this.w.renderOrder = 6; this.w.visible = false; this.alt = ''; }
+  setze(von, bis, seed, kam, breite = 5, hell = 1) {
+    this.w.visible = hell > 0.01; this.u.uHe.value = hell; if (hell <= 0.01) return; const R = zufall(seed), p = [], uv = [], idx = [], sch = V(); const band = (P, b, h) => { const o = p.length / 3; for (let i = 0; i < P.length; i++) { const t = P[Math.min(i + 1, P.length - 1)].clone().sub(P[Math.max(i - 1, 0)]); sch.crossVectors(t, kam.position.clone().sub(P[i])).normalize().multiplyScalar(b * (1 - 0.5 * i / P.length)); p.push(P[i].x - sch.x, P[i].y - sch.y, P[i].z - sch.z, P[i].x + sch.x, P[i].y + sch.y, P[i].z + sch.z); const a = h * (1 - 0.6 * i / P.length); uv.push(0, a, 1, a); if (i) { const k = o + i * 2; idx.push(k - 2, k - 1, k, k, k - 1, k + 1); } } };
+    const weg = (a, b, w, n) => { const P = Array(n + 1); P[0] = a.clone(); P[n] = b.clone(); const teil = (i, j, w) => { if (j - i < 2) return; const m = (i + j) >> 1; P[m] = P[i].clone().lerp(P[j], (m - i) / (j - i)).add(V(R() - 0.5, (R() - 0.5) * 0.6, R() - 0.5).multiplyScalar(w)); teil(i, m, w * 0.55); teil(m, j, w * 0.55); }; teil(0, n, w); return P; };
+    const l = von.distanceTo(bis), H = weg(von, bis, l * 0.34, 64); band(H, breite, 1); for (let k = 0; k < 9; k++) { const i = 6 + Math.floor(R() * 44), a = H[i], z = a.clone().add(bis.clone().sub(von).multiplyScalar(0.12 + 0.28 * R())).add(V(R() - 0.5, 0, R() - 0.5).multiplyScalar(l * 0.55)); const N = weg(a, z, l * 0.13, 24); band(N, breite * 0.45, 0.5); if (R() < 0.6) band(weg(N[10], N[10].clone().add(V((R() - 0.5) * l * 0.25, -l * 0.10, (R() - 0.5) * l * 0.25)), l * 0.06, 12), breite * 0.28, 0.32); }
+    this.g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); this.g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(p.length), 3)); this.g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); this.g.setIndex(idx);
+  }
+}

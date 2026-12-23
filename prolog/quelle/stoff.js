@@ -25,7 +25,7 @@ export class Bahn {
     this.gew = []; for (let f = 0; f < fein; f++) { const t = f / fein, t2 = t * t, t3 = t2 * t; this.gew.push([-0.5 * t3 + t2 - 0.5 * t, 1.5 * t3 - 2.5 * t2 + 1, -1.5 * t3 + 2 * t2 + 0.5 * t, 0.5 * t3 - 0.5 * t2]); }
   }
   netz(material) { const m = this.m = new THREE.Mesh(this.g, material); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; return m; }
-  start(f) { const o = [0, 0, 0]; for (let j = 0; j <= this.nv; j++) for (let i = 0; i <= this.nu; i++) { f(i / this.nu, j / this.nv, o); const k = (j * this.sp + i) * 3; for (let c = 0; c < 3; c++) this.p[k + c] = this.q[k + c] = o[c]; } for (let i = 0; i < this.anker.length; i++) this.anker0[i] = this.anker[i]; }
+  start(f) { const o = [0, 0, 0]; for (let j = 0; j <= this.nv; j++) for (let i = 0; i <= this.nu; i++) { f(i / this.nu, j / this.nv, o); const k = (j * this.sp + i) * 3; for (let c = 0; c < 3; c++) this.p[k + c] = this.q[k + c] = o[c]; } for (let i = 0; i < this.anker.length; i++) this.anker0[i] = this.anker[i]; this.ruhe = 90; }
   // kap: Kapseln [ax,ay,az,bx,by,bz (vorher), ax…bz (jetzt), r, Zugabe für äußere Lagen (weit)]; wind: Vektor in m/s; boden(x,z)
   schritt(dt, sub, kap, wind, boe, t, boden) {
     const { p, q, a, n, sp, nu, nv, I, J, L, K } = this, h = dt / sub, wx0 = wind.x, wy0 = wind.y, wz0 = wind.z, wl = Math.hypot(wx0, wy0, wz0);
@@ -38,7 +38,8 @@ export class Bahn {
       const s = 1 + boe * (0.55 * g1 + 0.35 * g2), q2 = boe * wl * 0.45; const vx = wx0 * s + q2 * g2 - (X - q[k]) / h, vy = wy0 * s + q2 * 0.5 * g3 - (Y - q[k + 1]) / h, vz = wz0 * s + q2 * g3 - (Z - q[k + 2]) / h;
       const vn = nx * vx + ny * vy + nz * vz, vl = Math.min(Math.hypot(vx, vy, vz), 14), d = klemm(vn * (0.7 + 0.75 * vl) * this.wind, -120, 120); a[k] = nx * d + vx * 0.25; a[k + 1] = ny * d + vy * 0.25 - 9.81 * this.last; a[k + 2] = nz * d + vz * 0.25;
     }
-    const h2 = h * h, dm = Math.exp(-1.8 * h), mx = 5.5 * h, nk = kap.length, kp = this.kp ||= new Float64Array(64 * 9), dick = this.dick;
+    const still = this.ruhe-- > 0, h2 = h * h, dm = still ? 0.95 : Math.exp(-1.8 * h), mx = (still ? 1.1 : 5.5) * h, // die ersten Schritte legen den Stoff gedämpft an den Körper
+       nk = kap.length, kp = this.kp ||= new Float64Array(64 * 9), dick = this.dick;
     for (let s = 1; s <= sub; s++) {
       const f = s / sub;
       for (let i = sp * 3; i < n * 3; i++) { const v = (p[i] - q[i]) * dm; q[i] = p[i]; p[i] += (v > mx ? mx : v < -mx ? -mx : v) + a[i] * h2; }
@@ -53,7 +54,7 @@ export class Bahn {
           const o = c * 9; let dx = p[k] - kp[o], dy = p[k + 1] - kp[o + 1], dz = p[k + 2] - kp[o + 2]; const bx = kp[o + 3], by = kp[o + 4], bz = kp[o + 5]; let u = (dx * bx + dy * by + dz * bz) * kp[o + 7]; u = u < 0 ? 0 : u > 1 ? 1 : u; dx -= bx * u; dy -= by * u; dz -= bz * u;
           const r = kp[o + 6], d2 = dx * dx + dy * dy + dz * dz; if (d2 < r * r) { const d = Math.sqrt(d2) + 1e-9, e = (r - d) / d, w = kap[c]; p[k] += dx * e; p[k + 1] += dy * e; p[k + 2] += dz * e;
             // Reibung gegen die Bewegung des Körpers
-            const nx = dx / d, ny = dy / d, nz = dz / d; let vx = p[k] - q[k] - ((w[6] - w[0]) * (1 - u) + (w[9] - w[3]) * u) / sub, vy = p[k + 1] - q[k + 1] - ((w[7] - w[1]) * (1 - u) + (w[10] - w[4]) * u) / sub, vz = p[k + 2] - q[k + 2] - ((w[8] - w[2]) * (1 - u) + (w[11] - w[5]) * u) / sub; const vn = vx * nx + vy * ny + vz * nz; q[k] += (vx - nx * vn) * 0.12; q[k + 1] += (vy - ny * vn) * 0.12; q[k + 2] += (vz - nz * vn) * 0.12; }
+            const nx = dx / d, ny = dy / d, nz = dz / d; let vx = p[k] - q[k] - ((w[6] - w[0]) * (1 - u) + (w[9] - w[3]) * u) / sub, vy = p[k + 1] - q[k + 1] - ((w[7] - w[1]) * (1 - u) + (w[10] - w[4]) * u) / sub, vz = p[k + 2] - q[k + 2] - ((w[8] - w[2]) * (1 - u) + (w[11] - w[5]) * u) / sub; const vn = vx * nx + vy * ny + vz * nz; q[k] += (vx - nx * vn) * 0.22; q[k + 1] += (vy - ny * vn) * 0.22; q[k + 2] += (vz - nz * vn) * 0.22; }
         }
       }
       for (let k = sp * 3; k < n * 3; k += 3) { const b = this.nah[k / 3] + 0.012; if (p[k + 1] < b) { p[k + 1] = b; q[k] += (p[k] - q[k]) * 0.35; q[k + 2] += (p[k + 2] - q[k + 2]) * 0.35; q[k + 1] = Math.max(q[k + 1], b - 0.002); } }
@@ -75,13 +76,13 @@ export class Bahn {
 }
 
 // Lagen trennen: Punkte von a bleiben außerhalb (h > 0) oder innerhalb (h < 0) der Fläche b. ort(u, v) → ungefähre Stelle [u, v] auf b
-export function lage(a, b, h, ort, ru = 4, rv = 3) {
-  const A = a.p, Q = a.q, B = b.p, sp = b.sp, nu = b.nu, nv = b.nv;
+export function lage(a, b, h, ort, ru = 4, rv = 3, welt = null) { // welt: Matrix der Figur, ihre Mitte sagt, wo außen ist
+  const mx = welt.elements[12], mz = welt.elements[14], A = a.p, Q = a.q, B = b.p, sp = b.sp, nu = b.nu, nv = b.nv;
   for (let j = 1; j <= a.nv; j++) for (let i = 0; i <= a.nu; i++) {
     const k = (j * a.sp + i) * 3, x = A[k], y = A[k + 1], z = A[k + 2], [u, v] = ort(i / a.nu, j / a.nv), ci = Math.round(u * nu), cj = Math.round(v * nv); let m = 0.02, bi = -1, bj = 0;
     for (let d = Math.max(0, cj - rv); d <= Math.min(nv, cj + rv); d++) for (let e = Math.max(0, ci - ru); e <= Math.min(nu, ci + ru); e++) { const o = (d * sp + e) * 3, dx = x - B[o], dy = y - B[o + 1], dz = z - B[o + 2], l = dx * dx + dy * dy + dz * dz; if (l < m) { m = l; bi = e; bj = d; } }
     if (bi < 1 || bi >= nu) continue; const o = (bj * sp + bi) * 3, l = o - 3, r = o + 3, q = bj ? o - sp * 3 : o, w = bj < nv ? o + sp * 3 : o, ex = B[w] - B[q], ey = B[w + 1] - B[q + 1], ez = B[w + 2] - B[q + 2], fx = B[r] - B[l], fy = B[r + 1] - B[l + 1], fz = B[r + 2] - B[l + 2];
-    let nx = ey * fz - ez * fy, ny = ez * fx - ex * fz, nz = ex * fy - ey * fx; const n = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) + 1e-12); nx *= n; ny *= n; nz *= n; const s = (x - B[o]) * nx + (y - B[o + 1]) * ny + (z - B[o + 2]) * nz, d = h > 0 ? Math.max(0, h - s) : Math.min(0, h - s); if (!d) continue;
+    let nx = ey * fz - ez * fy, ny = ez * fx - ex * fz, nz = ex * fy - ey * fx; const n = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) + 1e-12); nx *= n; ny *= n; nz *= n; if ((B[o] - mx) * nx + (B[o + 2] - mz) * nz < 0) continue; const s = (x - B[o]) * nx + (y - B[o + 1]) * ny + (z - B[o + 2]) * nz, d = h > 0 ? klemm(h - s, 0, 0.006) : klemm(h - s, -0.006, 0); if (!d) continue;
     A[k] += nx * d; A[k + 1] += ny * d; A[k + 2] += nz * d; Q[k] += nx * d * 0.9; Q[k + 1] += ny * d * 0.9; Q[k + 2] += nz * d * 0.9;
   }
 }

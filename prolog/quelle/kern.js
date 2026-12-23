@@ -19,6 +19,8 @@ export function rausch(x, y) {
   return mix(mix(hash(i, j), hash(i + 1, j), u), mix(hash(i, j + 1), hash(i + 1, j + 1), u), v);
 }
 export function fbm(x, y, n = 5) { let s = 0, a = 0.5; for (let i = 0; i < n; i++) { s += a * rausch(x, y); const t = x * 1.6 + y * 1.2; y = -x * 1.2 + y * 1.6; x = t; a *= 0.5; } return s; }
+export function rausch3(x, y, z) { const k = Math.floor(z), f = z - k, w = f * f * (3 - 2 * f), e = (q) => { const i = Math.floor(x), j = Math.floor(y), a = x - i, g = y - j, u = a * a * (3 - 2 * a), v = g * g * (3 - 2 * g), ox = q * 1619, oy = q * 3137; return mix(mix(hash(i + ox, j + oy), hash(i + 1 + ox, j + oy), u), mix(hash(i + ox, j + 1 + oy), hash(i + 1 + ox, j + 1 + oy), u), v); }; return mix(e(k), e(k + 1), w); }
+export function fbm3(x, y, z, n = 4) { let s = 0, a = 0.5; for (let i = 0; i < n; i++) { s += a * rausch3(x, y, z); x = x * 2.03 + 7.1; y = y * 2.03 + 3.7; z = z * 2.03 + 5.3; a *= 0.5; } return s; }
 // Handkamera: weiches, wiederholbares Wackeln
 export const wackel = (t, s) => (rausch(t, s * 17.3) + 0.5 * rausch(t * 2.3, s * 9.1) - 0.75);
 
@@ -39,12 +41,14 @@ export const U = {
   uT: { value: 0 }, uSun: { value: V(0, 0.1, -1).normalize() }, uSunC: { value: C(0) }, uHor: { value: C(0) }, uZen: { value: C(0) },
   uFogD: { value: 0 }, uFogH: { value: 0.01 }, uFogB: { value: 0 }, uStar: { value: 0 }, uCloud: { value: 0 }, uWind: { value: V(1, 0, 0) },
   uPl: { value: V(0.4, 0.3, -1).normalize() }, uPlR: { value: 0.2 }, uPlL: { value: V(-1, 0.4, 0.3).normalize() }, uPlA: { value: 0 }, uNeb: { value: 0 }, uPx: { value: H },
+  uSturm: { value: 0 }, uBl: { value: new THREE.Vector4(0, 0.3, -1, 0) }, uNass: { value: 0 }, // Sturmhimmel, Blitz (Richtung, Stärke), Nässe
 };
-const UGL = /* glsl */`uniform float uT,uFogD,uFogH,uFogB,uStar,uCloud,uPlR,uPlA,uNeb;uniform vec3 uSun,uSunC,uHor,uZen,uPl,uPlL,uWind;
+const UGL = /* glsl */`uniform float uT,uFogD,uFogH,uFogB,uStar,uCloud,uPlR,uPlA,uNeb,uSturm,uNass;uniform vec4 uBl;uniform vec3 uSun,uSunC,uHor,uZen,uPl,uPlL,uWind;
 vec3 himmelGrad(vec3 d){float y=max(d.y,0.);float s=max(dot(d,uSun),0.);
  float az=dot(normalize(d.xz+1e-5),normalize(uSun.xz+1e-5))*.5+.5;vec3 c=mix(uHor*mix(vec3(.40,.66,1.40),vec3(1.),az*az),uZen,pow(clamp(y*1.55,0.,1.),.62));
  float hz=exp(-y*5.);
- c+=uSunC*(.10*pow(s,3.)*(.35+hz)+.22*pow(s,14.)*(.3+hz)+.35*pow(s,90.));return c;}
+ c+=uSunC*(.10*pow(s,3.)*(.35+hz)+.22*pow(s,14.)*(.3+hz)+.35*pow(s,90.));
+ if(uBl.w>0.)c+=vec3(.50,.56,.82)*uBl.w*(.10+.55*pow(max(dot(d,uBl.xyz),0.),10.));return c;}
 `;
 const NEBEL = /* glsl */`
 vec3 nebel(vec3 c,vec3 w){float d=length(w);vec3 r=w/max(d,1e-4);
@@ -74,7 +78,7 @@ export function mat(p = {}, s = {}) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\n${GL}${UGL}${NEBEL}varying vec3 vP;varying vec3 vO;varying vec3 vWP;varying vec3 vIn;${s.kopf || ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${s.farbe || ''}`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${s.glanz || ''}`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${s.glanz || ''}if(uNass>0.){roughnessFactor*=1.-.52*uNass;diffuseColor.rgb*=1.-.30*uNass;}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${s.hoehe ? `
         {float _h=${s.hoehe};vec3 _sx=dFdx(-vViewPosition),_sy=dFdy(-vViewPosition);vec3 _r1=cross(_sy,normal),_r2=cross(normal,_sx);float _d=dot(_sx,_r1);
         vec3 _g=sign(_d)*(dFdx(_h)*_r1+dFdy(_h)*_r2);normal=normalize(abs(_d)*normal-_g);}` : ''}`)
@@ -113,6 +117,10 @@ export const himmelMat = new THREE.ShaderMaterial({
    if(uCloud>0.&&d.y>.0){vec2 q=d.xz/(d.y+.12);q=q*vec2(.55,1.1)+uT*.006;float n=fbm2(q*1.5+fbm2(q*.8)*.8);
      float k=smoothstep(.46,.78,n)*uCloud*smoothstep(.0,.10,d.y)*(1.-smoothstep(.45,.95,d.y));
      float s=max(dot(d,uSun),0.);vec3 wc=mix(uHor*.75+uZen*.35,uHor*1.15+uSunC*(.10+.5*pow(s,5.)),smoothstep(.85,.45,n));c=mix(c,wc,k*.85);}
+   if(uSturm>0.&&d.y>-.02){float dy=max(d.y,0.);vec2 q=d.xz/(dy+.16);float w=.35*length(q)*.25-uT*.012;q=mat2(cos(w),-sin(w),sin(w),cos(w))*q+uT*vec2(.03,.012);float a=fbm2(q*.55),b=fbm2(q*1.25+a*2.4+4.),e=fbm2(q*3.1+b*1.8);
+     float n=b*.72+e*.34;float tief=smoothstep(.30,.72,n);float decke=uSturm*smoothstep(.015,.16,d.y+.05*(a-.5));float s=max(dot(d,uSun),0.);float rand=exp(-dy*7.);
+     vec3 wk=mix(uZen*1.5+vec3(.020,.024,.034),uZen*.45+vec3(.004,.005,.009),tief);wk+=(uHor*.55+uSunC*.10*pow(s,3.))*rand*(1.15-tief)*1.2;wk+=uHor*.10*(1.-tief);
+     if(uBl.w>0.){float k=pow(max(dot(d,uBl.xyz),0.),7.);wk+=vec3(.62,.66,.95)*uBl.w*(k*(.35+1.9*smoothstep(.62,.30,n))+.10*(1.-tief));}c=mix(c,wk,decke*.97);}
    if(uPlA>0.){ // Ringplanet
      vec3 z=uPl,x=normalize(cross(vec3(0,1,0),z)),y=cross(z,x);vec2 p=vec2(dot(d,x),dot(d,y))/uPlR;float fr=step(0.,dot(d,z));
      float r=length(p);vec3 L=vec3(dot(uPlL,x),dot(uPlL,y),-dot(uPlL,z));
@@ -132,6 +140,8 @@ export const himmelMat = new THREE.ShaderMaterial({
      c=mix(c,himmelGrad(d),(1.-uNeb)*.86*exp(-max(d.y,0.)*17.)*step(.0,uPlA));}
    gl_FragColor=vec4(max(c,0.),1.);}`,
 });
+// Wie glut, aber deckend gemischt (Nebel, Wasser, Rauch): c.a ist die Deckkraft
+export function dunst(frag, u = {}, o = {}) { const m = glut(frag, u, { blending: THREE.NormalBlending, ...o }); m.fragmentShader = m.fragmentShader.replace(`${GL}${UGL}`, `${GL}${UGL}${NEBEL}`).replace('gl_FragColor=vec4(c.rgb*c.a,1.);', 'gl_FragColor=vec4(min(c.rgb,vec3(30.)),clamp(c.a,0.,1.));'); return m; }
 export function himmel() { const m = new THREE.Mesh(new THREE.SphereGeometry(9000, 48, 32), himmelMat); m.frustumCulled = false; m.renderOrder = -10; m.onBeforeRender = (r, s, c) => { m.position.copy(c.position); m.updateMatrixWorld(); }; return m; }
 
 // ── Nachbearbeitung ─────────────────────────────────────────────────────────

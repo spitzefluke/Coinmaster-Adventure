@@ -40,18 +40,18 @@ export class Tuch { // Fläche f(u,v) → Punkt
 // Rippen von der Öffnung (v = 0) bis zur Naht am Hinterkopf (v = 1), je halber Bogen: Fuß, Wange, Schläfe, Scheitel (Kopfkoordinaten)
 const RIPPEN = [
   [[0.046, -0.176, 0.090], [0.166, -0.120, 0.070], [0.122, 0.158, 0.122], [0, 0.104, 0.170]],
-  [[0.080, -0.176, 0.056], [0.170, -0.105, 0.040], [0.122, 0.196, 0.076], [0, 0.166, 0.098]],
-  [[0.094, -0.176, 0.004], [0.170, -0.095, -0.002], [0.116, 0.214, 0.000], [0, 0.186, 0.004]],
-  [[0.086, -0.176, -0.044], [0.164, -0.105, -0.062], [0.110, 0.158, -0.108], [0, 0.146, -0.108]],
-  [[0.054, -0.174, -0.084], [0.140, -0.130, -0.128], [0.086, 0.046, -0.186], [0, 0.036, -0.190]],
-  [[0.000, -0.170, -0.098], [0.000, -0.145, -0.142], [0.000, -0.100, -0.176], [0, -0.062, -0.186]],
+  [[0.076, -0.176, 0.054], [0.156, -0.092, 0.040], [0.122, 0.196, 0.076], [0, 0.166, 0.098]],
+  [[0.088, -0.176, 0.004], [0.154, -0.080, -0.002], [0.116, 0.214, 0.000], [0, 0.186, 0.004]],
+  [[0.080, -0.176, -0.042], [0.150, -0.092, -0.060], [0.110, 0.158, -0.108], [0, 0.146, -0.108]],
+  [[0.050, -0.174, -0.078], [0.132, -0.120, -0.120], [0.086, 0.046, -0.186], [0, 0.036, -0.190]],
+  [[0.000, -0.170, -0.090], [0.000, -0.140, -0.134], [0.000, -0.100, -0.176], [0, -0.062, -0.186]],
 ];
 const rippe = (v, k, c) => { const n = RIPPEN.length - 1, x = klemm(v, 0, 1) * n, i = Math.min(Math.floor(x), n - 1), f = x - i, P = (j) => (j < 0 ? 2 * RIPPEN[0][k][c] - RIPPEN[1][k][c] : j > n ? 2 * RIPPEN[n][k][c] - RIPPEN[n - 1][k][c] : RIPPEN[j][k][c]), a = P(i - 1), b = P(i), d = P(i + 1), e = P(i + 2); return 0.5 * (2 * b + (d - a) * f + (2 * a - 5 * b + 4 * d - e) * f * f + (3 * b - 3 * d + e - a) * f * f * f); };
 export class Kapuze {
   constructor(material, nu = 132, nv = 60) {
     const grund = (u, v, q) => { const s = klemm(1 - Math.abs(2 * u - 1)), t = 1 - s, w = [t * t * t, 3 * t * t * s, 3 * t * s * s, s * s * s], e = [0, 0, 0]; for (let c = 0; c < 3; c++) for (let k = 0; k < 4; k++) e[c] += w[k] * rippe(v, k, c); return q.set(u < 0.5 ? -e[0] : e[0], e[1], e[2]); };
     // Falten: Bögen hinter dem Kiefer, Zug vom Scheitel nach hinten unten, Stauchung im Nacken
-    const falte = (u, v) => { const s = 1 - Math.abs(2 * u - 1), sg = u < 0.5 ? -1 : 1, r = rausch(v * 5 + 3 + sg, s * 4 + 7), r2 = rausch(v * 3 + 11, s * 3 + 2 + sg * 2); return 0.0140 * weich(0.66, 0.12, s) * weich(0.10, 0.42, v) * (wulst(v * 17 + s * 4.2 + 2.4 * r + sg * 0.5) - 0.62) + 0.0105 * weich(0.30, 0.75, s) * weich(0.34, 0.66, v) * (wulst(v * 10 - s * 5.5 + 2.6 * r2 + sg * 0.8) - 0.62) + 0.0100 * weich(0.50, 0.10, s) * weich(0.55, 0.9, v) * (wulst(s * 21 + 1.8 * r) - 0.6) + 0.012 * weich(0.05, 0.3, v) * (fbm(u * 7 + 3, v * 5 + 9, 3) - 0.45); };
+    const falte = (u, v) => { const s = 1 - Math.abs(2 * u - 1), sg = u < 0.5 ? -1 : 1, r = rausch(v * 5 + 3 + sg, s * 4 + 7), r2 = rausch(v * 3 + 11, s * 3 + 2 + sg * 2); return weich(0.05, 0.34, s) * (0.0140 * weich(0.66, 0.12, s) * weich(0.10, 0.42, v) * (wulst(v * 17 + s * 4.2 + 2.4 * r + sg * 0.5) - 0.62) + 0.0105 * weich(0.30, 0.75, s) * weich(0.34, 0.66, v) * (wulst(v * 10 - s * 5.5 + 2.6 * r2 + sg * 0.8) - 0.62) + 0.0100 * weich(0.50, 0.10, s) * weich(0.55, 0.9, v) * (wulst(s * 21 + 1.8 * r) - 0.6) + 0.012 * weich(0.05, 0.3, v) * (fbm(u * 7 + 3, v * 5 + 9, 3) - 0.45)); };
     const rows = []; for (let j = 0; j <= nv; j++) rows.push([Math.pow(1 - j / nv, 1.35), 1, 0]); for (let k = 1; k < 6; k++) rows.push([0, Math.cos(k / 6 * Math.PI), Math.sin(k / 6 * Math.PI)]); for (let j = 0; j <= nv; j++) rows.push([Math.pow(j / nv, 1.35), -1, 0]);
     const B = nu + 1, n = B * rows.length, H = this.H = new Float32Array(n * 3), N = this.N = new Float32Array(n * 3), K = this.K = new Float32Array(n * 3), uv = new Float32Array(n * 2), la = new Float32Array(n), idx = [], a = V(), b = V(), c = V(), d = V(), nn = V(), e = 0.004; this.n = n;
     rows.forEach(([v, off, vor], j) => { for (let i = 0; i <= nu; i++) {
