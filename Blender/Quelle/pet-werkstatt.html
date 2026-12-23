@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pet-Werkstatt</title>
-<meta name="claude:search" content="Werkstatt für die Haustiere eines Münzsammel-Spiels: alle 99 Pets aus elf Eiern als drehbare 3D-Vorschau aus Blöcken. Man beschreibt ein Pet in eigenen Worten, und Claude baut daraus ein neues Pet oder ändert ein bestehendes. Dunkle Schatzkammer-Optik mit Messing, Karten-Raster nach Ei und Seltenheit, wie ein Pet-Index oder Charakter-Editor.">
+<meta name="claude:search" content="Werkstatt für die Haustiere eines Münzsammel-Spiels: alle 99 Pets aus elf Eiern als drehbare 3D-Vorschau. Zu jedem Pet lässt sich zwischen dem Werkstatt-Modell, dem optimierten Blender-Modell und einem Cycles-Render umschalten. Man beschreibt ein Pet in eigenen Worten, und Claude baut daraus ein neues Pet oder ändert ein bestehendes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Grenze+Gotisch:wght@600;700&display=swap">
@@ -76,6 +76,17 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}
 .dlg{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px;z-index:20}
 .dlg>div{background:var(--v1);border:1px solid var(--seam);border-radius:16px;padding:18px;width:min(640px,100%);max-height:85vh;display:flex;flex-direction:column;gap:10px}
 .dlg pre{margin:0;overflow:auto;background:var(--bg);border-radius:10px;padding:12px;font-size:13px;line-height:1.4;flex:1}
+.views{position:absolute;top:10px;left:10px;z-index:2;display:flex;gap:4px;background:#0e0c13cc;border:1px solid var(--seam);border-radius:12px;padding:4px;backdrop-filter:blur(6px)}
+.views button{min-height:36px;padding:4px 12px;border:0;border-radius:9px;background:none;cursor:pointer;font-weight:600;font-size:14px;color:var(--mut)}
+.views button[aria-pressed=true]{background:var(--v2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--seam)}
+.views button:disabled{opacity:.4;cursor:default}
+.views button:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
+#rimg{flex:1 1 0;width:100%;height:0;min-height:340px;object-fit:contain;display:block;background:#17131f}
+.bl{margin-top:8px;font-size:14px;color:var(--mut)}
+.bl b{color:var(--ink);font-weight:600}
+.thsw{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
+.thsw .views{position:static;backdrop-filter:none}
+@media(max-width:520px){.hint{display:none}.views button{padding:4px 9px}}
 @media(prefers-reduced-motion:reduce){.card .ph{animation:none}}
 </style>
 </head>
@@ -83,17 +94,24 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}
 <div class="wrap">
   <header class="top">
     <h1>Pet-Werkstatt</h1>
-    <p>Alle 99 Pets aus den elf Eiern als 3D-Vorschau aus Blöcken. Beschreib ein Pet, und Claude baut es: neu oder als Umbau eines bestehenden.</p>
+    <p>Alle 99 Pets aus den elf Eiern in 3D, jedes auch als fertiges Blender-Modell für Roblox und als Render. Beschreib ein Pet, und Claude baut es: neu oder als Umbau eines bestehenden.</p>
   </header>
 
   <section class="hero">
     <div class="stage" id="stage">
+      <div class="views" id="views" role="group" aria-label="Ansicht">
+        <button type="button" data-v="w" aria-pressed="true">Werkstatt</button>
+        <button type="button" data-v="b" aria-pressed="false">Blender-Modell</button>
+        <button type="button" data-v="r" aria-pressed="false">Render</button>
+      </div>
       <canvas id="cv" aria-label="3D-Vorschau des ausgewählten Pets, zum Drehen ziehen"></canvas>
-      <span class="hint">Ziehen zum Drehen</span>
+      <img id="rimg" alt="" hidden>
+      <span class="hint" id="hint">Ziehen zum Drehen</span>
       <div class="info">
         <div class="meta"><span class="pill" id="iRar">Common</span><span id="iEgg">Normal Egg</span><span id="iChance"></span><span class="tag" id="iTag" hidden></span></div>
         <h2 id="iName">Hund</h2>
         <p id="iText"></p>
+        <p class="bl" id="bInfo"></p>
         <div class="acts">
           <button class="btn" id="bJson" type="button">Bauplan zeigen</button>
           <button class="btn" id="bUndo" type="button" hidden>Rückgängig</button>
@@ -126,6 +144,12 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}
 
   <div class="bar">
     <h3>Alle Pets</h3>
+    <div class="thsw">Bilder <div class="views" id="thv" role="group" aria-label="Bilder in der Liste">
+      <button type="button" data-t="w" aria-pressed="true">Werkstatt</button>
+      <button type="button" data-t="r" aria-pressed="false">Blender-Render</button>
+    </div></div>
+  </div>
+  <div class="bar" style="margin-top:0">
     <nav class="filters" id="filters" aria-label="Nach Ei filtern"></nav>
   </div>
   <main id="list"></main>
@@ -141,6 +165,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.45}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 {
 const T = THREE;
@@ -1644,7 +1669,7 @@ function pump() {
         const url = b ? URL.createObjectURL(b) : '';
         thumbs.set(id, { key, url });
         const img = document.querySelector(`[data-pet="${CSS.escape(id)}"] .th`);
-        if (img) img.innerHTML = url ? `<img alt="" src="${url}">` : '';
+        if (img && !(thumbMode === 'r' && BL[id])) img.innerHTML = url ? `<img alt="" src="${url}">` : '';
         busy = false;
         pump();
       });
@@ -1669,6 +1694,101 @@ function showOnStage(p) {
   stageS.add(stagePet);
   resize();
 }
+
+// ── Blender-Modelle (models/<id>.glb, aus Blender exportiert) ─────────────
+// blender.json: Größe (Studs), Dreiecke, Meshes, Gelenke. 1 Werkstatt-Einheit = 1,5 Studs.
+let BL = {}, view = 'w', thumbMode = 'w';
+const PER_STUD = 1 / 1.5;
+const glbs = new Map();
+const loadGlb = (id) => {
+  if (!glbs.has(id)) glbs.set(id, new Promise((res, rej) => {
+    if (!T.GLTFLoader) return rej(new Error('Lader fehlt'));
+    fetch(`models/${id}.glb`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then((buf) => new T.GLTFLoader().parse(buf, '', (g) => res(g.scene), rej)).catch((e) => { glbs.delete(id); rej(e); });
+  }));
+  return glbs.get(id);
+};
+const PART = { WingL: 'wing', WingR: 'wing', Tail: 'tail', Head: 'head', ArmL: 'arm', ArmR: 'arm' };
+function rigBlender(scene, info, anim) {
+  // Teile an ihre Gelenke hängen, damit sie sich wie in Roblox (Motor6D) bewegen
+  const groups = {};
+  [...scene.children].forEach((o) => {
+    const part = (o.name || '').split('_')[0];
+    const j = info.joints[part];
+    if (!j || part === 'Body') return;
+    if (!groups[part]) {
+      const g = new T.Group();
+      g.position.set(...j);
+      scene.add(g);
+      groups[part] = g;
+    }
+    const g = groups[part];
+    o.position.sub(g.position);
+    g.add(o);
+  });
+  Object.entries(groups).forEach(([part, g], i) => {
+    const base = part.replace(/\d+$/, ''), k = PART[base] || (base === 'Tentacle' ? 'tent' : null), sd = g.position.x < 0 ? -1 : 1, n = +(part.match(/\d+$/) || [1])[0];
+    if (k === 'wing') anim.push((t) => (g.rotation.z = sd * Math.sin(t * (info.float ? 7 : 4.5) + (n - 1) * 0.6) * 0.32));
+    else if (k === 'tail') anim.push((t) => (g.rotation.y = Math.sin(t * 3.2) * 0.3));
+    else if (k === 'head') anim.push((t) => (g.rotation.x = Math.sin(t * 1.3) * 0.06));
+    else if (k === 'arm') anim.push((t) => (g.rotation.x = Math.sin(t * 2 + (sd > 0 ? 0 : Math.PI)) * 0.25));
+    else if (k === 'tent') anim.push((t) => (g.rotation.x = Math.sin(t * 2.2 + n * 0.8) * 0.18));
+  });
+  return Object.keys(groups);
+}
+function showBlender(p) {
+  if (stagePet) stageS.remove(stagePet);
+  const info = BL[p.id], ri = rarIdx[p.rarity], anim = [];
+  const root = new T.Group(), holder = new T.Group();
+  root.add(holder);
+  const [w, h, d] = info.size.map((v) => v * PER_STUD);
+  const R = Math.max(w, d) / 2, pr = clamp(R * 1.05, 0.9, 2.4);
+  pedestal(root, ri, pr, anim, h);
+  root.traverse((o) => { if (o.isMesh && !o.material.isMeshBasicMaterial) o.receiveShadow = true; });
+  root.userData = { anim, top: Math.max(h, 1), rad: Math.max(pr * 1.05, R), key: 'b:' + p.id };
+  stagePet = root;
+  stageS.add(root);
+  resize();
+  loadGlb(p.id).then((src) => {
+    if (stagePet !== root) return;
+    const sc = src.clone(true);
+    sc.scale.setScalar(PER_STUD);
+    sc.traverse((o) => {
+      if (!o.isMesh) return;
+      const m = (o.material = o.material.clone());
+      m.envMapIntensity = 0.55;
+      if (m.map) { m.map.magFilter = T.NearestFilter; m.map.minFilter = T.NearestFilter; m.map.generateMipmaps = false; }
+      if (/_Glow_/.test(o.name)) { m.emissive = m.color.clone(); m.emissiveIntensity = 1.1; }
+      if (/_Glass_/.test(o.name)) { m.transparent = true; m.depthWrite = false; } else o.castShadow = true;
+      o.receiveShadow = true;
+    });
+    const parts = rigBlender(sc, info, anim);
+    holder.add(sc);
+    const y0 = 0;
+    anim.push(info.float ? (t) => (holder.position.y = y0 + Math.sin(t * 1.6) * 0.08) : (t) => (holder.position.y = Math.pow(Math.max(0, Math.sin(t * 2.2)), 6) * 0.07));
+    root.userData.parts = parts;
+  }).catch((e) => { console.error(e); if (stagePet === root) $('bInfo').textContent = 'Das Blender-Modell ließ sich nicht laden.'; });
+}
+function showRender(p) {
+  $('rimg').src = `renders/${p.id}.jpg`;
+  $('rimg').alt = `Cycles-Render: ${p.name}`;
+}
+function setView(v) {
+  const p = petById(sel), has = !!(p && BL[p.id] && !p.mine);
+  view = has ? v : 'w';
+  document.querySelectorAll('#views button').forEach((b) => { b.setAttribute('aria-pressed', b.dataset.v === view); b.disabled = b.dataset.v !== 'w' && !has; });
+  cv.hidden = view === 'r';
+  $('rimg').hidden = view !== 'r';
+  $('hint').hidden = view === 'r';
+  if (p) { const info = BL[p.id];
+    $('bInfo').innerHTML = p.mine ? 'Ein Blender-Modell gibt es für die 99 Original-Pets. Eigene Pets bekommen eins, wenn die Pipeline neu läuft.'
+      : !info ? ''
+      : `Blender-Modell: <b>${info.tris.toLocaleString('de-DE')} Dreiecke</b> · ${info.meshes} Meshes · ${info.size[1].toLocaleString('de-DE', { maximumFractionDigits: 1 })} Studs hoch · beweglich: ${Object.keys(info.joints).map((k) => ({ Head: 'Kopf', Tail: 'Schweif', WingL: 'Flügel', WingR: '', ArmL: 'Arme', ArmR: '' })[k] ?? (k.startsWith('Tentacle') ? (k === 'Tentacle1' ? 'Tentakel' : '') : k.replace(/^Wing[LR]\d+$/, ''))).filter(Boolean).join(', ') || 'nur der Körper'}${p.changed ? ' · zeigt das Original, nicht deine Änderung' : ''}`;
+  }
+}
+$('views').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b || b.disabled) return; setView(b.dataset.v); renderStage(); });
+$('thv').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; thumbMode = b.dataset.t; document.querySelectorAll('#thv button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.t === thumbMode)); renderList(); });
+fetch('blender.json').then((r) => r.json()).then((j) => { BL = j; setView(view); renderList(); renderStage(); }).catch(() => {});
 cv.addEventListener('pointerdown', (e) => { dragging = { x: e.clientX, yaw }; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', (e) => { if (dragging) { yaw = dragging.yaw + (e.clientX - dragging.x) * 0.012; lastInteract = performance.now() / 1000; } });
 cv.addEventListener('pointerup', () => (dragging = null));
@@ -1677,7 +1797,7 @@ let tPrev = performance.now() / 1000;
 function loop() {
   const t = performance.now() / 1000, dt = Math.min(0.05, t - tPrev);
   tPrev = t;
-  if (stagePet) {
+  if (stagePet && !cv.hidden) {
     if (!dragging && !still && t - lastInteract > 2.5) yaw += dt * 0.35;
     stagePet.rotation.y = yaw;
     stagePet.userData.anim.forEach((f) => f(still ? 0.4 : t));
@@ -1779,9 +1899,9 @@ function renderInfo() {
 }
 
 function card(p) {
-  const r = RAR[rarIdx[p.rarity]], url = thumbFor(p);
+  const r = RAR[rarIdx[p.rarity]], ren = thumbMode === 'r' && BL[p.id] && !p.mine && !p.changed, url = ren ? `renders/${p.id}.jpg` : thumbFor(p);
   return `<li><button type="button" class="card" data-pet="${esc(p.id)}" style="--c:${r.color}" aria-current="${p.id === sel}">
-    <div class="th">${url ? `<img alt="" src="${url}">` : '<i class="ph"></i>'}</div>
+    <div class="th">${url ? `<img alt="" ${ren ? 'loading="lazy" ' : ''}src="${url}">` : '<i class="ph"></i>'}</div>
     ${p.mine ? '<em>Neu</em>' : p.changed ? '<em>Geändert</em>' : ''}
     <div class="tx"><b>${esc(p.name)}</b><span>${r.name}</span></div></button></li>`;
 }
@@ -1808,8 +1928,17 @@ function renderAll() {
   renderInfo();
   renderFilters();
   renderList();
+  setView(view);
+  renderStage();
+}
+function renderStage() {
   const p = petById(sel);
-  if (p && (!stagePet || stagePet.userData.key !== JSON.stringify([p.spec, p.rarity]))) { showOnStage(p); stagePet.userData.key = JSON.stringify([p.spec, p.rarity]); }
+  if (!p) return;
+  if (view === 'r') return showRender(p);
+  const key = view === 'b' ? 'b:' + p.id : JSON.stringify([p.spec, p.rarity]);
+  if (stagePet && stagePet.userData.key === key) return;
+  if (view === 'b') showBlender(p);
+  else { showOnStage(p); stagePet.userData.key = key; }
 }
 function select(id) {
   sel = id;
@@ -1978,11 +2107,13 @@ function start(d) {
     if (typeof d.desc === 'string') $('desc').value = d.desc;
     if (eggById[d.egg]) $('selEgg').value = d.egg;
     if (rarIdx[d.rar] != null) $('selRar').value = d.rar;
+    if (['w', 'b', 'r'].includes(d.view)) view = d.view;
+    if (d.thumbs === 'r') { thumbMode = 'r'; document.querySelectorAll('#thv button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.t === 'r')); }
   }
   setMode(mode);
   initStore();
 }
-window.claude?.hot?.snapshot?.(() => ({ sel, mode, filter, desc: $('desc').value, egg: $('selEgg').value, rar: $('selRar').value }));
+window.claude?.hot?.snapshot?.(() => ({ sel, mode, filter, view, thumbs: thumbMode, desc: $('desc').value, egg: $('selEgg').value, rar: $('selRar').value }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>

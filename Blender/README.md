@@ -19,7 +19,7 @@ Blender/
   Roblox/PetImport.lua          Befehlsleisten-Skript: richtet die importierten Pets in ReplicatedStorage ein
   Roblox/PetTest.lua            Befehlsleisten-Skript: prüft alle Pets und baut einen Schaukasten
   Roblox/PetTestClient.lua      LocalScript: Pets folgen dir im Spieltest (P/O)
-  Quelle/pet-werkstatt.html     Bauplan-Code der Pet-Werkstatt (Quelle der Modelle)
+  Quelle/pet-werkstatt.html     Pet-Werkstatt: Bauplan-Code (Quelle der Modelle), zeigt auch die Blender-Modelle und Renders
   Scripts/                      die Pipeline (siehe unten)
 ```
 
@@ -100,6 +100,7 @@ python Blender/Scripts/assemble_project.py Blender               # Coinmaster_Pe
 python Blender/Scripts/check_fbx.py Blender                      # prüft alle FBX
 python Blender/Scripts/render_pets.py Blender                    # Renders und Gesamtbild
 python Blender/Scripts/make_roblox_import.py Blender             # Roblox/PetImport.lua, PetTest.lua, PetTestClient.lua
+python Blender/Scripts/export_web.py Blender <ordner>           # GLB, Renders und blender.json für die Pet-Werkstatt
 ```
 
 `build_pets.py` und `render_pets.py` nehmen auch einzelne Pet-Ids (z. B. `normal-hund,eis-eisdrache`), um nur diese neu zu bauen.
