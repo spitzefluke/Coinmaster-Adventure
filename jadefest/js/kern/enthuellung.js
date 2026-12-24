@@ -13,7 +13,7 @@ export const ort = (x, y, z) => [M[0] + x, M[1] + y, M[2] + z];
 export function jadeRegen(n) {
   const a = P.schirm(), g = P.gui('Jaderegen', 45), z = Math.min(18, 5 + Math.floor(n / 12)); const s = K.U.s, zx = 30 * s, zy = 36 * s;
   for (let i = 0; i < z; i++) { const w = Math.random() * 6.28, r = 60 + Math.random() * 120, d = 26 + Math.random() * 16, x = a.b / 2 + Math.cos(w) * r, y = a.h * .46 + Math.sin(w) * r * .6; const j = B.jade(d, { Position: P.o(a.b / 2, a.h * .46), AnchorPoint: P.v2(.5, .5), Parent: g }); P.tween(j, { Position: P.o(x, y), Rotation: Math.random() * 90 - 45 }, .38, 'Quart'); P.spaeter(.42 + i * .045, () => { P.tween(j, { Position: P.o(zx, zy), Size: P.o(d * .7, d * .7) }, .46, 'Quad', 'In'); P.spaeter(.46, () => { P.weg(j); P.ton('jade', { stufe: i }); }); }); }
-  const t = B.goldtext(`+${n}`, 54, { Size: P.o(300, 60), Position: P.ud(.5, 0, .68, 0), AnchorPoint: P.v2(.5, .5), ZIndex: 4, Parent: g }, [B.strich(C.lack0, 3)]); P.tween(t, { Position: P.ud(.5, 0, .68, -46) }, 1.1, 'Quart'); P.spaeter(.8, () => { P.tween(t, { TextTransparency: 1 }, .4); }); P.spaeter(1.6 + z * .05, () => { P.weg(g); });
+  const t = B.goldtext(`+${n}`, 54, { Size: P.o(300, 60), Position: P.ud(.5, 0, .68, 0), AnchorPoint: P.v2(.5, .5), ZIndex: 4, Parent: g }); P.tween(t, { Position: P.ud(.5, 0, .68, -46) }, 1.1, 'Quart'); P.spaeter(.8, () => { P.tween(t, { TextTransparency: 1 }, .4); }); P.spaeter(1.6 + z * .05, () => { P.weg(g); });
 }
 export function* questFertig(g, q, r) {
   P.ton('sieg'); P.geste('jubel'); const i = P.ich(); P.puff([i[0], i[1] + 3, i[2]], 'gold', 46); P.puff([i[0], i[1] + 3, i[2]], 'bluete', 26); P.puff([i[0], i[1] + 1, i[2]], 'ring', 1, g.farbe);

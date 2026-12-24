@@ -21,7 +21,8 @@ export class Eingabe {
   }
   touchZeige(an) { if (this.jEl) { this.jEl.style.display = this.sEl.style.display = an ? '' : 'none'; if (!an) { this.joy = null; this.knopf = false; } } }
   _runter(e) {
-    const q = this.f.getBoundingClientRect(), x = e.clientX - q.left, y = e.clientY - q.top; try { this.f.setPointerCapture(e.pointerId); } catch { /* egal */ }
+    if (!this.jEl && this.beiTouch) this.beiTouch(); // Laptop mit Touchscreen: beim ersten Tippen kommen Joystick und Sprungknopf
+    if (!this.jEl) return; const q = this.f.getBoundingClientRect(), x = e.clientX - q.left, y = e.clientY - q.top; try { this.f.setPointerCapture(e.pointerId); } catch { /* egal */ }
     if (!this.joy && x < q.width * .46 && y > q.height * .42 && this.s.an) { this.joy = { id: e.pointerId, x, y, dx: 0, dy: 0 }; this.jEl.style.left = `${x}px`; this.jEl.style.top = `${y}px`; this.jEl.classList.add('an'); this.jEl.firstChild.style.translate = '0 0'; } else this.finger.set(e.pointerId, { x, y });
   }
   _zieh(e) {

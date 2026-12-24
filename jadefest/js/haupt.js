@@ -24,7 +24,7 @@ netz.ort = () => szene.fig.p;
 
 // ── Größe und Bildqualität ──
 function groesse() {
-  const b = Math.max(280, feld.clientWidth), h = Math.max(280, feld.clientHeight); sitz.breite = b; sitz.hoehe = h; if (szene.bild) szene.groesse(b, h, Math.min(devicePixelRatio || 1, szene.stufe >= 2 ? 1.75 : 1.4) * G.q); for (const f of [...sitz.groesseGeaendert]) f();
+  const u = $('#ui'), b = Math.max(280, u.clientWidth), h = Math.max(280, u.clientHeight); sitz.breite = b; sitz.hoehe = h; if (szene.bild) szene.groesse(b, h, Math.min(devicePixelRatio || 1, szene.stufe >= 2 ? 1.75 : 1.4) * G.q); for (const f of [...sitz.groesseGeaendert]) f();
 }
 function stufe(n) { szene.stufe = szene.bild.stufe = n; szene.pa.dichte = n >= 1 ? 1 : .55; groesse(); }
 function messen(dt) { // läuft es ruckelig, sinkt erst die Auflösung, dann der Aufwand
@@ -44,7 +44,7 @@ const lauf = (a, text) => { lade.querySelector('.balken i').style.width = `${a *
 async function start() {
   lade.querySelector('.hilfe').innerHTML = finger ? '<span><b>Links</b> laufen</span> <span><b>Rechts</b> umsehen</span> <span><b>Zwei Finger</b> zoomen</span>' : '<span><b>WASD</b> laufen</span> <span><b>Leertaste</b> springen</span> <span><b>Maus ziehen</b> umsehen</span> <span><b>E</b> ansprechen</span> <span><b>J</b> Questbuch</span> <span><b>M</b> Sammlung</span>';
   try { await szene.lade(lauf); } catch (e) { console.error(e); lade.querySelector('.balken').hidden = true; lade.querySelector('.status').textContent = 'Die 3D-Welt konnte nicht starten. Dafür braucht der Browser WebGL 2 und die Bibliothek three.js.'; return; }
-  schriftenNeu(); eingabe = sitz.eingabe = new Eingabe($('#welt'), szene, sitz); if (finger) eingabe.touchBau($('#touch')); eingabe.touchZeige(false); groesse(); new ResizeObserver(groesse).observe(feld); G.fertig = true; zeichneAlles(); szene.schritt(.016); lauf(1, ''); lade.querySelector('.balken').hidden = true; lade.querySelector('.start').hidden = false;
+  schriftenNeu(); eingabe = sitz.eingabe = new Eingabe($('#welt'), szene, sitz); eingabe.beiTouch = () => { sitz.touch = true; eingabe.touchBau($('#touch')); eingabe.touchZeige(szene.an); groesse(); }; if (finger) eingabe.touchBau($('#touch')); eingabe.touchZeige(false); groesse(); new ResizeObserver(groesse).observe($('#ui')); G.fertig = true; zeichneAlles(); szene.schritt(.016); lauf(1, ''); lade.querySelector('.balken').hidden = true; lade.querySelector('.start').hidden = false;
   const weiter = Object.keys(netz.stand.quests).length > 0 || !!netz.stand.gesehen.intro; if (weiter) { $('#los').textContent = 'Weiterspielen'; $('#neu').hidden = false; } $('#los').focus({ preventScroll: true }); $('#los').onclick = () => los(weiter); $('#neu').onclick = () => { netz.neu(); los(false); }; requestAnimationFrame(bild); document.title = test ? 'fertig' : document.title;
 }
 let ging = false; function los(kurz) {

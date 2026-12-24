@@ -6,7 +6,7 @@ import { figur, LEUTE } from './figuren.js';
 import { glocke } from './landschaft.js';
 const PI = Math.PI, G = 180 / PI, { cos, sin, hypot, abs, max, min, round } = Math, S = { schatten: false };
 export const H = 40, TREPPE = { z0: -63, z1: -139, n: 40, b: 14 }, TOR_Z = -57;
-export const SIEGEL = [['akari', '灯', '#ff8a3a'], ['hayato', '刀', '#c9d8ea'], ['nami', '鯉', '#4ad0dc'], ['genji', '太', '#ff4a34'], ['yumi', '狐', '#b07cff']];
+export const SIEGEL = [['akari', '灯', '#ff8a3a'], ['hayato', '刀', '#c9d8ea'], ['nami', '鯉', '#4ad0dc'], ['genji', '鼓', '#ff4a34'], ['yumi', '狐', '#b07cff']];
 
 function berg(b) {
   b.ordner('Tempelberg', () => {

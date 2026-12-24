@@ -61,7 +61,7 @@ export function* spiele(g, q) {
     if (k.ok) { const e = yield* frage('fertig', { id: q.id, werte: k.werte }); if (!e.ok) { K.hinweis(e.grund, '#ff6a4e'); P.ton('falsch'); } else yield* geschafft(g, q, e); } else { yield* frage('abbruch'); if (k.grund === 'Quest abgebrochen.') { K.hinweis(k.grund); P.ton('zu'); } else nochmal = yield* nichtGeschafft(k); }
   }
 }
-function* geschafft(g, q, r) {
+export function* geschafft(g, q, r) {
   yield* E.questFertig(g, q, r); if (!r.muenze) { schilderZeichnen(); return; }
   const vor = P.punkt(`${g.id}:vor`); if (H.flach(P.ich(), vor) > 14) { sperre(true); yield* K.tueren(true, g.kanji); P.versetze(vor, vor[3]); yield .2; yield* K.tueren(false); sperre(false); } // zurück an den Stand
   yield* G.auf(g); yield* G.sage(g.fertig, true); yield* G.zu(); yield* E.neueMuenze(r.muenze); schilderZeichnen(); const n = R.fertigeGeber(S.stand); lichter(); stimmungWechseln(4); P.ton('laternen'); yield* K.banner(`Siegel ${n} von 5`, n < 5 ? 'Es wird dunkler. Am Tor leuchtet ein neues Siegel.' : 'Alle Siegel leuchten. Das Tor zum Tempel wartet auf dich!', g.kanji, g.farbe, 1.9); if (n >= 5) leite(P.punkt('siegeltor'), 'Zum Siegeltor', '#38f0a8');
