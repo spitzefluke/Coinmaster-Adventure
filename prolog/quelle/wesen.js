@@ -1,7 +1,9 @@
-// Himmelsrochen: riesige Gleiter mit leuchtenden Linien. Der Flügelschlag läuft als Welle durch den Vertex-Shader.
+// Himmelsrochen: riesige Gleiter mit leuchtenden Linien; am Ende die mechanische Eule aus dem Labor.
+// Rochen: Der Flügelschlag läuft als Welle durch den Vertex-Shader.
 // Lokal: Kopf nach +z, Rücken nach +y, Länge ohne Schwanz 1, Spannweite 2,5.
 import * as THREE from 'three';
-import { V, C, mat, mix, klemm } from './kern.js';
+import { V, C, mat, mix, klemm, weich, rausch } from './kern.js';
+import { netzAus, ei, eins, kegel } from './form.js';
 
 const kurve = (P, s) => { let i = 1; while (i < P.length - 1 && s > P[i][0]) i++; const a = P[i - 1], b = P[i], v = P[i - 2] || a, n = P[i + 1] || b, t = klemm((s - a[0]) / (b[0] - a[0])), h = b[0] - a[0], ma = (b[1] - v[1]) / (b[0] - v[0] || 1) * h, mb = (n[1] - a[1]) / (n[0] - a[0] || 1) * h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * a[1] + (t3 - 2 * t2 + t) * ma + (3 * t2 - 2 * t3) * b[1] + (t3 - t2) * mb; };
 const VORN = [[0, 0.50], [0.09, 0.495], [0.18, 0.455], [0.32, 0.385], [0.5, 0.25], [0.7, 0.04], [0.86, -0.17], [1, -0.40]], HINTEN = [[0, -0.47], [0.05, -0.45], [0.13, -0.36], [0.3, -0.16], [0.5, -0.09], [0.7, -0.14], [0.86, -0.26], [1, -0.415]], DICK = [[0, 0.120], [0.1, 0.112], [0.2, 0.080], [0.35, 0.046], [0.5, 0.028], [0.72, 0.013], [1, 0.002]];
@@ -39,3 +41,26 @@ export class Rochen {
 }
 // Fliegt eine Kurve ab: bahn(t) → Ort. Richtung, Schräglage und Krümmung folgen daraus.
 export function fliege(r, bahn, t, g, o = {}) { const e = 0.6, a = bahn(t - e), b = bahn(t), c = bahn(t + e), v = c.clone().sub(a), v1 = b.clone().sub(a), v2 = c.clone().sub(b); let d = Math.atan2(v2.x, v2.z) - Math.atan2(v1.x, v1.z); d = Math.atan2(Math.sin(d), Math.cos(d)) / e; r.setze(b, v, g, { neig: klemm(d * 2.6, -0.8, 0.8), kr: klemm(d * 0.8, -0.5, 0.5), ph: t * (o.takt ?? 1.35) + (o.phase || 0), sl: o.sl ?? 1, le: o.le ?? 1 }); }
+
+// Mechanische Eule aus Messing, rund 24 cm hoch. Blickt nach +z; der Kopf lässt sich fast ganz herumdrehen.
+let _eule;
+function euleGeo() {
+  if (_eule) return _eule; const h = 0.0026;
+  const rumpf = netzAus((x, y, z) => { const ax = Math.abs(x); let d = eins(ei(x, y, z, [0, 0.080, -0.002], [0.050, 0.074, 0.046]), ei(x, y, z, [0, 0.092, 0.014], [0.044, 0.056, 0.038]), 0.02); d = eins(d, kegel(x, y, z, [0, 0.040, -0.034], [0, 0.004, -0.074], 0.024, 0.012), 0.012); d = eins(d, kegel(x, y, z, [0, 0.138, 0], [0, 0.156, 0.002], 0.034, 0.031), 0.012); for (const [a, b] of [[-0.012, 0.034], [0.002, 0.040], [0.015, 0.032]]) d = eins(d, kegel(ax, y, z, [0.022, 0.012, 0.016], [0.022 + a, 0.004, 0.016 + b], 0.0068, 0.0036), 0.004); return d; }, [-0.062, -0.004, -0.092], [0.062, 0.172, 0.064], h);
+  const kopf = netzAus((x, y, z) => { const ax = Math.abs(x); let d = eins(ei(x, y, z, [0, 0, 0], [0.050, 0.041, 0.043]), ei(ax, y, z, [0.021, 0.002, 0.020], [0.027, 0.027, 0.024]), 0.012); d = eins(d, kegel(ax, y, z, [0.006, 0.014, 0.042], [0.040, 0.036, 0.022], 0.0060, 0.0056), 0.006); d = eins(d, kegel(ax, y, z, [0.036, 0.030, 0.010], [0.052, 0.066, -0.002], 0.0125, 0.0022), 0.010); return eins(d, kegel(x, y, z, [0, -0.004, 0.042], [0, -0.024, 0.053], 0.0072, 0.0018), 0.003); }, [-0.066, -0.046, -0.050], [0.066, 0.076, 0.062], h);
+  const fl = netzAus((x, y, z) => { let d = ei(x, y, z, [0.004, -0.040, -0.006], [0.0105, 0.058, 0.032]); d = eins(d, kegel(x, y, z, [0.004, -0.06, -0.016], [0.002, -0.110, -0.040], 0.013, 0.004), 0.010); return d; }, [-0.014, -0.122, -0.052], [0.022, 0.026, 0.034], h); return (_eule = { rumpf, kopf, fl });
+}
+export class Eule {
+  constructor() {
+    const G = euleGeo(), w = this.w = new THREE.Group(), fed = (n) => ({ farbe: `float ew=atan(vO.x,vO.z)*${n[0]},er=vO.y*${n[1]},ez=floor(er);vec2 ef=vec2(fract(ew+.5*mod(ez,2.))-.5,fract(er));float es=length(vec2(ef.x*1.55,(1.0-ef.y)*.92));float sc=smoothstep(.98,.80,es);float ki=smoothstep(.05,.02,abs(ef.x))*sc;diffuseColor.rgb*=mix(.30,1.,sc)*(.70+.5*h21(vec2(floor(ew+.5*mod(ez,2.)),ez)));`, hoehe: '.0016*sc*(1.-ef.y)+.0004*ki', glanz: 'roughnessFactor=mix(.6,roughnessFactor,sc);' }), me = mat({ color: '#b9853a', metalness: 1, roughness: 0.32 }, fed(['3.9', '64.'])), kp = mat({ color: '#a87634', metalness: 1, roughness: 0.34 }, fed(['5.1', '86.'])), fm = mat({ color: '#5a4a3a', metalness: 0.9, roughness: 0.4 }, fed(['2.2', '46.'])), hell = mat({ color: '#e0b060', metalness: 1, roughness: 0.22 });
+    const M = (g, m) => { const q = new THREE.Mesh(g, m); q.castShadow = q.receiveShadow = true; return q; }; this.rumpf = M(G.rumpf, me); w.add(this.rumpf); const k = this.kopf = new THREE.Group(); k.add(M(G.kopf, kp)); w.add(k); this.fl = [1, -1].map((s) => { const g = new THREE.Group(), q = M(G.fl, fm); g.add(q); g.position.set(s * 0.045, 0.122, 0); q.scale.x = s; w.add(g); return g; });
+    this.u = { uFa: { value: V(1, 0.55, 0.15) }, uHe: { value: 1 }, uPu: { value: 0.4 }, uLi: { value: 0 } }; const am = mat({ color: '#050505', roughness: 0.08 }, { u: this.u, kopf: 'uniform vec3 uFa;uniform float uHe,uPu,uLi;', licht: 'vec2 q=vO.xy/.0150;float r=length(q);float ir=smoothstep(uPu,uPu+.07,r)*smoothstep(1.,.90,r);float st=.70+.5*sin(atan(q.y,q.x)*22.);totalEmissiveRadiance+=uFa*uHe*(ir*st*2.2+.5*smoothstep(.12,.0,abs(r-uPu-.05)))*step(uLi*2.-1.,1.-abs(q.y)*1.-uLi)*(1.-uLi);' });
+    for (const s of [1, -1]) { const a = new THREE.Group(); a.position.set(s * 0.0215, 0.003, 0.0425); a.rotation.y = s * 0.24; a.add(M(new THREE.TorusGeometry(0.0172, 0.0036, 10, 36), hell), M(new THREE.TorusGeometry(0.0215, 0.0014, 6, 36), hell), M(new THREE.CircleGeometry(0.0165, 36).translate(0, 0, 0.0006), am)); k.add(a); }
+    const sr = M(new THREE.CylinderGeometry(0.017, 0.017, 0.006, 14), hell); sr.position.set(0, 0.098, -0.050); sr.rotation.x = 1.45; w.add(sr); const st = new THREE.Group(); st.add(M(new THREE.CylinderGeometry(0.003, 0.003, 0.03, 8), hell)); const bu = M(new THREE.TorusGeometry(0.011, 0.0028, 7, 20), hell); bu.position.y = 0.024; st.add(bu); st.position.set(0, 0.100, -0.066); st.rotation.x = -1.65; w.add(st); this.schluessel = st; // Aufziehschlüssel im Rücken
+  }
+  // gier, nick, roll: Kopf (ohne Angabe schaut sie sich ruckweise um); hock 0–1 duckt sich, fluegel 0–1 gespreizt, pup Pupille
+  setze({ t = 0, gier, nick = 0, roll, farbe = '#ff9a38', hell = 1, hock = 0, fluegel = 0, pup = 0.42, lid } = {}) {
+    const n = Math.floor(t / 1.5), f = weich(0.80, 0.97, t / 1.5 - n), z = (k, s) => rausch(k * 5.3 + 0.5, s) - 0.5, g = gier ?? 2.4 * mix(z(n, 3), z(n + 1, 3), f), b = Math.pow(Math.max(0, Math.sin(t * 1.7)), 60); this.kopf.position.set(0, 0.176 - 0.034 * hock, 0.004); this.kopf.rotation.set(nick, g, roll ?? 0.5 * mix(z(n, 8), z(n + 1, 8), f), 'YXZ'); this.rumpf.scale.set(1 + 0.06 * hock, 1 - 0.18 * hock, 1 + 0.06 * hock);
+    this.fl.forEach((q, i) => { const s = i ? -1 : 1; q.position.y = 0.122 - 0.024 * hock; q.rotation.set(-0.1 * fluegel, 0, s * (0.10 + 1.35 * fluegel)); }); this.schluessel.rotation.y = t * 1.1; this.u.uFa.value.set(...C(farbe).toArray()); this.u.uHe.value = hell; this.u.uPu.value = pup; this.u.uLi.value = lid ?? b;
+  }
+}

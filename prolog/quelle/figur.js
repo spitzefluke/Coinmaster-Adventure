@@ -2,7 +2,7 @@
 // Körper: Formeln und inverse Kinematik, dazu gefederte Nachbewegungen. Stoff: Simulation aus stoff.js, Teile aus gewand.js und form.js.
 // Lokal: y oben, Blick nach +z. pose() setzt die Haltung, schritt(dt) rechnet Stoff und Federn weiter, male() füllt die Netze.
 import * as THREE from 'three';
-import { V, C, mat, mix, weich, klemm, rausch, fbm } from './kern.js';
+import { V, C, mat, glut, mix, weich, klemm, rausch, fbm } from './kern.js';
 import { Bahn, lage } from './stoff.js';
 import { Hand, HALTUNG, Stiefel, kopfForm, taschenForm, schnalle, riemen } from './form.js';
 import { Netz, Schlauch, Tuch, Kapuze, Schnur, schalForm, wulst } from './gewand.js';
@@ -107,6 +107,7 @@ export class Figur {
       l.add(quer(dreher([[0.0, -0.058], [0.012, -0.060], [0.020, -0.075], [0.058, -0.098], [0.066, -0.104], [0.056, -0.108]], 6), messing), quer(dreher([[0.054, -0.236], [0.064, -0.240], [0.066, -0.252], [0.03, -0.262], [0.0, -0.274]], 6), messing));
       for (let i = 0; i < 6; i++) l.add(quer(new THREE.CylinderGeometry(0.0032, 0.0032, 0.135, 6), messing, [Math.sin(i * 1.047 + 0.52) * 0.056, -0.172, Math.cos(i * 1.047 + 0.52) * 0.056]));
       const fl = this.flamme = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 14), new THREE.MeshBasicMaterial({ color: C('#ff9a3a').multiplyScalar(9) })); fl.position.y = -0.19; l.add(fl); const gl = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.050, 0.13, 6, 1, true), new THREE.MeshBasicMaterial({ color: C('#ff9a40').multiplyScalar(0.55), transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); gl.position.y = -0.172; l.add(gl);
+      { const q = this.schein = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), glut('float r=length(vUv-.5)*2.;c=vec4(vec3(1.,.50,.18)*(exp(-r*r*16.)*1.1+exp(-r*r*90.)*3.)*smoothstep(1.,.5,r),uHe);', { uHe: { value: 0 } })); q.position.y = -0.17; q.renderOrder = 5; const a = new THREE.Quaternion(); q.onBeforeRender = (r, s, c) => { q.parent.getWorldQuaternion(a).invert(); q.quaternion.copy(a.multiply(c.quaternion)); q.updateMatrixWorld(true); q.modelViewMatrix.multiplyMatrices(c.matrixWorldInverse, q.matrixWorld); }; l.add(q); }
       this.licht = new THREE.PointLight('#ff9b45', 5, 9, 2); this.licht.position.y = -0.17; l.add(this.licht); s.add(l); w.add(s);
     }
     w.traverse((o) => { if (o.isMesh) o.frustumCulled = false; }); this.neu();
@@ -160,7 +161,7 @@ export class Figur {
     // Schal: untere Schlinge auf den Schultern, obere dreht ein Stück mit dem Kopf
     if (!Netz.aus) this.wickel.forEach((m, i) => { m.matrix.copy(T).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(i ? nick * 0.30 : nick * 0.06, i ? gier * 0.42 : gier * 0.08, 0))); m.matrix.scale(V(1 + 0.008 * atem, 1, 1 + 0.010 * atem)); m.matrixWorldNeedsUpdate = true; }); if (this.knoten) { this.knoten.position.copy(P(Math.PI - 0.42, 0.140, 0.138, V())).add(hals).addScaledVector(achse, 0.012); this.knoten.quaternion.setFromRotationMatrix(T0); this.knoten.rotateY(Math.PI - 0.42); this.knoten.rotateZ(0.35); }
     this.spange.position.copy(hals).addScaledVector(achse, -0.090).addScaledVector(vorn, 0.156); this.spange.quaternion.setFromRotationMatrix(T0); this.spange.rotateX(-0.22);
-    if (this.stab) { this.stab.visible = !!o.stab; if (o.stab) { this.stab.position.copy(o.stab.p); this.stab.rotation.set(...o.stab.r); const f = (0.85 + 0.25 * rausch(t * 9, 3)) * (o.stab.flack ?? 1); this.licht.intensity = (o.stab.hell ?? 5) * f; this.flamme.scale.set(0.9 + 0.1 * f, 1.35 + 0.5 * f, 0.9 + 0.1 * f); } }
+    if (this.stab) { this.stab.visible = !!o.stab; if (o.stab) { this.stab.position.copy(o.stab.p); this.stab.rotation.set(...o.stab.r); const f = (0.85 + 0.25 * rausch(t * 9, 3)) * (o.stab.flack ?? 1); this.licht.intensity = (o.stab.hell ?? 5) * f; const sg = o.stab.schein ?? o.schein ?? 0; this.schein.visible = sg > 0; this.schein.scale.setScalar(o.scheinG ?? 1.6); this.schein.material.uniforms.uHe.value = sg * f; this.flamme.scale.set(0.9 + 0.1 * f, 1.35 + 0.5 * f, 0.9 + 0.1 * f); } }
   }
   // Nahtlinien und Körperkapseln in Weltkoordinaten
   naht() {
