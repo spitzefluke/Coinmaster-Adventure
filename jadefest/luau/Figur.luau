@@ -22,6 +22,7 @@ local sicher, sicherT = { 0, 1, 149 }, 0
 local letzter, letzterBlick = { 0, 1, 149 }, 180
 local armK = 0
 local TIEFE = -26 -- darunter ist man in die Wolken gefallen
+local WEIT = 900 -- weiter weg ist man nicht gefallen, sondern anderswo (Heimweg, Teleport eines anderen Skripts)
 
 -- ── Boden und Sicht ── nur feste Teile der Festwelt zählen
 local function treffer(von, weg)
@@ -319,7 +320,7 @@ function F.schritt(dt, buehne)
 	if not mensch or not wurzel or not wurzel.Parent then return end
 	steuere()
 	local p = F.ich()
-	if p[2] < TIEFE and p[2] > -400 then
+	if p[2] < TIEFE and math.abs(p[1]) < WEIT and math.abs(p[3]) < WEIT then
 		stelle(sicher, F.blick())
 		if F.gestuerzt then F.gestuerzt() end
 	else

@@ -31,6 +31,7 @@ end
 -- umbauFn(alt) macht aus einem gespeicherten Stand (oder nil) einen vollständigen, aktuellen
 function S.start(umbauFn)
 	umbau = umbauFn
+	local testweise = S.nurTest -- der Server hat einen Teststand verlangt
 	local ok, wert = pcall(function() return DataStoreService:GetDataStore(S.NAME) end)
 	if ok then
 		lager = wert
@@ -42,7 +43,7 @@ function S.start(umbauFn)
 	else
 		S.nurTest = true
 	end
-	if S.nurTest then warn("[Jadefest] Kein Zugriff auf DataStores. Du kannst spielen, aber es wird nichts gespeichert. (Game Settings › Security › Enable Studio Access to API Services)") end
+	if S.nurTest and not testweise then warn("[Jadefest] Kein Zugriff auf DataStores. Du kannst spielen, aber es wird nichts gespeichert. (Game Settings › Security › Enable Studio Access to API Services)") end
 	task.spawn(function()
 		while true do
 			task.wait(5)

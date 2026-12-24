@@ -3199,6 +3199,7 @@ local sicher, sicherT = { 0, 1, 149 }, 0
 local letzter, letzterBlick = { 0, 1, 149 }, 180
 local armK = 0
 local TIEFE = -26 -- darunter ist man in die Wolken gefallen
+local WEIT = 900 -- weiter weg ist man nicht gefallen, sondern anderswo (Heimweg, Teleport eines anderen Skripts)
 
 -- ── Boden und Sicht ── nur feste Teile der Festwelt zählen
 local function treffer(von, weg)
@@ -3496,7 +3497,7 @@ function F.schritt(dt, buehne)
 	if not mensch or not wurzel or not wurzel.Parent then return end
 	steuere()
 	local p = F.ich()
-	if p[2] < TIEFE and p[2] > -400 then
+	if p[2] < TIEFE and math.abs(p[1]) < WEIT and math.abs(p[3]) < WEIT then
 		stelle(sicher, F.blick())
 		if F.gestuerzt then F.gestuerzt() end
 	else
@@ -9149,7 +9150,7 @@ local WERTE = { "ClockTime", "GeographicLatitude", "Brightness", "Ambient", "Out
 local WOLKEN = { "Cover", "Density", "Color", "Enabled" }
 local eigen, soll, vorher = {}, {}, {}
 local beiseite, stumm = {}, {}
-local ruht, geist, geistZiel = false, 0, 0
+local ruht, vorbei, geist, geistZiel = false, false, 0, 0
 local wolkenNeu = false
 
 -- ── Werte halten ── ändert ein anderes Skript (Tag und Nacht, Wetter) das Licht, gilt sofort wieder unser Wert
@@ -9174,7 +9175,7 @@ end
 
 -- ── Fremdes beiseitelegen ──
 local function fremd(x)
-	if eigen[x] then return end
+	if vorbei or eigen[x] then return end
 	if x:IsA("Sky") or x:IsA("Atmosphere") then
 		if not table.find(beiseite, x) then table.insert(beiseite, x) end
 		x.Parent = nil
@@ -9350,6 +9351,7 @@ function S.schritt(dt)
 	if not S.aufBuehne then wende() end
 end
 function S.ende()
+	vorbei = true -- ab jetzt darf wieder alles in Lighting liegen
 	table.clear(soll)
 	local erde = workspace.Terrain
 	local wolken = teile.Wolken
@@ -11065,15 +11067,15 @@ local function ritual()
 	if T.laeuft then
 		return
 	end
+	if not R.ritualFrei(S.stand, S.tag) then
+		K.hinweis("Der Drache schläft. Morgen kannst du ihn wieder rufen.", "#8dffcb")
+		P.ton("hauch")
+		return
+	end
 	if R.gabenZahl(S.stand) < 5 then
 		local f = H.finde(D.GABEN, function(g) return not hat(g.id) end)
 		K.hinweis(if f then "Es fehlt noch: " .. f.name .. ". " .. f.kurz else "Es fehlen noch Gaben.", "#ffd27a")
 		P.ton("falsch")
-		return
-	end
-	if not R.ritualFrei(S.stand, S.tag) then
-		K.hinweis("Der Drache schläft. Morgen kannst du ihn wieder rufen.", "#8dffcb")
-		P.ton("hauch")
 		return
 	end
 	T.laeuft = true
@@ -12527,6 +12529,7 @@ end
 -- umbauFn(alt) macht aus einem gespeicherten Stand (oder nil) einen vollständigen, aktuellen
 function S.start(umbauFn)
 	umbau = umbauFn
+	local testweise = S.nurTest -- der Server hat einen Teststand verlangt
 	local ok, wert = pcall(function() return DataStoreService:GetDataStore(S.NAME) end)
 	if ok then
 		lager = wert
@@ -12538,7 +12541,7 @@ function S.start(umbauFn)
 	else
 		S.nurTest = true
 	end
-	if S.nurTest then warn("[Jadefest] Kein Zugriff auf DataStores. Du kannst spielen, aber es wird nichts gespeichert. (Game Settings › Security › Enable Studio Access to API Services)") end
+	if S.nurTest and not testweise then warn("[Jadefest] Kein Zugriff auf DataStores. Du kannst spielen, aber es wird nichts gespeichert. (Game Settings › Security › Enable Studio Access to API Services)") end
 	task.spawn(function()
 		while true do
 			task.wait(5)

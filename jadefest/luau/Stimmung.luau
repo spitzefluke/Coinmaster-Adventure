@@ -10,7 +10,7 @@ local WERTE = { "ClockTime", "GeographicLatitude", "Brightness", "Ambient", "Out
 local WOLKEN = { "Cover", "Density", "Color", "Enabled" }
 local eigen, soll, vorher = {}, {}, {}
 local beiseite, stumm = {}, {}
-local ruht, geist, geistZiel = false, 0, 0
+local ruht, vorbei, geist, geistZiel = false, false, 0, 0
 local wolkenNeu = false
 
 -- ── Werte halten ── ändert ein anderes Skript (Tag und Nacht, Wetter) das Licht, gilt sofort wieder unser Wert
@@ -35,7 +35,7 @@ end
 
 -- ── Fremdes beiseitelegen ──
 local function fremd(x)
-	if eigen[x] then return end
+	if vorbei or eigen[x] then return end
 	if x:IsA("Sky") or x:IsA("Atmosphere") then
 		if not table.find(beiseite, x) then table.insert(beiseite, x) end
 		x.Parent = nil
@@ -211,6 +211,7 @@ function S.schritt(dt)
 	if not S.aufBuehne then wende() end
 end
 function S.ende()
+	vorbei = true -- ab jetzt darf wieder alles in Lighting liegen
 	table.clear(soll)
 	local erde = workspace.Terrain
 	local wolken = teile.Wolken
