@@ -114,7 +114,7 @@ export class Figur {
   }
   neu() { this.fe = {}; this.dt = 0; this.frisch = true; this.kapsel = null; this.pendel = null; for (const s of this.schnur || []) s.neu(); }
   feder(name, ziel, hz, d) { // gefederter Wert: folgt dem Ziel mit Nachschwingen
-    let e = this.fe[name]; if (!e || !this.dt) return (this.fe[name] = { x: ziel, v: 0, z: ziel }).x; const w = 6.2832 * hz, n = 4, h = this.dt / n; for (let i = 0; i < n; i++) { const z = e.z + (ziel - e.z) * (i + 1) / n; e.v += (w * w * (z - e.x) - 2 * d * w * e.v) * h; e.x += e.v * h; } e.z = ziel; return e.x;
+    let e = this.fe[name]; if (e && Figur.halt) return e.x; if (!e || !this.dt) return (this.fe[name] = { x: ziel, v: 0, z: ziel }).x; const w = 6.2832 * hz, n = 4, h = this.dt / n; for (let i = 0; i < n; i++) { const z = e.z + (ziel - e.z) * (i + 1) / n; e.v += (w * w * (z - e.x) - 2 * d * w * e.v) * h; e.x += e.v * h; } e.z = ziel; return e.x;
   }
   // o: t, tempo (0–1), fuesse [L,R] = {p: Knöchel, k: Kippwinkel, zeh: Zehenbeuge}, neig (Vorbeugung), hock (tiefer), dreh (Brustkorb), huefte [gier, kipp], lehn (seitlich), kopf [gier, nick, roll],
   //    blick (Punkt, dem Augen, Kopf und Schultern folgen), folgt (0–1), haende [L,R] = {p, dir, auf, greif, spreiz, form, m, mitte (p ist die Griffmitte)}, stab {p, r}, wind (lokal), flatter (Unruhe),

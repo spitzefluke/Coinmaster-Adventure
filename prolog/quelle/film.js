@@ -18,7 +18,7 @@ export const SCHNITT = []; { let t = 0; for (const [n, d] of FOLGE) { SCHNITT.pu
 export const DAUER = SCHNITT.at(-1)[2];
 const SPRUNG = { tiefe: 3.1, sturm: 3.0, skizze: 2.9, wasser: 2.75, alarm: 1.6 }; // Umschnitte innerhalb eines Abschnitts
 const TAKT = 192; // Rechenschritte je Sekunde
-const UNSCHARF = { skizze: 4, hebel: 4, alarm: 4, aufstieg: 4, tiefe: 4, sturm: 4, strom: 8, weite: 1, turm: 1, galaxie: 1 }; // Zwischenbilder für die Bewegungsunschärfe (1, 2 oder 4), sonst 2
+const UNSCHARF = { skizze: 4, hebel: 4, alarm: 4, tiefe: 4, sturm: 4, fontaene: 4, knall: 8, aufstieg: 8, durchbruch: 8, strom: 16, weite: 1, turm: 1, galaxie: 1 }; // Zwischenbilder für die Bewegungsunschärfe, sonst 2
 export const FREI = ['fontaene', 'durchbruch', 'strom', 'galaxie']; // ohne Figur: kein Vorlauf, beliebig viele Zwischenbilder
 const TEMPO = 1.28, ZM = -122; // Schrittgeschwindigkeit, Fundort der Münze
 const FUNDGRAS = { r: 14, n: 90000, h: 0.34, seed: 7, frei: 0.4, loch: [wegX(ZM) - 0.27, ZM + 0.36, 0.38] }; // Gras am Fundort, vor der Münze ausgelichtet
@@ -79,9 +79,11 @@ export class Prolog {
 
   // Rechnet die Einstellung in festen Schritten (TAKT je Sekunde) bis zur Filmzeit T weiter; davor 1,6 s Vorlauf für den Stoff
   bis(s, n) {
-    const [name, a, b] = s, V0 = this.sim; if (FREI.includes(name)) { const t = n / TAKT; U.uT.value = a + t; Figur.akt = null; this.probe = Netz.aus = false; this.sim = null; return this[name](t, t / (b - a), a + t); } if (!V0 || V0.name !== name || V0.n > n) { this.sim = { name, n: -Math.round(1.6 * TAKT) - 1, neu: true }; } let r = V0?.r; const z = this.sim;
-    if (z.n === n) return z.r;
-    while (z.n < n) { z.n++; const t = z.n / TAKT; U.uT.value = a + t; Figur.akt = null; this.probe = Netz.aus = z.n < n; if (z.neu) for (const f of [this.w?.f, this.l?.f]) f?.neu(); z.neu = false; r = this[name](t, t / (b - a), a + t); if (Figur.akt?.w.visible) Figur.akt.schritt((r.zeit ?? 1) / TAKT); }
+    const [name, a, b] = s, V0 = this.sim, g = Math.floor(n + 1e-6), male = (m) => { const t = m / TAKT; U.uT.value = a + t; Figur.akt = null; return this[name](t, t / (b - a), a + t); };
+    if (FREI.includes(name)) { this.probe = Netz.aus = false; this.sim = null; return male(n); }
+    if (!V0 || V0.name !== name || V0.n > g) this.sim = { name, n: -Math.round(1.6 * TAKT) - 1, neu: true }; const z = this.sim; let r = z.r; if (z.n === n && !z.zw) return r;
+    while (z.n < g) { z.n++; z.zw = false; this.probe = Netz.aus = z.n < n; if (z.neu) for (const f of [this.w?.f, this.l?.f]) f?.neu(); z.neu = false; r = male(z.n); if (Figur.akt?.w.visible) Figur.akt.schritt((r.zeit ?? 1) / TAKT); }
+    if (g < n || z.zw) { this.probe = Netz.aus = false; Figur.halt = true; r = male(n); Figur.halt = false; z.zw = g < n; } // zwischen zwei Schritten: Haltung, Kamera und Münzen genau zur Zeit n, Stoff und Federn bleiben stehen
     if (Figur.akt?.w.visible) Figur.akt.male(); z.r = r; return r;
   }
   zeige(T) {
