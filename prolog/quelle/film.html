@@ -5,9 +5,9 @@
 <body><canvas id="c"></canvas>
 <script type="module">
 // Entwickleransicht: film.html?t=42 zeigt ein Bild, film.html?live spielt ab. render.mjs steuert window.bild(T).
-import { Prolog, marken, DAUER } from './film.js';
+import { Prolog, marken, DAUER, FREI } from './film.js';
 const q = new URLSearchParams(location.search), b = +(q.get('b') || 1920); await Promise.all([document.fonts.load('46px "Marcellus SC"'), document.fonts.load('700 168px "Grenze Gotisch"')]);
-const p = new Prolog(document.getElementById('c'), { b, h: Math.round(b * 816 / 1920) }); window.marken = marken; window.prolog = p;
+const p = new Prolog(document.getElementById('c'), { b, h: Math.round(b * 816 / 1920) }); window.marken = marken; window.frei = FREI; window.prolog = p;
 window.bild = (T) => { const n = p.zeige(T); const g = p.f.r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); return n; };
 if (q.has('live')) { const s = performance.now(); const l = () => { p.zeige(((performance.now() - s) / 1000) % DAUER); requestAnimationFrame(l); }; l(); } else if (q.has('t')) p.zeige(+q.get('t'));
 window.fertig = 1;

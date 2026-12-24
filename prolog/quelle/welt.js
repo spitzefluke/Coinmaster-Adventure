@@ -37,10 +37,10 @@ let _erde; export function gelaende(cx, cz, n = 420, weite = 5200, fein = 0.12) 
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeVertexNormals();
   const m = new THREE.Mesh(g, _erde ||= erde()); m.receiveShadow = true; m.castShadow = true; m.frustumCulled = false; return m;
 }
-export function gras(cx, cz, radius, n, hoch = 0.42, seed = 1, frei = 0.7) {
+export function gras(cx, cz, radius, n, hoch = 0.42, seed = 1, frei = 0.7, loch = null) {
   const seg = 4, pos = [], idx = []; for (let i = 0; i <= seg; i++) { const v = i / seg, b = 0.5 * (1 - v * v * 0.95); pos.push(-b, v, 0, b, v, 0); if (i < seg) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx);
-  const R = zufall(seed), a = [], b = []; let vs = 0; while (a.length < n * 4 && vs++ < n * 6) { const r = Math.pow(R(), 0.62) * radius, w = R() * 6.2832, x = cx + Math.cos(w) * r, z = cz + Math.sin(w) * r, d = Math.abs(x - wegX(z)); const dich = fbm(x * 0.35, z * 0.35, 3); if (R() > weich(0.28, 0.55, dich) * 0.95 + 0.05) continue; if (R() > weich(frei * 0.4, frei * 1.7, d)) continue; a.push(x, hoehe(x, z) - 0.02, z, R() * 6.2832); b.push((0.45 + R() * 0.9) * (0.6 + 0.7 * dich) * (0.55 + 0.45 * weich(frei, frei * 4, d)), R(), R()); }
+  const R = zufall(seed), a = [], b = []; let vs = 0; while (a.length < n * 4 && vs++ < n * 6) { const r = Math.pow(R(), 0.62) * radius, w = R() * 6.2832, x = cx + Math.cos(w) * r, z = cz + Math.sin(w) * r, d = Math.abs(x - wegX(z)); const dich = fbm(x * 0.35, z * 0.35, 3); if (R() > weich(0.28, 0.55, dich) * 0.95 + 0.05) continue; if (R() > weich(frei * 0.4, frei * 1.7, d)) continue; if (loch && Math.hypot(x - loch[0], z - loch[1]) < loch[2]) continue; a.push(x, hoehe(x, z) - 0.02, z, R() * 6.2832); b.push((0.45 + R() * 0.9) * (0.6 + 0.7 * dich) * (0.55 + 0.45 * weich(frei, frei * 4, d)), R(), R()); }
   g.setAttribute('aP', new THREE.InstancedBufferAttribute(new Float32Array(a), 4)); g.setAttribute('aQ', new THREE.InstancedBufferAttribute(new Float32Array(b), 3)); g.instanceCount = a.length / 4;
   const m = mat({ color: '#fff', roughness: 0.8, side: THREE.DoubleSide, envMapIntensity: 0.6 }, {
     vkopf: 'attribute vec4 aP;attribute vec3 aQ;varying vec3 vG;', kopf: 'varying vec3 vG;',
@@ -119,7 +119,7 @@ export class Draussen {
     { const Z = zufall(8), L = []; for (let i = 0; i < 15; i++) { const f = i / 14, sg = i % 2 ? 1 : -1; L.push([mix(50, 6, f) + sg * (20 + 34 * Z()), mix(80, 34, f) + (Z() - 0.6) * 26, mix(96, -60, f) + (Z() - 0.5) * 30, 20 + 26 * Z()]); } this.fetzen = new Fetzen(L); s.add(this.fetzen.w); }
   }
   ort(name, x, z, g) { // Gelände und Gras je Einstellung, erst bei Bedarf gebaut
-    if (!this.boden[name]) { this.boden[name] = gelaende(x, z, 420, 5200, g?.fein ?? 0.12); this.s.add(this.boden[name]); if (g?.n) { this.gr[name] = gras(x, z, g.r, g.n, g.h, g.seed || 1, g.frei); this.s.add(this.gr[name]); } }
+    if (!this.boden[name]) { this.boden[name] = gelaende(x, z, 420, 5200, g?.fein ?? 0.12); this.s.add(this.boden[name]); if (g?.n) { this.gr[name] = gras(x, z, g.r, g.n, g.h, g.seed || 1, g.frei, g.loch); this.s.add(this.gr[name]); } }
     for (const k in this.boden) { this.boden[k].visible = k === name; if (this.gr[k]) this.gr[k].visible = k === name; }
   }
   // Schlucht mit Hängebrücke: wird erst gebaut, wenn eine Einstellung sie braucht
