@@ -46,6 +46,7 @@ das Spiel weiter mit der Roblox-Engine.
 | Event-Läden | `eventlaeden/` | Vorschau, Zeiträume in Supabase (`eventlaeden/supabase.sql`) |
 | Event-Shops | `eventshops/` | Vorschau (aus dem Artifact), Spawn-Test auf der Event-Baufläche |
 | Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
+| Jadefest | `jadefest/` | Vorschau (auch als Artifact), Roblox-Paket direkt auf der Seite |
 | Nach Roblox Studio übertragen | `roblox/` | nur mit Code |
 
 **Startseite und „In Roblox übertragen“:** Auf der Startseite stehen nur die Bereiche, die noch nach Roblox
@@ -1565,6 +1566,35 @@ Gold-Form, Weltraum-Finale mit explodierendem Ringplaneten und Siegerfeier mit d
 - Unter dem Film: Gewinner wählbar, Drehbuch mit Sprungmarken, Dialog, Kampfstile, Admin-Befehle.
 - **Die Skins** in einer drehbaren 3D-Vorschau (Posen, Waffen, Gold-Form), darunter die Vorlagen `fluke.png` und `axsel.png`.
 - Die Bildqualität passt sich automatisch an die Leistung des Geräts an.
+
+## Jadefest (`jadefest/`)
+
+Event in einer eigenen Welt: Ein Torii-Portal führt in ein japanisches Dorf über den Wolken. Fünf Stände geben je drei
+Quests (Suche, Rätsel, Prüfung). Jede Quest bringt Jademünzen für den Jade-Laden, jeder fertige Stand eine limitierte
+Münze. Sind alle fünf Stände fertig, öffnet sich der Tempel: fünf Gaben finden, das Drachenritual rufen, die geheime
+Münze „drache“ bekommen und eine eigene Münze wählen, die vielleicht die Mutation Drachenseele erhält.
+
+| Regel | Wert | Wo ändern |
+|---|---|---|
+| Chance auf Drachenseele | 3 % je Ritual | `MutationsChance` in `Einstellungen` |
+| Wert mit Drachenseele | ×25 | `MutationsFaktor` in `Einstellungen` |
+| Rituale | 1 am Tag | `RitualeProTag` in `Einstellungen` |
+| Geheime Münze | sicher beim ersten Ritual | `js/kern/regeln.js` |
+
+Die **Werkstatt** (Knopf mit den Reglern, nur in der Vorschau) springt zu Stand, Tempel und Laden, nimmt Name, Preis und
+Text der acht Waren auf und lädt das Paket. Waren ohne Namen bleiben verhüllt und sind nicht zu kaufen.
+
+**Nach Roblox:** Paket laden, entpacken, `Jadefest.rbxmx` im Workspace einfügen und in der Command Bar
+`require(workspace.Jadefest.Installieren)()` ausführen. Die Schritte stehen auch in `LIES MICH.txt` im Paket.
+
+| Ordner | Inhalt |
+|---|---|
+| `js/welt/`, `js/bau.js` | Welt als eine Liste von Roblox-Bauteilen, für Vorschau und Paket dieselbe |
+| `js/kern/` | Spiellogik und Oberfläche, einmal geschrieben und nach Luau übersetzt |
+| `js/spiel/`, `js/rendern/` | Nur Vorschau: Figur, Kamera, Klang, Zeichnen |
+| `luau/` | Handgeschriebene Luau-Teile: Server, Speichern, Plattform |
+| `js/export/` | Baut `.rbxmx` und `.zip` im Browser. `skripte.js` ist erzeugt, nicht von Hand ändern |
+| `werkzeug/` | `baue-skripte.mjs` (nach jeder Änderung an `js/kern/`, `js/daten.js`, `js/effekte.js`, `js/klang.js`, `js/stoffe.js` oder `luau/`) und `baue-artifact.mjs` (eine Datei für das Artifact) |
 
 ## Lobby & Spiel (`lobby/`)
 

@@ -5095,7 +5095,7 @@ function zeichne()
 		Parent = pille,
 	})
 	U.pille = pille
-	local d = 50
+	local d = if hoch then 50 else if a.touch then math.max(50, math.ceil(44 / s)) else 50
 	U.knoepfe.buch = knopf("巻", "Questbuch", d, function()
 		if oeffne.buch then
 			oeffne.buch()
@@ -5105,13 +5105,13 @@ function zeichne()
 		if oeffne.sammlung then
 			oeffne.sammlung()
 		end
-	end, { Position = if hoch then P.o(a.b / s - rand * 2 / s - d, 0) else P.o(60, 62), Parent = links })
+	end, { Position = if hoch then P.o(a.b / s - rand * 2 / s - d, 0) else P.o(d + 10, 62), Parent = links })
 	if oeffne.heim then
 		U.knoepfe.heim = knopf("帰", "Heimweg", d, function()
 			if oeffne.heim then
 				oeffne.heim()
 			end
-		end, { Position = if hoch then P.o(a.b / s - rand * 2 / s - d * 3 - 20, 0) else P.o(120, 62), Parent = links })
+		end, { Position = if hoch then P.o(a.b / s - rand * 2 / s - d * 3 - 20, 0) else P.o(d * 2 + 20, 62), Parent = links })
 	end
 	if not a.touch and not hoch then
 		if oeffne.heim then
@@ -10893,10 +10893,12 @@ local function anzeige()
 	if not an then
 		return
 	end
-	local s = if a.art == "hoch" then 0.82 else if a.art == "quer" then 0.74 else 1
+	local s = if a.art == "hoch" then 0.82 else if a.art == "quer" then 0.8 else 1
+	local kopf = H.klemme(math.min(a.h / 760, a.b / 1080), 0.62, 1.15)
+	local tief = if a.b / 2 - 16 - 352 * s < 150 * kopf then 24 + 64 * kopf else 16
 	local l = P.E("Frame", {
 		Size = P.o(352, 92),
-		Position = if a.art == "hoch" then P.ud(0.5, 0, 0, 122 + a.oben) else P.ud(1, -16, 0, 16),
+		Position = if a.art == "hoch" then P.ud(0.5, 0, 0, 122 + a.oben) else P.ud(1, -16, 0, tief),
 		AnchorPoint = if a.art == "hoch" then P.v2(0.5, 0) else P.v2(1, 0),
 		BackgroundColor3 = C.weiss,
 		BackgroundTransparency = 0.06,

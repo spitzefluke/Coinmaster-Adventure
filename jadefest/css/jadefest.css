@@ -40,7 +40,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #160e1f; col
 #wknopf { position: absolute; left: 16px; bottom: 16px; z-index: 20; width: 46px; height: 46px; display: grid; place-items: center; border: 0; border-radius: 14px; color: var(--goldh); background: linear-gradient(#37234ae6, #160e1fe6); box-shadow: 0 0 0 1.5px #e8b64a99; cursor: pointer; }
 #wknopf:hover { color: #fff; box-shadow: 0 0 0 2px var(--gold); }
 @media (max-height: 519px), (max-width: 699px) and (orientation: portrait) { .zu #wknopf { visibility: hidden; } }
-@media (max-height: 519px) { #wknopf { left: 108px; bottom: auto; top: 50px; width: 44px; height: 44px; } }
+@media (max-height: 519px) { #wknopf { left: 122px; bottom: auto; top: 54px; width: 44px; height: 44px; } }
 @media (max-width: 699px) and (orientation: portrait) { #wknopf { left: 10px; bottom: auto; top: 72px; width: 44px; height: 44px; } }
 #werk { position: absolute; top: 0; right: 0; bottom: 0; z-index: 40; width: min(440px, 100%); display: flex; flex-direction: column; background: var(--lack); box-shadow: 0 0 0 1px #e8b64a66, -20px 0 60px #0009; user-select: text; -webkit-user-select: text; }
 #werk header { display: flex; align-items: center; gap: 12px; padding: 14px 16px 8px 20px; }

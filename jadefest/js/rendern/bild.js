@@ -170,7 +170,9 @@ export class Bild {
     uniforms.uSchatten.value = d; uniforms.uSchattenTexel.value = 1 / n; this._sBias = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
   }
   _maleSchatten() {
-    if (this.stufe < 1) { uniforms.uSchattenAn.value = 0; return; }
+    if (this.stufe < 1) { // ohne Schatten; die Karte muss trotzdem einmal angelegt sein, sonst zeichnet WebGL die Bauteile nicht
+      uniforms.uSchattenAn.value = 0; if (!this.sLeer) { this.sLeer = true; this.r.setRenderTarget(this.sRT); this.r.clear(true, true, false); } return;
+    }
     uniforms.uSchattenAn.value = 1;
     const k = this.sk, s = this.st.sonne, W = this.sWeite, n = this.sRT.width;
     k.left = -W; k.right = W; k.top = W; k.bottom = -W; k.updateProjectionMatrix();
