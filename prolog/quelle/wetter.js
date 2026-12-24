@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { V, C, U, GL, dunst, glut, mix, weich, zufall } from './kern.js';
 
-const BALL = 'float ball(vec2 q){float s=0.,a=.56;for(int i=0;i<4;i++){s+=a*abs(2.*n2(q)-1.);q=mat2(1.6,1.2,-1.2,1.6)*q+3.1;a*=.5;}return s;}'; // Haufen mit scharfen Tälern
+export const BALL = 'float ball(vec2 q){float s=0.,a=.56;for(int i=0;i<4;i++){s+=a*abs(2.*n2(q)-1.);q=mat2(1.6,1.2,-1.2,1.6)*q+3.1;a*=.5;}return s;}'; // Haufen mit scharfen Tälern
 // Schichten waagrechter Nebelflächen. grund(x, z) = Geländehöhe; am Hang läuft der Nebel weich aus.
 export class Nebelmeer {
   constructor(grund, { x = 0, z = 0, weite = 1500, y = 2, dy = 2.6, n = 8, dicht = 0.42, koern = 0.0042, boden = true } = {}) {

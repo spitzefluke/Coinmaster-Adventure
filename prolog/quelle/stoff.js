@@ -28,7 +28,7 @@ export class Bahn {
   start(f) { const o = [0, 0, 0]; for (let j = 0; j <= this.nv; j++) for (let i = 0; i <= this.nu; i++) { f(i / this.nu, j / this.nv, o); const k = (j * this.sp + i) * 3; for (let c = 0; c < 3; c++) this.p[k + c] = this.q[k + c] = o[c]; } for (let i = 0; i < this.anker.length; i++) this.anker0[i] = this.anker[i]; this.ruhe = 90; }
   // kap: Kapseln [ax,ay,az,bx,by,bz (vorher), ax…bz (jetzt), r, Zugabe für äußere Lagen (weit)]; wind: Vektor in m/s; boden(x,z)
   schritt(dt, sub, kap, wind, boe, t, boden) {
-    const { p, q, a, n, sp, nu, nv, I, J, L, K } = this, h = dt / sub, wx0 = wind.x, wy0 = wind.y, wz0 = wind.z, wl = Math.hypot(wx0, wy0, wz0);
+    const { p, q, a, n, sp, nu, nv, I, J, L, K } = this, h = dt / sub; if (this.hAlt && this.hAlt !== h) { const r = h / this.hAlt; for (let i = 0; i < n * 3; i++) q[i] = p[i] - (p[i] - q[i]) * r; } this.hAlt = h; const wx0 = wind.x, wy0 = wind.y, wz0 = wind.z, wl = Math.hypot(wx0, wy0, wz0);
     // Kräfte: Schwerkraft und Winddruck auf die Fläche
     for (let j = 1; j <= nv; j++) for (let i = 0; i <= nu; i++) {
       const k = (j * sp + i) * 3, l = i ? k - 3 : k, r = i < nu ? k + 3 : k, o = k - sp * 3, u = j < nv ? k + sp * 3 : k;
