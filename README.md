@@ -1569,27 +1569,39 @@ Gold-Form, Weltraum-Finale mit explodierendem Ringplaneten und Siegerfeier mit d
 
 ## Der Ursprung (`prolog/`)
 
-Film zur Vorgeschichte (1:46 min, 1600 × 680, 24 Bilder/s): Ein vermummter Wanderer zieht durch eine riesige Welt und
-findet eine Münze in Form einer Unendlichkeit. In seinem Turmlabor untersucht er sie mit Lupe und Strahlen, ein Versuch
-gerät außer Kontrolle, die Münze zerspringt in Millionen kleiner Münzen und fliegt ins All.
+Film zur Vorgeschichte (2:41 min, 1600 × 680, 24 Bilder/s, 29 Einstellungen, ohne Text bis auf den Titel am Ende): Ein
+vermummter Wanderer mit Maske und leuchtenden Gläsern zieht durch eine riesige Welt, über eine alte Hängebrücke und durch
+einen Sturm, bis er eine Münze in Form einer Unendlichkeit findet. In seinem Turmlabor untersucht er sie mit Lupe, Feder,
+Feuer, Wasser und Strahlen. Ein Versuch gerät außer Kontrolle, die Münze zerspringt in Millionen kleiner Münzen und fliegt
+ins All.
 
-- `ursprung.mp4` ist der fertige Film (`bilder/` = Szenenbilder), `index.html` zeigt ihn mit Sprungmarken zu den Szenen.
-- `quelle/` enthält alles, woraus der Film entsteht. Bild: three.js 0.170, Drehbuch und Schnitt in `film.js`, dazu Welt,
-  Labor, All, Figur und Münze. Umhang, Mantel und Schal sind echte Stoffsimulationen (`stoff.js`), die in festen Schritten
-  von 1/192 s rechnen; jedes Bild hängt deshalb weiter nur von der Filmzeit ab. Die Bewegungsunschärfe entsteht aus 2 oder 4
-  Zwischenbildern (`UNSCHARF` in `film.js`). `quelle/film.html?live` spielt den Film direkt im
-  Browser (braucht eine starke Grafikkarte), `film.html?t=42` zeigt ein einzelnes Bild. Ton: `ton.py` (numpy, scipy)
-  erzeugt Musik und Geräusche, ohne fremde Aufnahmen.
+- `ursprung.mp4` ist der fertige Film (`bilder/` = Szenenbilder, benannt nach der Startsekunde), `index.html` zeigt ihn mit
+  Sprungmarken zu den Szenen.
+- `quelle/` enthält alles, woraus der Film entsteht (three.js 0.170). Drehbuch, Schnitt und Kamera stehen in `film.js`.
+  - Der Mann: `figur.js` (Körper, Gang, Nachbewegungen), `gewand.js` (Ärmel, Hose, Kapuze, Schal), `form.js` (Handschuhe mit
+    beweglichen Fingern, Stiefel, Tasche), `stoff.js` (Stoffsimulation für Umhang, Mantel und Schal).
+  - Die Reise: `welt.js`, `schlucht.js` (Hängebrücke), `wetter.js` (Nebelmeer, Wolken, Regen, Blitze), `wesen.js` (Himmelsrochen
+    und die mechanische Eule).
+  - Das Labor: `labor.js` (Maschine), `einrichtung.js` (Raum), `tisch.js` (Arbeitstisch mit Zeichnung, Brenner und Wasserglas).
+  - Das Finale: `muenze.js`, `knall.js`, `all.js`. Himmel, Materialien und Nachbearbeitung: `kern.js`.
+  - Jedes Bild hängt nur von der Filmzeit ab, auch der Stoff rechnet in festen Schritten. Die Bewegungsunschärfe entsteht aus 2
+    bis 16 Zwischenbildern (`UNSCHARF` in `film.js`), am meisten beim Zerspringen und beim Flug durchs All.
+  - `quelle/film.html?live` spielt den Film direkt im Browser (braucht eine starke Grafikkarte), `film.html?t=42` zeigt ein
+    einzelnes Bild.
+  - Ton: `ton.py` (Partitur, Geräusche, Mischung) mit den Klängen aus `klang.py` (Orchester, Chor, Trommeln). Alles ist
+    errechnet (numpy, scipy), ohne fremde Aufnahmen.
 - Neu rendern (Node mit Playwright, `THREE_DIR` = entpacktes npm-Paket `three@0.170.0`), aus `prolog/quelle/`:
 
   ```bash
-  for i in 1 2 3 4; do node render.mjs bilder 0 2544 1 1600 & done; wait   # die Prozesse teilen sich die Bilder auf
+  for i in 1 2 3 4; do node render.mjs bilder 0 3870 1 1600 & done; wait   # die Prozesse teilen sich die Einstellungen auf
   node render.mjs . --marken
   python3 ton.py marken.json ton.wav
-  V="-c:v libx264 -preset slow -b:v 2250k -maxrate 6500k -bufsize 13000k -pix_fmt yuv420p -vf hqdn3d=2.5:2:5:4 -aq-mode 3"
+  V="-c:v libx264 -preset veryslow -b:v 1466k -maxrate 6500k -bufsize 13000k -aq-mode 3 -level:v 4.0 -vf hqdn3d=2.5:2:5:4,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709"
   ffmpeg -framerate 24 -i bilder/%05d.jpg $V -pass 1 -an -f null -
   ffmpeg -framerate 24 -i bilder/%05d.jpg -i ton.wav $V -pass 2 -af "volume=-1.5dB,aresample=192000,alimiter=limit=0.74:attack=3:release=60:level=false,aresample=44100" -c:a aac -b:a 160k -movflags +faststart ../ursprung.mp4
   ```
+
+  Schnelle Vorschau ohne Bewegungsunschärfe: `RUHIG=1 node render.mjs vorschau 0 3870 3 480` rechnet jedes dritte Bild in klein.
 
 ## Lobby & Spiel (`lobby/`)
 

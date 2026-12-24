@@ -1,35 +1,34 @@
 // Szenen mit Startzeit in Sekunden (passend zum Schnitt in quelle/film.js). Das Bild heißt bilder/<Zeit>.jpg.
-const SZENEN = [
-  [0, 'Die weite Welt'],
-  [10, 'Der Wanderer'],
-  [18.5, 'Das Tor'],
-  [25, 'Der Fund'],
-  [34.5, 'Das Gesicht im Schatten'],
-  [40, 'Der Turm'],
-  [45, 'Unter der Lupe'],
-  [50, 'Das Labor'],
-  [60.5, 'Der Hebel'],
-  [68, 'Außer Kontrolle'],
-  [72, 'Der erste Riss'],
-  [76, 'Zersprungen'],
-  [82, 'Aus dem Turm'],
-  [88, 'Ins All'],
-  [95, 'Millionen Münzen'],
-  [101, 'Der Titel'],
+const KAPITEL = [
+  ['Die Reise', [
+    [0, 'Die weite Welt'], [11, 'Der Wanderer'], [20.5, 'Die Schlucht'], [26.5, 'Über dem Abgrund'],
+    [32, 'Der Sturm'], [38.5, 'Das Tor'], [44.5, 'Der Fund'], [54.5, 'Hinter der Maske'],
+  ]],
+  ['Das Labor', [
+    [60, 'Der Turm'], [65, 'Die Werkstatt'], [71, 'Unter der Lupe'], [76, 'Die Skizze'],
+    [81.5, 'Die Feuerprobe'], [87, 'Die Wasserprobe'], [93, 'In den Ringen'], [101.5, 'Der Hebel'],
+  ]],
+  ['Das Finale', [
+    [109.5, 'Außer Kontrolle'], [113.5, 'Der erste Riss'], [118, 'Zersprungen'], [122, 'Stille'],
+    [126.75, 'Aus dem Turm'], [136.75, 'Ins All'], [141.25, 'Millionen Münzen'], [149.25, 'Die neue Galaxie'],
+  ]],
 ];
+const SZENEN = KAPITEL.flatMap(([, szenen]) => szenen);
 
 const film = document.getElementById('film'), liste = document.getElementById('szenen');
 const uhr = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const spiele = () => film.play().catch(() => {});
 
-liste.innerHTML = SZENEN.map(([t, name], i) =>
-  `<li><button type="button" data-i="${i}"><img src="bilder/${t}.jpg" alt="" loading="lazy" width="640" height="272"><span>${name}<time>${uhr(t)}</time></span></button></li>`).join('');
+const karte = ([t, name]) =>
+  `<li><button type="button" data-t="${t}"><img src="bilder/${t}.jpg" alt="" loading="lazy" width="640" height="272"><span>${name}<time>${uhr(t)}</time></span></button></li>`;
+liste.innerHTML = KAPITEL.map(([titel, szenen], i) =>
+  `<section aria-labelledby="kapitel-${i}"><h2 id="kapitel-${i}">${titel}</h2><ol>${szenen.map(karte).join('')}</ol></section>`).join('');
 const knoepfe = [...liste.querySelectorAll('button')];
 
 liste.addEventListener('click', (e) => {
   const k = e.target.closest('button');
   if (!k) return;
-  film.currentTime = SZENEN[k.dataset.i][0] + 0.02;
+  film.currentTime = +k.dataset.t + 0.02;
   spiele();
   film.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 });
