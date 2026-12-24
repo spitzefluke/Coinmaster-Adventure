@@ -14,6 +14,8 @@ print("[Jadefest] Für dieses Spiel eingebaut. Führ einmal  require(workspace.J
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ProximityPromptService = game:GetService("ProximityPromptService")
+local CollectionService = game:GetService("CollectionService")
+local RunService = game:GetService("RunService")
 
 local spieler = Players.LocalPlayer
 local Paket = ReplicatedStorage:WaitForChild("Jadefest")
@@ -156,6 +158,52 @@ local function besuche()
 		pcall(schluss)
 	end
 end
+
+-- ── Jadewirbel im Portal ── drei Arme drehen sich, solange jemand in der Nähe ist
+local MITTE = CFrame.new(0, 5.65, 0) -- Achse des Wirbels über dem Boden des Portals
+local NAH = 160
+local lagen = setmetatable({}, { __mode = "k" }) -- [Teil] = Ruhelage zur Achse
+local wirbel, stuecke, orte = {}, {}, {}
+local function sucheWirbel()
+	table.clear(wirbel)
+	local auge = workspace.CurrentCamera.CFrame.Position
+	for _, portal in ipairs(CollectionService:GetTagged("JadefestPortal")) do
+		local mitte, ordner = portal:FindFirstChild("Mitte"), portal:FindFirstChild("Wirbel")
+		if mitte and ordner and portal:IsDescendantOf(workspace) and (mitte.Position - auge).Magnitude < NAH then
+			for _, arm in ipairs(ordner:GetChildren()) do
+				local teile = {}
+				for _, x in ipairs(arm:GetChildren()) do
+					if x:IsA("BasePart") then
+						lagen[x] = lagen[x] or (mitte.CFrame * MITTE):ToObjectSpace(x.CFrame)
+						table.insert(teile, x)
+					end
+				end
+				table.insert(wirbel, { mitte = mitte, tempo = arm:GetAttribute("Tempo") or 50, teile = teile })
+			end
+		end
+	end
+end
+local seit = 1
+RunService.Heartbeat:Connect(function(dt)
+	seit += dt
+	if seit >= 1 then
+		seit = 0
+		sucheWirbel()
+	end
+	if #wirbel == 0 then return end
+	local t, n = os.clock(), 0
+	for _, w in ipairs(wirbel) do
+		local achse = w.mitte.CFrame * MITTE * CFrame.Angles(0, 0, math.rad(t * w.tempo % 360))
+		for _, x in ipairs(w.teile) do
+			n += 1
+			stuecke[n], orte[n] = x, achse * lagen[x]
+		end
+	end
+	for i = #stuecke, n + 1, -1 do
+		stuecke[i], orte[i] = nil, nil
+	end
+	workspace:BulkMoveTo(stuecke, orte, Enum.BulkMoveMode.FireCFrameChanged)
+end)
 
 ProximityPromptService.PromptTriggered:Connect(function(prompt)
 	if prompt.Name ~= "JadefestEintritt" or dran then return end
@@ -6159,7 +6207,7 @@ function O.fange(k) k.Active = true end
 
 -- ── Umrechnen Welt ↔ Bildschirm ── ScreenGui und Kamera messen verschieden, die Leiste oben kommt dazu
 local function ecke()
-	local a, i = schirmGui.AbsolutePosition, GuiService:GetGuiInset()
+	local a, i = wurzel.AbsolutePosition, GuiService:GetGuiInset()
 	return a.X + i.X, a.Y + i.Y
 end
 function O.aufSchirm(welt)
@@ -7485,7 +7533,9 @@ local function schatten(k)
 			end
 			local dw = H.rest(x.zw - x.w + 180, 360) - 180
 			x.w += H.klemme(dw, -150 * dt, 150 * dt)
-			x.ph += dt * o.tempo * 0.62 * geht
+			if geht > 0 then
+				x.ph += dt * o.tempo * 0.62
+			end
 			if pruefen then
 				local y = P.boden(x.p[1], x.p[3], x.p[2] + 4)
 				if y ~= nil then
@@ -7882,6 +7932,45 @@ local function siegel(k)
 	local fertig = false
 	local FARBE = { "#e8c46a", "#ff6a4e", "#8fb4ff", "#6fe8b4" }
 	local zahl = nil
+	function zaehle()
+		if P.lebt(zahl) then
+			zahl.Text = "Noch " .. k.q.zuege - #zuege .. " Züge"
+		end
+	end
+	function neu(laut)
+		if fertig then
+			return
+		end
+		r = R.siegelStart(k.saat)
+		zuege = {}
+		dreh = H.abbild(r, function(x) return x * 45 end)
+		H.jedes(ringe, function(x, i) P.tween(x, { Rotation = dreh[i + 1] }, 0.5, "Back") end)
+		zaehle()
+		P.ton("kette")
+		if laut then
+			K.hinweis("Die Truhe hat sich zurückgesetzt.", "#ff6a4e")
+		end
+	end
+	function zug(i)
+		if fertig or k.ende then
+			return
+		end
+		local q = D.KLANRINGE.kopplung[i + 1]
+		r = R.siegelZug(r, i)
+		table.insert(zuege, i)
+		dreh[i + 1] += 45
+		dreh[q[1] + 1] += 45 * q[2]
+		P.tween(ringe[i + 1], { Rotation = dreh[i + 1] }, 0.28, "Back")
+		P.tween(ringe[q[1] + 1], { Rotation = dreh[q[1] + 1] }, 0.28, "Back")
+		P.ton("ring", { stufe = i })
+		zaehle()
+		if R.siegelOffen(r) then
+			fertig = true
+			k.werte = { zuege = zuege }
+		elseif #zuege >= k.q.zuege then
+			neu(true)
+		end
+	end
 	local b = brett(k, "Siegel der Klans", "封", { gross = { 900, 540 }, quer = { 820, 420 }, hoch = { 390, 730 } }, function(t, art)
 		local hoch = art == "hoch"
 		local quer = art == "quer"
@@ -7986,45 +8075,9 @@ local function siegel(k)
 		B.knopf("Von vorn", 150, if quer then 55 else 48, "rot", function() neu(false) end, { Position = P.ud(1, 0, 0, 0), AnchorPoint = P.v2(1, 0), Parent = u, _gross = 20 })
 		zaehle()
 	end)
-	function zaehle()
-		if P.lebt(zahl) then
-			zahl.Text = "Noch " .. k.q.zuege - #zuege .. " Züge"
-		end
-	end
-	function neu(laut)
-		if fertig then
-			return
-		end
-		r = R.siegelStart(k.saat)
-		zuege = {}
-		dreh = H.abbild(r, function(x) return x * 45 end)
-		H.jedes(ringe, function(x, i) P.tween(x, { Rotation = dreh[i + 1] }, 0.5, "Back") end)
-		zaehle()
-		P.ton("kette")
-		if laut then
-			K.hinweis("Die Truhe hat sich zurückgesetzt.", "#ff6a4e")
-		end
-	end
-	function zug(i)
-		if fertig or k.ende then
-			return
-		end
-		local q = D.KLANRINGE.kopplung[i + 1]
-		r = R.siegelZug(r, i)
-		table.insert(zuege, i)
-		dreh[i + 1] += 45
-		dreh[q[1] + 1] += 45 * q[2]
-		P.tween(ringe[i + 1], { Rotation = dreh[i + 1] }, 0.28, "Back")
-		P.tween(ringe[q[1] + 1], { Rotation = dreh[q[1] + 1] }, 0.28, "Back")
-		P.ton("ring", { stufe = i })
-		zaehle()
-		if R.siegelOffen(r) then
-			fertig = true
-			k.werte = { zuege = zuege }
-		elseif #zuege >= k.q.zuege then
-			neu(true)
-		end
-	end
+
+
+
 	while not k.ende and not fertig do
 		task.wait(0)
 	end
@@ -8065,6 +8118,34 @@ local function wasser(k)
 				x.glanz.Visible = an
 			end
 		end)
+	end
+	local function nass()
+		local n = 0
+		for _, x in ipairs(lauf.voll) do
+			if x >= 0 then
+				n += 1
+			end
+		end
+		return n
+	end
+	function dreheRohr(i)
+		if fertig or k.ende then
+			return
+		end
+		z[i + 1].dreh = H.rest(z[i + 1].dreh + 1, 4)
+		dreh[i + 1] += 90
+		P.tween(rohre[i + 1].d, { Rotation = dreh[i + 1] }, 0.18, "Back")
+		P.ton("rohr")
+		local vor = nass()
+		lauf = R.wasserLauf(z)
+		faerbe()
+		if nass() > vor then
+			P.ton("wasser")
+		end
+		if lauf.ziel then
+			fertig = true
+			k.werte = { dreh = H.abbild(z, function(c) return c.dreh end) }
+		end
 	end
 	local b = brett(k, "Der Lauf des Wassers", "水", { gross = { 900, 560 }, quer = { 820, 430 }, hoch = { 390, 590 } }, function(t, art)
 		local hoch = art == "hoch"
@@ -8179,34 +8260,8 @@ local function wasser(k)
 		balken = B.balken(if hoch then 340 else 250, 14, V.goldRuhig, { LayoutOrder = 3, Position = P.o(3, 0) })
 		balken.rahmen.Parent = s
 	end)
-	local function nass()
-		local n = 0
-		for _, x in ipairs(lauf.voll) do
-			if x >= 0 then
-				n += 1
-			end
-		end
-		return n
-	end
-	function dreheRohr(i)
-		if fertig or k.ende then
-			return
-		end
-		z[i + 1].dreh = H.rest(z[i + 1].dreh + 1, 4)
-		dreh[i + 1] += 90
-		P.tween(rohre[i + 1].d, { Rotation = dreh[i + 1] }, 0.18, "Back")
-		P.ton("rohr")
-		local vor = nass()
-		lauf = R.wasserLauf(z)
-		faerbe()
-		if nass() > vor then
-			P.ton("wasser")
-		end
-		if lauf.ziel then
-			fertig = true
-			k.werte = { dreh = H.abbild(z, function(c) return c.dreh end) }
-		end
-	end
+
+
 	local sek = 0
 	while not k.ende and not fertig do
 		k.zeit -= task.wait(0)

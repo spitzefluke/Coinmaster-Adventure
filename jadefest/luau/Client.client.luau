@@ -3,6 +3,8 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ProximityPromptService = game:GetService("ProximityPromptService")
+local CollectionService = game:GetService("CollectionService")
+local RunService = game:GetService("RunService")
 
 local spieler = Players.LocalPlayer
 local Paket = ReplicatedStorage:WaitForChild("Jadefest")
@@ -145,6 +147,52 @@ local function besuche()
 		pcall(schluss)
 	end
 end
+
+-- ── Jadewirbel im Portal ── drei Arme drehen sich, solange jemand in der Nähe ist
+local MITTE = CFrame.new(0, 5.65, 0) -- Achse des Wirbels über dem Boden des Portals
+local NAH = 160
+local lagen = setmetatable({}, { __mode = "k" }) -- [Teil] = Ruhelage zur Achse
+local wirbel, stuecke, orte = {}, {}, {}
+local function sucheWirbel()
+	table.clear(wirbel)
+	local auge = workspace.CurrentCamera.CFrame.Position
+	for _, portal in ipairs(CollectionService:GetTagged("JadefestPortal")) do
+		local mitte, ordner = portal:FindFirstChild("Mitte"), portal:FindFirstChild("Wirbel")
+		if mitte and ordner and portal:IsDescendantOf(workspace) and (mitte.Position - auge).Magnitude < NAH then
+			for _, arm in ipairs(ordner:GetChildren()) do
+				local teile = {}
+				for _, x in ipairs(arm:GetChildren()) do
+					if x:IsA("BasePart") then
+						lagen[x] = lagen[x] or (mitte.CFrame * MITTE):ToObjectSpace(x.CFrame)
+						table.insert(teile, x)
+					end
+				end
+				table.insert(wirbel, { mitte = mitte, tempo = arm:GetAttribute("Tempo") or 50, teile = teile })
+			end
+		end
+	end
+end
+local seit = 1
+RunService.Heartbeat:Connect(function(dt)
+	seit += dt
+	if seit >= 1 then
+		seit = 0
+		sucheWirbel()
+	end
+	if #wirbel == 0 then return end
+	local t, n = os.clock(), 0
+	for _, w in ipairs(wirbel) do
+		local achse = w.mitte.CFrame * MITTE * CFrame.Angles(0, 0, math.rad(t * w.tempo % 360))
+		for _, x in ipairs(w.teile) do
+			n += 1
+			stuecke[n], orte[n] = x, achse * lagen[x]
+		end
+	end
+	for i = #stuecke, n + 1, -1 do
+		stuecke[i], orte[i] = nil, nil
+	end
+	workspace:BulkMoveTo(stuecke, orte, Enum.BulkMoveMode.FireCFrameChanged)
+end)
 
 ProximityPromptService.PromptTriggered:Connect(function(prompt)
 	if prompt.Name ~= "JadefestEintritt" or dran then return end

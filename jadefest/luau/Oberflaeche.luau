@@ -272,7 +272,7 @@ function O.fange(k) k.Active = true end
 
 -- ── Umrechnen Welt ↔ Bildschirm ── ScreenGui und Kamera messen verschieden, die Leiste oben kommt dazu
 local function ecke()
-	local a, i = schirmGui.AbsolutePosition, GuiService:GetGuiInset()
+	local a, i = wurzel.AbsolutePosition, GuiService:GetGuiInset()
 	return a.X + i.X, a.Y + i.Y
 end
 function O.aufSchirm(welt)

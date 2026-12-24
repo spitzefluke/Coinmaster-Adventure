@@ -31,6 +31,9 @@ function gestell() {
     b.deko(() => { b.block(0, 3, 0, 3.5, 2.3, .2, F.holz, 'bretter'); b.block(0, 4.28, 0, 4, .24, .7, F.dachG, 'ziegel'); for (const y of [1.86, 4.12]) b.block(0, y, .06, 3.5, .1, .16, F.gold, 'gold', S);
       b.schrift(0, 3.38, .13, 3.1, 1, 'Jadefest', { farbe: F.goldH, art: 'titel' }); b.schrift(0, 2.5, .13, 3.1, .46, 'Das Dorf über den Wolken', { farbe: F.weiss, art: 'titel' }); });
   });
+  // Das Portal steht still: Nur der Wirbel dreht sich, die Füchse gehören hier zu keiner bewegten Gruppe
+  for (const l of [b.teile, b.partikel, b.schilder]) for (const x of l) x.gruppe = -1;
+  for (const l of b.lichter) l.bewegt = -1;
   return b;
 }
 function arm(i) {
