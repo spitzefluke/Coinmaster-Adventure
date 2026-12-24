@@ -1,0 +1,71 @@
+/* Hülle der Vorschau: Ladebild, Handy-Steuerung, Werkstatt. Die Oberfläche im Spiel zeichnet js/ui/dom.js. */
+:root { --lack: #160e1f; --lack2: #22162f; --lack3: #37234a; --papier: #fff3dc; --grau: #c3b2cf; --gold: #e8b64a; --goldh: #ffe9ae; --jade: #17a877; --jadeh: #38f0a8; --rot: #d8352a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #160e1f; color: var(--papier); font: 700 16px/1.45 Nunito, system-ui, sans-serif; }
+[hidden] { display: none !important; }
+#spiel { position: relative; height: 100%; min-height: 320px; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#welt { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: 0; }
+#ui, #touch { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+
+/* Joystick und Sprungknopf */
+.joy { position: absolute; left: 88px; top: calc(100% - 100px - env(safe-area-inset-bottom)); width: 124px; height: 124px; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, #160e1f22 40%, #160e1f88); box-shadow: 0 0 0 2px #ffe9ae66, inset 0 0 0 1px #0006; opacity: .62; pointer-events: none; }
+.joy.an { opacity: 1; }
+.joy i { position: absolute; inset: 34px; border-radius: 50%; background: linear-gradient(160deg, #6ff2bf, #17a877 55%, #0b5c44); box-shadow: 0 0 0 2.5px #ffe9ae, 0 4px 14px #0008; }
+.spr { position: absolute; right: 24px; bottom: calc(26px + env(safe-area-inset-bottom)); width: 78px; height: 78px; border: 0; border-radius: 50%; background: linear-gradient(#37234a, #160e1f); box-shadow: 0 0 0 2.5px var(--gold), 0 6px 18px #0008; pointer-events: auto; touch-action: none; }
+.spr.an { background: linear-gradient(#17a877, #0b5c44); }
+.spr i { position: absolute; left: 50%; top: 53%; width: 24px; height: 24px; translate: -50% -34%; rotate: 45deg; border: solid var(--goldh); border-width: 6px 0 0 6px; border-radius: 4px 0 0; }
+
+/* Ladebild: geschlossene Papiertüren */
+#lade { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; overflow: hidden auto; transition: opacity .35s; }
+#lade.weg { opacity: 0; pointer-events: none; }
+.tuer { position: absolute; top: 0; bottom: 0; width: 50%; background: repeating-linear-gradient(90deg, #22162f 0 5px, transparent 5px 118px), repeating-linear-gradient(#22162f 0 5px, transparent 5px 132px), linear-gradient(#fff6e2, #ffe2b0 50%, #e7a86a); }
+.tuer.l { left: 0; border-right: 14px solid #8a2018; } .tuer.r { right: 0; border-left: 14px solid #8a2018; }
+.mitte { position: relative; width: min(560px, 92%); padding: 22px 0 26px; text-align: center; color: #2a1c30; }
+.mitte::before { content: ""; position: absolute; left: 50%; top: 46%; width: 150%; aspect-ratio: 1; translate: -50% -50%; background: radial-gradient(closest-side, #fff6e2 45%, #fff3dcd9 62%, transparent); z-index: -1; }
+#lade .mitte { isolation: isolate; }
+.kanji { margin: 0; font: 400 clamp(76px, 21vmin, 148px)/1.05 "Yuji Boku", serif; color: #a8231b; }
+#lade h1 { margin: 4px 0 0; font: 400 clamp(46px, 11vmin, 82px)/1 Fondamento, serif; color: #2a1c30; }
+.unter { margin: 6px 0 22px; font-size: 19px; color: #5b3d4d; }
+.balken { height: 16px; width: min(360px, 84%); margin: 0 auto; border-radius: 9px; background: #22162f; box-shadow: 0 0 0 2.5px #b9802a; overflow: hidden; }
+.balken i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #0f8a63, #38f0a8); transition: width .35s; }
+.status { margin: 12px 0 0; min-height: 24px; color: #5b3d4d; }
+.start { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 4px; }
+.start button { min-height: 58px; padding: 0 34px; border: 0; border-radius: 29px; font: 900 22px/1 Nunito, sans-serif; color: #fff; background: linear-gradient(#2fd79b, #0f8a63 60%, #0a5f45); box-shadow: 0 0 0 3px #e8b64a, 0 8px 22px #5a2a1a55; cursor: pointer; }
+.start button.leise { font-size: 17px; padding: 0 24px; background: linear-gradient(#37234a, #160e1f); color: var(--goldh); }
+.start button:hover { filter: brightness(1.08); } .start button:active { translate: 0 2px; }
+.hilfe { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; margin: 20px auto 0; max-width: 500px; font-size: 15px; color: #6b4a55; } .hilfe span { white-space: nowrap; }
+.hilfe b { font-weight: 900; color: #3a2536; }
+
+/* Werkstatt */
+#wknopf { position: absolute; left: 16px; bottom: 16px; z-index: 20; width: 46px; height: 46px; display: grid; place-items: center; border: 0; border-radius: 14px; color: var(--goldh); background: linear-gradient(#37234ae6, #160e1fe6); box-shadow: 0 0 0 1.5px #e8b64a99; cursor: pointer; }
+#wknopf:hover { color: #fff; box-shadow: 0 0 0 2px var(--gold); }
+@media (max-height: 519px), (max-width: 699px) and (orientation: portrait) { .zu #wknopf { visibility: hidden; } }
+@media (max-height: 519px) { #wknopf { left: 108px; bottom: auto; top: 50px; width: 44px; height: 44px; } }
+@media (max-width: 699px) and (orientation: portrait) { #wknopf { left: 10px; bottom: auto; top: 72px; width: 44px; height: 44px; } }
+#werk { position: absolute; top: 0; right: 0; bottom: 0; z-index: 40; width: min(440px, 100%); display: flex; flex-direction: column; background: var(--lack); box-shadow: 0 0 0 1px #e8b64a66, -20px 0 60px #0009; user-select: text; -webkit-user-select: text; }
+#werk header { display: flex; align-items: center; gap: 12px; padding: 14px 16px 8px 20px; }
+#werk h2 { flex: 1; margin: 0; font: 400 32px/1.1 Fondamento, serif; color: var(--goldh); }
+#werk .zu { width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; color: var(--grau); font: 700 28px/1 Nunito, sans-serif; cursor: pointer; } #werk .zu:hover { background: var(--lack3); color: #fff; }
+#werk nav { display: flex; gap: 4px; margin: 0 16px; padding: 4px; border-radius: 14px; background: #0c0713; }
+#werk nav button { flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--grau); font: 900 16px/1 Nunito, sans-serif; cursor: pointer; }
+#werk nav button[aria-selected=true] { background: var(--lack3); color: var(--goldh); }
+#werk .blatt { flex: 1; overflow: auto; padding: 18px 20px 32px; overscroll-behavior: contain; scrollbar-color: var(--lack3) transparent; }
+#werk h3 { margin: 22px 0 8px; font: 900 17px/1.3 Nunito, sans-serif; color: var(--papier); } #werk h3:first-child { margin-top: 0; }
+#werk p, #werk li { color: var(--grau); margin: 0 0 10px; text-wrap: pretty; } #werk p b, #werk li b { color: var(--papier); font-weight: 900; }
+#werk code { font: 600 14px/1.5 ui-monospace, Menlo, Consolas, monospace; color: #a4ffd8; overflow-wrap: anywhere; }
+#werk pre { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: #0c0713; white-space: pre-wrap; }
+#werk ol { margin: 0; padding-left: 22px; } #werk li::marker { color: var(--gold); font-weight: 900; }
+.kn { min-height: 46px; padding: 0 16px; border: 0; border-radius: 12px; font: 900 16px/1.15 Nunito, sans-serif; color: var(--papier); background: var(--lack3); cursor: pointer; text-align: left; }
+.kn:hover { background: #4a3063; } .kn:disabled { opacity: .45; cursor: default; } .kn.jade { background: var(--jade); color: #fff; text-align: center; } .kn.jade:hover { background: #1fc08a; } .kn.rot { color: #ffb3a8; }
+.reihe { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .reihe .breit { grid-column: 1 / -1; }
+.wahl { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-top: 1px solid #ffffff14; } .wahl:last-of-type { border-bottom: 1px solid #ffffff14; }
+.wahl input[type=checkbox] { appearance: none; width: 50px; height: 28px; margin: 0; border-radius: 14px; background: #0c0713; box-shadow: inset 0 0 0 1.5px #ffffff33; position: relative; cursor: pointer; } .wahl input[type=checkbox]::after { content: ""; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--grau); transition: translate .15s; } .wahl input:checked { background: var(--jade); } .wahl input:checked::after { translate: 22px; background: #fff; }
+.wahl select { min-height: 40px; padding: 0 10px; border: 0; border-radius: 10px; background: #0c0713; color: var(--papier); font: 700 16px Nunito, sans-serif; }
+.ware { border-top: 1px solid #ffffff14; } .ware summary { display: flex; align-items: center; gap: 12px; min-height: 58px; cursor: pointer; list-style: none; } .ware summary::-webkit-details-marker { display: none; }
+.ware .z { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; background: #0f8a63; color: var(--papier); font: 400 25px/1 "Yuji Boku", serif; } .ware .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--papier); } .ware .p { color: var(--goldh); font-weight: 900; font-variant-numeric: tabular-nums; }
+.ware .felder { display: grid; grid-template-columns: 1fr 116px; gap: 10px; padding: 2px 0 18px; } .ware label { display: grid; gap: 4px; font-size: 14px; color: var(--grau); align-content: start; } .ware label.breit { grid-column: 1 / -1; }
+.ware input, .ware textarea { width: 100%; min-height: 44px; padding: 9px 12px; border: 0; border-radius: 10px; background: #0c0713; box-shadow: inset 0 0 0 1.5px #ffffff26; color: var(--papier); font: 700 16px/1.35 Nunito, sans-serif; resize: vertical; } .ware input:focus, .ware textarea:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--jadeh); }
+.merk { min-height: 22px; font-size: 14px; color: var(--jadeh); }
+button:focus-visible, select:focus-visible, summary:focus-visible, .wahl input:focus-visible { outline: 3px solid #a4ffd8; outline-offset: 2px; }
+canvas.mb { image-rendering: auto; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

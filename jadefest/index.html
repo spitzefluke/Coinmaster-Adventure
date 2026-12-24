@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Jadefest für Roblox</title>
+<meta name="claude:search" content="Spielbare 3D-Vorschau des Jadefests, eines Events für das Roblox-Spiel Coinmaster Adventure: japanisches Dorf über den Wolken, fünf Stände mit je drei Quests, Jademünzen, Jade-Laden, sechs limitierte Sammelmünzen, Tempel mit fünf Gaben und Drachenritual, Mutation Drachenseele. Enthält das Paket für Roblox Studio (.rbxmx) und einen Editor für die Waren im Laden.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#160e1f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fondamento&family=Nunito:wght@700;900&family=Yuji+Boku&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<link rel="stylesheet" href="css/jadefest.css">
+</head>
+<body>
+<div id="spiel">
+  <canvas id="welt" tabindex="-1" aria-label="Spielwelt"></canvas>
+  <div id="ui"></div>
+  <div id="touch"></div>
+  <button id="wknopf" type="button" aria-label="Werkstatt öffnen" title="Werkstatt" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
+  <aside id="werk" aria-label="Werkstatt" hidden></aside>
+  <div id="lade">
+    <div class="tuer l"></div><div class="tuer r"></div>
+    <div class="mitte">
+      <p class="kanji" lang="ja" aria-hidden="true">翡翠祭</p>
+      <h1>Jadefest</h1>
+      <p class="unter">Das Dorf über den Wolken</p>
+      <div class="balken" role="progressbar" aria-label="Laden" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <p class="status" role="status">Die Tore werden geschmückt</p>
+      <div class="start" hidden><button id="los" type="button">Fest betreten</button><button id="neu" type="button" class="leise" hidden>Von vorn beginnen</button></div>
+      <p class="hilfe"></p>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/haupt.js"></script>
+</body>
+</html>
