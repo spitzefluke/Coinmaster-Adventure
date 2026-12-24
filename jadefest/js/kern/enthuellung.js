@@ -45,7 +45,7 @@ function auftritt(name, platz = 1) {
   z.d = d; z.ende = () => { P.trenne(h); P.dingWeg(d); }; return z;
 }
 function feuerwerk(hex) { P.puff(ort(0, 0, .5), 'strich', 40, hex); P.puff(ort(0, 0, 0), 'gold', 80); P.puff(ort(0, 0, 0), 'welle', 1, hex); P.puff(ort(0, 0, .8), 'stern', 16); P.puff(ort(0, -4, 0), 'aufstieg', 60, hex); K.blitz('#fff6da', .85, .7); P.wackel(.35, .5); }
-const dreiNullen = (n) => `Nr. ${H.nummer(n)}`;
+const dreiNullen = (n) => n > 0 ? `Nr. ${H.nummer(n)}` : 'Limitiert';
 
 // Neue limitierte Münze { id, nr }; bleibt auf der Bühne, wenn weiter = true
 export function* neueMuenze(m, geheim = false) {

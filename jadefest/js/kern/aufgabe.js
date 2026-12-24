@@ -43,7 +43,7 @@ export function hilfe(k, orte, da) {
 // Kopfzeile für Prüfungen mit fester Kamera: Zähler, Zeit, Leben, Schließkreuz
 export function leiste(k, g) {
   const z = { an: null }; const bau = () => {
-    if (z.an) P.weg(z.an); const a = P.schirm(), s = a.art === 'hoch' ? .82 : a.art === 'quer' ? .8 : 1, C = B.C; const l = B.rahmen({ Name: 'Leiste', Size: P.ud(1, 0, 0, 70), Position: P.ud(0, 0, 0, 12), Parent: g }); z.an = l;
+    if (z.an) P.weg(z.an); const a = P.schirm(), s = a.art === 'hoch' ? .82 : a.art === 'quer' ? .8 : 1, C = B.C; const l = B.rahmen({ Name: 'Leiste', Size: P.ud(1, 0, 0, 70), Position: P.ud(0, 0, 0, a.art === 'hoch' ? 12 + a.oben : 12), Parent: g }); z.an = l;
     const m = P.E('Frame', { AutomaticSize: 'X', Size: P.o(0, 56), Position: P.ud(.5, a.art === 'hoch' ? -26 : 0, 0, 0), AnchorPoint: P.v2(.5, 0), BackgroundColor3: C.weiss, BorderSizePixel: 0, Parent: l }, [B.ecke(28), B.verlauf(B.V.lack, 90), B.strich(C.weiss, 2.5, 0, B.V.gold), B.rand(20, 0, 20, 0), B.liste(18, { quer: true, y: 'Center' }), B.skaliert(s)]);
     B.stempel(k.g.kanji, k.g.farbe, 40, true, { LayoutOrder: 1, Parent: m }); z.zahl = k.ziel === undefined ? null : B.text('', 28, { AutomaticSize: 'X', Size: P.o(0, 56), Font: 'dick', TextColor3: C.goldH, LayoutOrder: 2, Parent: m }); z.uhr = k.zeit === undefined ? null : B.text('', 28, { Size: P.o(70, 56), Font: 'dick', LayoutOrder: 3, Parent: m });
     z.leben = k.leben === undefined ? null : B.rahmen({ AutomaticSize: 'X', Size: P.o(0, 30), LayoutOrder: 4, Parent: m }, [B.liste(7, { quer: true, y: 'Center' })]); z.lz = -1; B.kreuz(k.abbruch, { Position: P.ud(1, -40, 0, 28), Parent: l }); z.neu();

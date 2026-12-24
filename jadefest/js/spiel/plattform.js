@@ -39,8 +39,9 @@ export function ziehen(k, fn) {
 }
 // Fläche fängt Klicks ab (Fenster über der Welt)
 export const fange = (k) => { k.el.classList.add('fang'); };
-// Bildschirm: Größe in Bildpunkten und Bauart ('gross' PC/Tablet, 'quer' Handy quer, 'hoch' Handy hochkant)
-export const schirm = () => ({ b: sitz.breite, h: sitz.hoehe, touch: sitz.touch, art: sitz.breite < 700 && sitz.hoehe > sitz.breite ? 'hoch' : sitz.hoehe < 520 ? 'quer' : 'gross' });
+// Bildschirm: Größe in Bildpunkten und Bauart ('gross' PC/Tablet, 'quer' Handy quer, 'hoch' Handy hochkant);
+// oben = Platz für die Roblox-Leiste am oberen Rand (gibt es im Browser nicht)
+export const schirm = () => ({ b: sitz.breite, h: sitz.hoehe, oben: 0, touch: sitz.touch, art: sitz.breite < 700 && sitz.hoehe > sitz.breite ? 'hoch' : sitz.hoehe < 520 ? 'quer' : 'gross' });
 export function beiGroesse(fn) { sitz.groesseGeaendert.add(fn); fn(); return { fn }; }
 export const ohneGroesse = (h) => { if (h) sitz.groesseGeaendert.delete(h.fn); };
 export const ton = (name, werte) => klang.ton(name, werte);
@@ -112,6 +113,8 @@ export const ebene = (fx, fy, y) => W().ebene(fx, fy, y);
 
 // ── Server ── (hier lokal, in Roblox eine RemoteFunction)
 export function* frage(aktion, daten = {}) { return yield* sitz.server.frage(aktion, daten); }
+// Heimweg zum Portal: den gibt es nur in Roblox (die Vorschau hat keinen Ort, an den man zurückkehrt)
+export const heimweg = () => sitz.heim || null;
 
 // ── Tasten ── fn(name, runter); Namen: 'E', 'Q', 'Leer', '1' …
 export function aufTaste(fn) { const h = { taste: fn }; sitz.tasten.add(h); return h; }

@@ -59,7 +59,7 @@ function ritual(stand, d, um) {
   return { ok: true, lohn: D.EVENT.ritualLohn, mutiert, geheim };
 }
 function kauf(stand, d, um) {
-  const w = um.waren.find((x) => x.id === d.id); if (!w) return nein('Diese Ware gibt es nicht.'); if (stand.jade < w.preis) return nein('Dir fehlen noch Jademünzen.');
+  const w = um.waren.find((x) => x.id === d.id); if (!w) return nein('Diese Ware gibt es nicht.'); if (!w.offen) return nein('Diese Ware ist noch verhüllt. Komm bald wieder!'); if (stand.jade < w.preis) return nein('Dir fehlen noch Jademünzen.');
   stand.jade -= w.preis; const n = feld(stand.waren, w.id); setzeFeld(stand.waren, w.id, n === undefined ? 1 : n + 1); um.ware(w); return { ok: true, ware: w.id };
 }
 export function bearbeite(stand, aktion, d, um) {

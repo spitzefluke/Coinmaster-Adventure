@@ -10,7 +10,7 @@ import { S, beiAenderung, frei } from './sitzung.js';
 const C = B.C, V = B.V, E = P.E;
 export const ARTEN = { suche: { zeichen: '探', name: 'Suche', farbe: '#4ad0dc' }, raetsel: { zeichen: '謎', name: 'Rätsel', farbe: '#b07cff' }, pruefung: { zeichen: '試', name: 'Prüfung', farbe: '#ff8a3a' } };
 export const U = { gui: null, oben: null, jade: null, zahl: 0, quest: null, siegel: {}, art: '', knoepfe: {}, hinweise: [], ansage: null, sicht: true };
-export const oeffne = { buch: null, sammlung: null }; // setzt ablauf.js
+export const oeffne = { buch: null, sammlung: null, heim: null }; // setzt ablauf.js
 
 // ── Aufbau ──
 export function bau() {
@@ -27,17 +27,18 @@ function zeichne() {
   P.leere(U.gui); const a = P.schirm(), hoch = a.art === 'hoch', s = hoch ? H.klemme(a.b / 400, .8, 1.1) : H.klemme(Math.min(a.h / 760, a.b / 1080), .62, 1.15);
   const rand = hoch ? 10 : 16;
   // Jademünzen
-  const links = B.rahmen({ Name: 'Links', Size: P.o(260, 140), Position: P.o(rand, rand), Parent: U.gui }, [B.skaliert(s)]);
+  const links = B.rahmen({ Name: 'Links', Size: P.o(260, 140), Position: P.o(rand, rand + a.oben), Parent: U.gui }, [B.skaliert(s)]);
   const pille = E('Frame', { Name: 'Jade', Size: P.o(170, 50), BackgroundColor3: C.weiss, BorderSizePixel: 0, Parent: links }, [B.ecke(25), B.verlauf(V.lack, 90), B.strich(C.weiss, 2.5, 0, V.gold, 20), B.jade(42, { Position: P.o(4, 4) })]);
   U.jade = B.text(H.tausender(U.zahl), 28, { Name: 'Zahl', Size: P.ud(1, -66, 1, 0), Position: P.o(54, 0), Font: 'dick', TextColor3: C.goldH, TextXAlignment: 'Left', Parent: pille }); U.pille = pille;
   const d = 50; U.knoepfe.buch = knopf('巻', 'Questbuch', d, () => { if (oeffne.buch) oeffne.buch(); }, { Position: hoch ? P.o(a.b / s - rand * 2 / s - d * 2 - 10, 0) : P.o(0, 62), Parent: links });
   U.knoepfe.sammlung = knopf('貨', 'Sammlung', d, () => { if (oeffne.sammlung) oeffne.sammlung(); }, { Position: hoch ? P.o(a.b / s - rand * 2 / s - d, 0) : P.o(60, 62), Parent: links });
-  if (!a.touch && !hoch) { B.text('J', 17, { Size: P.o(50, 18), Position: P.o(0, 114), Font: 'dick', TextColor3: C.goldH, Parent: links }, [B.strich(C.lack0, 2)]); B.text('M', 17, { Size: P.o(50, 18), Position: P.o(60, 114), Font: 'dick', TextColor3: C.goldH, Parent: links }, [B.strich(C.lack0, 2)]); }
+  if (oeffne.heim) U.knoepfe.heim = knopf('帰', 'Heimweg', d, () => { if (oeffne.heim) oeffne.heim(); }, { Position: hoch ? P.o(a.b / s - rand * 2 / s - d * 3 - 20, 0) : P.o(120, 62), Parent: links });
+  if (!a.touch && !hoch) { if (oeffne.heim) B.text('H', 17, { Size: P.o(50, 18), Position: P.o(120, 114), Font: 'dick', TextColor3: C.goldH, Parent: links }, [B.strich(C.lack0, 2)]); B.text('J', 17, { Size: P.o(50, 18), Position: P.o(0, 114), Font: 'dick', TextColor3: C.goldH, Parent: links }, [B.strich(C.lack0, 2)]); B.text('M', 17, { Size: P.o(50, 18), Position: P.o(60, 114), Font: 'dick', TextColor3: C.goldH, Parent: links }, [B.strich(C.lack0, 2)]); }
   // Fünf Siegel
-  const w = 46, b = 5 * w + 4 * 8 + 28, mitte = E('Frame', { Name: 'Siegel', Size: P.o(b, 64), Position: hoch ? P.ud(.5, 0, 0, rand + 58 * s) : P.ud(.5, 0, 0, rand), AnchorPoint: P.v2(.5, 0), BackgroundColor3: C.weiss, BackgroundTransparency: .12, BorderSizePixel: 0, Parent: U.gui }, [B.ecke(18), B.verlauf(V.lack, 90), B.strich(C.gold, 1.5, .45), B.skaliert(hoch ? s * .86 : s)]);
+  const w = 46, b = 5 * w + 4 * 8 + 28, mitte = E('Frame', { Name: 'Siegel', Size: P.o(b, 64), Position: hoch ? P.ud(.5, 0, 0, rand + a.oben + 58 * s) : P.ud(.5, 0, 0, rand), AnchorPoint: P.v2(.5, 0), BackgroundColor3: C.weiss, BackgroundTransparency: .12, BorderSizePixel: 0, Parent: U.gui }, [B.ecke(18), B.verlauf(V.lack, 90), B.strich(C.gold, 1.5, .45), B.skaliert(hoch ? s * .86 : s)]);
   U.siegel = {}; U.siegelBox = mitte; D.GEBER.forEach((g, i) => { const f = B.rahmen({ Name: g.id, Size: P.o(w, 60), Position: P.o(14 + i * (w + 8), 5), Parent: mitte }); H.setzeFeld(U.siegel, g.id, f); });
   // Laufende Quest
-  U.quest = B.rahmen({ Name: 'Quest', Size: P.o(300, 120), Position: hoch ? P.ud(.5, 0, 0, rand + 122 * s) : P.ud(1, -rand, 0, rand), AnchorPoint: hoch ? P.v2(.5, 0) : P.v2(1, 0), Parent: U.gui }, [B.skaliert(s)]);
+  U.quest = B.rahmen({ Name: 'Quest', Size: P.o(300, 120), Position: hoch ? P.ud(.5, 0, 0, rand + a.oben + 122 * s) : P.ud(1, -rand, 0, rand), AnchorPoint: hoch ? P.v2(.5, 0) : P.v2(1, 0), Parent: U.gui }, [B.skaliert(s)]);
   // Ansprechen
   U.ansage = B.rahmen({ Name: 'Ansage', Size: P.o(420, 62), Position: P.ud(.5, 0, 1, hoch ? -190 * s : -34 * s), AnchorPoint: P.v2(.5, 1), Visible: false, Parent: U.gui }, [B.skaliert(hoch ? s : Math.max(s, .8))]); U.ansageText = '';
   U.s = s; U.hoch = hoch; frisch(); questAnzeige();
@@ -85,7 +86,7 @@ export function ansage(text, fn) {
 
 // ── Hinweise ──
 export function hinweis(text, hex = null) {
-  const a = P.schirm(), s = U.s ?? 1, n = U.hinweise.length, sk = B.skaliert(.8), y = (a.art === 'hoch' ? (S.quest ? 316 : 196) : 92) * s, l = B.rahmen({ Size: P.ud(1, 0, 0, 50), Position: P.o(0, y + n * 50 * s), Parent: U.oben });
+  const a = P.schirm(), s = U.s ?? 1, n = U.hinweise.length, sk = B.skaliert(.8), y = (a.art === 'hoch' ? (S.quest ? 316 : 196) : 92) * s + (a.art === 'hoch' ? a.oben : 0), l = B.rahmen({ Size: P.ud(1, 0, 0, 50), Position: P.o(0, y + n * 50 * s), Parent: U.oben });
   const p = E('CanvasGroup', { AutomaticSize: 'X', Size: P.o(0, 44), Position: P.ud(.5, 0, 0, 3), AnchorPoint: P.v2(.5, 0), BackgroundColor3: C.weiss, BorderSizePixel: 0, GroupTransparency: 1, Parent: l }, [B.ecke(22), B.verlauf(V.lack, 90), B.rand(20, 0, 20, 0), B.liste(10, { quer: true, y: 'Center' }), sk]);
   B.rahmen({ Size: P.o(14, 14), LayoutOrder: 1, Parent: p }, [B.raute(11, hex ? P.farbe(hex) : C.gold, { Position: P.o(7, 7) })]); B.text(text, a.art === 'hoch' ? 17 : 21, { AutomaticSize: 'X', Size: P.o(0, 44), LayoutOrder: 2, Parent: p });
   U.hinweise.push(l); P.tween(p, { GroupTransparency: 0 }, .2); P.tween(sk, { Scale: s }, .35, 'Back');
@@ -116,7 +117,15 @@ function fluegel(seite, a) {
 export function* tueren(zu, kanji = '翡翠祭') {
   const d = .62; if (zu) {
     if (tuer) return; const a = P.schirm(), g = P.gui('Tueren', 60); P.fange(g); const l = fluegel(-1, a), r = fluegel(1, a); l.Parent = g; r.Parent = g; const gr = Math.min(a.b * .28, a.h * .34), w = E('CanvasGroup', { Size: P.o(gr * 3.4, gr * 1.6), Position: P.ud(.5, 0, .5, 0), AnchorPoint: P.v2(.5, .5), BackgroundTransparency: 1, BorderSizePixel: 0, GroupTransparency: 1, ZIndex: 6, Parent: g }, [B.schein(gr * 1.6, C.rot, .1, { Position: P.ud(.5, 0, .5, 0) }), B.text(kanji, gr * .9, { Size: P.ud(1, 0, 1, 0), Font: 'kanji', TextColor3: C.rotD, ZIndex: 3 })]);
-    tuer = { g, l, r, w }; P.ton('tuer'); P.tween(l, { Position: P.ud(0, 0, 0, 0) }, d, 'Quart', 'In'); P.tween(r, { Position: P.ud(.5, 0, 0, 0) }, d, 'Quart', 'In'); yield d; P.ton('klack'); P.tween(w, { GroupTransparency: 0 }, .25); yield .35;
-  } else { const t = tuer; if (!t) return; tuer = null; P.tween(t.w, { GroupTransparency: 1 }, .2); yield .15; P.ton('tuer'); P.tween(t.l, { Position: P.ud(-.5, -10, 0, 0) }, d, 'Quart', 'InOut'); P.tween(t.r, { Position: P.ud(1, 10, 0, 0) }, d, 'Quart', 'InOut'); yield d; P.weg(t.g); }
+    tuer = { g, l, r, w, gr, tafel: null, text: null }; P.ton('tuer'); P.tween(l, { Position: P.ud(0, 0, 0, 0) }, d, 'Quart', 'In'); P.tween(r, { Position: P.ud(.5, 0, 0, 0) }, d, 'Quart', 'In'); yield d; P.ton('klack'); P.tween(w, { GroupTransparency: 0 }, .25); yield .35;
+  } else { const t = tuer; if (!t) return; tuer = null; if (t.text) P.weg(t.tafel); P.tween(t.w, { GroupTransparency: 1 }, .2); yield .15; P.ton('tuer'); P.tween(t.l, { Position: P.ud(-.5, -10, 0, 0) }, d, 'Quart', 'InOut'); P.tween(t.r, { Position: P.ud(1, 10, 0, 0) }, d, 'Quart', 'InOut'); yield d; P.weg(t.g); }
+}
+// Zeile unter dem Zeichen, solange die Türen zu sind (Laden der Festwelt, Meldungen)
+export function tuerText(text) {
+  const t = tuer; if (!t) return; if (!t.text) {
+    const hoch = P.schirm().art === 'hoch'; t.tafel = E('Frame', { AutomaticSize: 'X', Size: P.o(0, 46), Position: P.ud(.5, 0, .5, t.gr * .72), AnchorPoint: P.v2(.5, 0), BackgroundColor3: C.weiss, BorderSizePixel: 0, ZIndex: 7, Parent: t.g }, [B.ecke(23), B.verlauf(V.lack, 90), B.strich(C.weiss, 2, 0, V.gold, 20), B.rand(22, 0, 22, 0), B.liste(0, { quer: true, y: 'Center' })]);
+    t.text = B.text('', hoch ? 17 : 21, { AutomaticSize: 'X', Size: P.o(0, 46), Font: 'dick', TextColor3: C.papier, Parent: t.tafel });
+  }
+  t.text.Text = text;
 }
 export { R };

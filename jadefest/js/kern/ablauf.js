@@ -17,7 +17,7 @@ import * as Raetsel from './raetsel.js';
 import * as Proben from './proben.js';
 import { S, frage, sperre, frei, beiAenderung } from './sitzung.js';
 
-const C = B.C, V = B.V, RAD = .0174533, L = { stufe: 0, koepfe: [], schilder: {}, weg: null, tipp: '' };
+const C = B.C, V = B.V, RAD = .0174533, L = { stufe: 0, koepfe: [], schilder: {}, weg: null, heim: false };
 const SPIELE = { lichter: Suchen.lichter, scherben: Suchen.scherben, perlen: Suchen.perlen, glocken: Suchen.glocken, schwaenze: Suchen.schwaenze, lied: Raetsel.lied, siegel: Raetsel.siegel, wasser: Raetsel.wasser, gedicht: Raetsel.gedicht, masken: Raetsel.masken, daecher: Proben.daecher, iaido: Proben.iaido, fische: Proben.fische, trommel: Proben.trommel, schatten: Proben.schatten };
 const FERN = { lied: 'lied', iaido: 'hof', gedicht: 'glocken' }; // Quests, die nicht am Stand stattfinden
 
@@ -48,9 +48,10 @@ export function leite(p, text, hex = '#ffd27a') {
 export function wegEnde() { const w = L.weg; if (!w) return; L.weg = null; P.trenne(w.bild); P.dingWeg(w.d); P.weg(w.g); }
 
 // ── Quest spielen ──
-function* nichtGeschafft(k) { // Tafel mit „Noch einmal“ und „Später“
-  P.ton('falsch'); let w = -1; const g = P.gui('Ergebnis', 32); P.fange(g); sperre(true); const a = P.schirm(), hoch = a.art === 'hoch', b = hoch ? 372 : 600, h = hoch ? 300 : 280, s = Math.min(a.b * .95 / b, a.h * .8 / h, 1.15), sk = B.skaliert(s * .8);
-  const t = B.tafel(b, h, { Position: P.ud(.5, 0, .5, 0), AnchorPoint: P.v2(.5, .5), Parent: g }, [sk, B.titelschild('Noch nicht geschafft', '試', Math.min(b - 30, 520)), B.text(k.grund, hoch ? 21 : 24, { Size: P.ud(1, -60, 0, 110), Position: P.o(30, 54), TextWrapped: true })]); const r = B.rahmen({ Size: P.ud(1, 0, 0, 62), Position: P.ud(0, 0, 1, -92), Parent: t }, [B.liste(14, { quer: true, x: 'Center' })]); B.knopf('Noch einmal', hoch ? 180 : 220, 60, 'jade', () => { w = 1; }, { LayoutOrder: 1, Parent: r }); B.knopf('Später', hoch ? 130 : 170, 60, 'dunkel', () => { w = 0; }, { LayoutOrder: 2, Parent: r }); P.tween(sk, { Scale: s }, .3, 'Back'); const ta = P.aufTaste((n, an) => { if (an && (n === 'E' || n === 'Ja')) w = 1; if (an && n === 'Weg') w = 0; }); while (w < 0) yield 0; P.tasteWeg(ta); P.weg(g); sperre(false); return w === 1;
+// Tafel mit zwei Knöpfen; liefert true, wenn der erste gedrückt wurde
+function* entscheide(titel, kanji, text, ja, nein) {
+  let w = -1; const g = P.gui('Ergebnis', 32); P.fange(g); sperre(true); const a = P.schirm(), hoch = a.art === 'hoch', b = hoch ? 372 : 600, h = hoch ? 300 : 280, s = Math.min(a.b * .95 / b, a.h * .8 / h, 1.15), sk = B.skaliert(s * .8);
+  const t = B.tafel(b, h, { Position: P.ud(.5, 0, .5, 0), AnchorPoint: P.v2(.5, .5), Parent: g }, [sk, B.titelschild(titel, kanji, Math.min(b - 30, 520)), B.text(text, hoch ? 21 : 24, { Size: P.ud(1, -60, 0, 110), Position: P.o(30, 54), TextWrapped: true })]); const r = B.rahmen({ Size: P.ud(1, 0, 0, 62), Position: P.ud(0, 0, 1, -92), Parent: t }, [B.liste(14, { quer: true, x: 'Center' })]); B.knopf(ja, hoch ? 180 : 220, 60, 'jade', () => { w = 1; }, { LayoutOrder: 1, Parent: r }); B.knopf(nein, hoch ? 150 : 190, 60, 'dunkel', () => { w = 0; }, { LayoutOrder: 2, Parent: r }); P.tween(sk, { Scale: s }, .3, 'Back'); const ta = P.aufTaste((n, an) => { if (an && (n === 'E' || n === 'Ja')) w = 1; if (an && n === 'Weg') w = 0; }); while (w < 0) yield 0; P.tasteWeg(ta); P.weg(g); sperre(false); return w === 1;
 }
 export function* spiele(g, q) {
   if (S.quest) { S.quest.abbruch(); while (S.quest) yield 0; } wegEnde();
@@ -58,7 +59,7 @@ export function* spiele(g, q) {
   let nochmal = true; while (nochmal) {
     nochmal = false; const r = yield* frage('starte', { id: q.id }); if (!r.ok) { K.hinweis(r.grund, '#ff6a4e'); P.ton('falsch'); return; } const k = A.neu(g, q, r.saat); if (q.art === 'suche') k.ziel = q.ziel; S.quest = k; K.questAnzeige(); if (q.art === 'suche') P.lauf(K.banner(q.titel, q.kurz, feld(K.ARTEN, q.art).zeichen, feld(K.ARTEN, q.art).farbe, 1.3));
     const spiel = feld(SPIELE, q.id); yield* spiel(k); if (!k.ende) A.beende(k, false, 'Abgebrochen.'); A.raeume(k); S.quest = null; K.questAnzeige();
-    if (k.ok) { const e = yield* frage('fertig', { id: q.id, werte: k.werte }); if (!e.ok) { K.hinweis(e.grund, '#ff6a4e'); P.ton('falsch'); } else yield* geschafft(g, q, e); } else { yield* frage('abbruch'); if (k.grund === 'Quest abgebrochen.') { K.hinweis(k.grund); P.ton('zu'); } else nochmal = yield* nichtGeschafft(k); }
+    if (k.ok) { const e = yield* frage('fertig', { id: q.id, werte: k.werte }); if (!e.ok) { K.hinweis(e.grund, '#ff6a4e'); P.ton('falsch'); } else yield* geschafft(g, q, e); } else { yield* frage('abbruch'); if (k.grund === 'Quest abgebrochen.') { K.hinweis(k.grund); P.ton('zu'); } else { P.ton('falsch'); nochmal = yield* entscheide('Noch nicht geschafft', '試', k.grund, 'Noch einmal', 'Später'); } }
   }
 }
 export function* geschafft(g, q, r) {
@@ -91,10 +92,16 @@ function* ankunft() {
 }
 function tippZeigen() { if (S.stand.tor || S.quest) return; const o = D.GEBER.find((g) => !R.geberFertig(S.stand, g)); if (R.fertigeGeber(S.stand) >= 5) leite(P.punkt('siegeltor'), 'Zum Siegeltor', '#38f0a8'); else if (o) leite(P.punkt(`${o.id}:vor`), `Zu ${o.name}`, o.farbe); }
 
+// Heimweg: nur in Roblox, dort bringt er zurück zum Portal
+function* heimfrage() {
+  if (L.heim || !frei()) return; L.heim = true; const ja = yield* entscheide('Zurück nach Hause?', '帰', 'Alles, was du geschafft hast, bleibt gespeichert. Eine laufende Quest bricht ab.', 'Nach Hause', 'Hierbleiben'); L.heim = false; const weg = P.heimweg(); if (ja && weg) weg();
+}
 export function* start(kurz = false) {
+  if (P.heimweg()) K.oeffne.heim = () => { P.lauf(heimfrage()); };
   yield* frage('stand'); K.bau(); K.U.zahl = S.stand.jade; K.frisch(); if (P.lebt(K.U.jade)) K.U.jade.Text = H.tausender(S.stand.jade); Z.start(); K.oeffne.buch = () => { F.questbuch(); }; K.oeffne.sammlung = () => { F.sammlung(); };
-  F.hin.leite = (g, q) => { if (S.quest) S.quest.abbruch(); leite(P.punkt(`${g.id}:vor`), `Zu ${g.name}: ${q.titel}`, g.farbe); }; P.aufTaste((n, an) => { if (an && frei()) { if (n === 'J') F.questbuch(); else if (n === 'M') F.sammlung(); } });
+  F.hin.leite = (g, q) => { if (S.quest) S.quest.abbruch(); leite(P.punkt(`${g.id}:vor`), `Zu ${g.name}: ${q.titel}`, g.farbe); }; P.aufTaste((n, an) => { if (an && frei()) { if (n === 'J') F.questbuch(); else if (n === 'M') F.sammlung(); else if (n === 'H' && K.oeffne.heim) K.oeffne.heim(); } });
   D.GEBER.forEach((g, i) => { schild(g, i); const p = P.punkt(`${g.id}:vor`); Z.ziel([p[0], p[1] + 1, p[2]], 9, `Mit ${g.name} sprechen`, () => { P.lauf(sprich(g)); }); }); schild(D.HAENDLER, 5); schild(D.MIKO, 6); const la = P.punkt('laden:vor'); Z.ziel([la[0], la[1] + 1, la[2]], 9, 'Jade-Laden öffnen', () => { P.lauf(handel()); }); const mi = P.punkt('miko:vor'); Z.ziel([mi[0], mi[1] + 1, mi[2]], 8, 'Mit Sayo sprechen', () => { P.lauf(priesterin()); });
+  if (K.oeffne.heim) { const t = P.punkt('tor'); Z.ziel([t[0], t[1] + 1, t[2]], 11, 'Zurück nach Hause', () => { P.lauf(heimfrage()); }); }
   const to = P.punkt('siegeltor'); Z.ziel([to[0], to[1], to[2]], 13, 'Siegel einsetzen', () => { if (R.fertigeGeber(S.stand) < 5) { K.hinweis(`Dir fehlen noch ${5 - R.fertigeGeber(S.stand)} Siegel. Hilf den Meistern an den Ständen!`, '#ffd27a'); P.ton('falsch'); } else { wegEnde(); P.lauf(T.torZeremonie(() => { schilderZeichnen(); stimmungWechseln(3); leite(P.punkt('miko:vor'), 'Zu Sayo, der Priesterin', '#8dffcb'); })); } }, () => !S.stand.tor);
   L.stufe = zielstufe(); P.stimmung(L.stufe); lichter(); if (S.stand.tor) T.torOffen(); T.bau(); schilderZeichnen(); blicke(); P.beiSturz(() => { K.hinweis('Die Wolken haben dich zurückgetragen.', '#cfe8ff'); P.ton('hauch'); });
   if (kurz) { const st = P.punkt('start'); P.versetze(st, st[3]); P.kameraFrei(0); P.musik(L.stufe >= 6 ? 3 : L.stufe >= 3 ? 2 : 1); yield* K.tueren(false); sperre(true); sperre(false); } else yield* ankunft(); if (!S.quest) tippZeigen();

@@ -9,7 +9,6 @@ export const EVENT = {
   ritualProTag: 1,          // so oft darf man das Ritual am Tag machen
   ritualLohn: 200,          // Jademünzen für jedes Ritual
   itemLohn: 50,             // Jademünzen für jede gefundene Gabe
-  auflage: 0,               // Höchstzahl je limitierter Münze auf dem ganzen Spiel (0 = nur durch das Event begrenzt)
 };
 
 // Reihenfolge = Reihenfolge der Siegel am Tor
