@@ -102,12 +102,12 @@ def klavier(m, t, g=0.08, d=4.0, pan=0.0, h=0.7):
 
 # ── Schlagwerk ─────────────────────────────────────────────────────────────
 def pauke(t, g=0.4, m=38, d=2.4, h=0.45):
-    z = zeit(d); f = hz(m) * (1 + 0.03 * np.exp(-z * 22)); p = 6.2832 * np.cumsum(f) / SR; x = sum(a * np.sin(p * r) * np.exp(-z * k) for r, a, k in ((1, 1, 1.7), (1.5, 0.62, 2.3), (1.99, 0.36, 3.2), (2.44, 0.2, 4.4))) + 0.6 * filt(rausch(d), 'low', 700) * np.exp(-z * 42); dazu(np.tanh(x), t, g, 0.18, h)
+    z = zeit(d); f = hz(m) * (1 + 0.03 * np.exp(-z * 22)); p = 6.2832 * np.cumsum(f) / SR; x = sum(a * np.sin(p * r) * np.exp(-z * k) for r, a, k in ((1, 0.8, 2.2), (1.5, 0.75, 2.6), (1.99, 0.5, 3.4), (2.44, 0.3, 4.6), (2.9, 0.16, 6))) + 0.8 * filt(rausch(d), 'low', 900) * np.exp(-z * 42) + 0.3 * filt(rausch(d), 'bandpass', [900, 3600]) * np.exp(-z * 95); dazu(np.tanh(x), t, g * 0.68, 0.18, h)
 def wirbel(a, b, g0, g1, m=38, was=None):  # Paukenwirbel mit Anschwellen
     for t in np.arange(a, b, 0.071): (was or pauke)(t + rng.uniform(0, 0.008), np.interp(t, [a, b], [g0, g1]) * rng.uniform(0.85, 1.1), m, 0.9)
 def trommel(t, g=0.5, f=58, d=1.7, h=0.42, n=3):  # große Trommeln, mehrere Spieler nicht ganz gleichzeitig
     for i in range(n):
-        z = zeit(d); q = f * (1 + 0.05 * (i - 1)) * (1 + 0.55 * np.exp(-z * 30)); x = np.sin(6.2832 * np.cumsum(q) / SR) * np.exp(-z * 4.0) + 0.45 * np.sin(6.2832 * np.cumsum(q * 1.62) / SR) * np.exp(-z * 9) + 0.55 * filt(rausch(d), 'low', 950) * np.exp(-z * 38) + 0.25 * filt(rausch(d), 'bandpass', [1800, 5200]) * np.exp(-z * 130); dazu(np.tanh(1.5 * x), t + rng.uniform(0, 0.013), g / n ** 0.6, (i - 1) * 0.55, h)
+        z = zeit(d); q = f * (1 + 0.05 * (i - 1)) * (1 + 0.55 * np.exp(-z * 30)); x = 0.85 * np.sin(6.2832 * np.cumsum(q) / SR) * np.exp(-z * 6.0) + 0.55 * np.sin(6.2832 * np.cumsum(q * 1.62) / SR) * np.exp(-z * 8.5) + 0.32 * np.sin(6.2832 * np.cumsum(q * 2.3) / SR) * np.exp(-z * 11) + 0.9 * filt(rausch(d), 'low', 1100) * np.exp(-z * 34) + 1.0 * filt(rausch(d), 'bandpass', [1300, 5600]) * np.exp(-z * 80); dazu(np.tanh(1.5 * x), t + rng.uniform(0, 0.013), 0.50 * g / n ** 0.6, (i - 1) * 0.55, h)
 def rand(t, g=0.12, f=330): z = zeit(0.22); dazu((np.sin(6.2832 * f * z) * np.exp(-z * 40) + filt(rausch(0.22), 'bandpass', [900, 5200]) * np.exp(-z * 65)), t, g, rng.uniform(-0.6, 0.6), 0.4)  # Schlag auf den Rand
 METALL = None
 def becken(t, g=0.2, d=4.5, h=0.45):
@@ -171,7 +171,7 @@ def flamme(a, b, g, verl, f=420):
 def bogen(t, g, pan):  # Lichtbogen knistert
     q = rng.uniform(0.04, 0.22); z = zeit(q); x = filt(rausch(q), 'high', 1400) * (rng.random(len(z)) < 0.12) * np.exp(-z * 9) * 3; dazu(np.tanh(x), t, g, pan, 0.3)
 def riss(t, g): z = zeit(0.3); dazu(filt(rausch(0.3), 'high', 2600) * np.exp(-z * 48) * 1.2 + np.sin(6.2832 * rng.uniform(2500, 4200) * z) * np.exp(-z * 26) * 0.5, t, g, rng.uniform(-0.4, 0.4), 0.7)
-def schlag(t, g, f=92): z = zeit(0.45); dazu(filt(rausch(0.45), 'bandpass', [180, 2600]) * np.exp(-z * 28) + 1.3 * np.sin(6.2832 * f * z) * np.exp(-z * 18) + 0.4 * np.sin(6.2832 * 1130 * z) * np.exp(-z * 16) + 0.25 * np.sin(6.2832 * 1720 * z) * np.exp(-z * 20), t, g, 0.1, 0.55)  # Eisen auf Eisen
+def schlag(t, g, f=92): z = zeit(0.45); dazu(filt(rausch(0.45), 'bandpass', [180, 2600]) * np.exp(-z * 28) + 1.1 * np.sin(6.2832 * f * z) * np.exp(-z * 18) + 0.75 * np.sin(6.2832 * 1130 * z) * np.exp(-z * 13) + 0.55 * np.sin(6.2832 * 1720 * z) * np.exp(-z * 16) + 0.35 * np.sin(6.2832 * 2890 * z) * np.exp(-z * 21) + 0.5 * filt(rausch(0.45), 'high', 3000) * np.exp(-z * 90), t, g, 0.1, 0.55)  # Eisen auf Eisen
 def ton(t, d, g, f0, f1, an=0.3, ab=0.4, pan=0.0, h=0.5, krumm=1.0): z = zeit(d); f = f0 * (f1 / f0) ** ((z / d) ** krumm); dazu(np.sin(6.2832 * np.cumsum(f) / SR) * huell(len(z), an, ab), t, g, pan, h)
 def sog(a, b, g, hoch=700, k=3.0): d = b - a; z = zeit(d); dazu(filt(rausch(d, 2), 'high', hoch) * ((z / d) ** k * huell(len(z), 0.02, 0.02))[:, None], a, g, 0, 0.1)
 def herz(t, g):
@@ -186,9 +186,9 @@ def muenzen(a, b, dichte, g, tief=1.0):  # Münzregen; dichte und g als Stützpu
 def vorbei(t, g, pan, f=None):  # eine Münze saust vorbei
     d = 0.55; z = zeit(d); s = np.clip((z - d * 0.45) / 0.05, -4, 4); f = (f or rng.uniform(1400, 3000)) * (1 - 0.09 * np.tanh(s)); e = 1 / (1 + ((z - d * 0.45) / 0.06) ** 2) * huell(len(z), 0.08, 0.15); x = np.sin(6.2832 * np.cumsum(f) / SR) * (0.6 + 0.4 * np.sin(z * 260)) * 0.7 + offen(rausch(d), 300 + 5200 * e) * 1.1; dazu(schwenk(x * e, -pan, pan), t - d * 0.45, g, 0, 0.35)
 def knall(t, g=1.0, d=5.5, f0=78, hell=1.0):
-    z = zeit(d); s = np.sin(6.2832 * np.cumsum(25 + f0 * np.exp(-z * 6)) / SR) * np.exp(-z * 0.9); r = offen(rausch(d, 2), 80 + 7500 * hell * np.exp(-z * 3.4)) * (np.exp(-z * 1.35) * 2.6)[:, None]; k = filt(rausch(d, 2), 'high', 1500) * np.exp(-z * 34)[:, None] * 1.4 * hell; dazu(np.tanh(s * 1.9)[:, None] * 0.8 + np.tanh(r + k) * 0.8, t, g, 0, 0.38)
-def zeitlupe(t, fn, tempo, d, g=1.0):  # rechnet fn() in normaler Zeit und spielt es mit wechselndem Tempo ab: tempo = Stützpunkte [(t, Faktor)]
-    alt = dict(P); P['t0'] = 0.0; P['bus'] = [np.zeros((int(6 * SR), 2)), np.zeros((int(6 * SR), 2))]; fn(); x = P['bus'][0]; P.update(alt); v = linie(tempo, d); s = np.clip(np.cumsum(v), 0, len(x) - 2); i = s.astype(int); a = (s - i)[:, None]; dazu((x[i] * (1 - a) + x[i + 1] * a) * huell(len(v), 0, 0.5)[:, None], t, g, 0, 0.4)
+    z = zeit(d); s = np.sin(6.2832 * np.cumsum(37 + f0 * np.exp(-z * 6)) / SR) * np.exp(-z * 1.5); r = offen(rausch(d, 2), 80 + 7500 * hell * np.exp(-z * 3.4)) * (np.exp(-z * 1.35) * 2.6)[:, None]; k = filt(rausch(d, 2), 'high', 1500) * np.exp(-z * 34)[:, None] * 1.4 * hell; dazu(np.tanh(s * 1.9)[:, None] * 0.8 + np.tanh(r + k) * 0.8, t, g, 0, 0.38)
+def zeitlupe(t, fn, tempo, d, g=1.0, verl=((0, 1),)):  # rechnet fn() in normaler Zeit und spielt es mit wechselndem Tempo ab: tempo und verl (Lautstärke) = Stützpunkte [(t, Faktor)]
+    alt = dict(P); P['t0'] = 0.0; P['bus'] = [np.zeros((int(6 * SR), 2)), np.zeros((int(6 * SR), 2))]; fn(); x = P['bus'][0]; P.update(alt); v = linie(tempo, d); s = np.clip(np.cumsum(v), 0, len(x) - 2); i = s.astype(int); a = (s - i)[:, None]; dazu((x[i] * (1 - a) + x[i + 1] * a) * (huell(len(v), 0, 0.5) * linie(verl, d))[:, None], t, g, 0, 0.4)
 
 # ── Raum ───────────────────────────────────────────────────────────────────
 def saal(x, seed=4, rt=(3.4, 2.7, 1.3), vor=0.022):  # großer Saal: Nachhall je Tonlage verschieden lang, dazu frühe Rückwürfe
