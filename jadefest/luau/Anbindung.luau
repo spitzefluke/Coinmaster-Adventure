@@ -66,7 +66,7 @@ function A.liste(spieler, stand)
 	end
 	for key, s in pairs(PlayerData.Coins(spieler)) do
 		local coin = CoinData.Coins[s.i]
-		if coin and s.n > 0 and not hat(s.m, SEELE) then
+		if coin and s.n > 0 then
 			local stufe = CoinData.TierById[coin.Tier]
 			local name = coin.Name
 			local mut = if s.m and MutationData.Name then MutationData.Name(s.m) else nil
@@ -78,12 +78,13 @@ function A.liste(spieler, stand)
 				name = name,
 				wert = math.floor(s.v / s.n + 0.5),
 				farbe = hexVon(coin.Accent or (stufe and stufe.Color) or Color3.fromHex("#e8b64a")),
-				mutation = false,
+				mutation = hat(s.m, SEELE), -- trägt sie schon: nur zum Ansehen, ganz hinten
 				nr = if fest and stand.muenzen[fest] then stand.muenzen[fest].nr else 0,
 			})
 		end
 	end
 	table.sort(l, function(a, b)
+		if a.mutation ~= b.mutation then return b.mutation end
 		if a.wert ~= b.wert then return a.wert > b.wert end
 		return a.key < b.key
 	end)

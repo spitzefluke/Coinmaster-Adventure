@@ -61,6 +61,16 @@ export function strecke(a, b, oben = [0, 1, 0]) {
   return { cf: ausAchsen(V.mitte(a, b), right, up, back), l };
 }
 
+// Weiche Kurve (Catmull-Rom) durch [x, z, breite]
+export function kurve(P, n) {
+  const r = [];
+  for (let i = 0; i < P.length - 1; i++) {
+    const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(P.length - 1, i + 2)];
+    for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t; r.push([0, 1, 2].map((j) => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t2 + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t3))); }
+  }
+  r.push(P[P.length - 1].slice()); return r;
+}
+
 // Zufall mit Startwert: gleicher Aufbau bei jedem Laden und im Export
 export function wuerfel(seed) {
   let a = seed >>> 0;

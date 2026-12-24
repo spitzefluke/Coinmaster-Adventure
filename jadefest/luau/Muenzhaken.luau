@@ -8,8 +8,13 @@ local Paket = ReplicatedStorage:WaitForChild("Jadefest")
 local H = { da = false, STUFE = "jadefest" }
 local AUF_X = CFrame.Angles(0, math.pi / 2, 0) -- Vorlagen zeigen nach +Z, die Münzen im Spiel nach +X
 
+-- Beim Spieler kommt alles erst nach und nach an, darum wartet er kurz; auf dem Server liegt es gleich da
+local function hole(ordner, name, sekunden)
+	if RunService:IsServer() then return ordner:FindFirstChild(name) end
+	return ordner:WaitForChild(name, sekunden)
+end
 local function laden(ordner, name)
-	local m = ordner:FindFirstChild(name)
+	local m = hole(ordner, name, 20)
 	if not m or not m:IsA("ModuleScript") then return nil end
 	local ok, wert = pcall(require, m)
 	return if ok then wert else nil
@@ -17,7 +22,8 @@ end
 
 -- Vorlage einer Festmünze als einzelnes Modell, wie es CoinBuilder.Build liefert
 local function festmuenze(coin)
-	local vorlage = Paket.Vorlagen:FindFirstChild("muenze:" .. coin.Jade)
+	local ordner = hole(Paket, "Vorlagen", 10)
+	local vorlage = ordner and hole(ordner, "muenze:" .. coin.Jade, 10)
 	if not vorlage then return nil end
 	local modell = vorlage:Clone()
 	modell.Name = coin.Name
@@ -43,7 +49,7 @@ end
 local function drache(modell)
 	local kern = modell.PrimaryPart
 	if not kern then return end
-	local Modell = require(Paket.Kern.Modell)
+	local Modell = require(Paket:WaitForChild("Kern"):WaitForChild("Modell"))
 	local d = Modell.neu("drachenseele", { 0, 0, 0 }, { 0, 0, 0 }, 1, modell)
 	d.phase = 0
 	local function lage(t)
@@ -62,12 +68,12 @@ end
 
 function H.start()
 	if H.da then return true end
-	local wurzel = ReplicatedStorage:FindFirstChild("CoinmasterAdventure")
+	local wurzel = hole(ReplicatedStorage, "CoinmasterAdventure", 30)
 	if not wurzel then return false end
 	local CoinData, MutationData = laden(wurzel, "CoinData"), laden(wurzel, "MutationData")
 	local CoinBuilder, MutationFx = laden(wurzel, "CoinBuilder"), laden(wurzel, "MutationFx")
 	if not CoinData or not CoinData.Coins or not CoinData.TierById then return false end
-	local Daten = require(Paket.Kern.Daten)
+	local Daten = require(Paket:WaitForChild("Kern"):WaitForChild("Daten"))
 	local gruen = Color3.fromHex("#38f0a8")
 
 	-- eigene Stufe über allen anderen; sie steht nicht in der Liste der Stufen und fällt darum nie beim Ziehen

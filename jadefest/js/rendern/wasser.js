@@ -1,6 +1,7 @@
 // Fluss, Teiche und Wasserfälle. In Roblox füllt der Installer dieselben Verläufe mit echtem Terrain-Wasser.
 import * as THREE from 'three';
 import { uniforms, GEMEINSAM } from './material.js';
+import { kurve } from '../bau.js';
 
 const VS = `attribute vec4 fl; varying vec3 vW; varying vec4 vF; varying vec3 vN; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vF = fl; vN = normal; gl_Position = projectionMatrix * viewMatrix * w; }`;
 // fl: xy = Fließrichtung · Tempo, z = Lage quer (-1…1), w = halbe Breite in Studs
@@ -74,13 +75,4 @@ export function wasserNetze(plan) {
     }
   }
   return g;
-}
-// Weiche Kurve (Catmull-Rom) durch [x, z, breite]
-export function kurve(P, n) {
-  const r = [];
-  for (let i = 0; i < P.length - 1; i++) {
-    const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(P.length - 1, i + 2)];
-    for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t; r.push([0, 1, 2].map((j) => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t2 + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t3))); }
-  }
-  r.push(P[P.length - 1].slice()); return r;
 }

@@ -3,18 +3,8 @@ import * as THREE from 'three';
 import { mul, richt, punkt } from '../bau.js';
 import { bewege } from '../bewegung.js';
 import { uniforms, GEMEINSAM } from './material.js';
+import { TEXTUREN } from '../stoffe.js';
 
-// Texturname → Feld im Bildatlas · eingebaute Roblox-Textur (ohne Hochladen)
-export const TEXTUREN = {
-  schein: [0, 'rbxasset://textures/particles/forcefield_glow_main.dds'],
-  funke: [1, 'rbxasset://textures/particles/sparkles_main.dds'],
-  rauch: [2, 'rbxasset://textures/particles/smoke_main.dds'],
-  feuer: [3, 'rbxasset://textures/particles/fire_main.dds'],
-  bluete: [4, 'rbxasset://textures/particles/sparkles_main.dds'],
-  ring: [5, 'rbxasset://textures/particles/explosion01_shockwave_main.dds'],
-  strich: [6, 'rbxasset://textures/particles/fire_sparks_main.dds'],
-  flocke: [7, 'rbxasset://textures/particles/explosion01_core_main.dds'],
-};
 function atlas() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
   const feld = (i, fn) => { x.save(); x.translate((i % 4) * 128 + 64, (i >> 2) * 128 + 64); x.beginPath(); x.rect(-63, -63, 126, 126); x.clip(); fn(); x.restore(); };

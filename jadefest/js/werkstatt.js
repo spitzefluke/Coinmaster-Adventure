@@ -20,7 +20,7 @@ function h(art, eig = {}, ...kinder) {
 
 export function werkstatt({ netz, grafik, tonAn, wahl, klang }) {
   const w = document.querySelector('#werk'), auf = document.querySelector('#wknopf'), laden = warenLaden(netz, () => P.lauf(frage('stand')));
-  const melde = h('p.merk', { role: 'status' }), sag = (t) => { melde.textContent = t; clearTimeout(sag.t); sag.t = setTimeout(() => { melde.textContent = ''; }, 5000); };
+  const melde = h('p.merk', { role: 'status' }), sag = (t) => { melde.textContent = t; clearTimeout(sag.t); if (t) sag.t = setTimeout(() => { melde.textContent = ''; }, 5000); };
   const schmal = () => innerWidth < 700 || innerHeight < 520;
   const spiel = document.querySelector('#spiel');
   function zu() { w.hidden = true; spiel.classList.remove('schub'); auf.hidden = false; auf.focus({ preventScroll: true }); }
@@ -29,7 +29,7 @@ export function werkstatt({ netz, grafik, tonAn, wahl, klang }) {
 
   // ── Springen und ansehen ──
   // Läuft auf der Spieluhr; vorher endet eine laufende Quest. Offene Fenster und Gespräche schließt man selbst.
-  function tu(fn) { if (!frei()) { sag('Schließ zuerst das offene Fenster im Spiel.'); return; } if (schmal()) zu(); P.lauf((function* () { if (S.quest) { S.quest.abbruch(); while (S.quest) yield 0; } Ablauf.wegEnde(); yield* fn(); })()); }
+  function tu(fn) { sag(''); if (!frei()) { sag('Schließ zuerst das offene Fenster im Spiel.'); return; } if (schmal()) zu(); P.lauf((function* () { if (S.quest) { S.quest.abbruch(); while (S.quest) yield 0; } Ablauf.wegEnde(); yield* fn(); })()); }
   function* neuerStand() { netz.sichern(); yield* frage('stand'); Ablauf.angleichen(); }
   const gebeAlles = () => { const s = netz.stand, tag = Math.floor(netz.uhr() / 86400); for (const g of D.GEBER) for (const q of g.quests) s.quests[q.id] ||= { mal: 1, tag }; for (const m of D.MUENZEN) if (!m.geheim) s.muenzen[m.id] ||= { nr: 1 + Math.floor(Math.random() * 240), am: netz.uhr() }; s.tor = true; };
   function* hin(name) { const p = P.punkt(name); yield* K.tueren(true); P.versetze(p, p[3]); P.kameraHinter(p[3]); yield .2; yield* K.tueren(false); }
@@ -76,7 +76,7 @@ export function werkstatt({ netz, grafik, tonAn, wahl, klang }) {
     return [h('p', {}, 'Alles, was du hier siehst, gibt es auch als Paket für Roblox Studio: Welt, Figuren, Effekte, Oberfläche, Quests, Laden, Tempel und Münzen.'),
       h('div.reihe', {}, h('button.kn.jade.breit', { type: 'button', onclick: (e) => hole('paket', e) }, 'Paket für Roblox Studio laden')), stand2,
       h('h3', {}, 'So kommt es ins Spiel'), h('ol', {}, h('li', {}, 'Entpack die ZIP-Datei. Darin liegt ', h('b', {}, 'Jadefest.rbxmx'), '.'), h('li', {}, 'Klick in Roblox Studio im Explorer mit rechts auf ', h('b', {}, 'Workspace'), ' und wähle ', h('b', {}, 'Insert from File'), '. Nimm die Datei Jadefest.rbxmx.'), h('li', {}, 'Öffne unten die ', h('b', {}, 'Command Bar'), ' (Menü View) und führe diesen Befehl aus:', h('pre', {}, h('code', {}, befehl)), kn('Befehl kopieren', (e) => { const b = e.currentTarget; navigator.clipboard?.writeText(befehl).then(() => { b.textContent = 'Kopiert'; setTimeout(() => { b.textContent = 'Befehl kopieren'; }, 1600); }, () => { b.textContent = 'Bitte von Hand markieren'; }); })), h('li', {}, 'Drück ', h('b', {}, 'Play'), '. Neben deinem Spawn steht jetzt ein Torii-Portal. Es bringt dich ins Jadefest.')),
-      h('h3', {}, 'Gut zu wissen'), h('p', {}, 'Das Portal heißt ', h('b', {}, 'JadefestPortal'), ' und steht im Workspace. Du kannst es hinschieben, wohin du willst.'), h('p', {}, 'Chance, Lohn und Preise stehen im Modul ', h('b', {}, 'ReplicatedStorage › Jadefest › Einstellungen'), '. Dort schaltest du das Event auch ein und aus.'), h('p', {}, 'Damit Spielstände bleiben, muss in den Game Settings unter Security der Zugriff auf ', h('b', {}, 'API Services'), ' an sein.')];
+      h('h3', {}, 'Gut zu wissen'), h('p', {}, 'Das Portal heißt ', h('b', {}, 'JadefestPortal'), ' und steht im Workspace. Du kannst es hinschieben, wohin du willst.'), h('p', {}, 'Chance, Lohn und Klang stehen im Modul ', h('b', {}, 'ReplicatedStorage › Jadefest › Einstellungen'), '. Dort schaltest du das Event auch ein und aus und stellst zum Testen einen fertigen Spielstand ein. Die Waren mit ihren Preisen stehen daneben im Modul ', h('b', {}, 'Waren'), '.'), h('p', {}, 'Damit Spielstände bleiben, muss in den Game Settings unter Security der Zugriff auf ', h('b', {}, 'API Services'), ' an sein.')];
   }
 
   // ── Aufbau ──
