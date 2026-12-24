@@ -96,7 +96,7 @@ export class Prolog {
 
   // ── Reise ───────────────────────────────────────────────────────────────────
   weite(t, p) { // Flug durch die Wolken neben einem Himmelsrochen, dann öffnet sich das Tal
-    const w = this.draussen(0, { nebel: 0.72 }), T = U.uT.value; this.geher(w, S0.weite + t * TEMPO, { hell: 16, schein: 0.9, scheinG: 2.6 }); w.ort('a', wegX(0), 0, { r: 60, n: 90000, h: 0.55 }); const o = V(wegX(-6), hoehe(wegX(-6), -6), -6);
+    const w = this.draussen(0, { nebel: 0.72 }), T = U.uT.value; this.geher(w, S0.weite + t * TEMPO, { hell: 16, schein: 0.9, scheinG: 2.6 }); w.ort('a', wegX(0), 0, { r: 60, n: 90000, h: 0.55, fern: [{ z: -84, r: 62, n: 90000, h: 0.55, breit: 3.4 }] }); const o = V(wegX(-6), hoehe(wegX(-6), -6), -6);
     const e = klemm(weich(0, 1, p) * 0.75 + 0.25 * p), P = (this.bw ||= new THREE.CatmullRomCurve3([V(58, 92, 132), V(50, 76, 100), V(33, 50, 66), V(19, 22, 42), V(12, 7.4, 30)])), Z = (this.bz ||= new THREE.CatmullRomCurve3([V(-10, 66, -40), V(-4, 46, -60), V(2, 26, -70), V(4, 12, -60), V(2.5, 8.2, -60)]));
     const k = o.clone().add(P.getPoint(e)).add(V(0.5 * wackel(t * 0.8, 1), 0.4 * wackel(t * 0.7, 2), 0)), z = o.clone().add(Z.getPoint(e)); this.kam(w.kam, k, z, mix(46, 38, e), mix(-0.10, 0, sanft(p * 1.4))); w.lebe(T, k, WIND); w.schatten(o, 42);
     w.fetzen.w.visible = t < 8.4; w.fetzen.u.uHe.value = 1 - weich(5.0, 8.3, t); w.fetzen.w.position.copy(o); fliege(w.rochen[0], (q) => o.clone().add(R_WEITE(q)), t, 15, { takt: 1.5, sl: 0.95 });
@@ -146,7 +146,7 @@ export class Prolog {
     return { s: w.s, k: w.kam, o: { ...STURM, ...(nah ? { dof: 0.006, fok: k.distanceTo(a.clone().add(V(0, 1.4, 0))) } : {}) } };
   }
   tor(t, p) { // Der Sturm reißt auf, warmes Licht fällt durch das alte Tor
-    const w = this.draussen(0), T = U.uT.value, st = mix(0.80, 0.06, sanft((t - 0.2) / 4.4)); const a = this.geher(w, S0.tor + t * TEMPO, { kopf: [0.1 * Math.sin(t * 0.7), -0.10 - 0.22 * sanft((t - 1.8) / 1.6)], iris: 0.72 + 0.2 * sanft((t - 2) / 1.5), hell: 9, schein: 0.5 }); w.sturm(st, null, mix(1, 0.75, p)); w.ort('c', wegX(-90), -90, { r: 26, n: 100000, h: 0.55, seed: 3 }); const e = sanft(p), k = a.clone().add(V(mix(2.2, 1.2, p), 0, mix(4.4, 7.4, e))); k.y = hoehe(k.x, k.z) + mix(0.42, 1.15, p);
+    const w = this.draussen(0), T = U.uT.value, st = mix(0.80, 0.06, sanft((t - 0.2) / 4.4)); const a = this.geher(w, S0.tor + t * TEMPO, { kopf: [0.1 * Math.sin(t * 0.7), -0.10 - 0.22 * sanft((t - 1.8) / 1.6)], iris: 0.72 + 0.2 * sanft((t - 2) / 1.5), hell: 9, schein: 0.5 }); w.sturm(st, null, mix(1, 0.75, p)); w.ort('c', wegX(-90), -90, { r: 26, n: 100000, h: 0.55, seed: 3, fern: [{ z: -134, r: 34, n: 80000, h: 0.55, breit: 2.6 }] }); const e = sanft(p), k = a.clone().add(V(mix(2.2, 1.2, p), 0, mix(4.4, 7.4, e))); k.y = hoehe(k.x, k.z) + mix(0.42, 1.15, p);
     this.kam(w.kam, k, a.clone().add(V(mix(0.4, 0.6, p), mix(2.1, 5.8, e), -14)), mix(38, 47, e)); w.lebe(T, a, WIND); w.schatten(a.clone().add(V(0, 8, -30)), 55, 120); const r = w.regen; r.w.visible = t < 4; r.u.uMi.value.copy(k); r.u.uV.value.set(3.5, -13, 1.5); r.u.uHe.value = 0.9 * (1 - weich(0.5, 3.6, t)); r.u.uLh.value = 3; r.u.uLa.value.copy(a).add(V(-0.4, 1.7, -0.4)); w.uP.uHe.value = weich(2, 4.5, t); this.schwarm3(w, T); fliege(w.rochen[0], (q) => V(a.x - 90 + 26 * q, 74 + 3 * q, a.z - 150 - 7 * q), t, 24, { takt: 1.2 });
     return { s: w.s, k: w.kam, o: { ...ABEND, str: 0.9 * (1 - st * 0.7), bel: mix(1.15, 0.92, p) } };
   }

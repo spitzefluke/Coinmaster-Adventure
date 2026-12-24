@@ -50,6 +50,16 @@ vec3 himmelGrad(vec3 d){float y=max(d.y,0.);float s=max(dot(d,uSun),0.);
  c+=uSunC*(.10*pow(s,3.)*(.35+hz)+.22*pow(s,14.)*(.3+hz)+.35*pow(s,90.));
  if(uBlz.w>0.)c+=vec3(.50,.56,.82)*uBlz.w*(.10+.55*pow(max(dot(d,uBlz.xyz),0.),10.));return c;}
 `;
+// Rauschen für Farbe und Relief: Oktaven, die feiner sind als ein Pixel, blenden auf ihren Mittelwert aus. Sonst zerfallen ferne Flächen in flimmernde Klötzchen.
+const FEIN = /* glsl */`
+float gFein=.45;float fein(float w){return 1.-smoothstep(gFein,gFein*2.6,w);}
+float n2w(vec2 p){vec2 a=dFdx(p),b=dFdy(p);return mix(.5,n2(p),fein(sqrt(max(dot(a,a),dot(b,b)))));}
+float n3w(vec3 p){vec3 a=dFdx(p),b=dFdy(p);return mix(.5,n3(p),fein(sqrt(max(dot(a,a),dot(b,b)))));}
+float fbm2w(vec2 p){vec2 u=dFdx(p),v=dFdy(p);float w=sqrt(max(dot(u,u),dot(v,v))),s=0.,a=.5;for(int i=0;i<5;i++){float k=fein(w);s+=a*(k>0.?mix(.5,n2(p),k):.5);p=mat2(1.6,1.2,-1.2,1.6)*p;w*=2.;a*=.5;}return s;}
+float fbm3w(vec3 p){vec3 u=dFdx(p),v=dFdy(p);float w=sqrt(max(dot(u,u),dot(v,v))),s=0.,a=.5;for(int i=0;i<4;i++){float k=fein(w);s+=a*(k>0.?mix(.5,n3(p),k):.5);p=p*2.03+7.1;w*=2.03;a*=.5;}return s;}
+// Korn, das auf dem Bild immer etwa gleich grob bleibt: wählt je nach Entfernung die passende Oktave und blendet zur nächsten über
+float korn(vec2 p,float g){vec2 u=dFdx(p),v=dFdy(p);float l=log2(g/max(sqrt(sqrt(dot(u,u)*dot(v,v))),1e-5)),k=floor(l);return mix(n2(p*exp2(k)+k*3.7),n2(p*exp2(k+1.)+(k+1.)*3.7),l-k);}
+`, feiner = (t) => t.replace(/\b(n2|n3|fbm2|fbm3)\(/g, '$1w(');
 const NEBEL = /* glsl */`
 vec3 nebel(vec3 c,vec3 w){float d=length(w);vec3 r=w/max(d,1e-4);
  float ry=abs(r.y)<1e-3?1e-3:r.y;
@@ -76,11 +86,11 @@ export function mat(p = {}, s = {}) {
         #endif
         vWP=(modelMatrix*_w).xyz;`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${GL}${UGL}${NEBEL}varying vec3 vP;varying vec3 vO;varying vec3 vWP;varying vec3 vIn;${s.kopf || ''}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${s.farbe || ''}`)
+      .replace('#include <common>', `#include <common>\n${GL}${UGL}${FEIN}${NEBEL}varying vec3 vP;varying vec3 vO;varying vec3 vWP;varying vec3 vIn;${s.kopf || ''}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${feiner(s.farbe || '')}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${s.glanz || ''}if(uNass>0.){roughnessFactor*=1.-.36*uNass;diffuseColor.rgb*=1.-.30*uNass;}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${s.hoehe ? `
-        {float _h=${s.hoehe};vec3 _sx=dFdx(-vViewPosition),_sy=dFdy(-vViewPosition);vec3 _r1=cross(_sy,normal),_r2=cross(normal,_sx);float _d=dot(_sx,_r1);
+        {gFein=.20;float _h=${feiner(s.hoehe)};vec3 _sx=dFdx(-vViewPosition),_sy=dFdy(-vViewPosition);vec3 _r1=cross(_sy,normal),_r2=cross(normal,_sx);float _d=dot(_sx,_r1);
         vec3 _g=sign(_d)*(dFdx(_h)*_r1+dFdy(_h)*_r2);normal=normalize(abs(_d)*normal-_g);}` : ''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${s.licht || ''}`)
       .replace('#include <opaque_fragment>', `${s.rand ? `outgoingLight+=vec3(${s.rand})*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);` : ''}\n#include <opaque_fragment>`)

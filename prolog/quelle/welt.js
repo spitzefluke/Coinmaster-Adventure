@@ -26,7 +26,7 @@ const erde = () => mat({ color: '#ffffff', roughness: 0.97, envMapIntensity: 0.5
   farbe: `float gn=fbm2(vWP.xz*.05),gk=fbm2(vWP.xz*1.7);vec3 nw=normalize(cross(dFdx(vWP),dFdy(vWP)));float st=smoothstep(.80,.60,abs(nw.y));
     vec3 gr=mix(vec3(.105,.092,.030),vec3(.250,.165,.050),smoothstep(.3,.7,gn));gr*=.55+.9*gk;vec3 fe=mix(vec3(.13,.095,.08),vec3(.26,.19,.15),fbm2(vec2(vWP.y*.35+gk,vWP.x*.02+vWP.z*.02)));
     float wx=7.*sin(vWP.z*.017)+2.2*sin(vWP.z*.047+1.);float pf=smoothstep(1.25,.35,abs(vWP.x-wx)+.7*(gk-.5))*step(length(vWP.xz),400.);
-    vec3 bo=mix(gr,vec3(.30,.205,.125)*(.6+.8*gk),pf);float schn=smoothstep(270.,430.,vWP.y+90.*(gn-.5));bo=mix(bo,vec3(.62,.66,.74),schn);fe=mix(fe,vec3(.55,.58,.66),schn*.45);
+    float hal=smoothstep(.18,.82,korn(vWP.xz,.42)*.6+korn(vWP.xz+40.,.22)*.4);gr*=.30+1.40*hal;vec3 bo=mix(gr,vec3(.30,.205,.125)*(.6+.8*gk),pf);float schn=smoothstep(270.,430.,vWP.y+90.*(gn-.5));bo=mix(bo,vec3(.62,.66,.74),schn);fe=mix(fe,vec3(.55,.58,.66),schn*.45);
     diffuseColor.rgb=mix(bo,fe,st);`,
   hoehe: '.10*fbm2(vWP.xz*2.6)+.018*n2(vWP.xz*19.)+(length(vWP-cameraPosition)>260.?4.5*fbm2(vWP.xz*.05+vWP.y*.03):0.)',
 });
@@ -37,14 +37,14 @@ let _erde; export function gelaende(cx, cz, n = 420, weite = 5200, fein = 0.12) 
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeVertexNormals();
   const m = new THREE.Mesh(g, _erde ||= erde()); m.receiveShadow = true; m.castShadow = true; m.frustumCulled = false; return m;
 }
-export function gras(cx, cz, radius, n, hoch = 0.42, seed = 1, frei = 0.7, loch = null) {
+export function gras(cx, cz, radius, n, hoch = 0.42, seed = 1, frei = 0.7, loch = null, breit = 1) { // breit: breitere Halme für Flächen in der Ferne
   const seg = 4, pos = [], idx = []; for (let i = 0; i <= seg; i++) { const v = i / seg, b = 0.5 * (1 - v * v * 0.95); pos.push(-b, v, 0, b, v, 0); if (i < seg) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx);
   const R = zufall(seed), a = [], b = []; let vs = 0; while (a.length < n * 4 && vs++ < n * 6) { const r = Math.pow(R(), 0.62) * radius, w = R() * 6.2832, x = cx + Math.cos(w) * r, z = cz + Math.sin(w) * r, d = Math.abs(x - wegX(z)); const dich = fbm(x * 0.35, z * 0.35, 3); if (R() > weich(0.28, 0.55, dich) * 0.95 + 0.05) continue; if (R() > weich(frei * 0.4, frei * 1.7, d)) continue; if (loch && Math.hypot(x - loch[0], z - loch[1]) < loch[2]) continue; a.push(x, hoehe(x, z) - 0.02, z, R() * 6.2832); b.push((0.45 + R() * 0.9) * (0.6 + 0.7 * dich) * (0.55 + 0.45 * weich(frei, frei * 4, d)), R(), R()); }
   g.setAttribute('aP', new THREE.InstancedBufferAttribute(new Float32Array(a), 4)); g.setAttribute('aQ', new THREE.InstancedBufferAttribute(new Float32Array(b), 3)); g.instanceCount = a.length / 4;
   const m = mat({ color: '#fff', roughness: 0.8, side: THREE.DoubleSide, envMapIntensity: 0.6 }, {
     vkopf: 'attribute vec4 aP;attribute vec3 aQ;varying vec3 vG;', kopf: 'varying vec3 vG;',
-    vert: `float hh=aQ.x*${hoch.toFixed(3)};float y=position.y;float c=cos(aP.w),s=sin(aP.w);float br=.012+.007*aQ.y;vec2 q=vec2(c,s)*position.x*br*(1.+hh);
+    vert: `float hh=aQ.x*${hoch.toFixed(3)};float y=position.y;float c=cos(aP.w),s=sin(aP.w);float br=(.012+.007*aQ.y)*${breit.toFixed(2)};vec2 q=vec2(c,s)*position.x*br*(1.+hh);
       float bo=n2(aP.xz*.16-uWind.xz*uT*1.1);vec2 bi=uWind.xz*(.25+1.1*bo)*.75+vec2(-s,c)*(.2+.5*aQ.z)+.06*vec2(sin(uT*6.+aP.x*7.),cos(uT*5.+aP.z*7.));
       transformed=aP.xyz+vec3(q.x,0.,q.y)+vec3(bi.x*y*y*hh,hh*y*(1.-.18*dot(bi,bi)*y),bi.y*y*y*hh);vG=vec3(y,aQ.yz);`,
     farbe: 'diffuseColor.rgb=mix(vec3(.075,.070,.022),mix(vec3(.38,.25,.075),vec3(.24,.235,.075),vG.y),vG.x);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.44,.18),smoothstep(.75,1.,vG.x)*step(.55,vG.z));',
@@ -119,7 +119,7 @@ export class Draussen {
     { const Z = zufall(8), L = []; for (let i = 0; i < 15; i++) { const f = i / 14, sg = i % 2 ? 1 : -1; L.push([mix(50, 6, f) + sg * (20 + 34 * Z()), mix(80, 34, f) + (Z() - 0.6) * 26, mix(96, -60, f) + (Z() - 0.5) * 30, 20 + 26 * Z()]); } this.fetzen = new Fetzen(L); s.add(this.fetzen.w); }
   }
   ort(name, x, z, g) { // Gelände und Gras je Einstellung, erst bei Bedarf gebaut
-    if (!this.boden[name]) { this.boden[name] = gelaende(x, z, 420, 5200, g?.fein ?? 0.12); this.s.add(this.boden[name]); if (g?.n) { this.gr[name] = gras(x, z, g.r, g.n, g.h, g.seed || 1, g.frei, g.loch); this.s.add(this.gr[name]); } }
+    if (!this.boden[name]) { this.boden[name] = gelaende(x, z, 420, 5200, g?.fein ?? 0.12); this.s.add(this.boden[name]); if (g?.n) { const G = this.gr[name] = new THREE.Group(); G.add(gras(x, z, g.r, g.n, g.h, g.seed || 1, g.frei, g.loch)); for (const q of g.fern || []) G.add(gras(wegX(q.z), q.z, q.r, q.n, q.h, q.seed || 21, q.frei ?? 1.1, null, q.breit)); this.s.add(G); } }
     for (const k in this.boden) { this.boden[k].visible = k === name; if (this.gr[k]) this.gr[k].visible = k === name; }
   }
   // Schlucht mit Hängebrücke: wird erst gebaut, wenn eine Einstellung sie braucht
