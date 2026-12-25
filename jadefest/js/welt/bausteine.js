@@ -205,8 +205,8 @@ export function komainu(b, { s = 1, farbe = F.stein, maul = true, augen = F.jade
 }
 export function fuchs(b, { s = 1, farbe = F.weiss, licht = 0 } = {}) {
   const k = (v) => v * s; b.block(0, k(.6), 0, k(1.9), k(1.2), k(2.3), F.steinD, 'fels'); b.deko(() => {
-    b.oval(0, k(2.1), k(-.3), k(1.15), k(1.8), k(1.35), farbe, 'marmor', { rx: 16 }); for (const x of [-1, 1]) { b.stab([x * k(.34), k(1.2), k(.62)], [x * k(.3), k(2.5), k(.18)], k(.36), farbe, 'marmor'); b.keil(x * k(.36), k(4.2), k(.12), k(.34), k(.8), k(.34), farbe, 'marmor', { rz: -x * 8 }); b.block(x * k(.24), k(3.5), k(.72), k(.24), k(.07), k(.07), F.rot, 'neon', { rz: x * 18, glut: .5 }); }
-    b.oval(0, k(3.4), k(.22), k(1.05), k(.95), k(1), farbe, 'marmor'); b.oval(0, k(3.22), k(.86), k(.42), k(.36), k(.7), farbe, 'marmor'); b.kugel(0, k(3.28), k(1.2), k(.16), '#2a1c20', 'glatt'); b.zyl(0, k(2.75), k(.24), k(.95), k(.24), F.rot, 'stoff'); b.block(0, k(2.42), k(.66), k(.62), k(.6), k(.08), F.rot, 'stoff', { rx: -10 });
+    b.oval(0, k(2.1), k(-.3), k(1.15), k(1.8), k(1.35), farbe, 'marmor', { rx: 16 }); for (const x of [-1, 1]) { b.stab([x * k(.34), k(1.2), k(.62)], [x * k(.3), k(2.5), k(.18)], k(.36), farbe, 'marmor'); b.dreieck([x * k(.12), k(3.74), k(.14)], [x * k(.56), k(3.58), k(.1)], [x * k(.46), k(4.42), k(.06)], k(.26), farbe, 'marmor'); b.dreieck([x * k(.2), k(3.78), k(.26)], [x * k(.48), k(3.66), k(.24)], [x * k(.42), k(4.2), k(.2)], k(.06), '#e88a7a', 'marmor', { schatten: false }); b.block(x * k(.24), k(3.5), k(.72), k(.24), k(.07), k(.07), F.rot, 'neon', { rz: x * 18, glut: .5 }); }
+    b.oval(0, k(3.4), k(.22), k(1.05), k(.95), k(1), farbe, 'marmor'); b.oval(0, k(3.2), k(.88), k(.4), k(.34), k(1), farbe, 'marmor'); b.kugel(0, k(3.26), k(1.38), k(.15), '#2a1c20', 'glatt'); b.zyl(0, k(2.75), k(.24), k(.95), k(.24), F.rot, 'stoff'); b.block(0, k(2.42), k(.66), k(.62), k(.6), k(.08), F.rot, 'stoff', { rx: -10 });
     b.stab([0, k(1.5), k(-.9)], [0, k(2.7), k(-1.55)], k(.62), farbe, 'marmor'); b.oval(0, k(3.15), k(-1.5), k(.85), k(1.5), k(.8), farbe, 'marmor', { rx: 12 }); b.kugel(0, k(3.85), k(-1.36), k(.42), F.papierR, 'marmor');
   });
 }

@@ -168,3 +168,9 @@ export const RAUCHWEGE = [ // Tempelglocke → Versteck
   [[-50, -154], [-64, -170], [-64, -192], [-73, -214], [-66, -246]],
   [[-50, -154], [-30, -168], [-22, -186], [20, -186], [34, -178], [54, -190], [68, -208]]];
 export const quest = (id) => { for (const g of GEBER) for (const q of g.quests) if (q.id === id) return { g, q }; return null; };
+
+// ── Neue Gebiete ─────────────────────────────────────────────────────────────
+// Jagdstrecke durch den Bambuswald (vom Schrein über die Lichtung, durch den Norden und den Süden zurück)
+export const WALDPFAD = [[-326, 6], [-318, -36], [-338, -72], [-300, -96], [-262, -70], [-240, -34], [-256, -8], [-252, 24], [-280, 44], [-290, 82], [-328, 104], [-366, 78], [-364, 38], [-352, -4], [-376, 1]];
+// Geysire am Quellenberg: [x, z, Säule x, Säule z, Höhe des Bodens]
+export const GEYSIRE = [[166, 247, 157, 240, 14], [180, 320, 187, 329, 14], [256, 208, 258, 193, 14], [311, 281, 314, 292, 14], [292, 257, 297, 267, 30], [206, 314, 199, 322, 30], [254, 331, 264, 335, 30], [276, 292, 283, 300, 48]];

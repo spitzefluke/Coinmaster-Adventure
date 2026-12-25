@@ -42,7 +42,7 @@ export const uniforms = {
   uZenit: { value: new THREE.Color() }, uMitte: { value: new THREE.Color() }, uHorizont: { value: new THREE.Color() }, uGlut: { value: new THREE.Color() },
   uNebel: { value: new THREE.Color() }, uDichte: { value: 0.001 }, uSonneWest: { value: new THREE.Vector3(-0.92, 0.2, -0.37).normalize() },
   uSchatten: { value: null }, uSchattenM: { value: new THREE.Matrix4() }, uSchattenAn: { value: 1 }, uSchattenTexel: { value: 1 / 2048 },
-  uLichtA: { value: null }, uLichtB: { value: null }, uLichtRaum: { value: new THREE.Vector4(-170, -300, 340, 520) },
+  uLichtA: { value: null }, uLichtB: { value: null }, uLichtRaum: { value: new THREE.Vector4(-200, -200, 400, 400) }, uAoRaum: { value: new THREE.Vector4(-470, -310, 940, 730) }, // Laternenkarte wandert mit, Bodenkarte liegt fest
   uAo: { value: null }, uGruppen: { value: new Float32Array(32).fill(1) },
   uGeist: { value: 0 }, uNah: { value: 1 },
 };
@@ -52,7 +52,7 @@ export const GEMEINSAM = /* glsl */`
 uniform float uZeit, uDichte, uSchattenAn, uSchattenTexel, uGeist, uNah;
 uniform sampler2D uRauschen, uLichtA, uLichtB, uAo;
 uniform vec3 uSonne, uLicht, uOben, uUnten, uZenit, uMitte, uHorizont, uGlut, uNebel, uSonneWest;
-uniform vec4 uLichtRaum;
+uniform vec4 uLichtRaum, uAoRaum;
 vec3 himmelGrob(vec3 d) {
   float y = clamp(d.y, -0.15, 1.);
   vec3 c = mix(uHorizont, uMitte, smoothstep(-0.02, 0.22, y));
@@ -96,13 +96,13 @@ float schatten(vec3 w, vec3 n, float rau) {
 vec3 laternen(vec3 w, vec3 n, float weich) {
   vec2 uv = (w.xz - uLichtRaum.xy) / uLichtRaum.zw;
   if (uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.) return vec3(0.);
-  vec4 a = texture(uLichtA, uv); if (a.a < .0005) return vec3(0.);
+  vec4 a = texture(uLichtA, uv); if (a.a < .0005) return vec3(0.); vec2 ra = smoothstep(vec2(0.), vec2(.08), min(uv, 1. - uv)); float rn = ra.x * ra.y;
   vec4 b = texture(uLichtB, uv);
   vec3 L = b.xyz / max(b.a, 1e-4) - w; float d2 = dot(L, L);
   float nl = dot(n, L / sqrt(d2 + .5));
   nl = mix(max(nl, 0.), nl * .5 + .5, weich);
   float hoch = 1. / (1. + L.y * L.y / 60.);
-  return a.rgb * (nl * .9 + .1) * hoch;
+  return a.rgb * (nl * .9 + .1) * hoch * rn;
 }
 `;
 
@@ -251,7 +251,7 @@ void main() {
 
   // Licht
   float ao = 1.;
-  vec2 auv = (vW.xz - uLichtRaum.xy) / uLichtRaum.zw;
+  vec2 auv = (vW.xz - uAoRaum.xy) / uAoRaum.zw;
   if (auv.x > 0. && auv.x < 1. && auv.y > 0. && auv.y < 1.) {
     vec2 b = texture(uAo, auv).rg; // r = Verdeckung am Boden, g = Bodenhöhe / 64
     ao = 1. - b.r * .62 * exp(-abs(vW.y - (b.g * 80. - 16.)) * .55) ;

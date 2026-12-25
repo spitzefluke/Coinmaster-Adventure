@@ -15,7 +15,7 @@ const flaeche = () => new THREE.ShaderMaterial({
     float h = mix(hoehe(a), hoehe(b), k), hx = mix(hoehe(a + vec2(e, 0.)), hoehe(b + vec2(e, 0.)), k), hz = mix(hoehe(a + vec2(0., e)), hoehe(b + vec2(0., e)), k);
     vec3 N = normalize(vec3(-(hx - h) * 1.15, 1., -(hz - h) * 1.15));
     vec3 V = normalize(cameraPosition - vW); float nv = max(dot(N, V), 0.02), fr = .03 + .97 * pow(1. - nv, 4.);
-    vec2 ku = (vW.xz - uLichtRaum.xy) / uLichtRaum.zw; float rand = vF.w < 0. ? (1. - abs(vF.z)) * -vF.w : ku.x > 0. && ku.x < 1. && ku.y > 0. && ku.y < 1. ? texture2D(uAo, ku).b * 12. : 12.; // Abstand zum Ufer in Studs
+    vec2 ku = (vW.xz - uAoRaum.xy) / uAoRaum.zw; float rand = vF.w < 0. ? (1. - abs(vF.z)) * -vF.w : ku.x > 0. && ku.x < 1. && ku.y > 0. && ku.y < 1. ? texture2D(uAo, ku).b * 12. : 12.; // Abstand zum Ufer in Studs
     vec3 R = reflect(-V, N); R.y = abs(R.y);
     vec3 tief = mix(vec3(.01, .16, .2), vec3(.06, .42, .4), exp(-rand * .3) * .8 + (h - .5) * .5) * (uOben * .7 + uLicht * .2 + .03);
     vec3 sp = himmelGrob(R) * vec3(.72, .86, .95); vec3 col = mix(tief, sp, fr * .72);

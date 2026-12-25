@@ -97,7 +97,7 @@ export class Bild {
   // ── Laternenlicht: alle Lichtpunkte werden von oben in eine kleine Karte gemalt ──
   _licht() {
     const o = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };
-    this.la = new THREE.WebGLRenderTarget(340, 520, o); this.lb = new THREE.WebGLRenderTarget(340, 520, o);
+    this.la = new THREE.WebGLRenderTarget(400, 400, o); this.lb = new THREE.WebGLRenderTarget(400, 400, o);
     uniforms.uLichtA.value = this.la.texture; uniforms.uLichtB.value = this.lb.texture;
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
     const N = 700; this.lN = N; this.lp = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4).setUsage(THREE.DynamicDrawUsage); this.lf = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3).setUsage(THREE.DynamicDrawUsage);
@@ -113,9 +113,10 @@ export class Bild {
   }
   _maleLicht() {
     const c = NEUTRAL, P = this.lp.array, F = this.lf.array; let n = 0;
+    const R = uniforms.uLichtRaum.value, k = this.kamera.position, v = this.kamera.getWorldDirection(this._v3 || (this._v3 = new THREE.Vector3())); R.set(Math.round(k.x + v.x * 90) - 200, Math.round(k.z + v.z * 90) - 200, 400, 400); // ganze Studs: nichts flimmert
     const basis = this.st.laternen, t = this.zeit;
     const setze = (l, k) => {
-      if (n >= this.lN || k <= 0.003) return;
+      if (n >= this.lN || k <= 0.003) return; const w = l.weite * 1.25; if (l.p[0] + w < R.x || l.p[0] - w > R.x + R.z || l.p[2] + w < R.y || l.p[2] - w > R.y + R.w) return;
       P[n * 4] = l.p[0]; P[n * 4 + 1] = l.p[1]; P[n * 4 + 2] = l.p[2]; P[n * 4 + 3] = l.weite * 1.25;
       c.set(l.farbe); F[n * 3] = c.r * k; F[n * 3 + 1] = c.g * k; F[n * 3 + 2] = c.b * k; n++;
     };
@@ -128,7 +129,7 @@ export class Bild {
 
   // Verdeckung am Boden: dunkler unter Dächern und an Wänden
   _ao(plan) {
-    const [x0, z0, bw, bh] = uniforms.uLichtRaum.value.toArray(), W = bw, H = bh;
+    const [x0, z0, bw, bh] = uniforms.uAoRaum.value.toArray(), W = bw, H = bh;
     const boden = new Float32Array(W * H).fill(-16), last = new Float32Array(W * H), weit = new Float32Array(W * H);
     const male = (t, rand, fn) => {
       const c = t.cf, g = t.g, hx = (Math.abs(c[3]) * g[0] + Math.abs(c[4]) * g[1] + Math.abs(c[5]) * g[2]) / 2, hz = (Math.abs(c[9]) * g[0] + Math.abs(c[10]) * g[1] + Math.abs(c[11]) * g[2]) / 2, hy = (Math.abs(c[6]) * g[0] + Math.abs(c[7]) * g[1] + Math.abs(c[8]) * g[2]) / 2;

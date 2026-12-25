@@ -3,4 +3,7 @@ import { Bauplan } from '../bau.js';
 import { dorf } from './landschaft.js';
 import { tempel } from './tempel.js';
 import { questbau } from './questbau.js';
-export function baueWelt() { const b = new Bauplan('Jadefest', 20260); dorf(b); tempel(b); questbau(b); return b; }
+import { bambuswald } from './bambuswald.js';
+import { burg } from './burg.js';
+import { berg } from './berg.js';
+export function baueWelt() { const b = new Bauplan('Jadefest', 20260); dorf(b); tempel(b); questbau(b); bambuswald(b); burg(b); berg(b); return b; }
