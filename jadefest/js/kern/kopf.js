@@ -38,7 +38,7 @@ function zeichne() {
   // Fünf Siegel
   const w = 46, b = 5 * w + 4 * 8 + 28, mitte = E('Frame', { Name: 'Siegel', Size: P.o(b, 64), Position: hoch ? P.ud(.5, 0, 0, rand + a.oben + 58 * s) : P.ud(.5, 0, 0, rand), AnchorPoint: P.v2(.5, 0), BackgroundColor3: C.weiss, BackgroundTransparency: .12, BorderSizePixel: 0, Parent: U.gui }, [B.ecke(18), B.verlauf(V.lack, 90), B.strich(C.gold, 1.5, .45), B.skaliert(hoch ? s * .86 : s)]);
   U.siegel = {}; U.siegelBox = mitte; D.GEBER.forEach((g, i) => { const f = B.rahmen({ Name: g.id, Size: P.o(w, 60), Position: P.o(14 + i * (w + 8), 5), Parent: mitte }); H.setzeFeld(U.siegel, g.id, f); });
-  if (U.kompass) U.kompass(U.gui, { Position: P.ud(.5, 0, 0, hoch ? rand + a.oben + 118 * s : rand + 70 * s) }, s);
+  if (U.kompass) U.kompass(U.gui, { Position: P.ud(.5, 0, 0, hoch ? rand + a.oben + 118 * s : rand + (a.art === 'quer' ? 74 : 70) * s) }, a.art === 'quer' ? s * 1.28 : s);
   // Laufende Quest
   U.quest = B.rahmen({ Name: 'Quest', Size: P.o(300, 120), Position: hoch ? P.ud(.5, 0, 0, rand + a.oben + 158 * s) : P.ud(1, -rand, 0, rand), AnchorPoint: hoch ? P.v2(.5, 0) : P.v2(1, 0), Parent: U.gui }, [B.skaliert(s)]);
   // Ansprechen
@@ -93,9 +93,9 @@ export function ansage(text, fn) {
 
 // ── Hinweise ──
 export function hinweis(text, hex = null) {
-  const a = P.schirm(), s = U.s ?? 1, n = U.hinweise.length, sk = B.skaliert(.8), y = (a.art === 'hoch' ? (S.quest ? 366 : 206) : 134) * s + (a.art === 'hoch' ? a.oben : 0), l = B.rahmen({ Size: P.ud(1, 0, 0, 50), Position: P.o(0, y + n * 50 * s), Parent: U.oben });
+  const a = P.schirm(), s = U.s ?? 1, n = U.hinweise.length, sk = B.skaliert(.8), y = (a.art === 'hoch' ? (S.quest ? 366 : 206) : a.art === 'quer' ? 158 : 134) * s + (a.art === 'hoch' ? a.oben : 0), l = B.rahmen({ Size: P.ud(1, 0, 0, 50), Position: P.o(0, y + n * 50 * s), Parent: U.oben });
   const p = E('CanvasGroup', { AutomaticSize: 'X', Size: P.o(0, 44), Position: P.ud(.5, 0, 0, 3), AnchorPoint: P.v2(.5, 0), BackgroundColor3: C.weiss, BorderSizePixel: 0, GroupTransparency: 1, Parent: l }, [B.ecke(22), B.verlauf(V.lack, 90), B.rand(20, 0, 20, 0), B.liste(10, { quer: true, y: 'Center' }), sk]);
-  B.rahmen({ Size: P.o(14, 14), LayoutOrder: 1, Parent: p }, [B.raute(11, hex ? P.farbe(hex) : C.gold, { Position: P.o(7, 7) })]); B.text(text, a.art === 'hoch' ? 17 : 21, { AutomaticSize: 'X', Size: P.o(0, 44), LayoutOrder: 2, Parent: p });
+  B.rahmen({ Size: P.o(14, 14), LayoutOrder: 1, Parent: p }, [B.raute(11, hex ? P.farbe(hex) : C.gold, { Position: P.o(7, 7) })]); B.text(text, a.art === 'hoch' ? 17 : a.art === 'quer' ? 26 : 21, { AutomaticSize: 'X', Size: P.o(0, 44), LayoutOrder: 2, Parent: p });
   U.hinweise.push(l); P.tween(p, { GroupTransparency: 0 }, .2); P.tween(sk, { Scale: s }, .35, 'Back');
   P.spaeter(2.6 + text.length * .02, () => { P.tween(p, { GroupTransparency: 1 }, .35); P.spaeter(.36, () => { P.weg(l); U.hinweise = U.hinweise.filter((x) => x !== l); U.hinweise.forEach((x, i) => { P.tween(x, { Position: P.o(0, y + i * 50 * s) }, .25); }); }); });
 }

@@ -1570,7 +1570,8 @@ Gold-Form, Weltraum-Finale mit explodierendem Ringplaneten und Siegerfeier mit d
 ## Jadefest (`jadefest/`)
 
 Event in einer eigenen Welt: Ein Torii-Portal führt in ein japanisches Dorf über den Wolken. Fünf Stände geben je drei
-Quests (Suche, Rätsel, Prüfung). Jede Quest bringt Jademünzen für den Jade-Laden, jeder fertige Stand eine limitierte
+Quests (Suche, Rätsel, Prüfung), drei Hüter in Bambuswald, Quellenberg und Shogunburg je eine weitere (freiwillig, für
+den Tempel nicht nötig). Jede Quest bringt Jademünzen für den Jade-Laden, jeder fertige Stand eine limitierte
 Münze. Sind alle fünf Stände fertig, öffnet sich der Tempel: fünf Gaben finden, das Drachenritual rufen, die geheime
 Münze „drache“ bekommen und eine eigene Münze wählen, die vielleicht die Mutation Drachenseele erhält.
 
@@ -1580,6 +1581,12 @@ Münze „drache“ bekommen und eine eigene Münze wählen, die vielleicht die 
 | Wert mit Drachenseele | ×25 | `MutationsFaktor` in `Einstellungen` |
 | Rituale | 1 am Tag | `RitualeProTag` in `Einstellungen` |
 | Geheime Münze | sicher beim ersten Ritual | `js/kern/regeln.js` |
+| Neuer Ort entdeckt | 25 Jademünzen, einmal je Ort | `EVENT.entdeckerLohn` in `js/daten.js` |
+| Sterne je Quest | 1 bis 3, nur Zierde | `sterne` in `js/daten.js` |
+
+**Welt:** rund 44.000 Teile. In Roblox lädt das Modell „Dorf“ für jeden Gast ganz (`PersistentPerPlayer`), die Modelle
+„Bambuswald“, „Quellenberg“ und „Burg“ kommen und gehen mit der Entfernung. Dafür muss `StreamingEnabled` an sein.
+Tasten: K Weltkarte mit Schnellreise, Umschalt sprinten, J Questbuch, M Sammlung.
 
 Die **Werkstatt** (Knopf mit den Reglern, nur in der Vorschau) springt zu Stand, Tempel und Laden, nimmt Name, Preis und
 Text der acht Waren auf und lädt das Paket. Waren ohne Namen bleiben verhüllt und sind nicht zu kaufen.

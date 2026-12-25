@@ -54,7 +54,7 @@ const ANLEITUNG = `JADEFEST FÜR ROBLOX STUDIO
 EINBAUEN
 1. Mach zuerst eine Kopie deines Spiels (File > Save to File As).
 2. Rechtsklick auf Workspace im Explorer > Insert from File > Jadefest.rbxmx
-   Das dauert einen Moment, die Festwelt hat über 20.000 Teile.
+   Das dauert einen Moment, die Festwelt hat über 44.000 Teile.
 3. Öffne die Command Bar (Menü View) und führe diesen Befehl aus:
 
    require(workspace.Jadefest.Installieren)()
@@ -88,6 +88,11 @@ Liegt „Coinmaster Adventure“ im Spiel, kommen die sechs limitierten Münzen 
 ins normale Inventar, und das Ritual kann jede Münze daraus mit der Drachenseele belegen.
 Ohne das Spiel führt das Jadefest seine eigene Sammlung.
 
+NEU IN DIESER VERSION
+Drei Gebiete mit je einer Quest: Irrlichtjagd (Bambuswald), Tanz der Geysire (Quellenberg), Die Geisterrüstung (Burg).
+Sie sind freiwillig und für den Tempel nicht nötig. Für schnelle und fehlerfreie Quests gibt es bis zu drei Sterne.
+Tasten: K = Weltkarte mit Schnellreise, Umschalt = sprinten (auf dem Handy der Knopf 走).
+
 SPEICHERN
 Schalte in den Game Settings unter Security „Enable Studio Access to API Services“ ein, damit Spielstände
 auch in Studio gespeichert werden. Im veröffentlichten Spiel geht es von allein.
@@ -96,8 +101,10 @@ TESTEN
 In den Einstellungen gibt es StudioTest: 1 bis 5 = so viele Stände sind fertig, 6 = Tempeltor offen,
 7 = alle Gaben gefunden. Das wirkt nur in Studio und speichert nichts.
 
-TIPP
-Schalte im Workspace „StreamingEnabled“ ein. Dann laden nur die Besucher des Fests die Festwelt.
+STREAMING (wichtig)
+Schalte im Workspace „StreamingEnabled“ ein. Dann laden nur die Besucher des Fests die Festwelt:
+das Dorf mit dem Tempel sofort, der Bambuswald, der Quellenberg und die Burg erst, wenn jemand in die Nähe kommt.
+Ohne Streaming lädt jeder die ganze Welt, das ist für schwache Handys zu viel.
 
 Der Ordner „Skripte“ in dieser ZIP-Datei ist nur zum Nachlesen, du musst daraus nichts einfügen.
 `;

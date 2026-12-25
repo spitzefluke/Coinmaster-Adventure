@@ -6230,7 +6230,7 @@ local function blatt(t, art, neu)
 		local q = g.quests[1]
 		local z = B.rahmen({
 			Size = P.ud(1, -28, 0, 50),
-			Position = P.o(14, if art == "gross" then 326 else if quer then 200 else 218),
+			Position = P.o(14, if art == "gross" then 296 else if quer then 200 else 158),
 			BackgroundColor3 = C.lack0,
 			BackgroundTransparency = 0.35,
 			Parent = r,
@@ -6238,7 +6238,7 @@ local function blatt(t, art, neu)
 			B.ecke(12),
 			B.strich(P.farbe(g.farbe), 1.2, 0.4),
 			B.stempel(g.kanji, g.farbe, 36, R.geberFertig(S.stand, g), { Position = P.o(7, 7) }),
-			B.text(q.titel, 18, { Size = P.ud(1, -54, 0, 24), Position = P.o(50, 3), Font = "titel", TextColor3 = C.goldH, TextXAlignment = "Left" }),
+			B.text(q.titel, if quer then 22 else 18, { Size = P.ud(1, -54, 0, 24), Position = P.o(50, 3), Font = "titel", TextColor3 = C.goldH, TextXAlignment = "Left" }),
 		})
 		B.sterne(R.sterneVon(S.stand, q), 17, { Position = P.o(50, 27), Parent = z })
 	end
@@ -6302,7 +6302,7 @@ local function auf()
 			B.raute(if hoch then 7 else 10, P.farbe(g.farbe), { Position = P.o((p[1] - W.x) * m, (p[3] - W.z) * m), ZIndex = 10, Parent = k })
 		end
 		for _, o in ipairs(D.REISE) do
-			pin(k, m, o, if hoch then 40 else 46, neu)
+			pin(k, m, o, if hoch then 45 else if quer then 54 else 46, neu)
 		end
 		B.text("N", if hoch then 15 else 20, { Size = P.o(24, 24), Position = P.o(b - 32, 22), Font = "dick", TextColor3 = C.goldH, ZIndex = 9, Parent = k }, { B.strich(C.lack0, 2) })
 		B.text("▲", if hoch then 12 else 15, { Size = P.o(24, 16), Position = P.o(b - 32, 8), TextColor3 = C.rot, ZIndex = 9, Parent = k })
@@ -6973,7 +6973,7 @@ function zeichne()
 		H.setzeFeld(U.siegel, g.id, f)
 	end)
 	if U.kompass then
-		U.kompass(U.gui, { Position = P.ud(0.5, 0, 0, if hoch then rand + a.oben + 118 * s else rand + 70 * s) }, s)
+		U.kompass(U.gui, { Position = P.ud(0.5, 0, 0, if hoch then rand + a.oben + 118 * s else rand + (if a.art == "quer" then 74 else 70) * s) }, if a.art == "quer" then s * 1.28 else s)
 	end
 	-- Laufende Quest
 	U.quest = B.rahmen({
@@ -7228,7 +7228,7 @@ local function hinweis(text, hex)
 	local s = if U.s ~= nil then U.s else 1
 	local n = #U.hinweise
 	local sk = B.skaliert(0.8)
-	local y = (if a.art == "hoch" then if S.quest then 366 else 206 else 134) * s + (if a.art == "hoch" then a.oben else 0)
+	local y = (if a.art == "hoch" then if S.quest then 366 else 206 else if a.art == "quer" then 158 else 134) * s + (if a.art == "hoch" then a.oben else 0)
 	local l = B.rahmen({ Size = P.ud(1, 0, 0, 50), Position = P.o(0, y + n * 50 * s), Parent = U.oben })
 	local p = E("CanvasGroup", {
 		AutomaticSize = "X",
@@ -7241,7 +7241,7 @@ local function hinweis(text, hex)
 		Parent = l,
 	}, { B.ecke(22), B.verlauf(V.lack, 90), B.rand(20, 0, 20, 0), B.liste(10, { quer = true, y = "Center" }), sk })
 	B.rahmen({ Size = P.o(14, 14), LayoutOrder = 1, Parent = p }, { B.raute(11, if hex then P.farbe(hex) else C.gold, { Position = P.o(7, 7) }) })
-	B.text(text, if a.art == "hoch" then 17 else 21, { AutomaticSize = "X", Size = P.o(0, 44), LayoutOrder = 2, Parent = p })
+	B.text(text, if a.art == "hoch" then 17 else if a.art == "quer" then 26 else 21, { AutomaticSize = "X", Size = P.o(0, 44), LayoutOrder = 2, Parent = p })
 	table.insert(U.hinweise, l)
 	P.tween(p, { GroupTransparency = 0 }, 0.2)
 	P.tween(sk, { Scale = s }, 0.35, "Back")
@@ -13088,7 +13088,7 @@ local function drachenruf(m)
 	local z = { tipp = false }
 	local a = P.schirm()
 	local gr = math.min(a.b * 0.5, a.h * 0.42, 300)
-	local ort = P.ud(0.5, 0, if a.art == "hoch" then 0.44 else 0.46, 0)
+	local ort = P.ud(0.5, 0, if a.art == "hoch" then 0.455 else 0.415, 0)
 	local mitte = P.v2(0.5, 0.5)
 	local n = 0
 	local f = P.E("TextButton", {
