@@ -115,6 +115,12 @@ function F.blueten(zahl)
 		blaetter.s[i] = { math.random(), math.random(), math.random(), 0.7 + math.random() * 0.5 }
 	end
 end
+-- Blätter umfärben (zwei Hex-Farben oder nil für Kirschblüten); je Bild nur ein paar, damit es weich wirkt
+local zwei, reihum = { hell, dunkel }, nil
+function F.blaetter(a, b)
+	zwei = if a then { Color3.fromHex(a), Color3.fromHex(b) } else { hell, dunkel }
+	reihum = 1
+end
 function F.bluetenAn(an)
 	if not blaetter or blaetter.aus == not an then return end
 	blaetter.aus = not an
@@ -125,6 +131,17 @@ end
 local sin, cos = math.sin, math.cos
 function F.schritt(zeit, kamera)
 	if not blaetter or blaetter.aus then return end
+	if reihum then
+		for _ = 1, 2 do
+			local t = blaetter.teil[reihum]
+			if not t then
+				reihum = nil
+				break
+			end
+			t.Color = zwei[1]:Lerp(zwei[2], math.random())
+			reihum += 1
+		end
+	end
 	local w = 2 * R
 	local kx, ky, kz = kamera.X, kamera.Y, kamera.Z
 	for i, s in ipairs(blaetter.s) do

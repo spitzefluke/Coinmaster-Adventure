@@ -12,6 +12,7 @@ local eigen, soll, vorher = {}, {}, {}
 local beiseite, stumm = {}, {}
 local ruht, vorbei, geist, geistZiel = false, false, 0, 0
 local wolkenNeu = false
+local luft = { k = 0, ziel = 0, farbe = Color3.new(1, 1, 1), soll = Color3.new(1, 1, 1), dicht = 0, sollDicht = 0 } -- Nebel des Gebiets
 
 -- ── Werte halten ── ändert ein anderes Skript (Tag und Nacht, Wetter) das Licht, gilt sofort wieder unser Wert
 local function halte(x, name, wert)
@@ -124,6 +125,16 @@ local function wende()
 	for gruppe, x in pairs(teile) do
 		for name, a in pairs(A[gruppe]) do
 			local v = misch(a, B[gruppe][name], t)
+			if gruppe == "Atmosphere" and luft.k > 0 and not S.aufBuehne then
+				if name == "Color" then
+					local _, _, hell = v:ToHSV()
+					v = v:Lerp(luft.farbe:Lerp(Color3.new(0, 0, 0), 1 - hell), 0.6 * luft.k)
+				elseif name == "Density" then
+					v = v + 0.13 * luft.dicht * luft.k
+				elseif name == "Haze" then
+					v = v + 1.1 * luft.dicht * luft.k
+				end
+			end
 			if g > 0 then
 				if gruppe == "Atmosphere" then
 					if name == "Color" then v = v:Lerp(G.Atmosphaere, g) elseif name == "Decay" then v = v:Lerp(G.Abfall, g) elseif name == "Haze" then v = v + 0.8 * g end
@@ -204,8 +215,26 @@ function S.buehne(an)
 	wende()
 end
 function S.geist(w) geistZiel = w end
+function S.gebiet(g)
+	luft.ziel = if g then 1 else 0
+	if g then
+		luft.soll, luft.sollDicht = Color3.fromHex(g.luft), g.dicht
+		if luft.k < 0.02 then luft.farbe, luft.dicht = luft.soll, luft.sollDicht end
+	end
+end
 function S.schritt(dt)
-	if geist == geistZiel then return end
+	local neblig = luft.k ~= luft.ziel or luft.farbe ~= luft.soll
+	if neblig then
+		local e = 1 - math.exp(-dt * 1.1)
+		luft.k += (luft.ziel - luft.k) * e
+		luft.farbe = luft.farbe:Lerp(luft.soll, e)
+		luft.dicht += (luft.sollDicht - luft.dicht) * e
+		if math.abs(luft.k - luft.ziel) < 0.004 then luft.k, luft.farbe, luft.dicht = luft.ziel, luft.soll, luft.sollDicht end
+	end
+	if geist == geistZiel then
+		if neblig and not S.aufBuehne then wende() end
+		return
+	end
 	geist = geist + (geistZiel - geist) * (1 - math.exp(-dt * 7))
 	if math.abs(geist - geistZiel) < 0.004 then geist = geistZiel end
 	if not S.aufBuehne then wende() end

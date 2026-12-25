@@ -132,17 +132,25 @@ export function beiwerk(plan) {
   });
   return b;
 }
+// Oberste Ordner, die in Roblox erst laden, wenn man in die Nähe kommt
+export const LAENDER = ['Bambuswald', 'Quellenberg', 'Burg'];
+const landVon = (pfad) => { const n = (pfad || '').split('/')[0]; return LAENDER.includes(n) ? n : null; };
 const figuren = (plan) => plan.gruppen.filter((g) => g.eltern < 0 && g.name && g.name.endsWith(':wurzel'));
 
 // ── Festwelt ── als Modell „Welt“; der Drehpunkt ist das unsichtbare Teil „Ursprung“ (Nullpunkt der Koordinaten)
 export function schreibeWelt(s, plan) {
   const basis = cf(...WELTPLATZ), ursprung = s.kennung();
-  s.ding('Model', [e.text('Name', 'Welt'), e.wahl('ModelStreamingMode', 3), e.bezug('PrimaryPart', ursprung)], () => {
-    schreibeTraeger(s, 'Ursprung', basis, [1, 1, 1], null, { ref: ursprung });
-    schreibePlan(s, plan, basis);
-    schreibePlan(s, beiwerk(plan), basis);
-    // Figuren bewegen sich und sind darum durchlässig; ein unsichtbarer Zylinder hält die Spieler auf Abstand
-    s.ding('Folder', [e.text('Name', 'Halt')], () => { for (const g of figuren(plan)) { const d = g.name[0] === 'p' ? 3 : 2.3; schreibeTraeger(s, 'Halt', mul(basis, mul(g.cf, cf(0, 2.7, 0, 0, 0, 90))), [5.4, d, d], null, { fest: true, form: 2 }); } });
+  const teil = (land) => { const nur = (l) => l.filter((o) => landVon(o.pfad) === land).map((o) => land ? { ...o, pfad: o.pfad.slice(land.length + 1) } : o); return { ...plan, teile: nur(plan.teile), schilder: nur(plan.schilder), partikel: nur(plan.partikel), lichter: nur(plan.lichter) }; };
+  // „Dorf“ lädt für jeden Gast ganz (PersistentPerPlayer), die großen Gebiete kommen und gehen mit der Entfernung
+  s.ding('Model', [e.text('Name', 'Welt'), e.bezug('PrimaryPart', ursprung)], () => {
+    s.ding('Model', [e.text('Name', 'Dorf'), e.wahl('ModelStreamingMode', 3)], () => {
+      schreibeTraeger(s, 'Ursprung', basis, [1, 1, 1], null, { ref: ursprung });
+      schreibePlan(s, teil(null), basis);
+      schreibePlan(s, beiwerk(plan), basis);
+      // Figuren bewegen sich und sind darum durchlässig; ein unsichtbarer Zylinder hält die Spieler auf Abstand
+      s.ding('Folder', [e.text('Name', 'Halt')], () => { for (const g of figuren(plan)) { const d = g.name[0] === 'p' ? 3 : 2.3; schreibeTraeger(s, 'Halt', mul(basis, mul(g.cf, cf(0, 2.7, 0, 0, 0, 90))), [5.4, d, d], null, { fest: true, form: 2 }); } });
+    });
+    for (const land of LAENDER) s.ding('Model', [e.text('Name', land)], () => schreibePlan(s, teil(land), basis));
   });
 }
 // Bewegte Dinge (Fundstücke, Gegner, Münzen …) als Modelle um den Nullpunkt

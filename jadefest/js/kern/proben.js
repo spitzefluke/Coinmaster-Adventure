@@ -15,7 +15,7 @@ function* startkreis(k, p, hex, text) {
 
 // ── Akari: Lauf über die Dächer ──
 export function* daecher(k) {
-  const n = k.q.ziel, o = H.reihe(n, (i) => P.ort('daecher', i)), start = P.ort('daecherstart', 0), an = H.reihe(n, () => false), l = o.map((p) => { const d = A.ding(k, 'dachlaterne', p); P.dingTeile(d, 'an', false); return d; }); yield* startkreis(k, start, k.g.farbe, 'Stell dich in den Kreis am Fuß der Laternenstufen.');
+  const n = k.q.ziel, o = H.reihe(n, (i) => P.ort('daecher', i)), start = P.ort('daecherstart', 0); A.ohneSprint(k); const an = H.reihe(n, () => false), l = o.map((p) => { const d = A.ding(k, 'dachlaterne', p); P.dingTeile(d, 'an', false); return d; }); yield* startkreis(k, start, k.g.farbe, 'Stell dich in den Kreis am Fuß der Laternenstufen.');
   k.ziel = n; k.dauer = k.q.zeit; k.zeit = k.q.zeit; const weg = { d: null, i: -1 }; A.rest(k, () => { P.dingWeg(weg.d); });
   const marke = () => { let i = 0; while (i < n && an[i]) i += 1; if (i === weg.i) return; weg.i = i; P.dingWeg(weg.d); weg.d = null; if (i < n) { weg.d = P.ding('lichtsaeule', o[i]); P.dingFarbe(weg.d, '#ffd27a'); } };
   while (!k.ende) {
@@ -65,7 +65,7 @@ export function* fische(k) {
     const zy = s.tief ? .16 : 1.7; s.y += (zy - s.y) * Math.min(1, dt * 16); P.dingSetze(s.d, [M[0] + s.x, M[1] + s.y, M[2] + s.z], s.tief ? 0 : -8, 0, 0);
     if (s.riss > 0) { s.riss -= dt; if (s.riss <= 0 && k.leben > 0) { s.papier = 100; P.dingTeile(s.d, 'riss', false); P.dingTeile(s.d, 'papier', true); P.ton('klack'); } } else if (s.tief) { const v = H.hypot(s.x - ax, s.z - az) / Math.max(.001, dt); s.papier -= dt * (30 + Math.min(60, v * 3.4)); for (const x of w) if (x.koi && s.tief && H.hypot(x.x - s.x, x.z - s.z) < 1.9) reisse('Ein schwarzer Koi hat das Papier zerrissen!'); if (s.tief && s.papier <= 0) reisse('Zu lange im Wasser. Das Papier ist gerissen!'); }
     ax = s.x; az = s.z; bal.setze(s.papier / 100, .05); k.zeit -= dt; lei.neu(); if (k.zeit < 6 && Math.ceil(k.zeit) !== sek) { sek = Math.ceil(k.zeit); P.ton('uhrtick'); }
-    if (k.zahl >= k.ziel) A.beende(k, true); else if (k.leben <= 0) A.beende(k, false, 'Alle Schöpfer sind gerissen. Heb sie schneller wieder heraus!'); else if (k.zeit <= 0) A.beende(k, false, `Die Zeit ist um. Du hattest ${k.zahl} von ${k.ziel} Fischen.`);
+    if (k.zahl >= k.ziel) { k.guete = k.zeit >= 12 ? 3 : k.zeit >= 5 ? 2 : 1; A.beende(k, true); } else if (k.leben <= 0) A.beende(k, false, 'Alle Schöpfer sind gerissen. Heb sie schneller wieder heraus!'); else if (k.zeit <= 0) A.beende(k, false, `Die Zeit ist um. Du hattest ${k.zahl} von ${k.ziel} Fischen.`);
   });
   while (!k.ende) yield 0; P.ton(k.ok ? 'richtig' : 'falsch'); yield .9; yield* K.tueren(true, '鯉'); A.raeume(k); P.buehne(false); P.zeigeIch(true); P.namenAn(true); P.kameraFrei(0); yield .15; yield* K.tueren(false); sperre(false);
 }
@@ -90,7 +90,7 @@ export function* trommel(k) {
   A.bild(k, () => {
     const t = P.jetzt() - t0, s = Math.floor(t / schritt + .001); while (letzter < s) { letzter += 1; if (letzter < 0) { if (letzter % 4 === 0) { P.ton('ka', { leise: true }); sag(`${-letzter / 4}`, '#ffe9ae'); } } else if (letzter < D.FESTLIED.length * 16) { if (letzter % 4 === 0) { P.ton('takt'); P.gruppe('genji:rumpf', [0, 0, 0, 4, 0, 0]); P.spaeter(.1, () => { P.gruppe('genji:rumpf', null); }); } if (letzter % 2 === 0) P.ton('koto', { hz: D.TOENE[MELODIE[Math.floor(letzter / 2) % MELODIE.length]], leise: true }); } }
     for (const n of noten) { const u = n.s * schritt - t, x = x0 + u * tempo; if (n.da || x > b + 60) { if (x > b + 60) break; continue; } if (!n.el) n.el = P.E('Frame', { Size: P.o(D0, D0), AnchorPoint: MITTE, BackgroundColor3: C.weiss, BorderSizePixel: 0, ZIndex: 3, Parent: bahn }, [B.kreis(), B.verlauf(n.don ? V.rot : P.verlauf([[0, '#9ad4ff'], [1, '#1f5fb4']]), 60), B.strich(C.papier, 4), B.text(n.don ? '咚' : '咔', D0 * .5, { Size: P.ud(1, 0, 1, -2), Font: 'kanji', TextColor3: C.papier })]); n.el.Position = P.ud(0, x, .5, 0); if (u < -.13) { n.da = true; fertig += 1; kette = 0; reihe.Text = ''; sag('Verpasst', '#c3b2cf'); P.weg(n.el); n.el = null; } }
-    if (t > ende + .8) { const e = Math.floor(anteil()); k.punkte = e; A.beende(k, e >= k.q.punkte, `${e} von 100 Punkten. Du brauchst ${k.q.punkte}. Längste Folge: ${best}.`); }
+    if (t > ende + .8) { const e = Math.floor(anteil()); k.punkte = e; k.guete = e >= 95 ? 3 : e >= 88 ? 2 : 1; A.beende(k, e >= k.q.punkte, `${e} von 100 Punkten. Du brauchst ${k.q.punkte}. Längste Folge: ${best}.`); }
   });
   while (!k.ende) yield 0; if (fertig >= noten.length) { P.ton('gong'); P.puff([q[0], q[1] + 5, q[2]], 'gold', 60); yield .9; }
 }

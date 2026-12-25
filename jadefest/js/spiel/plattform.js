@@ -73,6 +73,10 @@ export const amBoden = () => W().fig.boden || W().fig.nass;
 export const versetze = (p, ry = 0) => W().versetze(p, ry);
 export const steuerung = (an) => { W().an = an; if (sitz.eingabe) sitz.eingabe.touchZeige(an && sitz.touch); };
 export const gehen = (tempoMax, sprung = 50) => { W().tempoMax = tempoMax; W().sprungkraft = sprung; };
+// Stoß durch die Luft (Geysir, Treffer): Geschwindigkeit [x, y, z] in Studs je Sekunde
+export const stoss = (v) => W().stoss(v);
+// Weiter Blick beim Sprinten
+export const tempoblick = (an) => { W().eile = an && !sitz.ruhig; };
 export const geste = (art) => W().geben(art);
 export const halte = (name) => W().halte(name);
 export const zeigeIch = (an) => { W().zeigeIch = an; };
@@ -87,6 +91,8 @@ export const gruppe = (name, lage = null) => W().gruppe(name, lage);
 export const licht = (nr, wert) => W().licht(nr, wert);
 export const stimmung = (s) => W().stimmung(s);
 export const sperre = (name, an) => W().sperre(name, an);
+// Nebel und fallende Blätter des Gebiets, in dem man steht (Eintrag aus GEBIETE oder null)
+export const gebiet = (g) => W().gebiet(g);
 export const buehne = (an) => W().buehne(an);
 export const geist = (wert) => W().geist(wert);
 export const wackel = (kraft, dauer = .4) => { if (!sitz.ruhig) W().wackel(kraft, dauer); };

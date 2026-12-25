@@ -15,9 +15,16 @@ export function jadeRegen(n) {
   for (let i = 0; i < z; i++) { const w = Math.random() * 6.28, r = 60 + Math.random() * 120, d = 26 + Math.random() * 16, x = a.b / 2 + Math.cos(w) * r, y = a.h * .46 + Math.sin(w) * r * .6; const j = B.jade(d, { Position: P.o(a.b / 2, a.h * .46), AnchorPoint: P.v2(.5, .5), Parent: g }); P.tween(j, { Position: P.o(x, y), Rotation: Math.random() * 90 - 45 }, .38, 'Quart'); P.spaeter(.42 + i * .045, () => { P.tween(j, { Position: P.o(zx, zy), Size: P.o(d * .7, d * .7) }, .46, 'Quad', 'In'); P.spaeter(.46, () => { P.weg(j); P.ton('jade', { stufe: i }); }); }); }
   const t = B.goldtext(`+${n}`, 54, { Size: P.o(300, 60), Position: P.ud(.5, 0, .68, 0), AnchorPoint: P.v2(.5, .5), ZIndex: 4, Parent: g }); P.tween(t, { Position: P.ud(.5, 0, .68, -46) }, 1.1, 'Quart'); P.spaeter(.8, () => { P.tween(t, { TextTransparency: 1 }, .4); }); P.spaeter(1.6 + z * .05, () => { P.weg(g); });
 }
+// Drei Sterne schlagen nacheinander ein
+export function* sterneZeigen(n, rekord) {
+  const a = P.schirm(), hoch = a.art === 'hoch', s = hoch ? a.b / 420 : H.klemme(Math.min(a.h / 640, a.b / 900), .55, 1.3), g = P.gui('Sterne', 46), l = B.rahmen({ Size: P.o(330, 130), Position: P.ud(.5, 0, .42, -(hoch ? 150 : 158) * s), AnchorPoint: P.v2(.5, .5), Parent: g }, [B.skaliert(s)]);
+  for (let i = 0; i < 3; i++) B.text('★', 84, { Size: P.o(100, 100), Position: P.o(15 + i * 100, i === 1 ? 0 : 16), TextColor3: C.lack3, TextTransparency: .25, Font: 'dick', Parent: l }, [B.strich(C.lack0, 3)]); yield .45;
+  for (let i = 0; i < n; i++) { const sk = B.skaliert(2.6); B.text('★', 88, { Size: P.o(100, 100), Position: P.o(15 + i * 100, i === 1 ? 0 : 16), TextColor3: P.farbe('#ffd24a'), Font: 'dick', ZIndex: 3, Parent: l }, [B.strich(C.goldD, 4), sk]); P.tween(sk, { Scale: 1 }, .17, 'Quad', 'In'); yield .16; P.ton('siegel', { stufe: i + 1 }); P.wackel(.12 + i * .06, .2); const sch = B.schein(150, C.gold, .12, { Position: P.o(65 + i * 100, i === 1 ? 50 : 66), ZIndex: 2, Parent: l }); P.spaeter(.25, () => { P.weg(sch); }); yield .16; }
+  if (rekord && n === 3) { P.ton('glitzer'); K.blitz('#ffe9ae', .25, .4); } yield 1.5; const w = P.kind(l, 'UIScale'); P.tween(w, { Scale: .01 }, .25, 'Back', 'In'); yield .26; P.weg(g);
+}
 export function* questFertig(g, q, r) {
-  P.ton('sieg'); P.geste('jubel'); const i = P.ich(); P.puff([i[0], i[1] + 3, i[2]], 'gold', 46); P.puff([i[0], i[1] + 3, i[2]], 'bluete', 26); P.puff([i[0], i[1] + 1, i[2]], 'ring', 1, g.farbe);
-  if (r.lohn > 0) P.spaeter(.7, () => { jadeRegen(r.lohn); }); yield* K.banner('Quest geschafft!', r.lohn > 0 ? q.titel : `${q.titel} · heute schon belohnt`, '達', g.farbe, 1.5);
+  P.ton('sieg'); P.geste('jubel'); K.hinweiseWeg(); const i = P.ich(); P.puff([i[0], i[1] + 3, i[2]], 'gold', 46); P.puff([i[0], i[1] + 3, i[2]], 'bluete', 26); P.puff([i[0], i[1] + 1, i[2]], 'ring', 1, g.farbe);
+  if (r.lohn > 0) P.spaeter(.7, () => { jadeRegen(r.lohn); }); P.lauf(sterneZeigen(r.sterne, r.rekord)); yield* K.banner('Quest geschafft!', r.lohn > 0 ? q.titel : `${q.titel} · heute schon belohnt`, '達', g.farbe, 2);
 }
 
 // Bildausschnitt der Bühne je nach Bildschirm: Kamera, Ziel, Öffnung
@@ -58,13 +65,15 @@ export function* neueMuenze(m, geheim = false) {
 // Ergebnis des Rituals für die gewählte Münze. w = { bild, name, wert, farbe }
 export function* mutationZeigen(w, mutiert) {
   const mu = D.MUTATION, b = yield* buehneAuf(mu.farbe); kamera(-2, 0); const md = D.MUENZEN.find((x) => x.id === w.bild), pl = md ? md.platz : 1; let z = auftritt(`muenze:${w.bild}`, pl); yield .1; yield* K.tueren(false); kamera(1, 3); yield 1.1; P.ton('wirbel');
-  for (let i = 0; i < 9; i++) { P.puff(ort(0, -3.6, 0), 'aufstieg', 12 + i * 5, mu.farbe); P.puff(ort(0, 0, .6), 'jade', 8 + i * 3); P.wackel(.05 + i * .035, .3); yield .26; }
+  // Spannung: Herzschlag wird schneller, Licht bricht aus der Münze, dann ein Moment Stille
+  for (let i = 0; i < 12; i++) { P.ton(i % 2 === 0 ? 'don' : 'klack'); P.puff(ort(0, -3.6, 0), 'aufstieg', 10 + i * 5, mu.farbe); P.puff(ort(0, 0, .6), 'jade', 6 + i * 3); if (i > 3) P.puff(ort(0, 0, .8), 'strich', i, i % 2 === 0 ? '#ffffff' : mu.farbe); if (i % 4 === 3) { K.blitz(mu.farbe, .12 + i * .02, .3); P.puff(ort(0, 0, 0), 'ring', 1, mu.farbe); } P.wackel(.04 + i * .03, .25); if (i === 4) kamera(3.4, 2.2); yield Math.max(.13, .42 - i * .028); }
+  P.ton('hauch'); kamera(5, .8, 'Quad'); yield .95;
   const g = P.gui('Enthuellung', 50);
   if (mutiert) {
-    P.ton('donner'); K.blitz('#8dffcb', 1, .9); yield .08; z.ende(); z = auftritt(`muenze:${w.bild}:${mu.id}`, 1.48); feuerwerk(mu.farbe); P.ton('bruell'); yield .3; P.ton('fanfare'); yield 1.1;
+    kamera(1, .5, 'Quad'); P.ton('donner'); K.blitz('#8dffcb', 1, .9); yield .08; z.ende(); z = auftritt(`muenze:${w.bild}:${mu.id}`, 1.48); feuerwerk(mu.farbe); P.ton('bruell'); yield .3; P.ton('fanfare'); yield 1.1;
     schrift(g, `${mu.name} · Mutation`, w.name, mu.text, [`×${D.EVENT.mutationFaktor}`, `Wert ${H.tausender(w.wert * D.EVENT.mutationFaktor)}`, 'Mythisch'], mu.farbe);
   } else {
-    P.ton('hauch'); P.puff(ort(0, 0, .6), 'jade', 40); P.puff(ort(0, 0, 0), 'welle', 1, mu.farbe); K.blitz('#8dffcb', .4, .8); yield .5;
+    kamera(1, 1.4); P.puff(ort(0, 0, .6), 'jade', 40); P.puff(ort(0, 0, 0), 'welle', 1, mu.farbe); K.blitz('#8dffcb', .4, .8); yield .5;
     schrift(g, 'Der Drache hat deine Münze berührt', w.name, 'Diesmal ist seine Seele weitergezogen. Beim nächsten Ritual kann sie bleiben.', [`Chance ${H.txt(Math.round(D.EVENT.mutationChance * 100))} %`, `Wert ${H.tausender(w.wert)}`], mu.farbe);
   }
   yield .5; yield* knopfWarten(g, 'Weiter'); P.weg(g); yield* buehneZu(b); z.ende();

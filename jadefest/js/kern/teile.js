@@ -25,7 +25,7 @@ export function text(inhalt, groesse, eig = {}, kinder = []) { return E('TextLab
 // Dunkler Verlauf am oberen Rand, damit Titel über der hellen Welt lesbar bleiben
 export const schleier = (h, eig = {}) => E('Frame', { Name: 'Schleier', Size: P.ud(1, 0, 0, h), BackgroundColor3: C.lack0, BorderSizePixel: 0, ZIndex: 0, ...eig }, [verlauf(P.verlauf([[0, '#ffffff'], [1, '#ffffff']]), 90, P.zfolge([[0, .12], [.55, .45], [1, 1]]))]);
 export const goldtext = (inhalt, groesse, eig = {}) => text(inhalt, groesse, { Font: 'titel', TextColor3: C.weiss, ...eig }, [verlauf(V.gold, 90), strich(C.lack0, 2)]);
-export const skaliert = (s = 1) => E('UIScale', { Scale: s });
+export const skaliert = (s = 1) => E('UIScale', { Name: 'UIScale', Scale: s });
 
 // Runder Lichtschein aus durchsichtigen Scheiben
 export function schein(d, farbe, staerke = .07, eig = {}) {
@@ -99,6 +99,8 @@ export function stempel(kanji, hex, d, an, eig = {}) {
       E('Frame', { Size: P.ud(1, -d * .2, 1, -d * .2), Position: P.ud(.5, 0, .5, 0), AnchorPoint: aus, BackgroundTransparency: 1 }, [kreis(), strich(an ? fa : C.lack3, d * .025, .1)]),
       text(kanji, d * .74, { Name: 'Zeichen', Size: P.ud(1, 0, 1, 0), Font: 'kanji', TextColor3: an ? f(H.mischfarbe(hex, '#ffffff', .72)) : f('#6a5578') })])]);
 }
+// Ein bis drei Sterne; leere Plätze bleiben dunkel
+export function sterne(n, gr, eig = {}) { return rahmen({ Name: 'Sterne', Size: P.o(gr * 3.3, gr * 1.15), ...eig }, [0, 1, 2].map((i) => text('★', gr, { Name: `Stern ${i + 1}`, Size: P.o(gr * 1.1, gr * 1.15), Position: P.o(i * gr * 1.1, 0), TextColor3: i < n ? C.gold : C.lack3, Font: 'dick' }, [strich(i < n ? C.goldD : C.lack0, Math.max(1, gr * .07))]))); }
 // Jademünze als Symbol
 export function jade(d, eig = {}) {
   return E('Frame', { Name: 'Jade', Size: P.o(d, d), BackgroundColor3: C.weiss, BorderSizePixel: 0, ...eig }, [kreis(), verlauf(V.jade, 60), strich(f('#c9ffe9'), Math.max(1, d * .05), .05), E('Frame', { Size: P.ud(1, -d * .24, 1, -d * .24), Position: P.ud(.5, 0, .5, 0), AnchorPoint: aus, BackgroundTransparency: 1 }, [kreis(), strich(C.jadeD, Math.max(1, d * .045), .3)]),

@@ -87,10 +87,11 @@ return function(imSpiel)
 		behalten = true
 	end
 	local platz = CFrame.new(WELTPLATZ)
-	if altWelt and altWelt:FindFirstChild("Ursprung") then platz = altWelt.Ursprung.CFrame end
+	local altUrsprung = altWelt and altWelt:FindFirstChild("Ursprung", true)
+	if altUrsprung then platz = altUrsprung.CFrame end
 
 	-- Festwelt: so verschieben, dass das Teil „Ursprung“ an seinem Platz liegt
-	welt:PivotTo(platz * welt.Ursprung.CFrame:ToObjectSpace(welt:GetPivot()))
+	welt:PivotTo(platz * welt.Dorf.Ursprung.CFrame:ToObjectSpace(welt:GetPivot()))
 	welt.Name = "JadefestWelt"
 
 	-- Portal: an den alten Platz oder neben den Spawn

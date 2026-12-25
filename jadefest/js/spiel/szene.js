@@ -23,7 +23,7 @@ export const BUEHNE = [0, 900, 0];
 export class Szene {
   constructor(canvas, stufe = 2) {
     this.c = canvas; this.stufe = stufe; this.dinge = new Set(); this.strahlen = new Set(); this.sperren = {};
-    this.an = false; this.tempoMax = 18; this.sprungkraft = 50; this.cam = { yaw: 0, pitch: 14, dist: 15, d: 15, ziel: [0, 0, 0] }; this.cine = null; this.wack = 0; this.wackT = 0; this.geistZ = 0; this.aufBuehne = false; this.stufeS = 0;
+    this.an = false; this.tempoMax = 18; this.sprungkraft = 50; this.cam = { yaw: 0, pitch: 14, dist: 15, d: 15, ziel: [0, 0, 0] }; this.cine = null; this.wack = 0; this.wackT = 0; this.eile = false; this.eileK = 0; this.geb = null; this.geistZ = 0; this.aufBuehne = false; this.stufeS = 0;
     this.eingabe = { x: 0, z: 0, sprung: false }; this.zeigeIch = true; this.lauf = { ph: 0, s: 0, staub: 0, hocke: 0 }; this.b = 1280; this.h = 720; this.geste = null;
   }
   async lade(melde) {
@@ -75,7 +75,7 @@ export class Szene {
     const k = this.kamera, C = this.cam, f = this.fig, z = [f.p[0], f.sy + 4.1, f.p[2]]; C.pitch = max(-18, min(72, C.pitch)); C.dist = max(5, min(30, C.dist));
     const folge = C.neu ? 1 : 1 - Math.exp(-dt * 16); for (let i = 0; i < 3; i++) C.ziel[i] += (z[i] - C.ziel[i]) * folge; const a = C.yaw * RAD, b = C.pitch * RAD, d = [sin(a) * cos(b), sin(b), cos(a) * cos(b)];
     let l = C.dist; if (!this.aufBuehne) { l = this.phys.strahl(C.ziel, d, C.dist + .8, (o) => !o.duenn) - .8; l = max(1.2, min(C.dist, l)); } C.d = C.neu || l < C.d ? C.d + (l - C.d) * (C.neu ? 1 : 1 - Math.exp(-dt * 30)) : C.d + (l - C.d) * (1 - Math.exp(-dt * 4)); C.neu = false; this.camNah = !this.cine && C.d < 2.6;
-    const hoch = this.h > this.b, fov = hoch ? 74 : 62; let P = [C.ziel[0] + d[0] * C.d, C.ziel[1] + d[1] * C.d, C.ziel[2] + d[2] * C.d], Z = C.ziel, F = fov;
+    this.eileK += ((this.eile && !this.cine ? 1 : 0) - this.eileK) * (1 - Math.exp(-dt * 6)); const hoch = this.h > this.b, fov = (hoch ? 74 : 62) + this.eileK * 9; let P = [C.ziel[0] + d[0] * C.d, C.ziel[1] + d[1] * C.d, C.ziel[2] + d[2] * C.d], Z = C.ziel, F = fov;
     const n = this.cine; if (n) { n.t += dt; const t = n.dauer > 0 ? min(1, n.t / n.dauer) : 1, e = kurve(t, n.stil, n.richtung), mi = (u, v) => u.map((q, i) => q + (v[i] - q) * e);
       if (n.zurueck) { P = mi(n.von.p, P); Z = mi(n.von.z, Z); F = n.von.f + (F - n.von.f) * e; if (t >= 1) this.cine = null; } else { P = mi(n.von.p, n.p); Z = mi(n.von.z, n.z); F = n.von.f + ((n.f || fov) * (hoch && n.f ? 1.25 : 1) - n.von.f) * e; } }
     this.camP = P; this.camZ = Z; this.camF = F; k.position.set(...P);
@@ -121,6 +121,12 @@ export class Szene {
   stimmung(s) { this.stufeS = s; if (this.aufBuehne) return; this.bild.setzeStimmung(s); const i = this.gr.get('mond'); this.bild.weltModell.eigene[i] = cf(0, (this.bild.st.mondhoehe - 1) * 330, 0); }
   buehne(an) { if (an === this.aufBuehne) return; this.aufBuehne = an; const b = this.bild; b.weltAn = !an; if (b.weltModell) { b.weltModell.sichtbar = !an; b.weltModell.schreibe(b.zeit); } b.himmel.visible = !an; this.wasser.visible = !an; this.bl.visible = !an; if (this.sch.netz) this.sch.netz.visible = !an; if (an) { b.setzeStimmung('buehne'); b.grund.set('#0c0514'); } else { b.grund.set('#000000'); this.stimmung(this.stufeS); } this.cam.neu = true; }
   geist(w) { this.geistZ = w; }
+  stoss(v) { const f = this.fig; f.v = [v[0], v[1], v[2]]; f.boden = false; f.luft = 1; }
+  gebiet(g) { this.geb = g; if (g) { this.gebF = [new THREE.Color(g.luft), new THREE.Color(g.blatt[0]).lerp(new THREE.Color(g.blatt[1]), .45)]; this.gebD = g.dicht; } }
+  _gebiet(dt) { // blendet Nebel und Blätter weich zum Gebiet hinüber
+    const q = this.bild.luft, u = this.bl.userData.u, k = this.geb ? 1 : 0, e = 1 - Math.exp(-dt * 1.1); if (!this.gebF || (abs(q.k - k) < .004 && q.farbe.equals(this.gebF[0]))) return; if (q.k < .02) q.farbe.copy(this.gebF[0]); else q.farbe.lerp(this.gebF[0], e);
+    q.k += (k - q.k) * e; q.dicht += (this.gebD - q.dicht) * e; if (abs(q.k - k) < .004) { q.k = k; q.farbe.copy(this.gebF[0]); q.dicht = this.gebD; } u.uFb.value.set('#ffc4dc').lerp(this.gebF[1], q.k); if (!this.aufBuehne) this.bild.setzeStimmung(this.stufeS);
+  }
   wackel(k, d) { this.wack = k; this.wackT = d; }
   geben(art, d = 1.4) { this.geste = { art, d, t: 0 }; }
   aufSchirm(p) { const v = this._w || (this._w = new THREE.Vector3()); v.set(p[0], p[1], p[2]); const k = this.kamera, m = k.matrixWorldInverse.elements, t = -(m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]); v.project(k); return [(v.x * .5 + .5) * this.b, (.5 - v.y * .5) * this.h, t]; }
@@ -152,7 +158,7 @@ export class Szene {
 
   // malen = false rechnet nur (für Tests ohne Bildausgabe)
   schritt(dt, malen = true) {
-    if (!this.bild) return; if (malen) this._fotos(dt); this._spieler(dt); this._kamera(dt); this._dinge(); const k = this.kamera, u = this.bl.userData.u; u.uMitteP.value.copy(k.position);
+    if (!this.bild) return; if (malen) this._fotos(dt); this._spieler(dt); this._kamera(dt); this._gebiet(dt); this._dinge(); const k = this.kamera, u = this.bl.userData.u; u.uMitteP.value.copy(k.position);
     const g = uniforms.uGeist; const ga = g.value; g.value += (this.geistZ - g.value) * (1 - Math.exp(-dt * 7)); if (g.value < .003) g.value = 0; if (abs(ga - g.value) > .0005 && !this.aufBuehne) this.bild.setzeStimmung(this.stufeS);
     this.pa.schritt(dt, k.position); if (!malen) { this.bild.zeit += dt; return; } this.bild.male(dt); if (!this.aufBuehne) this.sch.schritt();
   }

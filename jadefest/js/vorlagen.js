@@ -4,6 +4,7 @@
 import { Bauplan, mische } from './bau.js';
 import { F, bambusHalm } from './welt/bausteine.js';
 import { oni, katana } from './welt/figuren.js';
+import { geisterRuestung } from './welt/hueter.js';
 import { buendel, jadeMuenze } from './welt/staende.js';
 import { muenzPlan, drachenKopf } from './muenzen.js';
 import { MASKEN, GABEN, GEBER } from './daten.js';
@@ -44,6 +45,20 @@ export const VORLAGEN = {
   ...Object.fromEntries(['#b8322a', '#2f5fa8', '#3f8a4a', '#8a3a9a', '#c87a24'].map((f, i) => [`oni:${i + 1}`, (b) => oni(b, 'oni', f)])),
   lichtkegel: (b) => { const n = 9, w = 27 / G, R = 17; for (let i = 0; i < n; i++) { const a = -w + i / n * 2 * w, c = -w + (i + 1) / n * 2 * w; for (const [r0, r1, t] of [[1.2, 7, .5], [7, 12.4, .64], [12.4, R, .78]]) { const p = [sin(a) * r0, 0, cos(a) * r0], q = [sin(c) * r0, 0, cos(c) * r0], u = [sin(c) * r1, 0, cos(c) * r1], v = [sin(a) * r1, 0, cos(a) * r1]; b.viereck(p, v, u, q, .06, '#ff9a3a', 'neon', { t, glut: .8, ...FA, ...S }); } }
     for (let i = 0; i < 12; i++) { const a = -w + (i + .5) / 12 * 2 * w; b.block(sin(a) * R, .03, cos(a) * R, R * 2 * w / 12 * 1.05, .1, .22, '#ffcf8a', 'neon', { ry: a * G, glut: 1.1, ...FA, ...S }); } b.licht(0, 2, 8, '#ff9a4a', 15, 1, 0); },
+  // ── Quests der Hüter ──
+  irrlicht: (b) => { b.kugel(0, 0, 0, 1.1, '#f4fff0', 'neon', { glut: 2, ...S }); b.kugel(0, 0, 0, 1.9, '#7dffb0', 'glas', { t: .45, ...FA, ...S }); b.kugel(0, 0, 0, 3.2, '#7dffb0', 'neon', { t: .86, glut: .8, ...FA, ...S });
+    for (let i = 0; i < 3; i++) b.bewegt(0, 0, 0, i * 120, 'drehen', { v: 150 + i * 46 }, () => { b.oval(1.7, .3 * (i - 1), 0, .34, .34, .9, '#d8ffe4', 'neon', { glut: 1.5, ...FA, ...S }); });
+    b.funken(0, 0, 0, { Rate: 30, Lifetime: [.5, 1.1], Speed: [.4, 1.6], SpreadAngle: [180, 180], Size: [[0, .7], [1, 0]], Color: '#a8ffc8', Texture: 'schein', ...FA }); b.licht(0, 0, 0, '#8dffb8', 20, 1.8, 0); },
+  dampflilie: (b) => { b.bewegt(0, .9, 0, 0, 'schweben', { h: .22, v: 1.7 }, () => { b.bewegt(0, 0, 0, 0, 'drehen', { v: 30 }, () => {
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 7; i++) { const a = (i + j * .5) / 7 * 2 * PI, w = 24 + j * 26, l = 1.7 - j * .32; b.an(0, 0, 0, a * G, () => { b.oval(0, sin(w / G) * l * .55, cos(w / G) * l * .55, .74 - j * .12, .16, l, j === 0 ? '#ff9c6a' : j === 1 ? '#ffc79a' : '#fff0da', 'glatt', { rx: -w, glut: .35 + j * .2, ...S }); }); }
+    b.kugel(0, .7, 0, .7, '#fff3b0', 'neon', { glut: 1.8, ...S }); }); });
+    b.zyl(0, .3, 0, .16, 1, '#5a9a4a', 'glatt', S); b.funken(0, 1.4, 0, { Rate: 9, Lifetime: [1.2, 2.2], Speed: [.8, 2], SpreadAngle: [30, 30], Size: [[0, .7], [1, 0]], Color: '#ffd8a8', Texture: 'schein' }); b.licht(0, 1.6, 0, '#ffb07a', 14, 1.4, 0); },
+  geysirring: (b) => { ringe(b, 3.2, .16, '#9fe8ff', 32, .2); b.zyl(0, .1, 0, 6.2, .08, '#dff8ff', 'neon', { t: .78, glut: .5, ...FA, ...S }); },
+  dampfsaeule: (b) => { for (const [d, t] of [[1.6, .35], [2.8, .6], [4.4, .8]]) b.zyl(0, 13, 0, d, 26, '#eafcff', 'glas', { t, glut: .5, ...S }); b.funken(0, .5, 0, { Rate: 60, Lifetime: [.8, 1.3], Speed: [20, 30], SpreadAngle: [7, 7], Size: [[0, 2.2], [1, 5.5]], Color: '#f4feff', Texture: 'rauch', Transparency: [[0, .35], [1, 1]] }); },
+  geisterruestung: (b) => { geisterRuestung(b); b.kugel(0, 3, 0, 9, '#5ab8ff', 'neon', { t: .93, glut: .6, ...FA, ...S }); b.licht(0, 4, 0, '#7dc8ff', 26, 2, 0); },
+  warnkreis: (b) => { ringe(b, 1, .02, '#ff3a2a', 28, .06); b.zyl(0, 0, 0, 1.96, .03, '#ff3a2a', 'neon', { t: .6, glut: .8, ...FA, ...S }); },
+  warnbahn: (b) => { b.block(0, .1, 0, 6, .1, 44, '#ff3a2a', 'neon', { t: .62, glut: .8, ...FA, ...S }); for (const s of [-1, 1]) b.block(s * 3, .16, 0, .24, .2, 44, '#ff6a4a', 'neon', { glut: 1.2, ...FA, ...S }); },
+  stosswelle: (b) => { ringe(b, 1, .05, '#8fd8ff', 44, .1); ringe(b, .94, .03, '#dff4ff', 44, .05); },
   // ── Wegzeichen ──
   zielkreis: (b) => { ringe(b, 3.4, .1, '#ffd27a', 40, .14); b.bewegt(0, .1, 0, 0, 'drehen', { v: 26 }, () => { for (let i = 0; i < 8; i++) { const a = i * PI / 4; b.block(cos(a) * 2.75, 0, sin(a) * 2.75, i % 2 ? .3 : .62, .1, i % 2 ? .3 : .62, '#ffd27a', 'neon', { ry: -a * G + 45, glut: 1, ...FA, ...S }); } for (let i = 0; i < 24; i++) { const a = i / 24 * 2 * PI; if (i % 6 < 4) b.block(cos(a) * 2.2, 0, sin(a) * 2.2, .5, .08, .1, '#ffd27a', 'neon', { ry: -a * G - 90, glut: .8, ...FA, ...S }); } });
     b.funken(0, .2, 0, { Rate: 12, Lifetime: [1, 2], Speed: [1.2, 2.6], SpreadAngle: [4, 4], Size: [[0, .34], [1, 0]], Color: '#ffe6a8', Texture: 'schein', flaeche: [6.6, .1, 6.6], rund: 'rand', weit: 100, ...FA }); b.licht(0, 1.4, 0, '#ffd27a', 12, .9, 0); },

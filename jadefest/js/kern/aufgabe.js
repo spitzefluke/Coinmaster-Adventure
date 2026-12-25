@@ -3,6 +3,7 @@ import * as P from '../spiel/plattform.js';
 import * as H from './hilfen.js';
 import * as B from './teile.js';
 import * as K from './kopf.js';
+import * as Laufen from './laufen.js';
 import { frage } from './sitzung.js';
 
 export function neu(g, q, saat) { const k = { g, q, id: q.id, saat, ende: false, ok: false, grund: '', werte: null, reste: [], text: q.kurz, zahl: 0, seit: P.jetzt() }; k.abbruch = () => { beende(k, false, 'Quest abgebrochen.'); }; return k; }
@@ -33,8 +34,12 @@ export function schalter(k, zeichen, name, taste_, hex, fn) {
   z.setze = (an) => { if (z.an !== an) { z.an = an; fn(an); zeichne(); } }; z.um = () => { if (!k.ende) z.setze(!z.an); };
   bau = P.beiGroesse(zeichne); rest(k, () => { P.ohneGroesse(bau); }); taste(k, (n, an) => { if (an && n === taste_) z.um(); }); return z;
 }
+// Bei manchen Quests zählt das gewohnte Tempo
+export function ohneSprint(k) { Laufen.verbiete(true); rest(k, () => { Laufen.verbiete(false); }); }
+// Drei Sterne nach verlorenen Leben: keins, eins, mehr
+export function guete(k) { if (k.guete !== undefined) return k.guete; if (k.leben === undefined) return 1; const weg = k.lebenMax - k.leben; return weg <= 0 ? 3 : weg === 1 ? 2 : 1; }
 // Leises Gehen für Glühwürmchen und Oni
-export function schleichen(k) { rest(k, () => { P.gehen(18); }); return schalter(k, '忍', 'Schleichen', 'Umschalt', '#8dffcb', (an) => { P.gehen(an ? 8 : 18); P.ton(an ? 'leise' : 'klick'); }); }
+export function schleichen(k) { ohneSprint(k); rest(k, () => { Laufen.tempo(18); }); return schalter(k, '忍', 'Schleichen', 'Umschalt', '#8dffcb', (an) => { Laufen.tempo(an ? 8 : 18); P.ton(an ? 'leise' : 'klick'); }); }
 // Lichtsäule als Hilfe, wenn lange nichts gefunden wurde
 export function hilfe(k, orte, da) {
   let s = null, bis = 0; k.letzter = P.jetzt(); bild(k, () => { const t = P.jetzt(); if (s && t > bis) { P.dingWeg(s); s = null; k.letzter = t; } if (!s && t - k.letzter > 45) { const i = P.ich(); let b = null, m = 1e9; orte.forEach((o, n) => { const d = H.flach(i, o); if (!da[n] && d < m) { m = d; b = o; } }); if (b) { s = P.ding('lichtsaeule', [b[0], b[1] - 2, b[2]], 0, 1); bis = t + 7; K.hinweis('Ein Lichtstrahl zeigt dir den Weg.', '#ffd27a'); P.ton('glitzer'); } } });

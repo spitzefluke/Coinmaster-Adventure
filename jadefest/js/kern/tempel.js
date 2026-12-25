@@ -9,6 +9,7 @@ import * as K from './kopf.js';
 import * as A from './aufgabe.js';
 import * as F from './fenster.js';
 import * as E from './enthuellung.js';
+import * as Laufen from './laufen.js';
 import { ziel } from './ziele.js';
 import { S, frage, sperre, frei, beiAenderung } from './sitzung.js';
 
@@ -67,11 +68,11 @@ function spiegelBauen() {
 }
 // Ewiger Weihrauch: Glocke schlagen, dem Rauch folgen, solange sie klingt
 function* rauchlauf() {
-  T.rauch = true; const w = H.einer(D.RAUCHWEGE), p = P.punkt('tempelglocke'), g = D.GABEN[2], pkt = w.map((q) => [q[0], H.oder(P.boden(q[0], q[1], 60), 40.2) + 1.2, q[1]]); P.ton('grossglocke'); P.wackel(.25, .5); P.puff([p[0], p[1] + 6, p[2]], 'welle', 1, '#ffd27a'); P.animiere(6, (t) => { P.gruppe('tempelglocke', [0, 0, 0, Math.sin(t * 3) * 11 * (1 - t / 6), 0, 0]); }, () => { P.gruppe('tempelglocke', null); });
+  T.rauch = true; Laufen.verbiete(true); const w = H.einer(D.RAUCHWEGE), p = P.punkt('tempelglocke'), g = D.GABEN[2], pkt = w.map((q) => [q[0], H.oder(P.boden(q[0], q[1], 60), 40.2) + 1.2, q[1]]); P.ton('grossglocke'); P.wackel(.25, .5); P.puff([p[0], p[1] + 6, p[2]], 'welle', 1, '#ffd27a'); P.animiere(6, (t) => { P.gruppe('tempelglocke', [0, 0, 0, Math.sin(t * 3) * 11 * (1 - t / 6), 0, 0]); }, () => { P.gruppe('tempelglocke', null); });
   let l = 0; const laenge = [0]; for (let i = 1; i < pkt.length; i++) { l += H.abstand(pkt[i], pkt[i - 1]); laenge.push(l); } const dauer = l / 15 + 9, ort = (s) => { let i = 1; while (i < pkt.length - 1 && laenge[i] < s) i += 1; const e = H.klemme((s - laenge[i - 1]) / (laenge[i] - laenge[i - 1]), 0, 1), a = pkt[i - 1], b = pkt[i]; return [H.zwischen(a[0], b[0], e), H.zwischen(a[1], b[1], e) + Math.sin(s * .4) * .5, H.zwischen(a[2], b[2], e)]; };
   K.hinweis('Folge dem Rauch, solange die Glocke klingt!', g.farbe); let t = 0, n = 0, gong = 0, klar = false; const zuende = pkt[pkt.length - 1], h = auslegen(g, [zuende[0], zuende[1] - 1, zuende[2]], () => !klar); const gu = P.gui('Rauch', 8), art = P.schirm().art, unten = art === 'hoch' ? -290 : art === 'quer' ? -118 : -170, bal = B.balken(260, 14, V.goldRuhig, { Position: P.ud(.5, -130, 1, unten), Parent: gu }); B.text('Die Glocke klingt', 18, { Size: P.o(260, 22), Position: P.ud(.5, -130, 1, unten - 26), Font: 'dick', Parent: gu }, [B.strich(C.lack0, 2)]);
   while (t < dauer && !hat('rauch')) { const dt = yield 0; t += dt; n -= dt; gong -= dt; bal.setze(1 - t / dauer, .1); if (n <= 0) { n = .09; const kopf = Math.min(l, t * 26); P.puff(ort(kopf), 'weihrauch', 3); P.puff(ort(Math.random() * kopf), 'weihrauch', 2); if (kopf < l) P.puff(ort(kopf), 'gold', 2, '#ffd9a0'); } if (gong <= 0) { gong = 3; P.ton('grossglocke', { laut: .5 * (1 - t / dauer) + .1 }); } }
-  P.weg(gu); klar = true; if (!hat('rauch')) { h.ende(); yield .1; if (!hat('rauch')) { K.hinweis('Der Rauch ist verweht. Schlag die Glocke noch einmal!', '#ff6a4e'); P.ton('hauch'); } } T.rauch = false;
+  P.weg(gu); klar = true; if (!hat('rauch')) { h.ende(); yield .1; if (!hat('rauch')) { K.hinweis('Der Rauch ist verweht. Schlag die Glocke noch einmal!', '#ff6a4e'); P.ton('hauch'); } } T.rauch = false; Laufen.verbiete(false);
 }
 // Mondwasser: Schale zum Kreis tragen, ohne zu verschütten
 function* wasserTragen() {
@@ -99,6 +100,17 @@ let saeule = null;
 export function zeige(g) { const p = P.punkt(g.ort); if (saeule) P.dingWeg(saeule); const d = P.ding('lichtsaeule', [p[0], p[1], p[2]]); P.dingFarbe(d, g.farbe); saeule = d; P.ton('glitzer'); P.spaeter(12, () => { P.dingWeg(d); if (saeule === d) saeule = null; }); }
 
 // ── Ritual ──
+// Drachenruf: fünf Lichtringe ziehen sich zusammen. Wer im richtigen Moment tippt, ruft einen größeren Drachen.
+function* drachenruf(m) {
+  const g = P.gui('Drachenruf', 24), z = { tipp: false }, a = P.schirm(), gr = Math.min(a.b * .5, a.h * .42, 300), ort = P.ud(.5, 0, a.art === 'hoch' ? .44 : .46, 0), mitte = P.v2(.5, .5); let n = 0; const f = P.E('TextButton', { Name: 'Rufen', Text: '', Size: P.ud(1, 0, 1, 0), BackgroundTransparency: 1, BorderSizePixel: 0, AutoButtonColor: false, Parent: g }); P.klick(f, () => { z.tipp = true; }); const ta = P.aufTaste((t, an) => { if (an && (t === 'E' || t === 'Leer' || t === 'Ja')) z.tipp = true; });
+  const sagt = B.text('Tippe, wenn sich die Ringe berühren!', a.art === 'gross' ? 30 : 22, { Size: P.ud(1, 0, 0, 40), Position: P.ud(0, 0, 1, a.art === 'hoch' ? -190 : -70), Font: 'dick', TextColor3: C.goldH, Parent: g }, [B.strich(C.lack0, 3)]); const fest = P.E('Frame', { Size: P.o(gr * .5, gr * .5), Position: ort, AnchorPoint: mitte, BackgroundTransparency: 1, BorderSizePixel: 0, Parent: g }, [B.kreis(), B.strich(C.goldH, 5, .1)]); yield 1;
+  for (let i = 0; i < 5; i++) {
+    const hex = D.GABEN[i].farbe, dauer = 1.15 - i * .11, r = P.E('Frame', { Size: P.o(gr * 1.7, gr * 1.7), Position: ort, AnchorPoint: mitte, BackgroundTransparency: 1, BorderSizePixel: 0, Parent: g }, [B.kreis(), B.strich(P.farbe(hex), 9, .05)]); P.ton('don'); z.tipp = false; let t = 0, wie = 0;
+    while (t < dauer * 1.22 && wie === 0) { t += yield 0; const e = 1.7 - 1.2 * t / dauer; r.Size = P.o(gr * e, gr * e); if (z.tipp) wie = Math.abs(e - .5) < .13 ? 1 : -1; } P.weg(r);
+    if (wie === 1) { n += 1; sagt.Text = i === 4 && n === 5 ? 'Perfekt! Der Drache hört dich.' : 'Getroffen!'; P.ton('siegel', { stufe: i }); K.blitz(hex, .22, .3); P.puff([m[0], m[1] + 8.4, m[2]], 'jade', 34, hex); P.puff([m[0], m[1] + 8.4, m[2]], 'ring', 1, hex); P.wackel(.15, .2); fest.BackgroundColor3 = P.farbe(hex); fest.BackgroundTransparency = .5; P.tween(fest, { BackgroundTransparency: 1 }, .35); } else { sagt.Text = wie === -1 ? 'Knapp daneben' : 'Zu spät'; P.ton('leise'); } yield .42;
+  }
+  yield .3; P.tasteWeg(ta); P.weg(g); return n;
+}
 const GLIEDER = 26;
 function drachenbahn(t, m) { // Weg des Drachen: aus dem Boden, in Spiralen hinauf, Schleife, Sturz in die Münze
   const a = t * 1.75 + .6, r = 3 + 9.5 * H.glatt(t / 2.4) + 5 * H.glatt((t - 4) / 2.6), y = -12 + 26 * H.glatt(t / 3.6) + 13 * H.glatt((t - 2.6) / 3.4) - 6 * H.glatt((t - 6) / 1.6), p = [m[0] + Math.cos(a) * r, m[1] + y + Math.sin(t * 2.3) * 1.2, m[2] + Math.sin(a) * r], e = H.glatt((t - 7.4) / 2.2); return [H.zwischen(p[0], m[0], e), H.zwischen(p[1], m[1] + 8.4, e * e), H.zwischen(p[2], m[2], e)];
@@ -107,8 +119,9 @@ function* zeremonie(w) {
   const m = P.punkt('kreis'), hoch = P.schirm().art === 'hoch'; sperre(true); P.namenAn(false); P.versetze([m[0], m[1], m[2] + 12.5], 180); P.kameraFahrt([m[0] - 4, m[1] + 6.4, m[2] + (hoch ? 27 : 24)], [m[0], m[1] + 6, m[2]], 1.6, 'Sine', hoch ? 70 : 58); P.musik(4); P.licht(23, 1.4); P.ton('gong'); yield 1.2;
   const coin = P.ding(`muenze:${w.bild}`, [m[0], m[1] + 2, m[2]], 0, .1), farben = D.GABEN.map((g) => g.farbe), linien = farben.map((f) => P.strahl(f, .3)), mitte = [m[0], m[1] + 8.4, m[2]]; let z = 0; const dreh = P.jedesBild((dt) => { z += dt; const e = H.glatt(z / 1.8); P.dingSkala(coin, .1 + e * 1.15); P.dingSetze(coin, [m[0], m[1] + 2 + e * 6.4 + Math.sin(z * 1.6) * .2, m[2]], 0, z * 90, 0); }); yield 1.2;
   for (let i = 0; i < 5; i++) { const p = P.punkt(`sockel${i + 1}`), g = D.GABEN[i]; P.strahlSetze(linien[i], [p[0], p[1] + 1.8, p[2]], mitte); P.ton('siegel', { stufe: i }); P.puff([p[0], p[1] + 1.6, p[2]], 'jade', 24, g.farbe); P.puff([p[0], p[1] + 1.6, p[2]], 'ring', 1, g.farbe); P.wackel(.1 + i * .05, .3); yield .42; }
+  const ruf = yield* drachenruf(m); K.hinweis(ruf >= 5 ? 'Alle fünf Rufe! Der große Drache erwacht.' : ruf >= 3 ? 'Der Drache hat dich gehört.' : 'Der Drache blinzelt verschlafen.', '#8dffcb');
   P.ton('beben'); P.wackel(.55, 2.4); K.blitz('#38f0a8', .3, .8); for (let i = 0; i < 5; i++) { P.puff([m[0], m[1] + .4, m[2]], 'welle', 1, '#8dffcb'); P.puff([m[0], m[1] + .4, m[2]], 'aufstieg', 26); yield .2; }
-  const teile = []; for (let i = 0; i < GLIEDER; i++) { const art = i === 0 ? 'drachenkopf' : i === GLIEDER - 1 ? 'drachenschweif' : i === 4 || i === 15 ? 'drachenbein' : i % 2 === 0 ? 'drachenglied' : 'drachenglied2', gr = i === 0 ? .92 : 1.12 * (1 - Math.max(0, i - 10) / GLIEDER * .85); teile.push({ d: P.ding(art, [m[0], m[1] - 30, m[2]], 0, gr), ab: i * .088 + (i > 0 ? .06 : 0), weg: false }); } let t = 0; P.ton('bruell');
+  const teile = []; for (let i = 0; i < GLIEDER; i++) { const art = i === 0 ? 'drachenkopf' : i === GLIEDER - 1 ? 'drachenschweif' : i === 4 || i === 15 ? 'drachenbein' : i % 2 === 0 ? 'drachenglied' : 'drachenglied2', gr = i === 0 ? .92 : 1.12 * (1 - Math.max(0, i - 10) / GLIEDER * .85); teile.push({ d: P.ding(art, [m[0], m[1] - 30, m[2]], 0, gr * (.92 + ruf * .045)), ab: i * .088 + (i > 0 ? .06 : 0), weg: false }); } let t = 0; P.ton('bruell');
   P.kameraFahrt([m[0] - 5, m[1] + 5, m[2] + 30], [m[0], m[1] + (hoch ? 12 : 13), m[2]], 4.2, 'Sine', hoch ? 86 : 66); const flug = P.jedesBild((dt) => { t += dt; for (const x of teile) { const u = t - x.ab; if (x.weg) continue; if (u >= 9.6) { x.weg = true; P.dingZeige(x.d, false); P.puff(mitte, 'jade', 10); continue; } if (u > 0) P.dingBlick(x.d, drachenbahn(u, m), drachenbahn(u + .05, m), Math.sin(u * 2) * 14); } if (t > .2 && t < 9 && Math.random() < dt * 20) P.puff(drachenbahn(t, m), 'jade', 4); });
   yield 4.3; P.ton('bruell', { hoehe: 1.15 }); P.wackel(.4, .8); P.kameraFahrt([m[0] + 1, m[1] + 7, m[2] + (hoch ? 29 : 24)], [m[0], m[1] + 10.5, m[2]], 3.2, 'Sine', hoch ? 80 : 62); yield 3.1; P.kameraFahrt([m[0], m[1] + 8.4, m[2] + (hoch ? 17 : 12)], mitte, 1.9, 'Quad', 54, 'In'); yield 1.8; P.ton('donner'); P.wackel(.8, 1.6); K.blitz('#eafff6', 1, 1); for (let i = 0; i < 9; i++) { P.puff(mitte, 'jade', 30); P.puff(mitte, 'strich', 10, '#8dffcb'); yield .26; }
   P.trenne(flug); P.trenne(dreh); for (const x of teile) P.dingWeg(x.d); for (const l of linien) P.strahlWeg(l); P.puff(mitte, 'gold', 90); P.puff(mitte, 'welle', 1, '#ffd27a'); K.blitz('#ffffff', 1, 1.2); yield .3; P.lauf(aufraeumen(coin));

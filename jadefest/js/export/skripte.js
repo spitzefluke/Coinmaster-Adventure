@@ -64,12 +64,13 @@ local function warteAufWelt(teile, melde)
 	local anfang = os.clock()
 	local welt = workspace:WaitForChild("JadefestWelt", 20)
 	if not welt then return nil end
-	local bezug = welt:WaitForChild("Ursprung", 20)
+	local dorf = welt:WaitForChild("Dorf", 20) -- die übrigen Gebiete kommen erst, wenn man in ihre Nähe läuft
+	local bezug = dorf and dorf:WaitForChild("Ursprung", 20)
 	if not bezug then return nil end
 	local zuletzt, still = 0, os.clock()
 	while true do
 		local n = 0
-		for _, x in ipairs(welt:GetDescendants()) do
+		for _, x in ipairs(dorf:GetDescendants()) do
 			if x:IsA("BasePart") then n += 1 end
 		end
 		if n >= teile then break end
@@ -299,6 +300,678 @@ return {
 }
 `,
 
+'Gemeinsam/Kern/Abenteuer': `-- Drei Quests der Hüter: Irrlichtjagd im Bambuswald, Geysire am Quellenberg, Duell im Burghof
+local P = require(script.Parent.Plattform)
+local H = require(script.Parent.Hilfen)
+local D = require(script.Parent.Daten)
+local K = require(script.Parent.Kopf)
+local A = require(script.Parent.Aufgabe)
+local Z = require(script.Parent.Ziele)
+local Laufen = require(script.Parent.Laufen)
+local R = require(script.Parent.Regeln)
+local M_Sitzung = require(script.Parent.Sitzung)
+local S, sperre = M_Sitzung.S, M_Sitzung.sperre
+
+local RAD = 0.0174533
+-- ── Kohaku: Irrlichtjagd ── hinterher sprinten; teilt sich das Licht, ist nur das mit dem Goldstaub echt
+local function jagd(k)
+	local n = #D.WALDPFAD
+	local o = H.reihe(n, function(i)
+		local p = P.ort("jagd", i)
+		return { p[1], p[2] + 3.2, p[3] }
+	end)
+	local start = { o[1][1], o[1][2] - 3.2, o[1][3] }
+	local TEIL = { 5, 10, n - 1 }
+	sperre(true)
+	K.tueren(true, "竹")
+	P.versetze(start, 168)
+	P.kameraHinter(168)
+	A.rest(k, function() P.musik(R.lied(S.stand)) end)
+	local w = A.ding(k, "irrlicht", o[2])
+	task.wait(0.2)
+	K.tueren(false)
+	k.ziel = 3
+	k.zeit = k.q.zeit
+	k.dauer = k.q.zeit
+	K.questAnzeige()
+	K.zaehle("#7dffb0")
+	sperre(false)
+	P.ton("wirbel")
+	P.musik(4)
+	-- Das Irrlicht läuft s Studs die Strecke entlang und wartet, wenn der Spieler zu weit weg ist
+	local lang = { 0 }
+	for i = 1, n - 1 do
+		table.insert(lang, lang[i] + H.abstand(o[i + 1], o[i]))
+	end
+	local function ort(s)
+		local i = 1
+		while i < n - 1 and lang[i + 1] < s do
+			i += 1
+		end
+		local e = H.klemme((s - lang[i]) / (lang[i + 1] - lang[i]), 0, 1)
+		return { H.zwischen(o[i][1], o[i + 1][1], e), H.zwischen(o[i][2], o[i + 1][2], e), H.zwischen(o[i][3], o[i + 1][3], e) }
+	end
+	local s = lang[2] * 0.5
+	local naechster = 1
+	local staub = 0
+	local sek = 0
+	local t = 0
+	local anzeige = 0
+	local function uhr(dt)
+		k.zeit -= dt
+		anzeige -= dt
+		if anzeige <= 0 then
+			anzeige = 0.1
+			K.questWerte()
+		end
+		if k.zeit < 6 and math.ceil(k.zeit) ~= sek then
+			sek = math.ceil(k.zeit)
+			P.ton("uhrtick")
+		end
+		if k.zeit <= 0 then
+			A.beende(k, false, "Das Irrlicht ist im Nebel verschwunden. Du hast es " .. k.zahl .. "-mal gefangen.")
+		end
+	end
+	for runde = 0, 2 do
+		local halt = lang[TEIL[runde + 1] + 1]
+		local p = ort(s)
+		while not k.ende do
+			-- laufen
+			local dt = task.wait(0)
+			t += dt
+			uhr(dt)
+			local ich = P.ich()
+			p = ort(s)
+			local ab = H.flach(ich, p)
+			local v = if ab > 52 then 6 else if ab > 30 then 20 else if ab < 12 then 44 else 31
+			s = math.min(halt, s + v * dt)
+			p = ort(s)
+			P.dingSetze(w, { p[1] + math.sin(t * 5) * 0.8, p[2] + math.sin(t * 7) * 0.7, p[3] + math.cos(t * 4.3) * 0.8 }, 0, t * 90, 0)
+			staub -= dt
+			if staub <= 0 then
+				staub = 0.06
+				P.puff(p, "jade", 2, "#7dffb0")
+				if math.random() < 0.25 then
+					P.puff(p, "gold", 1)
+				end
+			end
+			if naechster < n and H.flach(ich, o[naechster + 1]) < 17 then
+				naechster += 1
+				k.zeit = math.min(k.q.zeit + 6, k.zeit + k.q.plus)
+				k.dauer = math.max(k.dauer, k.zeit)
+				P.ton("glitzer")
+				P.puff({ ich[1], ich[2] + 2, ich[3] }, "jade", 10)
+			end
+			if s >= halt and ab < 21 then
+				break
+			end
+		end
+		if k.ende then
+			return
+		end
+		naechster = math.max(naechster, TEIL[runde + 1] + 1)
+		-- teilen: drei Lichter kreisen, eins ist echt
+		local m = o[TEIL[runde + 1] + 1]
+		local echt = math.floor(math.random() * 3)
+		local l = {}
+		P.dingZeige(w, false)
+		P.ton("entdeckt")
+		P.puff(m, "welle", 1, "#7dffb0")
+		P.puff(m, "jade", 40)
+		K.hinweis("Es teilt sich! Fang das Licht mit dem Goldstaub.", "#ffd27a")
+		for i = 0, 2 do
+			table.insert(l, { d = A.ding(k, "irrlicht", m), an = true, p = m, a = i * 2.0944 })
+		end
+		local auf = 0
+		local dreh = 1
+		local wechsel = 1.4
+		local gefangen = false
+		local starr = 0
+		while not k.ende and not gefangen do
+			local dt = task.wait(0)
+			t += dt
+			auf = math.min(1, auf + dt * 1.4)
+			starr -= dt
+			uhr(dt)
+			wechsel -= dt
+			if wechsel <= 0 then
+				wechsel = 1.1 + math.random() * 1.3
+				dreh = -dreh
+			end
+			staub -= dt
+			local puffen = staub <= 0
+			if puffen then
+				staub = 0.11
+			end
+			local ich = P.ich()
+			H.jedes(l, function(x, i)
+				if not x.an then
+					return
+				end
+				x.a += dt * dreh * (1.7 + runde * 0.45 + i * 0.13)
+				local r = (6.6 + math.sin(t * 1.7 + i * 2) * 2.2) * auf
+				x.p = { m[1] + math.cos(x.a) * r, m[2] + math.sin(t * 4 + i) * 0.5 - 0.4, m[3] + math.sin(x.a) * r }
+				P.dingSetze(x.d, x.p, 0, t * 120, 0)
+				if puffen then
+					P.puff(x.p, if i == echt then "gold" else "jade", if i == echt then 3 else 2, if i == echt then nil else "#7dffb0")
+				end
+				if auf >= 1 and starr <= 0 and not gefangen and not k.ende and H.abstand({ ich[1], ich[2] + 2.6, ich[3] }, x.p) < 3.6 then
+					if i == echt then
+						gefangen = true
+						k.zahl += 1
+						k.zeit = math.min(k.q.zeit + 8, k.zeit + 5)
+						P.ton("fund", { stufe = k.zahl * 2 })
+						P.puff(x.p, "gold", 50)
+						P.puff(x.p, "stern", 10)
+						P.puff(x.p, "ring", 1, "#7dffb0")
+						K.blitz("#7dffb0", 0.2, 0.3)
+						K.questWerte()
+					else
+						x.an = false
+						starr = 0.7
+						P.dingZeige(x.d, false)
+						k.zeit -= k.q.strafe
+						P.ton("falsch")
+						P.puff(x.p, "rauch", 18)
+						K.blitz("#6a7090", 0.3, 0.4)
+						P.wackel(0.25, 0.25)
+						K.hinweis("Nur ein Trugbild! " .. k.q.strafe .. " Sekunden weg.", "#ff6a4e")
+						K.questWerte()
+					end
+				end
+			end)
+		end
+		for _, x in ipairs(l) do
+			P.dingZeige(x.d, false)
+		end
+		if k.ende then
+			return
+		end
+		if runde < 2 then
+			K.hinweis(if runde == 0 then "Gefangen! Es rutscht dir durch die Finger, hinterher!" else "Noch ein letztes Mal!", "#7dffb0")
+			P.dingZeige(w, true)
+			s = math.min(lang[n], halt + 16)
+		end
+	end
+	A.warte(k, 0.4)
+	A.beende(k, true)
+end
+-- ── Haruko: Tanz der Geysire ── auf dem Ring stehen, hochfliegen, in der Luft zur Felssäule lenken
+local function lilien(k)
+	local n = k.q.ziel
+	local o = H.reihe(n, function(i) return P.ort("lilien", i) end)
+	local q = H.reihe(n, function(i) return P.punkt("geysir:" .. i + 1) end)
+	local da = H.reihe(n, function() return false end)
+	local d = H.abbild(o, function(p) return A.ding(k, "dampflilie", p, 0, 1.15) end)
+	local ring = H.abbild(q, function(p) return A.ding(k, "geysirring", { p[1], p[2] + 0.25, p[3] }) end)
+	local G = H.reihe(n, function(i) return { t = i * 0.8, stufe = 0, saeule = nil, flog = false } end)
+	K.hinweis("Stell dich auf einen leuchtenden Ring und warte auf den Ausbruch.", "#ffb07a")
+	A.hilfe(k, o, da)
+	local tipp = false
+	A.bild(k, function(dt)
+		local ich = P.ich()
+		for i = 0, n - 1 do
+			local g = G[i + 1]
+			local p = q[i + 1]
+			local ab = H.flach(ich, p)
+			g.t += dt
+			if da[i + 1] then
+				if g.stufe ~= 9 then
+					g.stufe = 9
+					P.dingFarbe(ring[i + 1], "#6a7a8a")
+					P.dingWeg(g.saeule)
+					g.saeule = nil
+				end
+				continue
+			end
+			-- Ablauf: ruhig, brodelt, Ausbruch
+			if g.stufe == 0 and g.t > 2.2 then
+				g.stufe = 1
+				P.dingFarbe(ring[i + 1], "#ffb04a")
+				if ab < 40 then
+					P.ton("beben", { leise = true })
+				end
+			elseif g.stufe == 1 then
+				if ab < 70 and math.random() < dt * 14 then
+					P.puff({ p[1], p[2] + 0.4, p[3] }, "blasen", 3)
+				end
+				if ab < 5 and math.random() < dt * 10 then
+					P.wackel(0.06, 0.1)
+				end
+				if g.t > 4 then
+					g.stufe = 2
+					g.flog = false
+					P.dingFarbe(ring[i + 1], "#ff5a3a")
+					if ab < 160 then
+						g.saeule = P.ding("dampfsaeule", p)
+						P.puff({ p[1], p[2] + 1, p[3] }, "wasser", 40)
+						P.puff({ p[1], p[2] + 0.4, p[3] }, "ring", 1, "#dff8ff")
+						if ab < 60 then
+							P.ton("platsch")
+						end
+					end
+				end
+			elseif g.stufe == 2 then
+				if not g.flog and ab < 3.9 and ich[2] < p[2] + 6 then
+					g.flog = true
+					local hoehe = math.max(16, o[i + 1][2] - ich[2] + 5.5 + math.max(0, H.flach(p, o[i + 1]) - 9) * 1.6)
+					P.stoss({ 0, math.sqrt(2 * 196.2 * hoehe), 0 })
+					P.ton("wirbel")
+					P.wackel(0.3, 0.4)
+					P.puff({ ich[1], ich[2] + 1, ich[3] }, "strich", 14)
+					if not tipp then
+						tipp = true
+						K.hinweis("Lenk in der Luft zur Felssäule!", "#ffd27a")
+					end
+				end
+				if g.t > 5.1 then
+					g.t = 0
+					g.stufe = 0
+					P.dingFarbe(ring[i + 1], "#9fe8ff")
+					P.dingWeg(g.saeule)
+					g.saeule = nil
+				end
+			end
+			if H.abstand({ ich[1], ich[2] + 2.4, ich[3] }, o[i + 1]) < 4.4 then
+				da[i + 1] = true
+				P.dingWeg(d[i + 1])
+				A.fund(k, i, { o[i + 1][1], o[i + 1][2] + 1, o[i + 1][3] }, "#ffb07a")
+				if k.zahl == n - 1 then
+					K.hinweis("Nur noch eine Lilie!", "#ffd27a")
+				end
+			end
+		end
+	end)
+	A.rest(k, function()
+		for _, g in ipairs(G) do
+			P.dingWeg(g.saeule)
+		end
+	end)
+	while not k.ende do
+		if k.zahl >= n then
+			task.wait(0.35)
+			if k.zahl >= n then
+				A.beende(k, true)
+			end
+		end
+		task.wait(0)
+	end
+end
+-- ── Takemori: Duell mit der Geisterrüstung ── ausweichen, springen, zuschlagen, wenn sie kniet
+local function duell(k)
+	local M = P.punkt("arena")
+	local WEIT = 21
+	local b = { p = { M[1], M[2], M[3] - 9 }, ry = 0, hoehe = 0, arm = -40, neig = 0, schlaf = false, hell = 0 }
+	local z = { schutz = 0, schlag = 0, ziel = nil, stufe = 0 }
+	local GR = 1.55
+	sperre(true)
+	K.tueren(true, "将")
+	P.versetze({ M[1], M[2], M[3] + 13 }, 180)
+	P.kameraHinter(180)
+	A.ohneSprint(k)
+	Laufen.tempo(22)
+	P.halte("katana")
+	local boss = A.ding(k, "geisterruestung", b.p, 0, GR)
+	P.licht(15, 1.1)
+	P.musik(4)
+	A.rest(k, function()
+		Laufen.tempo(18)
+		P.halte(nil)
+		P.licht(15, 0.75)
+		P.musik(R.lied(S.stand))
+		if z.ziel then
+			Z.zielWeg(z.ziel)
+		end
+	end)
+	task.wait(0.2)
+	K.tueren(false)
+	k.leben = k.q.leben
+	k.lebenMax = k.q.leben
+	k.ziel = k.q.treffer
+	K.questAnzeige()
+	P.ton("bruell", { hoehe = 0.7 })
+	P.wackel(0.4, 0.8)
+	P.puff({ b.p[1], b.p[2] + 4, b.p[3] }, "welle", 1, "#5ab8ff")
+	K.zaehle("#ff5a4a")
+	sperre(false)
+	local function drauf()
+		local i = P.ich()
+		return { i[1], i[2], i[3] }
+	end
+	local function phase() return if k.zahl >= 6 then 2 else if k.zahl >= 3 then 1 else 0 end
+	-- Figur bewegen: schweben, zum Spieler drehen, Arm und Oberkörper
+	A.bild(k, function(dt)
+		local i = P.ich()
+		z.schutz -= dt
+		z.schlag -= dt
+		b.hell = math.max(0, b.hell - dt * 3)
+		if not b.schlaf then
+			local w = math.atan2(i[1] - b.p[1], i[3] - b.p[3]) / RAD
+			local d = H.rest(w - b.ry + 180, 360) - 180
+			b.ry += d * math.min(1, dt * 5)
+		end
+		local schweb = if b.schlaf then 0 else 0.5 + math.sin(P.jetzt() * 2.2) * 0.3
+		P.dingSetze(boss, { b.p[1], b.p[2] + schweb + b.hoehe - b.neig * 0.02, b.p[3] }, b.neig, b.ry, 0)
+		P.dingGruppe(boss, "geist:armR", { 0, 0, 0, b.arm + 40, 0, 0 })
+		P.dingSkala(boss, GR * (1 + b.hell * 0.08))
+		if H.flach(i, M) > WEIT + 5 then
+			local a = math.atan2(M[1] - i[1], M[3] - i[3])
+			P.versetze({ M[1] - math.sin(a) * (WEIT - 3), M[2] + 0.4, M[3] - math.cos(a) * (WEIT - 3) }, a / RAD)
+			K.hinweis("Der Kreis hält dich fest.", "#5ab8ff")
+			P.ton("hauch")
+		end
+	end)
+	local function getroffen(von)
+		-- Treffer am Spieler
+		if z.schutz > 0 or k.ende then
+			return
+		end
+		z.schutz = 1.3
+		k.leben -= 1
+		K.questWerte()
+		P.ton("falsch")
+		P.wackel(0.5, 0.4)
+		K.blitz("#d8352a", 0.45, 0.5)
+		local i = P.ich()
+		local a = math.atan2(i[1] - von[1], i[3] - von[3])
+		P.puff({ i[1], i[2] + 2.5, i[3] }, "feuer", 16)
+		P.stoss({ math.sin(a) * 26, 34, math.cos(a) * 26 })
+		if k.leben <= 0 then
+			A.beende(k, false, "Die Rüstung hat dich bezwungen. Achte auf das rote Licht!")
+		end
+	end
+	local function arm(nach, dauer)
+		local von = b.arm
+		P.animiere(dauer, function(t) b.arm = H.zwischen(von, nach, H.glatt(t / dauer)) end)
+	end
+	local function einschlag(p, r)
+		P.puff({ p[1], p[2] + 0.6, p[3] }, "feuer", 16)
+		P.puff({ p[1], p[2] + 0.4, p[3] }, "staub", 14)
+		P.puff({ p[1], p[2] + 0.5, p[3] }, "ring", 1, "#ff6a4a")
+		P.ton("don")
+		P.wackel(0.2, 0.2)
+		local i = P.ich()
+		if H.flach(i, p) < r and i[2] < p[2] + 5 then
+			getroffen(p)
+		end
+	end
+	-- Rote Kreise: erst wachsen sie, dann schlägt es ein
+	local function kreis(p, r, dauer)
+		local w = P.ding("warnkreis", { p[1], M[2] + 0.2, p[3] }, 0, 0.1)
+		local f = P.ding("warnkreis", { p[1], M[2] + 0.14, p[3] }, 0, r)
+		local c = { p[1], M[2], p[3] }
+		local da = true
+		local function weg()
+			if not da then
+				return
+			end
+			da = false
+			P.dingWeg(w)
+			P.dingWeg(f)
+		end
+		A.rest(k, weg)
+		P.animiere(dauer, function(t)
+			if da then
+				P.dingSkala(w, math.max(0.1, r * t / dauer))
+			end
+		end, function()
+			if not da then
+				return
+			end
+			weg()
+			if not k.ende then
+				einschlag(c, r)
+			end
+		end)
+	end
+	local function drin(x, y)
+		local l = H.hypot(x - M[1], y - M[3])
+		local f = if l > WEIT - 2 then (WEIT - 2) / l else 1
+		return { M[1] + (x - M[1]) * f, M[2], M[3] + (y - M[3]) * f }
+	end
+	local function ringwelle(tempo)
+		-- läuft nach außen; wer nicht springt, wird getroffen
+		local c = { b.p[1], M[2] + 0.3, b.p[3] }
+		local w = P.ding("stosswelle", c, 0, 1)
+		local r = 1
+		local traf = false
+		local weg = false
+		A.rest(k, function()
+			if not weg then
+				P.dingWeg(w)
+			end
+		end)
+		local dauer = 40 / tempo
+		P.ton("beben")
+		P.wackel(0.45, 0.4)
+		P.puff({ c[1], c[2] + 0.4, c[3] }, "staub", 24)
+		P.puff({ c[1], c[2] + 1, c[3] }, "strich", 20, "#8fd8ff")
+		P.animiere(dauer, function(t)
+			if weg then
+				return
+			end
+			r = 1 + t * tempo
+			P.dingSkala(w, r)
+			local i = P.ich()
+			local ab = H.flach(i, c)
+			if not traf and not k.ende and math.abs(ab - r) < 1.3 and i[2] < M[2] + 1.7 then
+				traf = true
+				getroffen(c)
+			end
+		end, function()
+			weg = true
+			P.dingWeg(w)
+		end)
+	end
+	local function flug(nach, dauer, hoch)
+		local von = b.p
+		local t = 0
+		while t < dauer and not k.ende do
+			t += task.wait(0)
+			local e = math.min(1, t / dauer)
+			local g = H.glatt(e)
+			b.p = { H.zwischen(von[1], nach[1], g), M[2], H.zwischen(von[3], nach[3], g) }
+			b.hoehe = math.sin(e * 3.1416) * hoch
+		end
+		b.hoehe = 0
+	end
+	local T = { 1.05, 0.88, 0.74 }
+	local function hieb()
+		arm(-150, 0.3)
+		local i = drauf()
+		kreis(drin(i[1], i[3]), 5.4, T[phase() + 1])
+		A.warte(k, T[phase() + 1] - 0.16)
+		arm(10, 0.14)
+		P.ton("schwert")
+		A.warte(k, 0.55)
+		arm(-40, 0.3)
+	end
+	local function welle()
+		local i = drauf()
+		local a = math.atan2(b.p[1] - i[1], b.p[3] - i[3])
+		local nach = drin(i[1] + math.sin(a) * 7, i[3] + math.cos(a) * 7)
+		arm(-160, 0.4)
+		P.ton("hauch")
+		flug(nach, 0.85, 9)
+		arm(20, 0.1)
+		local mal = phase() + 1
+		for j = 0, mal - 1 do
+			if k.ende then
+				return
+			end
+			ringwelle(19 + phase() * 2)
+			A.warte(k, 0.78)
+		end
+		arm(-40, 0.3)
+		A.warte(k, 0.5)
+	end
+	local function regen()
+		arm(-170, 0.4)
+		P.ton("wirbel")
+		P.puff({ b.p[1], b.p[2] + 8, b.p[3] }, "strich", 24, "#ff6a4a")
+		local mal = 5 + phase() * 2
+		for j = 0, mal - 1 do
+			if k.ende then
+				return
+			end
+			local i = drauf()
+			local nah = j % 2 == 0
+			local w = math.random() * 6.2832
+			local r = if nah then 0 else 4 + math.random() * 8
+			kreis(drin(i[1] + math.cos(w) * r, i[3] + math.sin(w) * r), 4.1, T[phase() + 1] + 0.1)
+			A.warte(k, 0.36 - phase() * 0.04)
+		end
+		A.warte(k, T[phase() + 1] + 0.2)
+		arm(-40, 0.3)
+	end
+	local function sturm()
+		-- rast in gerader Linie durch den Kreis
+		local i = drauf()
+		local a = math.atan2(i[1] - b.p[1], i[3] - b.p[3])
+		local sx = math.sin(a)
+		local sz = math.cos(a)
+		local von = b.p
+		local nach = drin(von[1] + sx * 40, von[3] + sz * 40)
+		local w = P.ding("warnbahn", { von[1] + sx * 21, M[2] + 0.1, von[3] + sz * 21 }, a / RAD)
+		local da = true
+		A.rest(k, function()
+			if da then
+				P.dingWeg(w)
+			end
+		end)
+		b.schlaf = true
+		b.ry = a / RAD
+		arm(-120, 0.3)
+		P.ton("hauch")
+		A.warte(k, T[phase() + 1] - 0.05)
+		da = false
+		P.dingWeg(w)
+		if k.ende then
+			return
+		end
+		P.ton("schwert")
+		arm(0, 0.1)
+		local t = 0
+		local traf = false
+		while t < 0.34 and not k.ende do
+			t += task.wait(0)
+			local e = math.min(1, t / 0.34)
+			b.p = { H.zwischen(von[1], nach[1], e), M[2], H.zwischen(von[3], nach[3], e) }
+			P.puff({ b.p[1], b.p[2] + 3, b.p[3] }, "strich", 4, "#5ab8ff")
+			local p = P.ich()
+			local dx = p[1] - von[1]
+			local dz = p[3] - von[3]
+			local quer = math.abs(dx * sz - dz * sx)
+			if not traf and quer < 3.4 and H.flach(p, b.p) < 6 and p[2] < M[2] + 6 then
+				traf = true
+				getroffen({ b.p[1] - sx * 3, b.p[2], b.p[3] - sz * 3 })
+			end
+		end
+		b.schlaf = false
+		arm(-40, 0.3)
+		A.warte(k, 0.55)
+	end
+	local function knien()
+		b.schlaf = true
+		local dauer = ({ 4.2, 3.7, 3.3 })[phase() + 1]
+		local t = 0
+		local mal = 0
+		P.ton("klack")
+		P.dingFarbe(boss, "#ffe08a")
+		P.puff({ b.p[1], b.p[2] + 5, b.p[3] }, "rauch", 16)
+		local r = A.ding(k, "zielkreis", { b.p[1], M[2] + 0.15, b.p[3] }, 0, 1.5)
+		P.dingFarbe(r, "#8dffcb")
+		K.hinweis("Sie kniet! Lauf hin und schlag zu!", "#8dffcb")
+		z.ziel = Z.ziel({ b.p[1], b.p[2] + 1, b.p[3] }, 9, "Zuschlagen", function()
+			if z.schlag > 0 or k.ende or mal >= 2 then
+				return
+			end
+			z.schlag = 0.55
+			mal += 1
+			k.zahl += 1
+			b.hell = 1
+			P.geste("schlag")
+			P.ton("schwert")
+			P.puff({ b.p[1], b.p[2] + 4, b.p[3] }, "strich", 26)
+			P.puff({ b.p[1], b.p[2] + 4, b.p[3] }, "gold", 30)
+			P.puff({ b.p[1], b.p[2] + 4, b.p[3] }, "ring", 1, "#8dffcb")
+			P.wackel(0.35, 0.3)
+			K.blitz("#ffffff", 0.25, 0.2)
+			K.questWerte()
+			if k.zahl == k.ziel - 1 then
+				K.hinweis("Nur noch ein Treffer!", "#ffd27a")
+			end
+		end)
+		while t < dauer and not k.ende and mal < 2 and k.zahl < k.ziel do
+			t += task.wait(0)
+			b.neig = 26 * math.min(1, t * 5)
+			b.hoehe = -1.5 * math.min(1, t * 5)
+		end
+		if z.ziel then
+			Z.zielWeg(z.ziel)
+		end
+		z.ziel = nil
+		P.dingWeg(r)
+		A.warte(k, 0.3)
+		b.neig = 0
+		b.hoehe = 0
+		b.schlaf = false
+		P.dingFarbe(boss, "#5ab8ff")
+		if k.zahl < k.ziel and not k.ende then
+			P.ton("bruell", { hoehe = 0.8 })
+			P.licht(15, 1.1 + phase() * 0.4)
+			local c = b.p
+			local i = P.ich()
+			if H.flach(i, c) < 9 then
+				local a = math.atan2(i[1] - c[1], i[3] - c[3])
+				P.stoss({ math.sin(a) * 34, 30, math.cos(a) * 34 })
+			end
+			P.puff({ c[1], c[2] + 3, c[3] }, "welle", 1, "#5ab8ff")
+			A.warte(k, 0.8)
+		end
+	end
+	local folge = { hieb, welle, sturm, regen }
+	local nr = 0
+	A.warte(k, 0.5)
+	while not k.ende and k.zahl < k.ziel do
+		local mal = 2 + phase()
+		for j = 0, mal - 1 do
+			if k.ende then
+				break
+			end
+			local f = folge[nr % 4 + 1]
+			nr += 1
+			f()
+			A.warte(k, 0.35 - phase() * 0.1)
+		end
+		if not k.ende then
+			knien()
+		end
+	end
+	if k.ende then
+		return
+	end -- Sieg: Die Rüstung verneigt sich und löst sich auf
+	b.schlaf = true
+	P.ton("gong")
+	P.animiere(0.8, function(t) b.neig = 34 * H.glatt(t / 0.8) end)
+	A.warte(k, 1.1)
+	for i = 0, 5 do
+		P.puff({ b.p[1], b.p[2] + 1 + i, b.p[3] }, "jade", 16, "#8fd8ff")
+		P.puff({ b.p[1], b.p[2] + 1 + i, b.p[3] }, "gold", 10)
+		task.wait(0.1)
+	end
+	P.dingZeige(boss, false)
+	P.puff({ b.p[1], b.p[2] + 4, b.p[3] }, "welle", 1, "#8fd8ff")
+	A.beende(k, true)
+end
+
+return {
+	jagd = jagd,
+	lilien = lilien,
+	duell = duell,
+}
+`,
+
 'Gemeinsam/Kern/Abgleich': `-- Übernimmt die Werte aus „Einstellungen“ und die Waren von der Webseite in die Spieldaten.
 -- Läuft auf dem Server und bei jedem Spieler gleich. Fehlt ein Wert oder ist er unbrauchbar, gilt der eingebaute.
 local Paket = game:GetService("ReplicatedStorage"):WaitForChild("Jadefest")
@@ -351,6 +1024,11 @@ local T = require(script.Parent.Tempel)
 local Suchen = require(script.Parent.Suchen)
 local Raetsel = require(script.Parent.Raetsel)
 local Proben = require(script.Parent.Proben)
+local Abenteuer = require(script.Parent.Abenteuer)
+local Laufen = require(script.Parent.Laufen)
+local Kompass = require(script.Parent.Kompass)
+local Gebiete = require(script.Parent.Gebiete)
+local Karte = require(script.Parent.Karte)
 local M_Sitzung = require(script.Parent.Sitzung)
 local S, frage, sperre, frei, beiAenderung = M_Sitzung.S, M_Sitzung.frage, M_Sitzung.sperre, M_Sitzung.frei, M_Sitzung.beiAenderung
 
@@ -375,6 +1053,9 @@ local SPIELE = {
 	fische = Proben.fische,
 	trommel = Proben.trommel,
 	schatten = Proben.schatten,
+	jagd = Abenteuer.jagd,
+	lilien = Abenteuer.lilien,
+	duell = Abenteuer.duell,
 }
 local FERN = { lied = "lied", iaido = "hof", gedicht = "glocken" } -- Quests, die nicht am Stand stattfinden
 -- ── Licht und Stimmung folgen den fertigen Ständen ──
@@ -389,6 +1070,7 @@ local function lichter()
 	for i = 0, 4 do
 		P.licht(8 + i, 0.5)
 	end
+	P.licht(15, 0.75)
 end
 local function stimmungWechseln(dauer)
 	local von = L.stufe
@@ -443,7 +1125,7 @@ local function schilderZeichnen()
 			end
 		end
 	end
-	for _, g in ipairs(D.GEBER) do
+	for _, g in ipairs(D.ALLE) do
 		zeichne(g, if R.geberFertig(S.stand, g) then "達" else "!", g.farbe, R.geberFertig(S.stand, g))
 	end
 	zeichne(D.HAENDLER, "翡", "#38c793", true)
@@ -492,6 +1174,7 @@ end
 local function leite(p, text, hex)
 	if hex == nil then hex = "#ffd27a" end
 	wegEnde()
+	Kompass.ziel(p, hex)
 	local d = P.ding("lichtsaeule", { p[1], p[2], p[3] })
 	P.dingFarbe(d, hex)
 	local g = P.gui("Weg", 7)
@@ -535,6 +1218,7 @@ function wegEnde()
 		return
 	end
 	L.weg = nil
+	Kompass.ziel(nil)
 	P.trenne(w.bild)
 	P.dingWeg(w.d)
 	P.weg(w.g)
@@ -632,7 +1316,7 @@ local function spiele(g, q)
 		S.quest = nil
 		K.questAnzeige()
 		if k.ok then
-			local e = frage("fertig", { id = q.id, werte = k.werte })
+			local e = frage("fertig", { id = q.id, werte = k.werte, guete = A.guete(k) })
 			if not e.ok then
 				K.hinweis(e.grund, "#ff6a4e")
 				P.ton("falsch")
@@ -655,6 +1339,11 @@ function geschafft(g, q, r)
 	E.questFertig(g, q, r)
 	if not r.muenze then
 		schilderZeichnen()
+		if g.muenze == nil and r.erst then
+			G.auf(g)
+			G.sage(g.fertig, true)
+			G.zu()
+		end
 		return
 	end
 	local vor = P.punkt(g.id .. ":vor") -- zurück an den Stand
@@ -843,6 +1532,38 @@ local function tippZeigen()
 		leite(P.punkt(o.id .. ":vor"), "Zu " .. o.name, o.farbe)
 	end
 end
+-- ── Schnellreise ── hinter den Türen; der Server prüft, ob der Ort schon entdeckt ist
+local function reise(o)
+	if S.quest then
+		K.hinweis("Beende zuerst deine Quest.", "#ff6a4e")
+		P.ton("falsch")
+		return
+	end
+	if not frei() then
+		return
+	end
+	sperre(true)
+	wegEnde()
+	K.tueren(true, o.kanji)
+	local r = frage("reise", { id = o.id })
+	if r.ok then
+		local p = P.punkt(o.punkt)
+		P.versetze(p, p[4])
+		P.kameraHinter(p[4])
+		task.wait(0.35)
+	end
+	K.tueren(false)
+	sperre(false)
+	if r.ok then
+		local i = P.ich()
+		P.puff({ i[1], i[2] + 1, i[3] }, "ring", 1, o.farbe)
+		P.puff({ i[1], i[2] + 2, i[3] }, "gold", 24, o.farbe)
+		K.hinweis("Willkommen: " .. o.name, o.farbe)
+	else
+		K.hinweis(r.grund, "#ff6a4e")
+		P.ton("falsch")
+	end
+end
 -- Heimweg: nur in Roblox, dort bringt er zurück zum Portal
 local function heimfrage()
 	if L.heim or not frei() then
@@ -862,7 +1583,18 @@ function start(kurz)
 		K.oeffne.heim = function() P.lauf(function() heimfrage() end) end
 	end
 	frage("stand")
+	Kompass.bau()
+	K.oeffne.karte = function() Karte.auf() end
 	K.bau()
+	Laufen.bau()
+	Karte.los.reise = function(o) P.lauf(function() reise(o) end) end
+	Karte.los.leite = function(o)
+		if o.tor == true and not S.stand.tor then
+			leite(P.punkt("siegeltor"), "Zum Siegeltor", o.farbe)
+		else
+			leite(P.punkt(o.punkt), if R.erreichbar(S.stand, o) then "Weg: " .. o.name else "Zum unbekannten Ort", o.farbe)
+		end
+	end
 	K.U.zahl = S.stand.jade
 	K.frisch()
 	if P.lebt(K.U.jade) then
@@ -883,13 +1615,15 @@ function start(kurz)
 				F.questbuch()
 			elseif n == "M" then
 				F.sammlung()
+			elseif n == "K" then
+				Karte.auf()
 			elseif n == "H" and K.oeffne.heim then
 				K.oeffne.heim()
 			end
 		end
 	end)
-	H.jedes(D.GEBER, function(g, i)
-		schild(g, i)
+	H.jedes(D.ALLE, function(g, i)
+		schild(g, if i < 5 then i else i + 2)
 		local p = P.punkt(g.id .. ":vor")
 		Z.ziel({ p[1], p[2] + 1, p[3] }, 9, "Mit " .. g.name .. " sprechen", function() P.lauf(function() sprich(g) end) end)
 	end)
@@ -924,6 +1658,7 @@ function start(kurz)
 		T.torOffen()
 	end
 	T.bau()
+	Gebiete.bau()
 	schilderZeichnen()
 	blicke()
 	P.beiSturz(function()
@@ -975,6 +1710,7 @@ local P = require(script.Parent.Plattform)
 local H = require(script.Parent.Hilfen)
 local B = require(script.Parent.Teile)
 local K = require(script.Parent.Kopf)
+local Laufen = require(script.Parent.Laufen)
 local M_Sitzung = require(script.Parent.Sitzung)
 local frage = M_Sitzung.frage
 
@@ -1123,11 +1859,28 @@ local function schalter(k, zeichen, name, taste_, hex, fn)
 	end)
 	return z
 end
+-- Bei manchen Quests zählt das gewohnte Tempo
+local function ohneSprint(k)
+	Laufen.verbiete(true)
+	rest(k, function() Laufen.verbiete(false) end)
+end
+-- Drei Sterne nach verlorenen Leben: keins, eins, mehr
+local function guete(k)
+	if k.guete ~= nil then
+		return k.guete
+	end
+	if k.leben == nil then
+		return 1
+	end
+	local weg = k.lebenMax - k.leben
+	return if weg <= 0 then 3 else if weg == 1 then 2 else 1
+end
 -- Leises Gehen für Glühwürmchen und Oni
 local function schleichen(k)
-	rest(k, function() P.gehen(18) end)
+	ohneSprint(k)
+	rest(k, function() Laufen.tempo(18) end)
 	return schalter(k, "忍", "Schleichen", "Umschalt", "#8dffcb", function(an)
-		P.gehen(if an then 8 else 18)
+		Laufen.tempo(if an then 8 else 18)
 		P.ton(if an then "leise" else "klick")
 	end)
 end
@@ -1238,6 +1991,8 @@ return {
 	warte = warte,
 	fund = fund,
 	schalter = schalter,
+	ohneSprint = ohneSprint,
+	guete = guete,
 	schleichen = schleichen,
 	hilfe = hilfe,
 	leiste = leiste,
@@ -1343,6 +2098,7 @@ local EVENT = {
 	ritualProTag = 1,
 	ritualLohn = 200,
 	itemLohn = 50,
+	entdeckerLohn = 25,
 }
 -- Lohn beim Wiederholen einer fertigen Quest (einmal am Tag)
 -- Chance auf die Mutation beim Ritual
@@ -1350,6 +2106,7 @@ local EVENT = {
 -- so oft darf man das Ritual am Tag machen
 -- Jademünzen für jedes Ritual
 -- Jademünzen für jede gefundene Gabe
+-- Jademünzen für jeden neu entdeckten Ort der Schnellreise
 -- Reihenfolge = Reihenfolge der Siegel am Tor
 local GEBER = {
 	{
@@ -1369,6 +2126,7 @@ local GEBER = {
 				art = "suche",
 				titel = "Verirrte Lichter",
 				lohn = 40,
+				sterne = { 150, 260 },
 				ziel = 8,
 				einheit = "Glühwürmchen",
 				text = "Acht Glühwürmchen sind aus meiner großen Laterne entwischt. Geh langsam auf sie zu. Wer rennt, verscheucht sie!",
@@ -1391,6 +2149,7 @@ local GEBER = {
 				art = "pruefung",
 				titel = "Lauf über die Dächer",
 				lohn = 100,
+				sterne = { 95, 170 },
 				ziel = 10,
 				einheit = "Dachlaternen",
 				zeit = 24,
@@ -1417,6 +2176,7 @@ local GEBER = {
 				art = "suche",
 				titel = "Die zerbrochene Klinge",
 				lohn = 40,
+				sterne = { 130, 230 },
 				ziel = 6,
 				einheit = "Splitter",
 				text = "Meine beste Klinge ist zerbrochen. Sechs Splitter liegen im Dorf verstreut. Sie blitzen nur alle paar Sekunden auf. Augen auf!",
@@ -1427,6 +2187,7 @@ local GEBER = {
 				art = "raetsel",
 				titel = "Siegel der Klans",
 				lohn = 60,
+				sterne = { 45, 100 },
 				ort = "hayato:vor",
 				ringe = 4,
 				stufen = 8,
@@ -1466,6 +2227,7 @@ local GEBER = {
 				art = "suche",
 				titel = "Perlen der Flussgeister",
 				lohn = 40,
+				sterne = { 140, 240 },
 				ziel = 7,
 				einheit = "Perlen",
 				text = "Die Flussgeister haben sieben Perlen verloren. Sieh im Fluss, an den Ufern und in den Teichen nach. Blasen verraten sie.",
@@ -1476,6 +2238,7 @@ local GEBER = {
 				art = "raetsel",
 				titel = "Der Lauf des Wassers",
 				lohn = 60,
+				sterne = { 45, 75 },
 				ort = "nami:vor",
 				feld = 5,
 				zeit = 100,
@@ -1514,6 +2277,7 @@ local GEBER = {
 				art = "suche",
 				titel = "Geisterglocken",
 				lohn = 40,
+				sterne = { 150, 270 },
 				ziel = 6,
 				einheit = "Glocken",
 				text = "Sechs Geisterglocken hängen im Dorf. Du kannst sie erst sehen, wenn du davorstehst. Hör hin: Je näher du bist, desto schneller klingen sie.",
@@ -1524,6 +2288,7 @@ local GEBER = {
 				art = "raetsel",
 				titel = "Fünf Glocken",
 				lohn = 60,
+				sterne = { 60, 130 },
 				ort = "glocken",
 				versuche = 3,
 				text = "Im Glockenhof hängen fünf Glocken. Das alte Gedicht verrät, in welcher Reihenfolge sie läuten wollen.",
@@ -1559,6 +2324,7 @@ local GEBER = {
 				art = "suche",
 				titel = "Neun Schweife",
 				lohn = 40,
+				sterne = { 190, 320 },
 				ziel = 9,
 				einheit = "Fuchsfeuer",
 				energie = 100,
@@ -1572,6 +2338,7 @@ local GEBER = {
 				art = "raetsel",
 				titel = "Wer lügt?",
 				lohn = 60,
+				sterne = { 60, 130 },
 				ort = "yumi:vor",
 				runden = 4,
 				leben = 2,
@@ -1765,6 +2532,262 @@ local WAREN = {
 	{ id = "ware7", zeichen = "七", name = "Verhüllte Ware 7", preis = 1200, text = "Wird noch enthüllt.", offen = false },
 	{ id = "ware8", zeichen = "八", name = "Verhüllte Ware 8", preis = 2000, text = "Wird noch enthüllt.", offen = false },
 }
+-- ── Neue Gebiete ─────────────────────────────────────────────────────────────
+-- Jagdstrecke durch den Bambuswald (von der Lichtung durch den Norden und den Süden zurück zum Schrein)
+local WALDPFAD = {
+	{ -326, 6 },
+	{ -318, -36 },
+	{ -338, -72 },
+	{ -300, -96 },
+	{ -262, -70 },
+	{ -240, -34 },
+	{ -256, -8 },
+	{ -252, 24 },
+	{ -280, 44 },
+	{ -290, 82 },
+	{ -328, 104 },
+	{ -366, 78 },
+	{ -364, 38 },
+	{ -352, -4 },
+	{ -376, 1 },
+}
+-- Geysire am Quellenberg: [x, z, Säule x, Säule z, Höhe des Bodens]
+local GEYSIRE = {
+	{ 166, 247, 157, 240, 14 },
+	{ 180, 320, 187, 329, 14 },
+	{ 256, 208, 258, 193, 14 },
+	{ 311, 281, 314, 292, 14 },
+	{ 292, 257, 297, 267, 30 },
+	{ 206, 314, 199, 322, 30 },
+	{ 230, 334, 241, 334, 30 },
+	{ 276, 292, 283, 300, 48 },
+}
+-- Drei Hüter mit je einer Quest. Sie sind freiwillig: Für den Tempel zählen nur die fünf Stände im Dorf.
+local HUETER = {
+	{
+		id = "kohaku",
+		name = "Kohaku",
+		titel = "Fuchspriester",
+		kanji = "竹",
+		farbe = "#7dffb0",
+		gebiet = "wald",
+		gruss = "Du hast den Weg durch die tausend Tore gefunden? Dann bist du schneller, als du aussiehst.",
+		wieder = "Hör genau hin. Im Nebel kichert schon wieder jemand.",
+		fertig = "Gefangen! Das ist seit hundert Jahren niemandem gelungen.",
+		ende = "Das Irrlicht fragt ständig nach dir. Lust auf ein Wettrennen?",
+		quests = { {
+				id = "jagd",
+				art = "pruefung",
+				titel = "Irrlichtjagd",
+				lohn = 120,
+				zeit = 18,
+				plus = 2.6,
+				strafe = 3,
+				ziel = 3,
+				sterne = { 38, 50 },
+				text = "Ein Irrlicht tanzt durch meinen Wald und lacht mich aus. Jag es! Teilt es sich, dann fass nur das Licht an, das Goldstaub verliert. Lauf, so schnell du kannst!",
+				kurz = "Jag das Irrlicht. Nur das mit dem Goldstaub ist echt.",
+			} },
+	},
+	{
+		id = "haruko",
+		name = "Haruko",
+		titel = "Wirtin der Quellen",
+		kanji = "湯",
+		farbe = "#ffb07a",
+		gebiet = "berg",
+		gruss = "Willkommen am Quellenberg! Oh, du kommst genau richtig. Heute blühen die Dampflilien.",
+		wieder = "Der Berg brodelt. Hast du festen Stand?",
+		fertig = "Acht Lilien, und du bist nicht einmal nass geworden! Na ja, fast.",
+		ende = "Setz dich ans Becken und ruh dich aus. Das hast du dir verdient.",
+		quests = { {
+				id = "lilien",
+				art = "suche",
+				titel = "Tanz der Geysire",
+				lohn = 120,
+				ziel = 8,
+				einheit = "Dampflilien",
+				sterne = { 170, 270 },
+				text = "Dampflilien wachsen nur oben auf den Felssäulen. Da kommt keiner hoch, außer der Berg hilft mit. Stell dich auf einen Geysir. Wenn er ausbricht, fliegst du!",
+				kurz = "Flieg mit den Geysiren hoch und pflück acht Dampflilien.",
+			} },
+	},
+	{
+		id = "shogun",
+		name = "Takemori",
+		titel = "Shogun",
+		kanji = "将",
+		farbe = "#ff5a4a",
+		gebiet = "burg",
+		gruss = "Wer meine Burg betritt, hat Mut. Oder keinen Verstand. Finden wir es heraus.",
+		wieder = "Meine Rüstung wird unruhig. Sie will wieder kämpfen.",
+		fertig = "Sie hat sich vor dir verbeugt. Das hat sie noch nie getan.",
+		ende = "Du kämpfst wie ein Sturm. Meine Tore stehen dir offen.",
+		quests = { {
+				id = "duell",
+				art = "pruefung",
+				titel = "Die Geisterrüstung",
+				lohn = 150,
+				leben = 5,
+				treffer = 8,
+				text = "Im Burghof wartet die Rüstung meiner Ahnen. In ihr wohnt ein Geist. Weich den roten Kreisen aus, spring über die Wellen und schlag zu, wenn sie kniet.",
+				kurz = "Weich aus und schlag zu, sobald die Rüstung kniet.",
+			} },
+	},
+}
+-- Gebiete der Welt: kreise = [x, z, Halbmesser]; luft und blatt färben Nebel und fallende Blätter
+local GEBIETE = {
+	{
+		id = "wald",
+		name = "Bambuswald",
+		kanji = "竹",
+		unter = "Tausend Tore, ein Schrein und viel zu viele Irrlichter",
+		farbe = "#7dffb0",
+		kreise = { { -325, 0, 110 }, { -262, -10, 68 }, { -390, -10, 64 }, { -320, 72, 64 }, { -310, -72, 64 } },
+		luft = "#5fa88c",
+		dicht = 1,
+		blatt = { "#d8f59a", "#7cc85a" },
+		voll = 1,
+	},
+	{
+		id = "berg",
+		name = "Quellenberg",
+		kanji = "湯",
+		unter = "Heißer Dampf, rote Ahorne und die beste Aussicht",
+		farbe = "#ffb07a",
+		kreise = { { 225, 265, 120 }, { 180, 204, 46 }, { 290, 330, 72 } },
+		luft = "#ffc8a4",
+		dicht = 0.5,
+		blatt = { "#ffb04a", "#e0452e" },
+		voll = 1,
+	},
+	{
+		id = "burg",
+		name = "Burg des Shoguns",
+		kanji = "城",
+		unter = "Hinter diesen Mauern zählt nur Mut",
+		farbe = "#ff5a4a",
+		kreise = { { 325, -5, 118 }, { 226, 0, 40 }, { 318, 104, 40 } },
+		luft = "#b08cc0",
+		dicht = 0.3,
+		blatt = { "#ffd0a0", "#ff6a3a" },
+		voll = 0.7,
+	},
+}
+-- Schnellreise: Orte, die man einmal zu Fuß gefunden hat. punkt = benannter Ort der Welt
+local REISE = {
+	{
+		id = "dorf",
+		name = "Festplatz",
+		kanji = "祭",
+		farbe = "#ff8a3a",
+		punkt = "reise:dorf",
+		text = "Das Herz des Dorfes mit allen fünf Ständen und dem Jade-Laden.",
+		immer = true,
+	},
+	{
+		id = "tempel",
+		name = "Jadetempel",
+		kanji = "龍",
+		farbe = "#38f0a8",
+		punkt = "miko:vor",
+		text = "Hier wartet Sayo mit dem Ritual. Das Tor öffnet sich nur mit allen fünf Siegeln.",
+		tor = true,
+	},
+	{
+		id = "wald",
+		name = "Fuchsschrein",
+		kanji = "竹",
+		farbe = "#7dffb0",
+		punkt = "reise:wald",
+		text = "Tief im Bambuswald hütet Kohaku den Schrein der neun Schweife.",
+	},
+	{
+		id = "berg",
+		name = "Badehaus",
+		kanji = "湯",
+		farbe = "#ffb07a",
+		punkt = "reise:berg",
+		text = "Harukos Badehaus am Fuß des Quellenbergs. Gleich daneben brodeln die Geysire.",
+	},
+	{
+		id = "gipfel",
+		name = "Gipfeltorii",
+		kanji = "峰",
+		farbe = "#cfe8ff",
+		punkt = "gipfel",
+		text = "Der höchste Punkt der Welt. Von hier siehst du das ganze Fest.",
+		land = "berg",
+	},
+	{
+		id = "burg",
+		name = "Burghof",
+		kanji = "城",
+		farbe = "#ff5a4a",
+		punkt = "reise:burg",
+		text = "Der Hof des Shoguns mit Kampfplatz, Garten und Thronsaal.",
+	},
+	{
+		id = "ausblick",
+		name = "Burgdach",
+		kanji = "天",
+		farbe = "#ffd27a",
+		punkt = "ausblick",
+		text = "Ganz oben auf der Burg. Wer hier steht, ist jede Treppe hochgelaufen.",
+		land = "burg",
+	},
+}
+-- Weltkarte: Flächen von unten nach oben [Mitte x, Mitte z, Breite, Tiefe, Ecken 0–1, Farbe]
+local KARTE = {
+	x = -482,
+	z = -316,
+	b = 944,
+	t = 726,
+	flaechen = {
+		{ 0, -215, 184, 158, 0.24, "#4b8f78" },
+		{ 0, -215, 150, 126, 0.2, "#d9c79a" },
+		{ 0, -108, 170, 60, 0.6, "#4b8f78" },
+		{ -4, 28, 300, 230, 0.62, "#5f9a5a" },
+		{ 0, 116, 232, 96, 0.7, "#5f9a5a" },
+		{ 4, 176, 90, 74, 0.7, "#5f9a5a" },
+		{ 0, 14, 86, 86, 1, "#d8bd8e" },
+		{ -325, 0, 196, 230, 0.9, "#2f7a58" },
+		{ -256, 0, 120, 150, 1, "#2f7a58" },
+		{ -392, 0, 124, 130, 1, "#2f7a58" },
+		{ -326, 6, 36, 36, 1, "#8fc48a" },
+		{ -300, -58, 34, 34, 1, "#4ab0c8" },
+		{ 325, -5, 238, 214, 0.5, "#6f8a5c" },
+		{ 226, 0, 80, 70, 1, "#6f8a5c" },
+		{ 318, 104, 84, 76, 1, "#6f8a5c" },
+		{ 325, -5, 156, 132, 0.06, "#cfc6bc" },
+		{ 367, -31, 46, 44, 0.1, "#4a4058" },
+		{ 301, -2, 42, 42, 1, "#e08a5a" },
+		{ 225, 265, 236, 236, 1, "#a87a5a" },
+		{ 290, 330, 140, 140, 1, "#a87a5a" },
+		{ 178, 204, 96, 96, 1, "#a87a5a" },
+		{ 240, 278, 130, 130, 1, "#bf8e68" },
+		{ 246, 286, 84, 84, 1, "#d8ae88" },
+		{ 250, 290, 44, 44, 1, "#fff6ee" },
+	},
+	wege = {
+		{ 0, 180, 0, 58, 9, "#d8bd8e" },
+		{ 0, -28, 0, -140, 9, "#d8bd8e" },
+		{ -42, 10, -150, -24, 7, "#d8bd8e" },
+		{ -150, -26, -198, -26, 6, "#d8463a" },
+		{ -198, -26, -326, 6, 6, "#cfd8a8" },
+		{ -326, 6, -398, 2, 6, "#cfd8a8" },
+		{ 42, 10, 155, 2, 7, "#d8bd8e" },
+		{ 155, 2, 188, 2, 6, "#d8463a" },
+		{ 188, 2, 280, 0, 6, "#d8bd8e" },
+		{ 120, 118, 147, 143, 7, "#d8bd8e" },
+		{ 147, 143, 160, 174, 6, "#d8463a" },
+		{ 160, 174, 222, 204, 6, "#f0d8b4" },
+		{ 317, 98, 314, 141, 5, "#d8bd8e" },
+		{ 314, 141, 275, 189, 5, "#8a5a3a" },
+	},
+	fluss = { { -150, 74 }, { -96, 92 }, { -40, 101 }, { 0, 102 }, { 52, 98 }, { 104, 88 }, { 150, 96 } },
+}
+-- Wege und Brücken [von x, von z, bis x, bis z, Breite, Farbe]
 -- ── Orte ── [x, z, Höhe über dem Boden, optional: Suche von dieser Höhe abwärts]. y wird beim Bauen gemessen.
 local ORTE = {
 	lichter = {
@@ -1819,6 +2842,9 @@ local ORTE = {
 		{ 75.2, 57.6, 0, 23 },
 		{ 80, 62, 0, 27 },
 	},
+	jagd = H.abbild(WALDPFAD, function(q) return { q[1], q[2], 0, 9 } end),
+	lilien = H.abbild(GEYSIRE, function(q) return { q[3], q[4], 1.1, q[5] + 24 } end),
+	geysire = H.abbild(GEYSIRE, function(q) return { q[1], q[2], 0.5, q[5] + 6 } end),
 }
 -- ── Oni-Wachen im Bambushain: Weg hin und zurück, Tempo in Studs/s, Pause am Ende; blick = nur drehen ──
 local ONI = {
@@ -1934,8 +2960,9 @@ local RAUCHWEGE = {
 	{ { -50, -154 }, { -30, -168 }, { -22, -186 }, { 20, -186 }, { 34, -178 }, { 54, -190 }, { 68, -208 } },
 }
 -- Tempelglocke → Versteck
+local ALLE = H.kette(GEBER, HUETER)
 local function quest(id)
-	for _, g in ipairs(GEBER) do
+	for _, g in ipairs(ALLE) do
 		for _, q in ipairs(g.quests) do
 			if q.id == id then
 				return { g = g, q = q }
@@ -1957,6 +2984,12 @@ return require(script.Parent.Abgleich)({
 	MUENZEN = MUENZEN,
 	MUTATION = MUTATION,
 	WAREN = WAREN,
+	WALDPFAD = WALDPFAD,
+	GEYSIRE = GEYSIRE,
+	HUETER = HUETER,
+	GEBIETE = GEBIETE,
+	REISE = REISE,
+	KARTE = KARTE,
 	ORTE = ORTE,
 	ONI = ONI,
 	GLOCKEN = GLOCKEN,
@@ -1967,6 +3000,7 @@ return require(script.Parent.Abgleich)({
 	TOENE = TOENE,
 	LATERNENFARBEN = LATERNENFARBEN,
 	RAUCHWEGE = RAUCHWEGE,
+	ALLE = ALLE,
 	quest = quest,
 })
 `,
@@ -2262,7 +3296,7 @@ local TASTE = {
 	One = "1", Two = "2", Three = "3", Four = "4", Five = "5", Six = "6", Seven = "7", Eight = "8", Nine = "9", Zero = "0",
 	KeypadOne = "1", KeypadTwo = "2", KeypadThree = "3", KeypadFour = "4", KeypadFive = "5",
 	-- Gamepad
-	ButtonX = "E", ButtonB = "Weg", ButtonA = "Leer", ButtonY = "J", ButtonL1 = "F", ButtonR1 = "K",
+	ButtonX = "E", ButtonB = "Weg", ButtonA = "Leer", ButtonY = "J", ButtonL1 = "F", ButtonR1 = "K", ButtonL2 = "Umschalt",
 	DPadUp = "W", DPadDown = "S", DPadLeft = "A", DPadRight = "D",
 }
 local function melde(name, an)
@@ -2357,9 +3391,61 @@ local function jadeRegen(n)
 	P.spaeter(0.8, function() P.tween(t, { TextTransparency = 1 }, 0.4) end)
 	P.spaeter(1.6 + z * 0.05, function() P.weg(g) end)
 end
+-- Drei Sterne schlagen nacheinander ein
+local function sterneZeigen(n, rekord)
+	local a = P.schirm()
+	local hoch = a.art == "hoch"
+	local s = if hoch then a.b / 420 else H.klemme(math.min(a.h / 640, a.b / 900), 0.55, 1.3)
+	local g = P.gui("Sterne", 46)
+	local l = B.rahmen({
+		Size = P.o(330, 130),
+		Position = P.ud(0.5, 0, 0.42, -(if hoch then 150 else 158) * s),
+		AnchorPoint = P.v2(0.5, 0.5),
+		Parent = g,
+	}, { B.skaliert(s) })
+	for i = 0, 2 do
+		B.text("★", 84, {
+			Size = P.o(100, 100),
+			Position = P.o(15 + i * 100, if i == 1 then 0 else 16),
+			TextColor3 = C.lack3,
+			TextTransparency = 0.25,
+			Font = "dick",
+			Parent = l,
+		}, { B.strich(C.lack0, 3) })
+	end
+	task.wait(0.45)
+	for i = 0, n - 1 do
+		local sk = B.skaliert(2.6)
+		B.text("★", 88, {
+			Size = P.o(100, 100),
+			Position = P.o(15 + i * 100, if i == 1 then 0 else 16),
+			TextColor3 = P.farbe("#ffd24a"),
+			Font = "dick",
+			ZIndex = 3,
+			Parent = l,
+		}, { B.strich(C.goldD, 4), sk })
+		P.tween(sk, { Scale = 1 }, 0.17, "Quad", "In")
+		task.wait(0.16)
+		P.ton("siegel", { stufe = i + 1 })
+		P.wackel(0.12 + i * 0.06, 0.2)
+		local sch = B.schein(150, C.gold, 0.12, { Position = P.o(65 + i * 100, if i == 1 then 50 else 66), ZIndex = 2, Parent = l })
+		P.spaeter(0.25, function() P.weg(sch) end)
+		task.wait(0.16)
+	end
+	if rekord and n == 3 then
+		P.ton("glitzer")
+		K.blitz("#ffe9ae", 0.25, 0.4)
+	end
+	task.wait(1.5)
+	local w = P.kind(l, "UIScale")
+	P.tween(w, { Scale = 0.01 }, 0.25, "Back", "In")
+	task.wait(0.26)
+	P.weg(g)
+end
 local function questFertig(g, q, r)
 	P.ton("sieg")
 	P.geste("jubel")
+	K.hinweiseWeg()
 	local i = P.ich()
 	P.puff({ i[1], i[2] + 3, i[3] }, "gold", 46)
 	P.puff({ i[1], i[2] + 3, i[3] }, "bluete", 26)
@@ -2367,7 +3453,8 @@ local function questFertig(g, q, r)
 	if r.lohn > 0 then
 		P.spaeter(0.7, function() jadeRegen(r.lohn) end)
 	end
-	K.banner("Quest geschafft!", if r.lohn > 0 then q.titel else q.titel .. " · heute schon belohnt", "達", g.farbe, 1.5)
+	P.lauf(function() sterneZeigen(r.sterne, r.rekord) end)
+	K.banner("Quest geschafft!", if r.lohn > 0 then q.titel else q.titel .. " · heute schon belohnt", "達", g.farbe, 2)
 end
 -- Bildausschnitt der Bühne je nach Bildschirm: Kamera, Ziel, Öffnung
 local function sicht(art, nah)
@@ -2560,14 +3647,30 @@ local function mutationZeigen(w, mutiert)
 	kamera(1, 3)
 	task.wait(1.1)
 	P.ton("wirbel")
-	for i = 0, 8 do
-		P.puff(ort(0, -3.6, 0), "aufstieg", 12 + i * 5, mu.farbe)
-		P.puff(ort(0, 0, 0.6), "jade", 8 + i * 3)
-		P.wackel(0.05 + i * 0.035, 0.3)
-		task.wait(0.26)
+	-- Spannung: Herzschlag wird schneller, Licht bricht aus der Münze, dann ein Moment Stille
+	for i = 0, 11 do
+		P.ton(if i % 2 == 0 then "don" else "klack")
+		P.puff(ort(0, -3.6, 0), "aufstieg", 10 + i * 5, mu.farbe)
+		P.puff(ort(0, 0, 0.6), "jade", 6 + i * 3)
+		if i > 3 then
+			P.puff(ort(0, 0, 0.8), "strich", i, if i % 2 == 0 then "#ffffff" else mu.farbe)
+		end
+		if i % 4 == 3 then
+			K.blitz(mu.farbe, 0.12 + i * 0.02, 0.3)
+			P.puff(ort(0, 0, 0), "ring", 1, mu.farbe)
+		end
+		P.wackel(0.04 + i * 0.03, 0.25)
+		if i == 4 then
+			kamera(3.4, 2.2)
+		end
+		task.wait(math.max(0.13, 0.42 - i * 0.028))
 	end
+	P.ton("hauch")
+	kamera(5, 0.8, "Quad")
+	task.wait(0.95)
 	local g = P.gui("Enthuellung", 50)
 	if mutiert then
+		kamera(1, 0.5, "Quad")
 		P.ton("donner")
 		K.blitz("#8dffcb", 1, 0.9)
 		task.wait(0.08)
@@ -2580,7 +3683,7 @@ local function mutationZeigen(w, mutiert)
 		task.wait(1.1)
 		schrift(g, mu.name .. " · Mutation", w.name, mu.text, { "×" .. D.EVENT.mutationFaktor, "Wert " .. H.tausender(w.wert * D.EVENT.mutationFaktor), "Mythisch" }, mu.farbe)
 	else
-		P.ton("hauch")
+		kamera(1, 1.4)
 		P.puff(ort(0, 0, 0.6), "jade", 40)
 		P.puff(ort(0, 0, 0), "welle", 1, mu.farbe)
 		K.blitz("#8dffcb", 0.4, 0.8)
@@ -2597,6 +3700,7 @@ end
 return {
 	ort = ort,
 	jadeRegen = jadeRegen,
+	sterneZeigen = sterneZeigen,
 	questFertig = questFertig,
 	sicht = sicht,
 	buehneAuf = buehneAuf,
@@ -2619,7 +3723,7 @@ local S, frage, sperre, beiAenderung = M_Sitzung.S, M_Sitzung.frage, M_Sitzung.s
 local setzeWahl
 local C = B.C
 local V = B.V
-local F = { offen = nil, wahl = {} }
+local F = { offen = nil, wahl = {}, neuAuf = false, folge = 0 }
 local hin = { leite = nil } -- setzt ablauf.js: führt den Spieler zu einer Quest
 -- ── Rahmen für alle Fenster ── masse = { gross: [b, h], quer: [b, h], hoch: [b, h] }; bau(tafel, art) füllt es
 local function zu()
@@ -2632,12 +3736,58 @@ local function zu()
 	P.ohneGroesse(f.groesse)
 	P.ton("zu")
 	P.tween(f.sk, { Scale = f.sk.Scale * 0.88 }, 0.15, "Quad", "In")
+	if not P.ruhig() then
+		P.tween(f.tafel, { Position = P.ud(0.5, 0, 0.5, 60 * f.s) }, 0.15, "Quad", "In")
+	end
 	P.tween(f.grund, { BackgroundTransparency = 1 }, 0.16)
 	P.spaeter(0.15, function() P.weg(f.gui) end)
 	sperre(false)
 	if f.ende then
 		f.ende()
 	end
+end
+-- Beim Öffnen springen die Teile nacheinander herein. n = Reihenfolge; sk = eigener UIScale des Teils, falls es einen hat
+local function frischAuf() return F.neuAuf end
+local function einblenden(k, n, sk)
+	if not F.neuAuf or P.ruhig() then
+		return
+	end
+	local s = sk
+	if s == nil then
+		s = P.kind(k, "UIScale")
+		if not s then
+			s = B.skaliert(1)
+			s.Parent = k
+		end
+	end
+	local ziel = s.Scale
+	s.Scale = ziel * 0.72
+	k.Visible = false
+	P.spaeter(0.1 + n * 0.045, function()
+		if P.lebt(k) then
+			k.Visible = true
+			P.tween(s, { Scale = ziel }, 0.32, "Back")
+		end
+	end)
+end
+local function glanz(t, b, h)
+	-- goldener Lichtstreif wandert einmal über die Tafel
+	local g = P.E("CanvasGroup", { Name = "Glanz", Size = P.ud(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 20, Parent = t }, { B.ecke(22) })
+	local s = P.E("Frame", {
+		Size = P.o(150, h * 1.7),
+		Position = P.o(-240, h / 2),
+		AnchorPoint = P.v2(0.5, 0.5),
+		Rotation = 20,
+		BackgroundColor3 = C.goldH,
+		BorderSizePixel = 0,
+		Parent = g,
+	}, { B.verlauf(P.verlauf({ { 0, "#fff3cf" }, { 1, "#ffd27a" } }), 0, P.zfolge({ { 0, 1 }, { 0.5, 0.72 }, { 1, 1 } })) })
+	P.spaeter(0.16, function()
+		if P.lebt(s) then
+			P.tween(s, { Position = P.o(b + 260, h / 2) }, 0.75, "Sine")
+		end
+	end)
+	P.spaeter(1, function() P.weg(g) end)
 end
 local function auf(titel, kanji, masse, bau, ende)
 	if F.offen then
@@ -2648,6 +3798,7 @@ local function auf(titel, kanji, masse, bau, ende)
 	local g = P.gui("Fenster", 30)
 	P.fange(g)
 	local f = { gui = g, ende = ende, sk = nil, tafel = nil, neu = nil }
+	F.neuAuf = true
 	f.grund = P.E("TextButton", {
 		Name = "Grund",
 		Text = "",
@@ -2669,10 +3820,11 @@ local function auf(titel, kanji, masse, bau, ende)
 		end
 		f.sk = B.skaliert(s)
 		f.s = s
-		local t = B.tafel(m[1], m[2], { Position = P.ud(0.5, 0, 0.5, 14 * s), AnchorPoint = P.v2(0.5, 0.5), Parent = g }, {
-			f.sk,
-			B.titelschild(titel, kanji, math.min(m[1] - 88, 560), if a.art == "hoch" then { Position = P.ud(0.5, -18, 0, -30) } else {}),
-		})
+		local t = B.tafel(m[1], m[2], { Position = P.ud(0.5, 0, 0.5, 14 * s), AnchorPoint = P.v2(0.5, 0.5), Parent = g }, { f.sk })
+		local ts = B.titelschild(titel, kanji, math.min(m[1] - 88, 560), if a.art == "hoch" then { Position = P.ud(0.5, -18, 0, -30) } else {})
+		ts.Parent = t
+		f.m = m
+		f.schild = ts
 		P.fange(t)
 		B.kreuz(zu, {
 			Position = if a.art == "hoch" then P.ud(1, -24, 0, 0) else P.ud(1, -6, 0, 4),
@@ -2691,8 +3843,26 @@ local function auf(titel, kanji, masse, bau, ende)
 		if erst then
 			erst = false
 			local z = f.s
+			local t = f.tafel
+			F.neuAuf = false
 			f.sk.Scale = z * 0.8
 			P.tween(f.sk, { Scale = z }, 0.34, "Back")
+			if not P.ruhig() then
+				t.Position = P.ud(0.5, 0, 0.5, 74 * z)
+				t.Rotation = -2.5
+				P.tween(t, { Position = P.ud(0.5, 0, 0.5, 14 * z), Rotation = 0 }, 0.38, "Back")
+				local o = f.schild.Position
+				local sk = B.skaliert(0.3)
+				sk.Parent = f.schild
+				f.schild.Visible = false
+				P.spaeter(0.14, function()
+					if P.lebt(f.schild) then
+						f.schild.Visible = true
+						P.tween(sk, { Scale = 1 }, 0.42, "Back")
+					end
+				end)
+				glanz(t, f.m[1], f.m[2])
+			end
 		end
 	end)
 	f.taste = P.aufTaste(function(n, an)
@@ -2731,7 +3901,7 @@ local function questKarte(g, q, b, h, art)
 	local k = B.karte(b, h, {}, {
 		B.marke(if zuK then "封" else a.zeichen, if hoch then 42 else 54, if zuK then "#7a6a88" else a.farbe, { Position = P.o(12, 12) }),
 		B.text(q.titel, if hoch then 24 else 27, {
-			Size = P.ud(1, -x0 - rechts - 8, 0, 30),
+			Size = P.ud(1, -x0 - (if hoch and da then 82 else rechts) - 8, 0, 30),
 			Position = P.o(x0, 9),
 			Font = "titel",
 			TextColor3 = if zuK then C.grau else C.goldH,
@@ -2763,6 +3933,9 @@ local function questKarte(g, q, b, h, art)
 			B.erledigt(46, { Position = P.ud(1, -62, 0, 8), Parent = k })
 		end
 	end
+	if da then
+		B.sterne(if st.st == nil then 1 else st.st, if hoch then 22 else 21, { Position = if hoch then P.ud(1, -84, 0, 12) else if quer then P.ud(1, -280, 0.5, 17) else P.o(x0, 91), Parent = k })
+	end
 	if not zuK then
 		B.knopf(if laeuft then "Läuft gerade" else "Hinführen", if hoch then 160 else if quer then 144 else 176, if hoch then 46 else if quer then 58 else 46, if laeuft then "dunkel" else if da then "dunkel" else "jade", function()
 			if not laeuft then
@@ -2780,35 +3953,44 @@ local function questKarte(g, q, b, h, art)
 	end
 	return k
 end
+local GEBIETE = {
+	id = "gebiete",
+	name = "Gebiete",
+	titel = "Drei Hüter in den neuen Ländern",
+	kanji = "地",
+	farbe = "#7dd6ff",
+	quests = H.abbild(D.HUETER, function(g) return g.quests[1] end),
+}
 local function questbuch(id)
 	if id then
 		F.wahl.geber = id
 	end
 	if F.wahl.geber == nil then
 		local o = H.finde(D.GEBER, function(g) return not R.geberFertig(S.stand, g) end)
-		F.wahl.geber = if o then o.id else D.GEBER[1].id
+		F.wahl.geber = if o then o.id else "gebiete"
 	end
 	local f = auf("Questbuch", "巻", { gross = { 980, 570 }, quer = { 900, 440 }, hoch = { 390, 720 } }, function(t, art)
 		local hoch = art == "hoch"
 		local quer = art == "quer"
-		local g = H.finde(D.GEBER, function(x) return x.id == F.wahl.geber end)
-		local m = H.finde(D.MUENZEN, function(x) return x.id == g.muenze end)
-		local da = S.stand.muenzen[m.id] ~= nil
+		local land = F.wahl.geber == "gebiete" or H.eins(D.HUETER, function(x) return x.id == F.wahl.geber end)
+		local g = if land then GEBIETE else H.finde(D.GEBER, function(x) return x.id == F.wahl.geber end)
+		local m = if land then nil else H.finde(D.MUENZEN, function(x) return x.id == g.muenze end)
+		local da = m ~= nil and S.stand.muenzen[m.id] ~= nil
 		local links = B.rahmen({
 			Size = if hoch then P.o(350, 74) else P.ud(0, 226, 1, -74),
 			Position = P.o(if hoch then 20 else 26, 46),
 			Parent = t,
-		}, { B.liste(if hoch then 6 else if quer then 5 else 9, { quer = hoch, x = if hoch then "Center" else "Left" }) })
-		H.jedes(D.GEBER, function(x, i)
+		}, { B.liste(if hoch then 5 else if quer then 5 else 7, { quer = hoch, x = if hoch then "Center" else "Left" }) })
+		H.jedes(H.kette(D.GEBER, { GEBIETE }), function(x, i)
 			local an = x.id == g.id
 			local sk = B.skaliert(1)
-			local d = if hoch then 52 else if quer then 50 else 62
-			local st = S.stand.muenzen[x.muenze] ~= nil
-			local h = if hoch then 74 else if quer then 66 else 84
+			local d = if hoch then 44 else if quer then 44 else 54
+			local st = if x.muenze == nil then H.alle(x.quests, function(q) return S.stand.quests[q.id] ~= nil end) else S.stand.muenzen[x.muenze] ~= nil
+			local h = if hoch then 74 else if quer then 56 else 71
 			local k = P.E("TextButton", {
 				Name = x.id,
 				Text = "",
-				Size = P.o(if hoch then 64 else 226, h),
+				Size = P.o(if hoch then 54 else 226, h),
 				BackgroundColor3 = C.weiss,
 				BackgroundTransparency = if an then 0 else 0.4,
 				BorderSizePixel = 0,
@@ -2833,9 +4015,10 @@ local function questbuch(id)
 				})
 			end
 			H.jedes(x.quests, function(q, j)
-				B.raute(if hoch then 7 else 10, if S.stand.quests[q.id] ~= nil then P.farbe(x.farbe) else C.lack3, { Position = if hoch then P.o(20 + j * 12, 66) else P.o(d + 31 + j * 19, h / 2 + 15), Parent = k })
+				B.raute(if hoch then 7 else 10, if S.stand.quests[q.id] ~= nil then P.farbe(x.farbe) else C.lack3, { Position = if hoch then P.o(15 + j * 12, 62) else P.o(d + 31 + j * 19, h / 2 + 15), Parent = k })
 			end)
 			B.gefuehl(k, sk)
+			einblenden(k, i, sk)
 			P.klick(k, function()
 				F.wahl.geber = x.id
 				frisch()
@@ -2860,35 +4043,49 @@ local function questbuch(id)
 			TextXAlignment = "Left",
 			Parent = kopf,
 		})
+		local su = R.sterneSumme(S.stand)
 		local d = if hoch then 88 else if quer then 64 else 100
-		local mb = P.E("Frame", {
-			Size = P.o(d, d),
-			Position = P.ud(1, -d - 4, 0, 2),
-			BackgroundColor3 = C.weiss,
-			BorderSizePixel = 0,
-			Parent = kopf,
-		}, { B.kreis(), B.verlauf(V.lack, 90), B.strich(if da then C.weiss else C.lack3, 2, 0, if da then V.gold else nil) })
-		P.modellbild(mb, "muenze:" .. m.id, { weit = 11.2 * m.platz, dunkel = not da })
-		if not da then
-			B.text("?", d * 0.5, { Size = P.ud(1, 0, 1, 0), Font = "dick", TextColor3 = C.goldH, ZIndex = 3, Parent = mb }, { B.strich(C.lack0, 3) })
-		end
-		if not quer then
-			B.text(if da then m.name else "Schaff alle drei Quests für diese Münze.", 17, {
-				Size = P.o(if hoch then 146 else 250, if hoch then 64 else 44),
-				Position = P.ud(1, -d - 14, 0, d / 2 + 2),
-				AnchorPoint = P.v2(1, 0.5),
-				TextWrapped = true,
-				TextXAlignment = "Right",
-				TextColor3 = if da then C.goldH else C.grau,
+		if land then
+			local sr = B.rahmen({
+				Size = P.o(if quer then 250 else 170, if quer then 40 else 70),
+				Position = P.ud(1, if quer then -256 else -174, 0, if quer then 10 else 12),
 				Parent = kopf,
 			})
+			B.text("★ " .. su .. " / " .. R.sterneMax(), if quer then 28 else 30, { Size = P.ud(1, 0, 0, 36), Font = "dick", TextColor3 = C.goldH, TextXAlignment = "Right", Parent = sr })
+			if not quer then
+				B.text("Sterne gesammelt", 17, { Size = P.ud(1, 0, 0, 22), Position = P.o(0, 38), TextColor3 = C.grau, TextXAlignment = "Right", Parent = sr })
+			end
+		else
+			local mb = P.E("Frame", {
+				Size = P.o(d, d),
+				Position = P.ud(1, -d - 4, 0, 2),
+				BackgroundColor3 = C.weiss,
+				BorderSizePixel = 0,
+				Parent = kopf,
+			}, { B.kreis(), B.verlauf(V.lack, 90), B.strich(if da then C.weiss else C.lack3, 2, 0, if da then V.gold else nil) })
+			P.modellbild(mb, "muenze:" .. m.id, { weit = 11.2 * m.platz, dunkel = not da })
+			if not da then
+				B.text("?", d * 0.5, { Size = P.ud(1, 0, 1, 0), Font = "dick", TextColor3 = C.goldH, ZIndex = 3, Parent = mb }, { B.strich(C.lack0, 3) })
+			end
+			if not quer then
+				B.text(if da then m.name else "Schaff alle drei Quests für diese Münze.", 17, {
+					Size = P.o(if hoch then 146 else 250, if hoch then 64 else 44),
+					Position = P.ud(1, -d - 14, 0, d / 2 + 2),
+					AnchorPoint = P.v2(1, 0.5),
+					TextWrapped = true,
+					TextXAlignment = "Right",
+					TextColor3 = if da then C.goldH else C.grau,
+					Parent = kopf,
+				})
+			end
 		end
 		local ho = if hoch then 142 else if quer then 94 else 124
 		local l = B.rahmen({ Size = P.o(b, 3 * ho + 24), Position = P.o(x, y0 + (if hoch then 104 else if quer then 72 else 110)), Parent = t }, { B.liste(if quer then 8 else 11) })
 		H.jedes(g.quests, function(q, i)
-			local k = questKarte(g, q, b, ho, art)
+			local k = questKarte(if land then D.HUETER[i + 1] else g, q, b, ho, art)
 			k.LayoutOrder = i
 			k.Parent = l
+			einblenden(k, 2 + i * 2)
 		end)
 	end)
 	f.beiAenderung = true
@@ -2981,6 +4178,7 @@ local function galerie(name, titel, kanji, liste, spalten, extra)
 				B.marke(x.marke, if hoch then 26 else 32, x.hex, { Position = P.o(6, 6), ZIndex = 4, Parent = k })
 			end
 			B.gefuehl(k, sk)
+			einblenden(k, i, sk)
 			P.klick(k, function() setzeWahl(name, i) end)
 		end)
 		-- große Ansicht
@@ -3167,7 +4365,10 @@ end
 return {
 	hin = hin,
 	zu = zu,
+	frischAuf = frischAuf,
+	einblenden = einblenden,
 	auf = auf,
+	frisch = frisch,
 	questbuch = questbuch,
 	laden = laden,
 	sammlung = sammlung,
@@ -3355,6 +4556,14 @@ function F.versetze(p, ry)
 	local y = F.boden(p[1], p[3], p[2] + 3, p[2] - 12) or p[2]
 	stelle({ p[1], y, p[3] }, ry)
 	Kamera.hinter(ry, nil)
+end
+
+-- Stoß durch die Luft (Geysir, Treffer): Geschwindigkeit { x, y, z }, passend zur Schwerkraft der Place
+function F.stoss(v)
+	if not wurzel or not wurzel.Parent then return end
+	mensch:ChangeState(Enum.HumanoidStateType.Freefall)
+	local k = math.sqrt(workspace.Gravity / 196.2)
+	wurzel.AssemblyLinearVelocity = ursprung:VectorToWorldSpace(Vector3.new(v[1], v[2] * k, v[3]))
 end
 
 -- ── Steuerung ──
@@ -3818,6 +5027,12 @@ function F.blueten(zahl)
 		blaetter.s[i] = { math.random(), math.random(), math.random(), 0.7 + math.random() * 0.5 }
 	end
 end
+-- Blätter umfärben (zwei Hex-Farben oder nil für Kirschblüten); je Bild nur ein paar, damit es weich wirkt
+local zwei, reihum = { hell, dunkel }, nil
+function F.blaetter(a, b)
+	zwei = if a then { Color3.fromHex(a), Color3.fromHex(b) } else { hell, dunkel }
+	reihum = 1
+end
 function F.bluetenAn(an)
 	if not blaetter or blaetter.aus == not an then return end
 	blaetter.aus = not an
@@ -3828,6 +5043,17 @@ end
 local sin, cos = math.sin, math.cos
 function F.schritt(zeit, kamera)
 	if not blaetter or blaetter.aus then return end
+	if reihum then
+		for _ = 1, 2 do
+			local t = blaetter.teil[reihum]
+			if not t then
+				reihum = nil
+				break
+			end
+			t.Color = zwei[1]:Lerp(zwei[2], math.random())
+			reihum += 1
+		end
+	end
 	local w = 2 * R
 	local kx, ky, kz = kamera.X, kamera.Y, kamera.Z
 	for i, s in ipairs(blaetter.s) do
@@ -3908,6 +5134,102 @@ F.modell = Modell
 return F
 `,
 
+'Gemeinsam/Kern/Gebiete': `-- Gebiete der Welt: Nebel und Blätter wechseln, der Name erscheint, und besondere Orte lassen sich entdecken
+local P = require(script.Parent.Plattform)
+local H = require(script.Parent.Hilfen)
+local D = require(script.Parent.Daten)
+local E = require(script.Parent.Enthuellung)
+local K = require(script.Parent.Kopf)
+local M_Sitzung = require(script.Parent.Sitzung)
+local S, frage, frei = M_Sitzung.S, M_Sitzung.frage, M_Sitzung.frei
+
+local G = { jetzt = nil, gezeigt = nil, seit = 0, ruhe = 0, fragt = false }
+-- Wie tief steckt man im Gebiet? Ab 0 ist man drin
+local function tiefe(g, x, z)
+	local m = -1e9
+	for _, k in ipairs(g.kreise) do
+		m = math.max(m, k[3] - H.hypot(x - k[1], z - k[2]))
+	end
+	return m
+end
+local function gebietBei(p)
+	local b = nil
+	local m = 0
+	for _, g in ipairs(D.GEBIETE) do
+		local t = tiefe(g, p[1], p[3]) + (if G.jetzt == g then 12 else 0)
+		if t > m then
+			m = t
+			b = g
+		end
+	end
+	return b
+end
+
+local function entdeckt(o)
+	local r = frage("entdecke", { id = o.id })
+	G.fragt = false
+	if not r.ok or r.lohn == 0 then
+		return
+	end
+	P.ton("fanfare")
+	local i = P.ich()
+	P.puff({ i[1], i[2] + 3, i[3] }, "gold", 40)
+	P.puff({ i[1], i[2] + 1, i[3] }, "ring", 1, o.farbe)
+	P.spaeter(0.6, function() E.jadeRegen(r.lohn) end)
+	K.banner(o.name, "Neuer Ort entdeckt! Du kannst jetzt über die Karte hierher reisen.", o.kanji, o.farbe, 1.7)
+end
+local function schritt()
+	local p = P.ich()
+	local g = gebietBei(p)
+	if g ~= G.jetzt then
+		G.jetzt = g
+		G.seit = P.jetzt()
+		P.gebiet(g)
+	end
+	if S.quest or not frei() then
+		G.ruhe = P.jetzt() + 3.4
+	end -- Quest und Fenster gehen vor
+	if G.fragt or P.jetzt() < G.ruhe then
+		return
+	end
+	if not S.quest then
+		for _, o in ipairs(D.REISE) do
+			if not o.immer and not o.tor and S.stand.orte[o.id] ~= true then
+				local q = P.punkt(o.punkt)
+				if H.flach(p, q) < 24 and math.abs(p[2] - q[2]) < 9 then
+					G.fragt = true
+					G.gezeigt = G.jetzt
+					P.lauf(function() entdeckt(o) end)
+					return
+				end
+			end
+		end
+	end
+	if G.jetzt ~= G.gezeigt and P.jetzt() - G.seit > 1.2 then
+		G.gezeigt = G.jetzt
+		if G.jetzt and not S.quest then
+			P.ton("hauch")
+			P.lauf(function() K.banner(G.jetzt.name, G.jetzt.unter, G.jetzt.kanji, G.jetzt.farbe, 1.4) end)
+		end
+	end
+end
+local function bau()
+	local t = 0
+	P.jedesBild(function(dt)
+		t -= dt
+		if t <= 0 then
+			t = 0.25
+			schritt()
+		end
+	end)
+end
+
+return {
+	gebietBei = gebietBei,
+	bau = bau,
+}
+`,
+
 'Gemeinsam/Kern/Gespraech': `-- Gespräch: Kamera auf die Figur, der Text läuft Buchstabe für Buchstabe, Antworten sind Knöpfe
 local P = require(script.Parent.Plattform)
 local H = require(script.Parent.Hilfen)
@@ -3932,7 +5254,18 @@ local G = {
 	groesse = nil,
 	text = nil,
 }
-local STIMME = { akari = 1.25, hayato = 0.7, nami = 1.4, genji = 0.55, yumi = 1.1, laden = 0.85, miko = 1.2 }
+local STIMME = {
+	akari = 1.25,
+	hayato = 0.7,
+	nami = 1.4,
+	genji = 0.55,
+	yumi = 1.1,
+	laden = 0.85,
+	miko = 1.2,
+	kohaku = 1.05,
+	haruko = 1.15,
+	shogun = 0.5,
+}
 
 local function kamera(p, dauer)
 	local q = P.punkt(p.id)
@@ -4043,7 +5376,7 @@ function kartenZeichnen(l, b, h, hoch, quer)
 		Position = if hoch then P.ud(0.5, 0, 1, -h - 46) else P.ud(1, -6, 1, if quer then -66 else -h - 84),
 		AnchorPoint = if hoch then P.v2(0.5, 1) else P.v2(1, 1),
 		Parent = l,
-	}, { B.liste(12) })
+	}, { B.liste(12, { y = "Bottom" }) })
 	local g = G.person
 	H.jedes(g.quests, function(q, i)
 		local da = S.stand.quests[q.id] ~= nil
@@ -4079,6 +5412,7 @@ function kartenZeichnen(l, b, h, hoch, quer)
 				TextColor3 = if zuK then C.grau else P.farbe(H.mischfarbe(a.farbe, "#ffffff", 0.35)),
 				TextXAlignment = "Left",
 			}),
+			if da then B.sterne(R.sterneVon(S.stand, q), 17, { Position = P.o(d + 28 + 96, kh / 2 + 5) }) else false,
 			if da then B.erledigt(d - 6, { Position = P.ud(1, -d - 6, 0.5, -(d - 6) / 2) }) else B.preis(lohn, 21, { Position = P.ud(1, -14, 0.5, -14), AnchorPoint = P.v2(1, 0) }),
 			sk,
 		})
@@ -4463,6 +5797,7 @@ local K = {}
 local spieler = Players.LocalPlayer
 local FOV_FOLGE, FOV_FAHRT, FOV_HOCH = 70, 62, 74
 local ursprung, kopf
+local eile, eileK = false, 0 -- weiter Blick beim Sprinten: gewünscht, Anteil 0–1
 local fahrt = nil -- laufende Kamerafahrt
 local folge = nil -- Lage, die die Roblox-Kamera gerade hätte
 local verbogen = false -- haben wir die Lage im letzten Bild verändert?
@@ -4528,7 +5863,7 @@ function K.abstand(d)
 	end)
 end
 function K.ende()
-	fahrt, sollFov = nil, nil
+	fahrt, sollFov, eile, eileK = nil, nil, false, 0
 	local c = kamera()
 	c.CameraType = Enum.CameraType.Custom
 	c.FieldOfView = vorher.fov or 70
@@ -4539,6 +5874,7 @@ function K.ende()
 end
 
 function K.laeuft() return fahrt ~= nil end
+function K.eile(an) eile = an end
 function K.ort() return ort end
 function K.ziel() return ziel end
 function K.nah() return not fahrt and (ort - kopf()).Magnitude < 2.6 end
@@ -4611,6 +5947,7 @@ function K.schritt(dt)
 		ziel = ort + folge.LookVector * math.max(1, (c.Focus.Position - ort).Magnitude)
 	end
 	if n then
+		eileK = 0
 		n.t += dt
 		local t = if n.dauer > 0 then math.min(1, n.t / n.dauer) else 1
 		local e = TweenService:GetValue(t, n.stil, n.wie)
@@ -4631,6 +5968,11 @@ function K.schritt(dt)
 			setzeFov(n.von.f + (math.min(110, f) - n.von.f) * e)
 		end
 		lage = ansehen(ort, ziel)
+	elseif eile or eileK > 0 then
+		eileK += ((if eile then 1 else 0) - eileK) * (1 - math.exp(-dt * 6))
+		if not eile and eileK < 0.01 then eileK = 0 end
+		setzeFov(FOV_FOLGE + 9 * eileK)
+		if eileK == 0 then sollFov = nil end
 	else
 		fov = c.FieldOfView
 	end
@@ -4647,6 +5989,342 @@ function K.schritt(dt)
 end
 
 return K
+`,
+
+'Gemeinsam/Kern/Karte': `-- Weltkarte: alle Gebiete auf einen Blick, Wegweiser und Schnellreise zu entdeckten Orten
+local P = require(script.Parent.Plattform)
+local H = require(script.Parent.Hilfen)
+local D = require(script.Parent.Daten)
+local R = require(script.Parent.Regeln)
+local B = require(script.Parent.Teile)
+local F = require(script.Parent.Fenster)
+local M_Sitzung = require(script.Parent.Sitzung)
+local S = M_Sitzung.S
+
+local C = B.C
+local V = B.V
+local W = D.KARTE
+local MITTE = P.v2(0.5, 0.5)
+local Z = { wahl = "dorf", pfeil = nil }
+local los = { reise = nil, leite = nil } -- setzt ablauf.js
+local VERSATZ = { gipfel = { 34, 26 }, berg = { -30, -14 }, ausblick = { 14, -16 }, burg = { -14, 10 } } -- damit sich die Knöpfe nicht berühren
+
+local function offen(o) return R.erreichbar(S.stand, o) end
+local function entdeckte()
+	local n = 0
+	for _, o in ipairs(D.REISE) do
+		if offen(o) then
+			n += 1
+		end
+	end
+	return n
+end
+
+local function zeichneLand(k, m)
+	local function x(v) return (v - W.x) * m end
+	local function y(v) return (v - W.z) * m end
+	local function flaeche(f, dy, hex, z)
+		P.E("Frame", {
+			Size = P.o(f[3] * m, f[4] * m),
+			Position = P.o(x(f[1]), y(f[2]) + dy),
+			AnchorPoint = MITTE,
+			BackgroundColor3 = P.farbe(hex),
+			BorderSizePixel = 0,
+			ZIndex = z,
+			Parent = k,
+		}, { B.ecke(f[5] * math.min(f[3], f[4]) * m / 2) })
+	end
+	local function linie(a, b, breit, hex, z)
+		local dx = x(b[1]) - x(a[1])
+		local dy = y(b[2]) - y(a[2])
+		local l = H.hypot(dx, dy)
+		P.E("Frame", {
+			Size = P.o(l + breit * m, breit * m),
+			Position = P.o((x(a[1]) + x(b[1])) / 2, (y(a[2]) + y(b[2])) / 2),
+			AnchorPoint = MITTE,
+			Rotation = math.atan2(dy, dx) * 57.29578,
+			BackgroundColor3 = P.farbe(hex),
+			BorderSizePixel = 0,
+			ZIndex = z,
+			Parent = k,
+		}, { B.kreis() })
+	end
+	-- Wolkenmeer, Inselränder, Land, Fluss, Wege
+	H.jedes({
+		{ 40, 30, 190, 60 },
+		{ 470, 26, 230, 64 },
+		{ 150, 640, 260, 70 },
+		{ 820, 520, 220, 60 },
+		{ 860, 90, 200, 54 },
+		{ 60, 500, 200, 60 },
+		{ 430, 690, 300, 60 },
+		{ 270, 120, 120, 40 },
+		{ 660, 160, 130, 40 },
+	}, function(w)
+		P.E("Frame", {
+			Size = P.o(w[3] * m, w[4] * m),
+			Position = P.o(w[1] * m, w[2] * m),
+			AnchorPoint = MITTE,
+			BackgroundColor3 = P.farbe("#dfe6ff"),
+			BackgroundTransparency = 0.82,
+			BorderSizePixel = 0,
+			Parent = k,
+		}, { B.kreis() })
+	end)
+	for _, f in ipairs(W.flaechen) do
+		flaeche(f, 11 * m, "#1c1a30", 2)
+	end
+	for _, f in ipairs(W.flaechen) do
+		flaeche(f, 5 * m, H.mischfarbe(f[6], "#2a1c30", 0.55), 3)
+	end
+	for _, f in ipairs(W.flaechen) do
+		flaeche(f, 0, f[6], 4)
+	end
+	for i = 1, #W.fluss - 1 do
+		linie(W.fluss[i], W.fluss[i + 1], 17, "#4ab0d8", 5)
+	end
+	for _, w in ipairs(W.wege) do
+		linie({ w[1], w[2] }, { w[3], w[4] }, w[5], w[6], 6)
+	end
+end
+local function nebel(k, m, g)
+	-- noch unentdecktes Gebiet liegt unter Wolken
+	H.jedes(g.kreise, function(q, i)
+		P.E("Frame", {
+			Size = P.o(q[3] * 2.1 * m, q[3] * 1.75 * m),
+			Position = P.o((q[1] - W.x) * m, (q[2] - W.z) * m),
+			AnchorPoint = MITTE,
+			BackgroundColor3 = P.farbe(if i % 2 == 0 then "#c9d2ee" else "#dfe6fa"),
+			BackgroundTransparency = 0.1,
+			BorderSizePixel = 0,
+			ZIndex = 7,
+			Parent = k,
+		}, { B.kreis() })
+	end)
+	H.jedes(g.kreise, function(q, i)
+		P.E("Frame", {
+			Size = P.o(q[3] * 1.3 * m, q[3] * 0.8 * m),
+			Position = P.o((q[1] - W.x + (if i % 2 == 0 then -14 else 12)) * m, (q[2] - W.z - 12) * m),
+			AnchorPoint = MITTE,
+			BackgroundColor3 = P.farbe("#f4f7ff"),
+			BackgroundTransparency = 0.25,
+			BorderSizePixel = 0,
+			ZIndex = 8,
+			Parent = k,
+		}, { B.kreis() })
+	end)
+end
+local function pin(k, m, o, d, neu)
+	local v = H.oder(VERSATZ[o.id], { 0, 0 })
+	local p = P.punkt(o.punkt)
+	local an = offen(o)
+	local wahl = Z.wahl == o.id
+	local sk = B.skaliert(1)
+	local x = (p[1] - W.x + v[1]) * m
+	local y = (p[3] - W.z + v[2]) * m
+	local b = P.E("TextButton", {
+		Name = o.id,
+		Text = "",
+		Size = P.o(d, d),
+		Position = P.o(x, y),
+		AnchorPoint = MITTE,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		ZIndex = if wahl then 14 else 12,
+		Parent = k,
+	}, { sk })
+	if wahl then
+		local r = P.E("Frame", {
+			Size = P.ud(1, 12, 1, 12),
+			Position = P.ud(0.5, 0, 0.5, 0),
+			AnchorPoint = MITTE,
+			BackgroundColor3 = P.farbe(o.farbe),
+			BackgroundTransparency = 0.55,
+			BorderSizePixel = 0,
+			Parent = b,
+		}, { B.kreis(), B.strich(C.goldH, 2) })
+		P.tween(r, { Size = P.ud(1, 20, 1, 20), BackgroundTransparency = 0.8 }, 0.5, "Quad")
+	end
+	if an then
+		B.stempel(o.kanji, o.farbe, d, true, { Parent = b })
+	else
+		P.E("Frame", { Size = P.ud(1, -6, 1, -6), Position = P.o(3, 3), BackgroundColor3 = C.weiss, BorderSizePixel = 0, Parent = b }, {
+			B.kreis(),
+			B.verlauf(V.lack, 90),
+			B.strich(P.farbe("#aab4d8"), 2),
+			B.text("?", d * 0.55, { Size = P.ud(1, 0, 1, -2), Font = "dick", TextColor3 = P.farbe("#dfe6fa") }),
+		})
+	end
+	B.gefuehl(b, sk)
+	P.klick(b, function()
+		if Z.wahl ~= o.id then
+			Z.wahl = o.id
+			neu()
+		end
+	end)
+	if F.frischAuf() then
+		sk.Scale = 0.01
+		P.spaeter(0.3 + math.random() * 0.25, function()
+			if P.lebt(b) then
+				P.tween(sk, { Scale = 1 }, 0.4, "Back")
+			end
+		end)
+	end
+end
+local function ortstext(o)
+	if offen(o) then
+		return o.text
+	end
+	if o.tor == true then
+		return "Das Siegeltor ist noch zu. Hilf den fünf Meistern im Dorf, dann öffnet es sich."
+	end
+	return "Hier warst du noch nicht. Geh zu Fuß hin, dann kannst du jederzeit herreisen. Für die Entdeckung gibt es " .. D.EVENT.entdeckerLohn .. " Jademünzen."
+end
+local function blatt(t, art, neu)
+	local hoch = art == "hoch"
+	local quer = art == "quer"
+	local b = if hoch then 350 else if quer then 372 else 296
+	local h = if hoch then 300 else if quer then 354 else 492
+	local o = H.finde(D.REISE, function(x) return x.id == Z.wahl end)
+	local an = offen(o)
+	local g = H.finde(D.HUETER, function(x) return x.gebiet == o.id end)
+	local r = B.karte(b, h, { Position = if hoch then P.o(20, 328) else P.ud(1, -b - 24, 0, if quer then 56 else 70), Parent = t })
+	local d = if hoch then 70 else if quer then 62 else 104
+	if art == "gross" then
+		B.schein(150, P.farbe(o.farbe), 0.07, { Position = P.ud(0.5, 0, 0, 74), Parent = r })
+		B.stempel(if an then o.kanji else "？", if an then o.farbe else "#6a7090", d, true, { Position = P.ud(0.5, -d / 2, 0, 20), Parent = r })
+	else
+		B.stempel(if an then o.kanji else "？", if an then o.farbe else "#6a7090", d, true, { Position = P.o(16, 14), Parent = r })
+	end
+	local name = if an or o.tor == true then o.name else "Unbekannter Ort"
+	if art == "gross" then
+		B.text(name, 32, { Size = P.ud(1, -20, 0, 38), Position = P.o(10, 134), Font = "titel", TextColor3 = C.goldH, Parent = r })
+	else
+		B.text(name, 32, {
+			Size = P.ud(1, -d - 44, 0, 38),
+			Position = P.o(d + 30, 16),
+			Font = "titel",
+			TextColor3 = C.goldH,
+			TextXAlignment = "Left",
+			Parent = r,
+		})
+	end
+	local zeile = if an then "Entdeckt" else if o.tor == true then "Verschlossen" else "Noch nicht entdeckt"
+	B.text(zeile, if quer then 20 else 17, {
+		Size = if art == "gross" then P.ud(1, -20, 0, 22) else P.ud(1, -d - 44, 0, 22),
+		Position = if art == "gross" then P.o(10, 172) else P.o(d + 30, 54),
+		TextColor3 = if an then C.jade else C.grau,
+		TextXAlignment = if art == "gross" then "Center" else "Left",
+		Parent = r,
+	})
+	B.text(ortstext(o), if quer then 21 else 19, {
+		Size = P.ud(1, -36, 0, 110),
+		Position = P.o(18, if art == "gross" then 208 else if quer then 88 else 98),
+		TextWrapped = true,
+		TextYAlignment = "Top",
+		TextXAlignment = if art == "gross" then "Center" else "Left",
+		Parent = r,
+	})
+	if g and an then
+		local q = g.quests[1]
+		local z = B.rahmen({
+			Size = P.ud(1, -28, 0, 50),
+			Position = P.o(14, if art == "gross" then 326 else if quer then 200 else 218),
+			BackgroundColor3 = C.lack0,
+			BackgroundTransparency = 0.35,
+			Parent = r,
+		}, {
+			B.ecke(12),
+			B.strich(P.farbe(g.farbe), 1.2, 0.4),
+			B.stempel(g.kanji, g.farbe, 36, R.geberFertig(S.stand, g), { Position = P.o(7, 7) }),
+			B.text(q.titel, 18, { Size = P.ud(1, -54, 0, 24), Position = P.o(50, 3), Font = "titel", TextColor3 = C.goldH, TextXAlignment = "Left" }),
+		})
+		B.sterne(R.sterneVon(S.stand, q), 17, { Position = P.o(50, 27), Parent = z })
+	end
+	local zwei = quer or hoch
+	local kb = if zwei then (b - 42) / 2 else b - 32
+	local reise = B.knopf("Reisen", kb, 58, if an then "jade" else "dunkel", function()
+		if not an then
+			return
+		end
+		F.zu()
+		if los.reise then
+			los.reise(o)
+		end
+	end, {
+		Position = if zwei then P.ud(0, 14, 1, -14) else P.ud(0.5, 0, 1, -76),
+		AnchorPoint = if zwei then P.v2(0, 1) else P.v2(0.5, 1),
+		Visible = an,
+		Parent = r,
+	})
+	B.knopf("Hinführen", if an or not zwei then kb else b - 28, 54, if an then "dunkel" else "gold", function()
+		F.zu()
+		if los.leite then
+			los.leite(o)
+		end
+	end, {
+		Position = if zwei then P.ud(1, -14, 1, -14) else P.ud(0.5, 0, 1, -14),
+		AnchorPoint = if zwei then P.v2(1, 1) else P.v2(0.5, 1),
+		Parent = r,
+	})
+	F.einblenden(reise, 6)
+end
+local function auf()
+	local f = F.auf("Weltkarte", "図", { gross = { 1000, 590 }, quer = { 900, 426 }, hoch = { 390, 644 } }, function(t, art)
+		local hoch = art == "hoch"
+		local quer = art == "quer"
+		local b = if hoch then 350 else if quer then 460 else 640
+		local m = b / W.b
+		local h = W.t * m
+		local neu = F.frisch
+		local k = P.E("Frame", {
+			Name = "Karte",
+			Size = P.o(b, h),
+			Position = P.o(if hoch then 20 else 26, if hoch then 46 else if quer then 56 else 70),
+			BackgroundColor3 = C.weiss,
+			BorderSizePixel = 0,
+			ClipsDescendants = true,
+			Parent = t,
+		}, {
+			B.ecke(12),
+			B.verlauf(P.verlauf({ { 0, "#3a4a86" }, { 0.55, "#4a4a8e" }, { 1, "#7a5a94" } }), 90),
+			B.strich(C.weiss, 2.5, 0, V.gold, 30),
+		})
+		zeichneLand(k, m)
+		for _, g in ipairs(D.GEBIETE) do
+			if not H.eins(D.REISE, function(o) return offen(o) and (o.id == g.id or o.land == g.id) end) then
+				nebel(k, m, g)
+			end
+		end
+		for _, g in ipairs(D.GEBER) do
+			local p = P.punkt(g.id)
+			B.raute(if hoch then 7 else 10, P.farbe(g.farbe), { Position = P.o((p[1] - W.x) * m, (p[3] - W.z) * m), ZIndex = 10, Parent = k })
+		end
+		for _, o in ipairs(D.REISE) do
+			pin(k, m, o, if hoch then 40 else 46, neu)
+		end
+		B.text("N", if hoch then 15 else 20, { Size = P.o(24, 24), Position = P.o(b - 32, 22), Font = "dick", TextColor3 = C.goldH, ZIndex = 9, Parent = k }, { B.strich(C.lack0, 2) })
+		B.text("▲", if hoch then 12 else 15, { Size = P.o(24, 16), Position = P.o(b - 32, 8), TextColor3 = C.rot, ZIndex = 9, Parent = k })
+		-- Du bist hier
+		local pf = B.rahmen({ Name = "Ich", Size = P.o(26, 26), AnchorPoint = MITTE, ZIndex = 20, Parent = k }, { B.text("▲", 24, { Size = P.ud(1, 0, 1, 0), TextColor3 = C.weiss, ZIndex = 20 }, { B.strich(C.rotD, 3) }) })
+		local i = P.ich()
+		pf.Position = P.o((i[1] - W.x) * m, (i[3] - W.z) * m)
+		pf.Rotation = 180 - P.blick()
+		if not hoch then
+			B.text(entdeckte() .. " von " .. #D.REISE .. " Orten entdeckt", if quer then 19 else 16, { Size = P.o(260, 22), Position = P.o(12, h - 28), Font = "dick", TextXAlignment = "Left", ZIndex = 15, Parent = k }, { B.strich(C.lack0, 2) })
+		end
+		blatt(t, art, neu)
+	end)
+	f.beiAenderung = true
+	f.kuerzel = "K"
+end
+
+return {
+	los = los,
+	entdeckte = entdeckte,
+	auf = auf,
+}
 `,
 
 'Gemeinsam/Kern/Klang': `-- Klang: Glocken, Trommeln und Musik aus den Tönen, die Roblox beiliegen. Nichts muss hochgeladen werden.
@@ -5006,6 +6684,147 @@ end
 return K
 `,
 
+'Gemeinsam/Kern/Kompass': `-- Kompass unter den Siegeln: Himmelsrichtungen, Stände, Hüter, Tempel und das Ziel der laufenden Reise
+local P = require(script.Parent.Plattform)
+local H = require(script.Parent.Hilfen)
+local D = require(script.Parent.Daten)
+local R = require(script.Parent.Regeln)
+local B = require(script.Parent.Teile)
+local K = require(script.Parent.Kopf)
+local M_Sitzung = require(script.Parent.Sitzung)
+local S, frei, beiAenderung = M_Sitzung.S, M_Sitzung.frei, M_Sitzung.beiAenderung
+
+local C = B.C
+local GRAD = 57.29578
+local WEIT = 78
+local X = { rahmen = nil, breite = 0, marken = {}, winkel = 999, ort = { 0, 0, 0 }, ziel = nil, neu = true }
+-- Ziel des Wegweisers: { p, hex } oder null
+local function ziel(p, hex)
+	if hex == nil then hex = "#ffd27a" end
+	X.ziel = if p == nil then nil else { p = p, hex = hex }
+	X.neu = true
+end
+
+local function marke(p, fest, kind, vorn, ziel)
+	if ziel == nil then ziel = false end
+	kind.AnchorPoint = P.v2(0.5, 0.5)
+	kind.ZIndex = if vorn then 4 else 2
+	kind.Parent = X.rahmen
+	table.insert(X.marken, { p = p, fest = fest, kind = kind, vorn = vorn, an = true, d = 999, nah = 0, ziel = ziel })
+end
+local function zeichen(p, kanji, hex)
+	marke(p, 0, B.marke(kanji, 25, hex), true)
+end
+local function zeichne()
+	X.neu = false
+	X.winkel = 999
+	P.leere(X.rahmen)
+	X.marken = {}
+	for i = 0, 23 do
+		if i % 6 == 0 then
+			marke(nil, i * 15, B.text(({ "N", "O", "S", "W" })[i / 6 + 1], 20, { Size = P.o(26, 26), Font = "dick", TextColor3 = if i == 0 then C.rot else C.goldH }, { B.strich(C.lack0, 2) }), false)
+		else
+			marke(nil, i * 15, B.rahmen({ Size = P.o(2, if i % 3 == 0 then 12 else 7), BackgroundColor3 = C.gold, BackgroundTransparency = 0.35 }), false)
+		end
+	end
+	for _, g in ipairs(D.GEBER) do
+		if not R.geberFertig(S.stand, g) then
+			zeichen(P.punkt(g.id), g.kanji, g.farbe)
+		end
+	end
+	for _, g in ipairs(D.HUETER) do
+		if not R.geberFertig(S.stand, g) then
+			zeichen(P.punkt(g.id), g.kanji, g.farbe)
+		end
+	end
+	if S.stand.tor or R.fertigeGeber(S.stand) >= 5 then
+		zeichen(P.punkt(if S.stand.tor then "kreis" else "siegeltor"), "龍", "#38f0a8")
+	end
+	if X.ziel then
+		marke(X.ziel.p, 0, B.raute(15, P.farbe(X.ziel.hex)), true, true)
+	end
+end
+local function schritt()
+	if not P.lebt(X.rahmen) or not frei() then
+		return
+	end
+	if X.neu then
+		zeichne()
+	end
+	local k = P.kamera()
+	local w = math.atan2(k.z[1] - k.p[1], -(k.z[3] - k.p[3])) * GRAD
+	local i = P.ich()
+	if math.abs(w - X.winkel) < 0.35 and H.flach(i, X.ort) < 0.6 then
+		return
+	end
+	X.winkel = w
+	X.ort = i
+	for _, m in ipairs(X.marken) do
+		if m.p then
+			m.nah = if m.ziel then -1 else H.flach(m.p, i)
+		end
+		local r = if m.p then math.atan2(m.p[1] - i[1], -(m.p[3] - i[3])) * GRAD else m.fest
+		local d = H.rest(r - w + 180, 360) - 180
+		local an = math.abs(d) < WEIT
+		if an ~= m.an then
+			m.an = an
+			m.kind.Visible = an
+		end
+		m.d = if an then d else 999
+		if an then
+			m.kind.Position = P.ud(0.5 + d / WEIT * 0.5, 0, 0.5, 0)
+		end
+	end
+	-- Liegen Zeichen übereinander, zeigt sich nur das nächste
+	for _, m in ipairs(X.marken) do
+		if m.vorn and m.an then
+			local frei = true
+			for _, n in ipairs(X.marken) do
+				if n.vorn and n.an and n ~= m and math.abs(n.d - m.d) < 11 and n.nah < m.nah then
+					frei = false
+				end
+			end
+			m.kind.Visible = frei
+		end
+	end
+end
+-- Hängt in der Anzeige und wird mit ihr neu gebaut
+local function bauRahmen(eltern, eig, s)
+	local f = P.E("Frame", H.mische({ Name = "Kompass", Size = P.o(340, 34), AnchorPoint = P.v2(0.5, 0), BackgroundColor3 = C.weiss, BackgroundTransparency = 0.12, BorderSizePixel = 0, Parent = eltern }, eig), {
+		B.ecke(17),
+		B.verlauf(B.V.lack, 90),
+		B.strich(C.gold, 1.5, 0.45),
+		B.skaliert(s),
+		P.E("Frame", {
+			Size = P.o(2, 34),
+			Position = P.ud(0.5, -1, 0, 0),
+			BackgroundColor3 = C.goldH,
+			BackgroundTransparency = 0.55,
+			BorderSizePixel = 0,
+		}),
+	})
+	X.rahmen = B.rahmen({ Size = P.ud(1, -14, 1, 0), Position = P.o(7, 0), ClipsDescendants = true, ZIndex = 2, Parent = f })
+	X.neu = true
+end
+local function bau()
+	K.U.kompass = bauRahmen
+	beiAenderung(function() X.neu = true end)
+	local t = 0
+	P.jedesBild(function(dt)
+		t -= dt
+		if t <= 0 then
+			t = 0.03
+			schritt()
+		end
+	end)
+end
+
+return {
+	ziel = ziel,
+	bau = bau,
+}
+`,
+
 'Gemeinsam/Kern/Kopf': `-- Anzeige im Spiel: Jademünzen, fünf Siegel, laufende Quest, Hinweise, große Schriftzüge, Schiebetüren
 local P = require(script.Parent.Plattform)
 local H = require(script.Parent.Hilfen)
@@ -5015,7 +6834,7 @@ local B = require(script.Parent.Teile)
 local M_Sitzung = require(script.Parent.Sitzung)
 local S, beiAenderung, frei = M_Sitzung.S, M_Sitzung.beiAenderung, M_Sitzung.frei
 
-local zeichne, frisch, zaehlHoch, questAnzeige, questWerte
+local zeichne, frisch, zaehlHoch, sterneUhr, questAnzeige, questWerte
 local C = B.C
 local V = B.V
 local E = P.E
@@ -5037,7 +6856,7 @@ local U = {
 	ansage = nil,
 	sicht = true,
 }
-local oeffne = { buch = nil, sammlung = nil, heim = nil } -- setzt ablauf.js
+local oeffne = { buch = nil, sammlung = nil, karte = nil, heim = nil } -- setzt ablauf.js
 -- ── Aufbau ──
 local function bau()
 	U.gui = P.gui("Anzeige", 5)
@@ -5051,6 +6870,14 @@ local function bau()
 		end
 	end)
 	beiAenderung(frisch)
+	local t = 0
+	P.jedesBild(function(dt)
+		t -= dt
+		if t <= 0 then
+			t = 0.25
+			sterneUhr()
+		end
+	end)
 end
 local function knopf(zeichen, name, d, fn, eig)
 	local sk = B.skaliert(1)
@@ -5106,16 +6933,22 @@ function zeichne()
 			oeffne.sammlung()
 		end
 	end, { Position = if hoch then P.o(a.b / s - rand * 2 / s - d, 0) else P.o(d + 10, 62), Parent = links })
+	U.knoepfe.karte = knopf("図", "Weltkarte", d, function()
+		if oeffne.karte then
+			oeffne.karte()
+		end
+	end, { Position = if hoch then P.o(0, 60) else P.o(d * 2 + 20, 62), Parent = links })
 	if oeffne.heim then
 		U.knoepfe.heim = knopf("帰", "Heimweg", d, function()
 			if oeffne.heim then
 				oeffne.heim()
 			end
-		end, { Position = if hoch then P.o(a.b / s - rand * 2 / s - d * 3 - 20, 0) else P.o(d * 2 + 20, 62), Parent = links })
+		end, { Position = if hoch then P.o(a.b / s - rand * 2 / s - d * 3 - 20, 0) else P.o(d * 3 + 30, 62), Parent = links })
 	end
 	if not a.touch and not hoch then
+		B.text("K", 17, { Size = P.o(50, 18), Position = P.o(120, 114), Font = "dick", TextColor3 = C.goldH, Parent = links }, { B.strich(C.lack0, 2) })
 		if oeffne.heim then
-			B.text("H", 17, { Size = P.o(50, 18), Position = P.o(120, 114), Font = "dick", TextColor3 = C.goldH, Parent = links }, { B.strich(C.lack0, 2) })
+			B.text("H", 17, { Size = P.o(50, 18), Position = P.o(180, 114), Font = "dick", TextColor3 = C.goldH, Parent = links }, { B.strich(C.lack0, 2) })
 		end
 		B.text("J", 17, { Size = P.o(50, 18), Position = P.o(0, 114), Font = "dick", TextColor3 = C.goldH, Parent = links }, { B.strich(C.lack0, 2) })
 		B.text("M", 17, { Size = P.o(50, 18), Position = P.o(60, 114), Font = "dick", TextColor3 = C.goldH, Parent = links }, { B.strich(C.lack0, 2) })
@@ -5139,11 +6972,14 @@ function zeichne()
 		local f = B.rahmen({ Name = g.id, Size = P.o(w, 60), Position = P.o(14 + i * (w + 8), 5), Parent = mitte })
 		H.setzeFeld(U.siegel, g.id, f)
 	end)
+	if U.kompass then
+		U.kompass(U.gui, { Position = P.ud(0.5, 0, 0, if hoch then rand + a.oben + 118 * s else rand + 70 * s) }, s)
+	end
 	-- Laufende Quest
 	U.quest = B.rahmen({
 		Name = "Quest",
 		Size = P.o(300, 120),
-		Position = if hoch then P.ud(0.5, 0, 0, rand + a.oben + 122 * s) else P.ud(1, -rand, 0, rand),
+		Position = if hoch then P.ud(0.5, 0, 0, rand + a.oben + 158 * s) else P.ud(1, -rand, 0, rand),
 		AnchorPoint = if hoch then P.v2(0.5, 0) else P.v2(1, 0),
 		Parent = U.gui,
 	}, { B.skaliert(s) })
@@ -5219,6 +7055,27 @@ local function zeige(an)
 end
 -- ── Laufende Quest ── k = { g, q, zahl, ziel, zeit, dauer, leben, abbruch() }
 local gezeigt = nil
+local function uhrlauf(k) return k.q.sterne ~= nil and k.saat ~= 0 end
+function sterneUhr()
+	-- Zeit bis zum nächsten verlorenen Stern
+	local z = gezeigt
+	if not z or not z.sterne then
+		return
+	end
+	local q = z.k.q
+	local t = P.jetzt() - z.k.seit
+	local n = if t <= q.sterne[1] then 3 else if t <= q.sterne[2] then 2 else 1
+	if n ~= z.sternzahl then
+		local alt = z.sternzahl
+		z.sternzahl = n
+		P.leere(z.sterne)
+		B.sterne(n, 23, { Parent = z.sterne })
+		if alt > n then
+			P.ton("hauch")
+		end
+	end
+	z.sternuhr.Text = if n > 1 then "noch " .. H.uhr(q.sterne[3 - n + 1] - t) else "Lass dir Zeit"
+end
 function questAnzeige()
 	if not P.lebt(U.quest) then
 		return
@@ -5281,6 +7138,13 @@ function questAnzeige()
 		local z = B.rahmen({ Size = P.ud(1, 0, 0, 24), LayoutOrder = 5, Parent = p }, { B.liste(8, { quer = true, y = "Center" }) })
 		gezeigt.leben = z
 		gezeigt.lebenZahl = -1
+	end
+	if uhrlauf(k) then
+		local z = B.rahmen({ Size = P.ud(1, 0, 0, 28), LayoutOrder = 6, Parent = p })
+		gezeigt.sterne = B.rahmen({ Size = P.o(80, 28), Parent = z })
+		gezeigt.sternzahl = 0
+		gezeigt.sternuhr = B.text("", 18, { Size = P.ud(1, -84, 1, 0), Position = P.o(82, 0), TextXAlignment = "Left", TextColor3 = C.goldH, Parent = z })
+		sterneUhr()
 	end
 	questWerte(true)
 end
@@ -5364,7 +7228,7 @@ local function hinweis(text, hex)
 	local s = if U.s ~= nil then U.s else 1
 	local n = #U.hinweise
 	local sk = B.skaliert(0.8)
-	local y = (if a.art == "hoch" then if S.quest then 316 else 196 else 92) * s + (if a.art == "hoch" then a.oben else 0)
+	local y = (if a.art == "hoch" then if S.quest then 366 else 206 else 134) * s + (if a.art == "hoch" then a.oben else 0)
 	local l = B.rahmen({ Size = P.ud(1, 0, 0, 50), Position = P.o(0, y + n * 50 * s), Parent = U.oben })
 	local p = E("CanvasGroup", {
 		AutomaticSize = "X",
@@ -5389,6 +7253,13 @@ local function hinweis(text, hex)
 			H.jedes(U.hinweise, function(x, i) P.tween(x, { Position = P.o(0, y + i * 50 * s) }, 0.25) end)
 		end)
 	end)
+end
+-- Vor großen Momenten räumen Hinweise den Platz
+local function hinweiseWeg()
+	for _, l in ipairs(U.hinweise) do
+		P.weg(l)
+	end
+	U.hinweise = {}
 end
 -- ── Großer Schriftzug mit Pinselstrich ──
 local function banner(titel, unter, kanji, hex, dauer)
@@ -5621,12 +7492,135 @@ return {
 	questWerte = questWerte,
 	ansage = ansage,
 	hinweis = hinweis,
+	hinweiseWeg = hinweiseWeg,
 	banner = banner,
 	zaehle = zaehle,
 	blitz = blitz,
 	tueren = tueren,
 	tuerText = tuerText,
 	R = R,
+}
+`,
+
+'Gemeinsam/Kern/Laufen': `-- Tempo der Figur: Grundtempo der Quests und Sprinten (Umschalt halten, auf dem Handy ein Knopf zum Umschalten)
+local P = require(script.Parent.Plattform)
+local B = require(script.Parent.Teile)
+local M_Sitzung = require(script.Parent.Sitzung)
+local S, frei, beiAenderung = M_Sitzung.S, M_Sitzung.frei, M_Sitzung.beiAenderung
+local H = require(script.Parent.Hilfen)
+
+local zeige, knopfFarbe
+local L = { grund = 18, will = false, verbot = 0, an = false, gui = nil, sk = nil, knopf = nil, art = "" }
+local SPRINT = 30
+local function darf() return L.grund == 18 and L.verbot == 0 end
+local function setze()
+	local an = L.will and darf()
+	if an ~= L.an then
+		L.an = an
+		P.tempoblick(an)
+		knopfFarbe()
+	end
+	P.gehen(if an then SPRINT else L.grund)
+end
+local function tempo(n)
+	L.grund = n
+	setze()
+	zeige()
+end
+local function verbiete(an)
+	L.verbot = math.max(0, L.verbot + (if an then 1 else -1))
+	setze()
+	zeige()
+end
+local function sprintet() return L.an end
+
+function zeige()
+	if L.gui then
+		L.gui.Visible = P.schirm().touch and frei() and darf()
+	end
+end
+function knopfFarbe()
+	if P.lebt(L.knopf) then
+		local v = P.kind(L.knopf, "Farbe")
+		v.BackgroundTransparency = if L.an then 0 else 1
+	end
+end
+local function zeichne()
+	P.leere(L.gui)
+	local a = P.schirm()
+	local sk = B.skaliert(1)
+	local d = 66
+	local k = P.E("TextButton", {
+		Name = "Sprinten",
+		Text = "",
+		Size = P.o(d, d),
+		Position = P.ud(1, if a.art == "gross" then -194 else -114, 1, -30),
+		AnchorPoint = P.v2(1, 1),
+		BackgroundColor3 = B.C.weiss,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Parent = L.gui,
+	}, {
+		B.kreis(),
+		B.verlauf(B.V.lack, 90),
+		B.strich(B.C.weiss, 2.5, 0, B.V.gold),
+		P.E("Frame", {
+			Name = "Farbe",
+			Size = P.ud(1, 0, 1, 0),
+			BackgroundColor3 = B.C.weiss,
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+		}, { B.kreis(), B.verlauf(B.V.jade, 90) }),
+		B.text("走", 38, { Size = P.ud(1, 0, 1, -4), Font = "kanji", TextColor3 = B.C.goldH, ZIndex = 3 }),
+		sk,
+	})
+	B.gefuehl(k, sk)
+	P.klick(k, function()
+		L.will = not L.will
+		P.ton("klick")
+		setze()
+	end)
+	L.knopf = k
+	knopfFarbe()
+	zeige()
+end
+local function bau()
+	L.gui = P.gui("Laufen", 6)
+	P.beiGroesse(function()
+		local a = P.schirm()
+		local k = a.art .. (if a.touch then "t" else "m")
+		if k ~= L.art then
+			L.art = k
+			zeichne()
+		end
+	end)
+	beiAenderung(zeige)
+	P.aufTaste(function(n, an)
+		if n == "Umschalt" then
+			L.will = an
+			setze()
+		end
+	end)
+	-- Staub unter den Füßen
+	local t = 0
+	P.jedesBild(function(dt)
+		t -= dt
+		if L.an and t <= 0 then
+			t = 0.16
+			if P.tempo() > 22 and P.amBoden() and S.zu == 0 then
+				local i = P.ich()
+				P.puff({ i[1], i[2] + 0.3, i[3] }, "staub", 2)
+			end
+		end
+	end)
+end
+
+return {
+	SPRINT = SPRINT,
+	tempo = tempo,
+	verbiete = verbiete,
+	sprintet = sprintet,
+	bau = bau,
 }
 `,
 
@@ -6388,7 +8382,8 @@ function P.ruhig() return sitz.ruhig end
 P.BUEHNE = { 0, 900, 0 }
 P.ich, P.blick, P.tempo, P.amBoden = Figur.ich, Figur.blick, Figur.tempo, Figur.amBoden
 P.versetze, P.gehen, P.geste, P.halte, P.zeigeIch, P.traegt = Figur.versetze, Figur.gehen, Figur.geste, Figur.halte, Figur.zeige, Figur.traegt
-P.sicht = Figur.sicht
+P.sicht, P.stoss = Figur.sicht, Figur.stoss
+function P.tempoblick(an) Kamera.eile(an and not sitz.ruhig) end
 function P.steuerung(an)
 	sitz.frei = an
 	Figur.steuerung(an)
@@ -6414,6 +8409,11 @@ function P.sperre(name, an)
 	t.CanCollide = an
 end
 function P.geist(w) Stimmung.geist(w) end
+-- Nebel und fallende Blätter des Gebiets, in dem man steht (Eintrag aus GEBIETE oder nil)
+function P.gebiet(g)
+	Stimmung.gebiet(g)
+	Funken.blaetter(if g then g.blatt[1] else nil, if g then g.blatt[2] else nil)
+end
 function P.wackel(kraft, dauer)
 	if not sitz.ruhig then Kamera.wackel(kraft, dauer) end
 end
@@ -6573,7 +8573,12 @@ function P.schritt(dt)
 	end
 	-- langsame Geräte: ferne Bewegungen seltener rechnen
 	sitz.mittel = (sitz.mittel or dt) * 0.98 + dt * 0.02
-	if bild % 60 == 0 then sitz.sparsam = sitz.mittel > 1 / 38 end
+	if bild % 60 == 0 then
+		sitz.sparsam = sitz.mittel > 1 / 38
+		-- bleibt es langsam, gibt es weniger Partikel und Lampen; läuft es wieder rund, kommen sie zurück
+		sitz.last = math.clamp((sitz.last or 0) + (if sitz.mittel > 1 / 34 then 1 elseif sitz.mittel < 1 / 50 then -0.5 else 0), 0, 6)
+		if sitz.last >= 4 then Welt.sparen(true) elseif sitz.last <= 0.5 then Welt.sparen(false) end
+	end
 end
 -- Schritt 3: Heimweg. Die Türen sind zu; alles außer ihnen verschwindet, das übrige Spiel sieht aus wie vorher
 function P.verlasse()
@@ -6642,6 +8647,7 @@ local function daecher(k)
 	local n = k.q.ziel
 	local o = H.reihe(n, function(i) return P.ort("daecher", i) end)
 	local start = P.ort("daecherstart", 0)
+	A.ohneSprint(k)
 	local an = H.reihe(n, function() return false end)
 	local l = H.abbild(o, function(p)
 		local d = A.ding(k, "dachlaterne", p)
@@ -7124,6 +9130,7 @@ local function fische(k)
 			P.ton("uhrtick")
 		end
 		if k.zahl >= k.ziel then
+			k.guete = if k.zeit >= 12 then 3 else if k.zeit >= 5 then 2 else 1
 			A.beende(k, true)
 		elseif k.leben <= 0 then
 			A.beende(k, false, "Alle Schöpfer sind gerissen. Heb sie schneller wieder heraus!")
@@ -7413,6 +9420,7 @@ local function trommel(k)
 		if t > ende + 0.8 then
 			local e = math.floor(anteil())
 			k.punkte = e
+			k.guete = if e >= 95 then 3 else if e >= 88 then 2 else 1
 			A.beende(k, e >= k.q.punkte, e .. " von 100 Punkten. Du brauchst " .. k.q.punkte .. ". Längste Folge: " .. best .. ".")
 		end
 	end)
@@ -8590,6 +10598,7 @@ local function masken(k)
 	task.wait(0.15)
 	K.tueren(false)
 	k.leben = k.q.leben
+	k.lebenMax = k.q.leben
 	local g = A.gui(k, "Masken", 10)
 	local wahl = {}
 	local runden = D.MASKEN.runden
@@ -8806,6 +10815,7 @@ local function neuerStand()
 		gaben = {},
 		ritual = { tag = 0, mal = 0, gesamt = 0 },
 		gesehen = {},
+		orte = {},
 	}
 end
 local function nein(grund) return { ok = false, grund = grund } end
@@ -8826,6 +10836,9 @@ local MINDEST = {
 	schwaenze = 14,
 	masken = 5,
 	schatten = 12,
+	jagd = 20,
+	lilien = 20,
+	duell = 24,
 }
 
 local function geberFertig(stand, g) return H.alle(g.quests, function(q) return stand.quests[q.id] ~= nil end) end
@@ -8860,6 +10873,37 @@ local function gabenZahl(stand)
 		end
 	end
 	return n
+end
+-- Sterne: bei Quests mit Uhr nach der Zeit des Servers, sonst nach Leben oder Punkten (guete 1 bis 3). Sie sind nur Zierde.
+local function sterneFuer(q, sek, guete)
+	if q.sterne ~= nil then
+		return if sek <= q.sterne[1] then 3 else if sek <= q.sterne[2] then 2 else 1
+	end
+	if type(guete) ~= "number" then
+		return 1
+	end
+	return if guete >= 3 then 3 else if guete >= 2 then 2 else 1
+end
+local function sterneVon(stand, q)
+	local s = stand.quests[q.id]
+	return if s == nil then 0 else H.oder(s.st, 1)
+end
+local function sterneSumme(stand)
+	local n = 0
+	for _, g in ipairs(D.ALLE) do
+		for _, q in ipairs(g.quests) do
+			n += sterneVon(stand, q)
+		end
+	end
+	return n
+end
+local function sterneMax() return #D.ALLE * 9 - #D.HUETER * 6 end
+-- Schnellreise: Festplatz immer, Tempel mit offenem Tor, alles andere erst nach dem ersten Besuch zu Fuß
+local function erreichbar(stand, o) return o.immer == true or (if o.tor == true then stand.tor else stand.orte[o.id] == true) end
+-- Musik zum Fortschritt: Abend, Nacht, Tempel
+local function lied(stand)
+	local n = fertigeGeber(stand)
+	return if stand.tor then 3 else if n >= 3 then 2 else 1
 end
 local function ritualFrei(stand, tag) return stand.ritual.tag ~= tag or stand.ritual.mal < D.EVENT.ritualProTag end
 
@@ -8958,12 +11002,14 @@ local function fertig(stand, d, um)
 	local alt = stand.quests[d.id]
 	stand.jade += lohn
 	stand.aktiv = nil
-	stand.quests[d.id] = { mal = if alt then alt.mal + 1 else 1, tag = um.tag }
+	local st = sterneFuer(f.q, um.jetzt - a.seit - 2, d.guete)
+	local vorher = sterneVon(stand, f.q)
+	stand.quests[d.id] = { mal = if alt then alt.mal + 1 else 1, tag = um.tag, st = math.max(st, vorher) }
 	local muenze = nil
-	if geberFertig(stand, f.g) and stand.muenzen[f.g.muenze] == nil then
+	if f.g.muenze ~= nil and geberFertig(stand, f.g) and stand.muenzen[f.g.muenze] == nil then
 		muenze = gibMuenze(stand, f.g.muenze, um)
 	end
-	return { ok = true, lohn = lohn, erst = alt == nil, muenze = muenze }
+	return { ok = true, lohn = lohn, erst = alt == nil, muenze = muenze, sterne = st, rekord = st > vorher }
 end
 local function gabe(stand, d, um)
 	if not stand.tor then
@@ -9034,6 +11080,33 @@ local function kauf(stand, d, um)
 	um.ware(w)
 	return { ok = true, ware = w.id }
 end
+local function entdecke(stand, d, um)
+	local o = H.finde(D.REISE, function(x) return x.id == d.id end)
+	if not o or o.immer == true or o.tor == true then
+		return nein("Diesen Ort gibt es nicht.")
+	end
+	if stand.orte[o.id] == true then
+		return { ok = true, lohn = 0 }
+	end
+	local p = um.punkt(o.punkt)
+	if um.ort and H.hypot(um.ort[1] - p[1], um.ort[3] - p[3]) > 34 then
+		return nein("Du bist zu weit weg.")
+	end
+	stand.orte[o.id] = true
+	stand.jade += D.EVENT.entdeckerLohn
+	return { ok = true, lohn = D.EVENT.entdeckerLohn }
+end
+local function reise(stand, d, um)
+	local o = H.finde(D.REISE, function(x) return x.id == d.id end)
+	if not o or not erreichbar(stand, o) then
+		return nein("Hier warst du noch nicht.")
+	end
+	if stand.aktiv then
+		return nein("Beende zuerst deine Quest.")
+	end
+	um.reise(um.punkt(o.punkt))
+	return { ok = true }
+end
 local function bearbeite(stand, aktion, d, um)
 	if aktion == "stand" then
 		return { ok = true }
@@ -9068,10 +11141,16 @@ local function bearbeite(stand, aktion, d, um)
 		return kauf(stand, d, um)
 	end
 	if aktion == "gesehen" then
-		if type(d.id) == "string" and (d.id == "intro" or d.id == "miko" or d.id == "laden" or H.eins(D.GEBER, function(g) return g.id == d.id end)) then
+		if type(d.id) == "string" and (d.id == "intro" or d.id == "miko" or d.id == "laden" or H.eins(D.ALLE, function(g) return g.id == d.id end)) then
 			stand.gesehen[d.id] = true
 		end
 		return { ok = true }
+	end
+	if aktion == "entdecke" then
+		return entdecke(stand, d, um)
+	end
+	if aktion == "reise" then
+		return reise(stand, d, um)
 	end
 	if aktion == "liste" then
 		return { ok = true, liste = um.liste(stand) }
@@ -9086,6 +11165,12 @@ return {
 	gesperrt = gesperrt,
 	lohnFuer = lohnFuer,
 	gabenZahl = gabenZahl,
+	sterneFuer = sterneFuer,
+	sterneVon = sterneVon,
+	sterneSumme = sterneSumme,
+	sterneMax = sterneMax,
+	erreichbar = erreichbar,
+	lied = lied,
 	ritualFrei = ritualFrei,
 	bearbeite = bearbeite,
 }
@@ -9152,6 +11237,7 @@ local eigen, soll, vorher = {}, {}, {}
 local beiseite, stumm = {}, {}
 local ruht, vorbei, geist, geistZiel = false, false, 0, 0
 local wolkenNeu = false
+local luft = { k = 0, ziel = 0, farbe = Color3.new(1, 1, 1), soll = Color3.new(1, 1, 1), dicht = 0, sollDicht = 0 } -- Nebel des Gebiets
 
 -- ── Werte halten ── ändert ein anderes Skript (Tag und Nacht, Wetter) das Licht, gilt sofort wieder unser Wert
 local function halte(x, name, wert)
@@ -9264,6 +11350,16 @@ local function wende()
 	for gruppe, x in pairs(teile) do
 		for name, a in pairs(A[gruppe]) do
 			local v = misch(a, B[gruppe][name], t)
+			if gruppe == "Atmosphere" and luft.k > 0 and not S.aufBuehne then
+				if name == "Color" then
+					local _, _, hell = v:ToHSV()
+					v = v:Lerp(luft.farbe:Lerp(Color3.new(0, 0, 0), 1 - hell), 0.6 * luft.k)
+				elseif name == "Density" then
+					v = v + 0.13 * luft.dicht * luft.k
+				elseif name == "Haze" then
+					v = v + 1.1 * luft.dicht * luft.k
+				end
+			end
 			if g > 0 then
 				if gruppe == "Atmosphere" then
 					if name == "Color" then v = v:Lerp(G.Atmosphaere, g) elseif name == "Decay" then v = v:Lerp(G.Abfall, g) elseif name == "Haze" then v = v + 0.8 * g end
@@ -9344,8 +11440,26 @@ function S.buehne(an)
 	wende()
 end
 function S.geist(w) geistZiel = w end
+function S.gebiet(g)
+	luft.ziel = if g then 1 else 0
+	if g then
+		luft.soll, luft.sollDicht = Color3.fromHex(g.luft), g.dicht
+		if luft.k < 0.02 then luft.farbe, luft.dicht = luft.soll, luft.sollDicht end
+	end
+end
 function S.schritt(dt)
-	if geist == geistZiel then return end
+	local neblig = luft.k ~= luft.ziel or luft.farbe ~= luft.soll
+	if neblig then
+		local e = 1 - math.exp(-dt * 1.1)
+		luft.k += (luft.ziel - luft.k) * e
+		luft.farbe = luft.farbe:Lerp(luft.soll, e)
+		luft.dicht += (luft.sollDicht - luft.dicht) * e
+		if math.abs(luft.k - luft.ziel) < 0.004 then luft.k, luft.farbe, luft.dicht = luft.ziel, luft.soll, luft.sollDicht end
+	end
+	if geist == geistZiel then
+		if neblig and not S.aufBuehne then wende() end
+		return
+	end
 	geist = geist + (geistZiel - geist) * (1 - math.exp(-dt * 7))
 	if math.abs(geist - geistZiel) < 0.004 then geist = geistZiel end
 	if not S.aufBuehne then wende() end
@@ -9966,7 +12080,7 @@ local function goldtext(inhalt, groesse, eig)
 end
 local function skaliert(s)
 	if s == nil then s = 1 end
-	return E("UIScale", { Scale = s })
+	return E("UIScale", { Name = "UIScale", Scale = s })
 end
 -- Runder Lichtschein aus durchsichtigen Scheiben
 local function schein(d, farbe, staerke, eig)
@@ -10224,6 +12338,19 @@ local function stempel(kanji, hex, d, an, eig)
 		}),
 	})
 end
+-- Ein bis drei Sterne; leere Plätze bleiben dunkel
+local function sterne(n, gr, eig)
+	if eig == nil then eig = {} end
+	return rahmen(H.mische({ Name = "Sterne", Size = P.o(gr * 3.3, gr * 1.15) }, eig), H.abbild({ 0, 1, 2 }, function(i)
+		return text("★", gr, {
+			Name = "Stern " .. i + 1,
+			Size = P.o(gr * 1.1, gr * 1.15),
+			Position = P.o(i * gr * 1.1, 0),
+			TextColor3 = if i < n then C.gold else C.lack3,
+			Font = "dick",
+		}, { strich(if i < n then C.goldD else C.lack0, math.max(1, gr * 0.07)) })
+	end))
+end
 -- Jademünze als Symbol
 local function jade(d, eig)
 	if eig == nil then eig = {} end
@@ -10330,6 +12457,7 @@ return {
 	knopfText = knopfText,
 	kreuz = kreuz,
 	stempel = stempel,
+	sterne = sterne,
 	jade = jade,
 	preis = preis,
 	balken = balken,
@@ -10350,6 +12478,7 @@ local K = require(script.Parent.Kopf)
 local A = require(script.Parent.Aufgabe)
 local F = require(script.Parent.Fenster)
 local E = require(script.Parent.Enthuellung)
+local Laufen = require(script.Parent.Laufen)
 local M_Ziele = require(script.Parent.Ziele)
 local ziel = M_Ziele.ziel
 local M_Sitzung = require(script.Parent.Sitzung)
@@ -10665,6 +12794,7 @@ end
 -- Ewiger Weihrauch: Glocke schlagen, dem Rauch folgen, solange sie klingt
 local function rauchlauf()
 	T.rauch = true
+	Laufen.verbiete(true)
 	local w = H.einer(D.RAUCHWEGE)
 	local p = P.punkt("tempelglocke")
 	local g = D.GABEN[3]
@@ -10733,6 +12863,7 @@ local function rauchlauf()
 		end
 	end
 	T.rauch = false
+	Laufen.verbiete(false)
 end
 -- Mondwasser: Schale zum Kreis tragen, ohne zu verschütten
 local function wasserTragen()
@@ -10951,6 +13082,92 @@ function zeige(g)
 	end)
 end
 -- ── Ritual ──
+-- Drachenruf: fünf Lichtringe ziehen sich zusammen. Wer im richtigen Moment tippt, ruft einen größeren Drachen.
+local function drachenruf(m)
+	local g = P.gui("Drachenruf", 24)
+	local z = { tipp = false }
+	local a = P.schirm()
+	local gr = math.min(a.b * 0.5, a.h * 0.42, 300)
+	local ort = P.ud(0.5, 0, if a.art == "hoch" then 0.44 else 0.46, 0)
+	local mitte = P.v2(0.5, 0.5)
+	local n = 0
+	local f = P.E("TextButton", {
+		Name = "Rufen",
+		Text = "",
+		Size = P.ud(1, 0, 1, 0),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Parent = g,
+	})
+	P.klick(f, function() z.tipp = true end)
+	local ta = P.aufTaste(function(t, an)
+		if an and (t == "E" or t == "Leer" or t == "Ja") then
+			z.tipp = true
+		end
+	end)
+	local sagt = B.text("Tippe, wenn sich die Ringe berühren!", if a.art == "gross" then 30 else 22, {
+		Size = P.ud(1, 0, 0, 40),
+		Position = P.ud(0, 0, 1, if a.art == "hoch" then -190 else -70),
+		Font = "dick",
+		TextColor3 = C.goldH,
+		Parent = g,
+	}, { B.strich(C.lack0, 3) })
+	local fest = P.E("Frame", {
+		Size = P.o(gr * 0.5, gr * 0.5),
+		Position = ort,
+		AnchorPoint = mitte,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Parent = g,
+	}, { B.kreis(), B.strich(C.goldH, 5, 0.1) })
+	task.wait(1)
+	for i = 0, 4 do
+		local hex = D.GABEN[i + 1].farbe
+		local dauer = 1.15 - i * 0.11
+		local r = P.E("Frame", {
+			Size = P.o(gr * 1.7, gr * 1.7),
+			Position = ort,
+			AnchorPoint = mitte,
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			Parent = g,
+		}, { B.kreis(), B.strich(P.farbe(hex), 9, 0.05) })
+		P.ton("don")
+		z.tipp = false
+		local t = 0
+		local wie = 0
+		while t < dauer * 1.22 and wie == 0 do
+			t += task.wait(0)
+			local e = 1.7 - 1.2 * t / dauer
+			r.Size = P.o(gr * e, gr * e)
+			if z.tipp then
+				wie = if math.abs(e - 0.5) < 0.13 then 1 else -1
+			end
+		end
+		P.weg(r)
+		if wie == 1 then
+			n += 1
+			sagt.Text = if i == 4 and n == 5 then "Perfekt! Der Drache hört dich." else "Getroffen!"
+			P.ton("siegel", { stufe = i })
+			K.blitz(hex, 0.22, 0.3)
+			P.puff({ m[1], m[2] + 8.4, m[3] }, "jade", 34, hex)
+			P.puff({ m[1], m[2] + 8.4, m[3] }, "ring", 1, hex)
+			P.wackel(0.15, 0.2)
+			fest.BackgroundColor3 = P.farbe(hex)
+			fest.BackgroundTransparency = 0.5
+			P.tween(fest, { BackgroundTransparency = 1 }, 0.35)
+		else
+			sagt.Text = if wie == -1 then "Knapp daneben" else "Zu spät"
+			P.ton("leise")
+		end
+		task.wait(0.42)
+	end
+	task.wait(0.3)
+	P.tasteWeg(ta)
+	P.weg(g)
+	return n
+end
 local GLIEDER = 26
 local function drachenbahn(t, m)
 	-- Weg des Drachen: aus dem Boden, in Spiralen hinauf, Schleife, Sturz in die Münze
@@ -10994,6 +13211,8 @@ local function zeremonie(w)
 		P.wackel(0.1 + i * 0.05, 0.3)
 		task.wait(0.42)
 	end
+	local ruf = drachenruf(m)
+	K.hinweis(if ruf >= 5 then "Alle fünf Rufe! Der große Drache erwacht." else if ruf >= 3 then "Der Drache hat dich gehört." else "Der Drache blinzelt verschlafen.", "#8dffcb")
 	P.ton("beben")
 	P.wackel(0.55, 2.4)
 	K.blitz("#38f0a8", 0.3, 0.8)
@@ -11006,7 +13225,11 @@ local function zeremonie(w)
 	for i = 0, GLIEDER - 1 do
 		local art = if i == 0 then "drachenkopf" else if i == GLIEDER - 1 then "drachenschweif" else if i == 4 or i == 15 then "drachenbein" else if i % 2 == 0 then "drachenglied" else "drachenglied2"
 		local gr = if i == 0 then 0.92 else 1.12 * (1 - math.max(0, i - 10) / GLIEDER * 0.85)
-		table.insert(teile, { d = P.ding(art, { m[1], m[2] - 30, m[3] }, 0, gr), ab = i * 0.088 + (if i > 0 then 0.06 else 0), weg = false })
+		table.insert(teile, {
+			d = P.ding(art, { m[1], m[2] - 30, m[3] }, 0, gr * (0.92 + ruf * 0.045)),
+			ab = i * 0.088 + (if i > 0 then 0.06 else 0),
+			weg = false,
+		})
 	end
 	local t = 0
 	P.ton("bruell")
@@ -11196,7 +13419,7 @@ local Modell = require(script.Parent.Modell)
 local Bewegung = require(script.Parent.Bewegung)
 local bewege = Bewegung.bewege
 
-local W = { an = true, eigene = {}, nah = 95, fern = 170, laterne = 1 }
+local W = { an = true, eigene = {}, knapp = false, nah = 95, fern = 170, laterne = 1 }
 local plan = Modell.plan(Daten.gruppen)
 local gruppen = Daten.gruppen
 local wurzelVon, mitte, immer, lampeVon, stand, alt = {}, {}, {}, {}, {}, {}
@@ -11262,11 +13485,19 @@ local function lampen(nr)
 	end
 	for _, q in ipairs(Liste.lichter[nr] or {}) do
 		q.l.Brightness = q.kraft * w * W.laterne
-		q.l.Enabled = w > 0.04
+		q.l.Enabled = w > 0.04 and not (W.knapp and q.l.Range < 14)
 	end
 	for _, q in ipairs(Liste.funken[nr] or {}) do
-		q.e.Rate = q.rate * math.min(1.5, w)
+		q.e.Rate = q.rate * math.min(1.5, w) * (if W.knapp then 0.35 else 1)
 		q.e.Enabled = W.an and w > 0.04
+	end
+end
+-- Schwache Geräte: kleine Lampen aus, weniger Partikel
+function W.sparen(an)
+	if W.knapp == an then return end
+	W.knapp = an
+	for i in pairs(wert) do
+		schmutz[i] = true
 	end
 end
 function W.zeige(an)
@@ -11746,19 +13977,23 @@ return {
 `,
 
 'Gemeinsam/Weltliste': `-- Verzeichnis der Welt „JadefestWelt“ auf diesem Gerät: welche Teile zu welcher Gruppe gehören, welche Lampen es gibt.
--- Entsteht beim ersten Besuch und bleibt dann bestehen. Mit Streaming kommen und gehen Teile, die Liste wächst mit.
+-- Entsteht bei jedem Besuch neu. Mit Streaming kommen und gehen die Gebiete, die Liste wächst und schrumpft mit.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Daten = require(ReplicatedStorage:WaitForChild("Jadefest"):WaitForChild("WeltDaten"))
 
 -- neu(lichtgruppe, gruppe) wird gerufen, wenn ein Teil erst während des Besuchs ankommt
 local L = { gruppen = {}, lampen = {}, lichter = {}, funken = {}, neu = nil }
 local ursprung, inv, bekannt = CFrame.identity, {}, {}
-local bindung = nil
+local bindungen = {}
+-- Aussehen und Lage im Neuzustand. Roblox legt ferne Teile nur beiseite: Kommt eines zurück, kann es noch gedimmt
+-- oder verschoben sein. Schwache Schlüssel, damit gelöschte Teile nicht im Speicher bleiben.
+local urzustand = setmetatable({}, { __mode = "k" })
 
 for i, g in ipairs(Daten.gruppen) do
 	L.gruppen[i] = { teil = {}, lage = {} }
 	inv[i] = CFrame.new(table.unpack(g.cf)):Inverse()
 end
+-- Jeder Eintrag kennt seinen Platz (i), damit er sich ohne Suchen wieder streichen lässt
 local function zu(liste, nr, eintrag)
 	local l = liste[nr]
 	if not l then
@@ -11766,44 +14001,78 @@ local function zu(liste, nr, eintrag)
 		liste[nr] = l
 	end
 	table.insert(l, eintrag)
+	eintrag.i, eintrag.liste = #l, l
+	return eintrag
+end
+local function streiche(eintrag)
+	local l, n = eintrag.liste, #eintrag.liste
+	l[eintrag.i] = l[n]
+	l[eintrag.i].i = eintrag.i
+	l[n] = nil
 end
 local function nimm(x, spaet)
 	if bekannt[x] then return end
+	local u = urzustand[x]
 	if x:IsA("BasePart") then
 		local g, l = x:GetAttribute("G"), x:GetAttribute("L")
-		if g and L.gruppen[g] then
-			bekannt[x] = true
+		if g and not L.gruppen[g] then g = nil end
+		if not g and not l then return end
+		if not u then
+			u = { farbe = x.Color, lage = g and inv[g] * (ursprung:Inverse() * x.CFrame) }
+			urzustand[x] = u
+		end
+		local b = { g = g }
+		bekannt[x] = b
+		if g then
 			table.insert(L.gruppen[g].teil, x)
-			table.insert(L.gruppen[g].lage, inv[g] * (ursprung:Inverse() * x.CFrame))
+			table.insert(L.gruppen[g].lage, u.lage)
 		end
-		if l then
-			bekannt[x] = true
-			zu(L.lampen, l, { t = x, farbe = x.Color })
-		end
+		if l then b.eintrag = zu(L.lampen, l, { t = x, farbe = u.farbe }) end
 	elseif x:IsA("PointLight") then
-		bekannt[x] = true
-		zu(L.lichter, x:GetAttribute("L") or 0, { l = x, kraft = x.Brightness })
+		u = u or { wert = x.Brightness }
+		urzustand[x] = u
+		bekannt[x] = { eintrag = zu(L.lichter, x:GetAttribute("L") or 0, { l = x, kraft = u.wert }) }
 	elseif x:IsA("ParticleEmitter") then
-		bekannt[x] = true
-		zu(L.funken, x:GetAttribute("L") or 0, { e = x, rate = x.Rate })
+		u = u or { wert = x.Rate }
+		urzustand[x] = u
+		bekannt[x] = { eintrag = zu(L.funken, x:GetAttribute("L") or 0, { e = x, rate = u.wert }) }
 	else
 		return
 	end
-	if spaet and L.neu and bekannt[x] then L.neu(x:GetAttribute("L") or 0, x:GetAttribute("G")) end
+	if spaet and L.neu then L.neu(x:GetAttribute("L") or 0, x:GetAttribute("G")) end
+end
+local function gib(x)
+	local b = bekannt[x]
+	if not b then return end
+	bekannt[x] = nil
+	if b.g then
+		local g = L.gruppen[b.g]
+		local i, n = table.find(g.teil, x), #g.teil
+		if i then
+			g.teil[i], g.lage[i] = g.teil[n], g.lage[n]
+			g.teil[n], g.lage[n] = nil, nil
+		end
+	end
+	if b.eintrag then streiche(b.eintrag) end
 end
 -- Liest die Welt zu Beginn jedes Besuchs ein; pause() nach jedem Stück, damit nichts stockt
 function L.lies(welt, u, pause)
 	L.vergiss()
 	ursprung = u
-	bindung = welt.DescendantAdded:Connect(function(x) nimm(x, true) end)
+	bindungen = {
+		welt.DescendantAdded:Connect(function(x) nimm(x, true) end),
+		welt.DescendantRemoving:Connect(gib),
+	}
 	for i, x in ipairs(welt:GetDescendants()) do
 		nimm(x)
 		if i % 4000 == 0 then pause() end
 	end
 end
 function L.vergiss()
-	if bindung then bindung:Disconnect() end
-	bindung, L.neu = nil, nil
+	for _, b in ipairs(bindungen) do
+		b:Disconnect()
+	end
+	bindungen, L.neu = {}, nil
 	table.clear(bekannt)
 	for _, g in ipairs(L.gruppen) do
 		table.clear(g.teil)
@@ -11906,10 +14175,11 @@ return function(imSpiel)
 		behalten = true
 	end
 	local platz = CFrame.new(WELTPLATZ)
-	if altWelt and altWelt:FindFirstChild("Ursprung") then platz = altWelt.Ursprung.CFrame end
+	local altUrsprung = altWelt and altWelt:FindFirstChild("Ursprung", true)
+	if altUrsprung then platz = altUrsprung.CFrame end
 
 	-- Festwelt: so verschieben, dass das Teil „Ursprung“ an seinem Platz liegt
-	welt:PivotTo(platz * welt.Ursprung.CFrame:ToObjectSpace(welt:GetPivot()))
+	welt:PivotTo(platz * welt.Dorf.Ursprung.CFrame:ToObjectSpace(welt:GetPivot()))
 	welt.Name = "JadefestWelt"
 
 	-- Portal: an den alten Platz oder neben den Spawn
@@ -12142,12 +14412,14 @@ local Speicher = require(script.Parent:WaitForChild("Speicher"))
 local Wasser = require(script.Parent:WaitForChild("Wasser"))
 
 local welt = workspace:WaitForChild("JadefestWelt", 60)
-local bezug = welt and welt:WaitForChild("Ursprung", 30)
+local dorf = welt and welt:WaitForChild("Dorf", 30) -- lädt für jeden Gast ganz, die übrigen Gebiete nach Entfernung
+local bezug = dorf and dorf:WaitForChild("Ursprung", 30)
 if not bezug then
 	warn("[Jadefest] Die Festwelt „JadefestWelt“ fehlt im Workspace. Bitte das Paket noch einmal einfügen.")
 	return
 end
 local ursprung = bezug.CFrame
+local punkte = require(Paket:WaitForChild("WeltDaten")).punkte
 local gaeste = {} -- [Player] = { zurueck, dran, seit, bindung }
 local wuerfel = Random.new()
 
@@ -12191,10 +14463,10 @@ end
 -- Steht der Fluss als echtes Wasser da, verschwinden die Glasflächen, die ihn im Studio zeigen
 local echtesWasser = offen() and Einstellungen.Wasser ~= "Teile"
 do
-	local glas = welt:FindFirstChild("Fluss")
+	local glas = dorf:FindFirstChild("Fluss")
 	if echtesWasser and glas then glas:Destroy() end
 	local n = 0
-	for _, x in ipairs(welt:GetDescendants()) do
+	for _, x in ipairs(dorf:GetDescendants()) do
 		if x:IsA("BasePart") then n += 1 end
 	end
 	welt:SetAttribute("Teile", n) -- so viele Teile muss ein Gast geladen haben
@@ -12294,6 +14566,11 @@ local function umgebung(spieler)
 		zufall = function() return wuerfel:NextNumber() end,
 		ort = ort(spieler),
 		waren = waren,
+		punkt = function(name) return punkte[name] or { 0, 0, 0 } end,
+		-- Schnellreise: Das Ziel soll schon da sein, wenn die Türen aufgehen
+		reise = function(p)
+			pcall(function() spieler:RequestStreamAroundAsync(ursprung:PointToWorldSpace(Vector3.new(p[1], p[2] + 3, p[3])), 4) end)
+		end,
 		nummer = Speicher.nummer,
 		muenze = function(id)
 			gibMuenze(spieler, Speicher.stand(spieler), id)
@@ -12331,7 +14608,7 @@ local function versetze(spieler, ziel)
 	return true
 end
 local function festplatz()
-	local p = require(Paket.WeltDaten).punkte.start
+	local p = punkte.start
 	return ursprung * CFrame.new(p[1], p[2] + 3.2, p[3]) * CFrame.Angles(0, math.rad(p[4] + 180), 0)
 end
 local function nahPortal(spieler)
@@ -12353,7 +14630,7 @@ local function vergiss(spieler)
 	task.delay(120, function()
 		if gaeste[spieler] == nil then
 			if spieler.Parent then
-				if streaming then pcall(function() welt:RemovePersistentPlayer(spieler) end) end
+				if streaming then pcall(function() dorf:RemovePersistentPlayer(spieler) end) end
 				Speicher.geht(spieler)
 			end
 			verstecke()
@@ -12367,7 +14644,7 @@ local function bereite(spieler)
 	if gaeste[spieler] then return { ok = true, teile = welt:GetAttribute("Teile") or 0 } end
 	if not nahPortal(spieler) then return nein("Du bist zu weit vom Portal weg.") end
 	zeigeWelt()
-	if streaming then pcall(function() welt:AddPersistentPlayer(spieler) end) end
+	if streaming then pcall(function() dorf:AddPersistentPlayer(spieler) end) end
 	if not Anbindung.bereit(spieler) or not Speicher.lade(spieler) then return nein("Dein Spielstand ist noch nicht bereit. Versuch es gleich noch einmal.") end
 	return { ok = true, teile = welt:GetAttribute("Teile") or 0 }
 end

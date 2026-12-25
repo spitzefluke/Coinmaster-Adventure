@@ -20,7 +20,7 @@ const finger = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoi
 const wahl = merke('jadefest-grafik') || 'auto', szene = new Szene($('#welt'), wahl === 'schoen' ? 2 : wahl === 'fluessig' ? 0 : finger ? 1 : 2), netz = new Netz(!test), sitz = P.sitz;
 const G = { q: 1, summe: 0, n: 0, ruhe: 2, wahl, fertig: false, halt: test };
 sitz.welt = szene; sitz.server = netz; sitz.wurzel = P.wurzel($('#ui')); sitz.touch = finger; sitz.ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches; klang.an = merke('jadefest-ton') !== 'aus';
-netz.ort = () => szene.fig.p;
+netz.ort = () => szene.fig.p; netz.punkt = (n) => P.punkt(n);
 
 // ── Größe und Bildqualität ──
 function groesse() {
@@ -42,7 +42,7 @@ function bild(t) { requestAnimationFrame(bild); const dt = Math.min(.05, Math.ma
 // ── Laden ──
 const lauf = (a, text) => { lade.querySelector('.balken i').style.width = `${a * 100}%`; lade.querySelector('.balken').setAttribute('aria-valuenow', Math.round(a * 100)); lade.querySelector('.status').textContent = text; };
 async function start() {
-  lade.querySelector('.hilfe').innerHTML = finger ? '<span><b>Links</b> laufen</span> <span><b>Rechts</b> umsehen</span> <span><b>Zwei Finger</b> zoomen</span>' : '<span><b>WASD</b> laufen</span> <span><b>Leertaste</b> springen</span> <span><b>Maus ziehen</b> umsehen</span> <span><b>E</b> ansprechen</span> <span><b>J</b> Questbuch</span> <span><b>M</b> Sammlung</span>';
+  lade.querySelector('.hilfe').innerHTML = finger ? '<span><b>Links</b> laufen</span> <span><b>Rechts</b> umsehen</span> <span><b>Zwei Finger</b> zoomen</span>' : '<span><b>WASD</b> laufen</span> <span><b>Leertaste</b> springen</span> <span><b>Maus ziehen</b> umsehen</span> <span><b>E</b> ansprechen</span> <span><b>J</b> Questbuch</span> <span><b>M</b> Sammlung</span> <span><b>K</b> Karte</span> <span><b>Umschalt</b> sprinten</span>';
   try { await szene.lade(lauf); } catch (e) { console.error(e); lade.querySelector('.balken').hidden = true; lade.querySelector('.status').textContent = 'Die 3D-Welt konnte nicht starten. Dafür braucht der Browser WebGL 2 und die Bibliothek three.js.'; return; }
   schriftenNeu(); eingabe = sitz.eingabe = new Eingabe($('#welt'), szene, sitz); eingabe.beiTouch = () => { sitz.touch = true; eingabe.touchBau($('#touch')); eingabe.touchZeige(szene.an); groesse(); }; if (finger) eingabe.touchBau($('#touch')); eingabe.touchZeige(false); groesse(); new ResizeObserver(groesse).observe($('#ui')); G.fertig = true; zeichneAlles(); szene.schritt(.016); lauf(1, ''); lade.querySelector('.balken').hidden = true; lade.querySelector('.start').hidden = false;
   const weiter = Object.keys(netz.stand.quests).length > 0 || !!netz.stand.gesehen.intro; if (weiter) { $('#los').textContent = 'Weiterspielen'; $('#neu').hidden = false; } $('#los').focus({ preventScroll: true }); $('#los').onclick = () => los(weiter); $('#neu').onclick = () => { netz.neu(); los(false); }; requestAnimationFrame(bild); document.title = test ? 'fertig' : document.title;

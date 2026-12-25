@@ -5,11 +5,11 @@ import { feld, setzeFeld } from './hilfen.js';
 import * as D from '../daten.js';
 import * as R from './denken.js';
 
-export const neuerStand = () => ({ version: 1, jade: 0, quests: {}, muenzen: {}, waren: {}, tor: false, gaben: {}, ritual: { tag: 0, mal: 0, gesamt: 0 }, gesehen: {} });
+export const neuerStand = () => ({ version: 1, jade: 0, quests: {}, muenzen: {}, waren: {}, tor: false, gaben: {}, ritual: { tag: 0, mal: 0, gesamt: 0 }, gesehen: {}, orte: {} });
 const nein = (grund) => ({ ok: false, grund });
 
 // So lange dauert eine Quest mindestens (Sekunden). Schneller geht es nur mit Schummeln.
-const MINDEST = { lichter: 14, lied: 16, daecher: 14, scherben: 14, siegel: 3, iaido: 12, perlen: 14, wasser: 3, fische: 6, glocken: 14, gedicht: 3, trommel: 38, schwaenze: 14, masken: 5, schatten: 12 };
+const MINDEST = { lichter: 14, lied: 16, daecher: 14, scherben: 14, siegel: 3, iaido: 12, perlen: 14, wasser: 3, fische: 6, glocken: 14, gedicht: 3, trommel: 38, schwaenze: 14, masken: 5, schatten: 12, jagd: 20, lilien: 20, duell: 24 };
 
 export const geberFertig = (stand, g) => g.quests.every((q) => feld(stand.quests, q.id) !== undefined);
 export function fertigeGeber(stand) { let n = 0; for (const g of D.GEBER) if (geberFertig(stand, g)) n++; return n; }
@@ -17,6 +17,15 @@ export function fertigeGeber(stand) { let n = 0; for (const g of D.GEBER) if (ge
 export function gesperrt(stand, g, q) { if (q.art !== 'pruefung' || feld(stand.quests, q.id) !== undefined) return false; return !g.quests.every((x) => x.art === 'pruefung' || feld(stand.quests, x.id) !== undefined); }
 export function lohnFuer(stand, q, tag) { const alt = feld(stand.quests, q.id); if (alt === undefined) return q.lohn; return alt.tag === tag ? 0 : Math.floor(q.lohn * D.EVENT.tagesfaktor + .5); }
 export function gabenZahl(stand) { let n = 0; for (const g of D.GABEN) if (feld(stand.gaben, g.id)) n++; return n; }
+// Sterne: bei Quests mit Uhr nach der Zeit des Servers, sonst nach Leben oder Punkten (guete 1 bis 3). Sie sind nur Zierde.
+export function sterneFuer(q, sek, guete) { if (q.sterne !== undefined) return sek <= q.sterne[0] ? 3 : sek <= q.sterne[1] ? 2 : 1; if (typeof guete !== 'number') return 1; return guete >= 3 ? 3 : guete >= 2 ? 2 : 1; }
+export function sterneVon(stand, q) { const s = feld(stand.quests, q.id); return s === undefined ? 0 : H.oder(s.st, 1); }
+export function sterneSumme(stand) { let n = 0; for (const g of D.ALLE) for (const q of g.quests) n += sterneVon(stand, q); return n; }
+export const sterneMax = () => D.ALLE.length * 9 - D.HUETER.length * 6;
+// Schnellreise: Festplatz immer, Tempel mit offenem Tor, alles andere erst nach dem ersten Besuch zu Fuß
+export const erreichbar = (stand, o) => o.immer === true || (o.tor === true ? stand.tor : feld(stand.orte, o.id) === true);
+// Musik zum Fortschritt: Abend, Nacht, Tempel
+export const lied = (stand) => { const n = fertigeGeber(stand); return stand.tor ? 3 : n >= 3 ? 2 : 1; };
 export const ritualFrei = (stand, tag) => stand.ritual.tag !== tag || stand.ritual.mal < D.EVENT.ritualProTag;
 
 function starte(stand, d, um) {
@@ -41,9 +50,10 @@ function fertig(stand, d, um) {
   const a = stand.aktiv, f = D.quest(d.id); if (!f || !a || a.id !== d.id) return nein('Diese Quest läuft nicht.');
   if (um.jetzt - a.seit < feld(MINDEST, d.id)) return nein('Das ging zu schnell.');
   if (f.q.art === 'suche') { if (H.zaehle(a.funde) < f.q.ziel) return nein('Es fehlt noch etwas.'); } else if (!geloest(d.id, a.saat, d.werte)) return nein('Das stimmt noch nicht.');
-  const lohn = lohnFuer(stand, f.q, um.tag), alt = feld(stand.quests, d.id); stand.jade += lohn; stand.aktiv = null; setzeFeld(stand.quests, d.id, { mal: alt ? alt.mal + 1 : 1, tag: um.tag });
-  let muenze = null; if (geberFertig(stand, f.g) && feld(stand.muenzen, f.g.muenze) === undefined) muenze = gibMuenze(stand, f.g.muenze, um);
-  return { ok: true, lohn, erst: alt === undefined, muenze };
+  const lohn = lohnFuer(stand, f.q, um.tag), alt = feld(stand.quests, d.id); stand.jade += lohn; stand.aktiv = null; const st = sterneFuer(f.q, um.jetzt - a.seit - 2, d.guete), vorher = sterneVon(stand, f.q);
+  setzeFeld(stand.quests, d.id, { mal: alt ? alt.mal + 1 : 1, tag: um.tag, st: Math.max(st, vorher) });
+  let muenze = null; if (f.g.muenze !== undefined && geberFertig(stand, f.g) && feld(stand.muenzen, f.g.muenze) === undefined) muenze = gibMuenze(stand, f.g.muenze, um);
+  return { ok: true, lohn, erst: alt === undefined, muenze, sterne: st, rekord: st > vorher };
 }
 function gabe(stand, d, um) {
   if (!stand.tor) return nein('Das Tor ist noch zu.'); const g = D.GABEN.find((x) => x.id === d.id); if (!g) return nein('Diese Gabe gibt es nicht.'); if (feld(stand.gaben, g.id)) return nein('Diese Gabe hast du schon.');
@@ -62,6 +72,15 @@ function kauf(stand, d, um) {
   const w = um.waren.find((x) => x.id === d.id); if (!w) return nein('Diese Ware gibt es nicht.'); if (!w.offen) return nein('Diese Ware ist noch verhüllt. Komm bald wieder!'); if (stand.jade < w.preis) return nein('Dir fehlen noch Jademünzen.');
   stand.jade -= w.preis; const n = feld(stand.waren, w.id); setzeFeld(stand.waren, w.id, n === undefined ? 1 : n + 1); um.ware(w); return { ok: true, ware: w.id };
 }
+function entdecke(stand, d, um) {
+  const o = D.REISE.find((x) => x.id === d.id); if (!o || o.immer === true || o.tor === true) return nein('Diesen Ort gibt es nicht.'); if (feld(stand.orte, o.id) === true) return { ok: true, lohn: 0 };
+  const p = um.punkt(o.punkt); if (um.ort && H.hypot(um.ort[0] - p[0], um.ort[2] - p[2]) > 34) return nein('Du bist zu weit weg.');
+  setzeFeld(stand.orte, o.id, true); stand.jade += D.EVENT.entdeckerLohn; return { ok: true, lohn: D.EVENT.entdeckerLohn };
+}
+function reise(stand, d, um) {
+  const o = D.REISE.find((x) => x.id === d.id); if (!o || !erreichbar(stand, o)) return nein('Hier warst du noch nicht.'); if (stand.aktiv) return nein('Beende zuerst deine Quest.');
+  um.reise(um.punkt(o.punkt)); return { ok: true };
+}
 export function bearbeite(stand, aktion, d, um) {
   if (aktion === 'stand') return { ok: true };
   if (aktion === 'starte') return starte(stand, d, um);
@@ -72,7 +91,9 @@ export function bearbeite(stand, aktion, d, um) {
   if (aktion === 'gabe') return gabe(stand, d, um);
   if (aktion === 'ritual') return ritual(stand, d, um);
   if (aktion === 'kauf') return kauf(stand, d, um);
-  if (aktion === 'gesehen') { if (typeof d.id === 'string' && (d.id === 'intro' || d.id === 'miko' || d.id === 'laden' || D.GEBER.some((g) => g.id === d.id))) setzeFeld(stand.gesehen, d.id, true); return { ok: true }; }
+  if (aktion === 'gesehen') { if (typeof d.id === 'string' && (d.id === 'intro' || d.id === 'miko' || d.id === 'laden' || D.ALLE.some((g) => g.id === d.id))) setzeFeld(stand.gesehen, d.id, true); return { ok: true }; }
+  if (aktion === 'entdecke') return entdecke(stand, d, um);
+  if (aktion === 'reise') return reise(stand, d, um);
   if (aktion === 'liste') return { ok: true, liste: um.liste(stand) };
   return nein('Unbekannt.');
 }

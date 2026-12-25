@@ -37,7 +37,8 @@ function P.ruhig() return sitz.ruhig end
 P.BUEHNE = { 0, 900, 0 }
 P.ich, P.blick, P.tempo, P.amBoden = Figur.ich, Figur.blick, Figur.tempo, Figur.amBoden
 P.versetze, P.gehen, P.geste, P.halte, P.zeigeIch, P.traegt = Figur.versetze, Figur.gehen, Figur.geste, Figur.halte, Figur.zeige, Figur.traegt
-P.sicht = Figur.sicht
+P.sicht, P.stoss = Figur.sicht, Figur.stoss
+function P.tempoblick(an) Kamera.eile(an and not sitz.ruhig) end
 function P.steuerung(an)
 	sitz.frei = an
 	Figur.steuerung(an)
@@ -63,6 +64,11 @@ function P.sperre(name, an)
 	t.CanCollide = an
 end
 function P.geist(w) Stimmung.geist(w) end
+-- Nebel und fallende Blätter des Gebiets, in dem man steht (Eintrag aus GEBIETE oder nil)
+function P.gebiet(g)
+	Stimmung.gebiet(g)
+	Funken.blaetter(if g then g.blatt[1] else nil, if g then g.blatt[2] else nil)
+end
 function P.wackel(kraft, dauer)
 	if not sitz.ruhig then Kamera.wackel(kraft, dauer) end
 end
@@ -222,7 +228,12 @@ function P.schritt(dt)
 	end
 	-- langsame Geräte: ferne Bewegungen seltener rechnen
 	sitz.mittel = (sitz.mittel or dt) * 0.98 + dt * 0.02
-	if bild % 60 == 0 then sitz.sparsam = sitz.mittel > 1 / 38 end
+	if bild % 60 == 0 then
+		sitz.sparsam = sitz.mittel > 1 / 38
+		-- bleibt es langsam, gibt es weniger Partikel und Lampen; läuft es wieder rund, kommen sie zurück
+		sitz.last = math.clamp((sitz.last or 0) + (if sitz.mittel > 1 / 34 then 1 elseif sitz.mittel < 1 / 50 then -0.5 else 0), 0, 6)
+		if sitz.last >= 4 then Welt.sparen(true) elseif sitz.last <= 0.5 then Welt.sparen(false) end
+	end
 end
 -- Schritt 3: Heimweg. Die Türen sind zu; alles außer ihnen verschwindet, das übrige Spiel sieht aus wie vorher
 function P.verlasse()

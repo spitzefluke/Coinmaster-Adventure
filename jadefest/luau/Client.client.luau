@@ -53,12 +53,13 @@ local function warteAufWelt(teile, melde)
 	local anfang = os.clock()
 	local welt = workspace:WaitForChild("JadefestWelt", 20)
 	if not welt then return nil end
-	local bezug = welt:WaitForChild("Ursprung", 20)
+	local dorf = welt:WaitForChild("Dorf", 20) -- die übrigen Gebiete kommen erst, wenn man in ihre Nähe läuft
+	local bezug = dorf and dorf:WaitForChild("Ursprung", 20)
 	if not bezug then return nil end
 	local zuletzt, still = 0, os.clock()
 	while true do
 		local n = 0
-		for _, x in ipairs(welt:GetDescendants()) do
+		for _, x in ipairs(dorf:GetDescendants()) do
 			if x:IsA("BasePart") then n += 1 end
 		end
 		if n >= teile then break end

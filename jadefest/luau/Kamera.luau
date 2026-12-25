@@ -8,6 +8,7 @@ local K = {}
 local spieler = Players.LocalPlayer
 local FOV_FOLGE, FOV_FAHRT, FOV_HOCH = 70, 62, 74
 local ursprung, kopf
+local eile, eileK = false, 0 -- weiter Blick beim Sprinten: gewünscht, Anteil 0–1
 local fahrt = nil -- laufende Kamerafahrt
 local folge = nil -- Lage, die die Roblox-Kamera gerade hätte
 local verbogen = false -- haben wir die Lage im letzten Bild verändert?
@@ -73,7 +74,7 @@ function K.abstand(d)
 	end)
 end
 function K.ende()
-	fahrt, sollFov = nil, nil
+	fahrt, sollFov, eile, eileK = nil, nil, false, 0
 	local c = kamera()
 	c.CameraType = Enum.CameraType.Custom
 	c.FieldOfView = vorher.fov or 70
@@ -84,6 +85,7 @@ function K.ende()
 end
 
 function K.laeuft() return fahrt ~= nil end
+function K.eile(an) eile = an end
 function K.ort() return ort end
 function K.ziel() return ziel end
 function K.nah() return not fahrt and (ort - kopf()).Magnitude < 2.6 end
@@ -156,6 +158,7 @@ function K.schritt(dt)
 		ziel = ort + folge.LookVector * math.max(1, (c.Focus.Position - ort).Magnitude)
 	end
 	if n then
+		eileK = 0
 		n.t += dt
 		local t = if n.dauer > 0 then math.min(1, n.t / n.dauer) else 1
 		local e = TweenService:GetValue(t, n.stil, n.wie)
@@ -176,6 +179,11 @@ function K.schritt(dt)
 			setzeFov(n.von.f + (math.min(110, f) - n.von.f) * e)
 		end
 		lage = ansehen(ort, ziel)
+	elseif eile or eileK > 0 then
+		eileK += ((if eile then 1 else 0) - eileK) * (1 - math.exp(-dt * 6))
+		if not eile and eileK < 0.01 then eileK = 0 end
+		setzeFov(FOV_FOLGE + 9 * eileK)
+		if eileK == 0 then sollFov = nil end
 	else
 		fov = c.FieldOfView
 	end

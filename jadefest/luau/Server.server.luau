@@ -18,12 +18,14 @@ local Speicher = require(script.Parent:WaitForChild("Speicher"))
 local Wasser = require(script.Parent:WaitForChild("Wasser"))
 
 local welt = workspace:WaitForChild("JadefestWelt", 60)
-local bezug = welt and welt:WaitForChild("Ursprung", 30)
+local dorf = welt and welt:WaitForChild("Dorf", 30) -- lädt für jeden Gast ganz, die übrigen Gebiete nach Entfernung
+local bezug = dorf and dorf:WaitForChild("Ursprung", 30)
 if not bezug then
 	warn("[Jadefest] Die Festwelt „JadefestWelt“ fehlt im Workspace. Bitte das Paket noch einmal einfügen.")
 	return
 end
 local ursprung = bezug.CFrame
+local punkte = require(Paket:WaitForChild("WeltDaten")).punkte
 local gaeste = {} -- [Player] = { zurueck, dran, seit, bindung }
 local wuerfel = Random.new()
 
@@ -67,10 +69,10 @@ end
 -- Steht der Fluss als echtes Wasser da, verschwinden die Glasflächen, die ihn im Studio zeigen
 local echtesWasser = offen() and Einstellungen.Wasser ~= "Teile"
 do
-	local glas = welt:FindFirstChild("Fluss")
+	local glas = dorf:FindFirstChild("Fluss")
 	if echtesWasser and glas then glas:Destroy() end
 	local n = 0
-	for _, x in ipairs(welt:GetDescendants()) do
+	for _, x in ipairs(dorf:GetDescendants()) do
 		if x:IsA("BasePart") then n += 1 end
 	end
 	welt:SetAttribute("Teile", n) -- so viele Teile muss ein Gast geladen haben
@@ -170,6 +172,11 @@ local function umgebung(spieler)
 		zufall = function() return wuerfel:NextNumber() end,
 		ort = ort(spieler),
 		waren = waren,
+		punkt = function(name) return punkte[name] or { 0, 0, 0 } end,
+		-- Schnellreise: Das Ziel soll schon da sein, wenn die Türen aufgehen
+		reise = function(p)
+			pcall(function() spieler:RequestStreamAroundAsync(ursprung:PointToWorldSpace(Vector3.new(p[1], p[2] + 3, p[3])), 4) end)
+		end,
 		nummer = Speicher.nummer,
 		muenze = function(id)
 			gibMuenze(spieler, Speicher.stand(spieler), id)
@@ -207,7 +214,7 @@ local function versetze(spieler, ziel)
 	return true
 end
 local function festplatz()
-	local p = require(Paket.WeltDaten).punkte.start
+	local p = punkte.start
 	return ursprung * CFrame.new(p[1], p[2] + 3.2, p[3]) * CFrame.Angles(0, math.rad(p[4] + 180), 0)
 end
 local function nahPortal(spieler)
@@ -229,7 +236,7 @@ local function vergiss(spieler)
 	task.delay(120, function()
 		if gaeste[spieler] == nil then
 			if spieler.Parent then
-				if streaming then pcall(function() welt:RemovePersistentPlayer(spieler) end) end
+				if streaming then pcall(function() dorf:RemovePersistentPlayer(spieler) end) end
 				Speicher.geht(spieler)
 			end
 			verstecke()
@@ -243,7 +250,7 @@ local function bereite(spieler)
 	if gaeste[spieler] then return { ok = true, teile = welt:GetAttribute("Teile") or 0 } end
 	if not nahPortal(spieler) then return nein("Du bist zu weit vom Portal weg.") end
 	zeigeWelt()
-	if streaming then pcall(function() welt:AddPersistentPlayer(spieler) end) end
+	if streaming then pcall(function() dorf:AddPersistentPlayer(spieler) end) end
 	if not Anbindung.bereit(spieler) or not Speicher.lade(spieler) then return nein("Dein Spielstand ist noch nicht bereit. Versuch es gleich noch einmal.") end
 	return { ok = true, teile = welt:GetAttribute("Teile") or 0 }
 end

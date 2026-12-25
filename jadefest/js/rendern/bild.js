@@ -41,6 +41,7 @@ export class Bild {
     this.zeit = 0; this.st = {}; this.nacht = 0;
     this.gruppen = uniforms.uGruppen.value; this.lichter = []; this.extraLichter = [];
     this.grund = new THREE.Color(0x000000); this.weltAn = true;
+    this.luft = { k: 0, farbe: new THREE.Color('#ffffff'), dicht: 0 }; // Nebel des Gebiets, in dem man steht
     this.fokus = new THREE.Vector3(); this.wackeln = 0; this.dunkel = 0; this.blitz = 0;
     this._licht(); this._schatten();
   }
@@ -199,6 +200,7 @@ export class Bild {
     const st = stimmung(s, this.st); const u = uniforms;
     u.uSonne.value.copy(st.sonne); u.uLicht.value.copy(st.licht).multiplyScalar(st.kraft); u.uOben.value.copy(st.oben).multiplyScalar(st.amb * 1.7); u.uUnten.value.copy(st.unten).multiplyScalar(st.amb * 1.15);
     u.uZenit.value.copy(st.zenit); u.uMitte.value.copy(st.mitte); u.uHorizont.value.copy(st.horizont); u.uGlut.value.copy(st.glut); u.uNebel.value.copy(st.nebel); u.uDichte.value = st.dichte;
+    const L = this.luft; if (L.k > 0) { const hell = (this._lf ||= new THREE.Color()).copy(L.farbe).multiplyScalar(Math.min(1, .16 + (st.nebel.r + st.nebel.g + st.nebel.b) / 2.1)); u.uNebel.value.lerp(hell, L.k * .62); u.uHorizont.value.lerp(hell, L.k * .22); u.uDichte.value *= 1 + L.k * L.dicht * 2.6; }
     const q = u.uGeist.value; if (q > 0) { u.uZenit.value.lerp(GEIST[0], q); u.uMitte.value.lerp(GEIST[1], q); u.uHorizont.value.lerp(GEIST[2], q); u.uNebel.value.lerp(GEIST[3], q); u.uGlut.value.multiplyScalar(1 - q * .9); } // Geisterblick färbt auch Himmel und Ferne
     const h = this.himmel.userData.u; h.uSterne.value = st.sterne; h.uMond.value = st.mond;
     this.post.ende.uniforms.bel.value = st.belichtung;
@@ -219,7 +221,8 @@ export class Bild {
     const vorne = w.dot(k.getWorldDirection(this._v2 || (this._v2 = new THREE.Vector3())));
     const tag = Math.max(0, 1 - this.st.sterne * 1.6);
     const e = this.post.ende.uniforms; e.dunkel.value = this.dunkel; e.blitz.value = this.blitz; e.geist.value = uniforms.uGeist.value;
-    this.post.zeige(this.zeit, this._uv || (this._uv = new THREE.Vector2()), 0);
+    const uv = this._uv || (this._uv = new THREE.Vector2()); uv.set(v.x * .5 + .5, v.y * .5 + .5); // Sonnenstrahlen nur am Abend und nur auf starken Geräten
+    this.post.zeige(this.zeit, uv, this.stufe >= 2 && this.weltAn ? .3 * tag * Math.max(0, vorne) ** 2 : 0);
     this.stat = { rufe: r.info.render.calls, drei: r.info.render.triangles };
   }
 }

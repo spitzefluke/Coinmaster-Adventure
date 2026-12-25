@@ -10,13 +10,13 @@ import { S, beiAenderung, frei } from './sitzung.js';
 const C = B.C, V = B.V, E = P.E;
 export const ARTEN = { suche: { zeichen: '探', name: 'Suche', farbe: '#4ad0dc' }, raetsel: { zeichen: '謎', name: 'Rätsel', farbe: '#b07cff' }, pruefung: { zeichen: '試', name: 'Prüfung', farbe: '#ff8a3a' } };
 export const U = { gui: null, oben: null, jade: null, zahl: 0, quest: null, siegel: {}, art: '', knoepfe: {}, hinweise: [], ansage: null, sicht: true };
-export const oeffne = { buch: null, sammlung: null, heim: null }; // setzt ablauf.js
+export const oeffne = { buch: null, sammlung: null, karte: null, heim: null }; // setzt ablauf.js
 
 // ── Aufbau ──
 export function bau() {
   U.gui = P.gui('Anzeige', 5); U.oben = P.gui('Hinweise', 40);
   P.beiGroesse(() => { const a = P.schirm(); const k = `${a.art}${Math.floor(a.b / 40)}x${Math.floor(a.h / 40)}`; if (k !== U.art) { U.art = k; zeichne(); } });
-  beiAenderung(frisch);
+  beiAenderung(frisch); let t = 0; P.jedesBild((dt) => { t -= dt; if (t <= 0) { t = .25; sterneUhr(); } });
 }
 function knopf(zeichen, name, d, fn, eig) {
   const sk = B.skaliert(1), k = E('TextButton', { Name: name, Text: '', Size: P.o(d, d), BackgroundColor3: C.weiss, BorderSizePixel: 0, AutoButtonColor: false, ...eig }, [B.ecke(d * .28), B.verlauf(V.lack, 90), B.strich(C.weiss, 2, 0, V.gold, 60), B.text(zeichen, d * .62, { Size: P.ud(1, 0, 1, -4), Font: 'kanji', TextColor3: C.goldH }), sk]);
@@ -32,13 +32,15 @@ function zeichne() {
   U.jade = B.text(H.tausender(U.zahl), 28, { Name: 'Zahl', Size: P.ud(1, -66, 1, 0), Position: P.o(54, 0), Font: 'dick', TextColor3: C.goldH, TextXAlignment: 'Left', Parent: pille }); U.pille = pille;
   const d = hoch ? 50 : a.touch ? Math.max(50, Math.ceil(44 / s)) : 50; U.knoepfe.buch = knopf('巻', 'Questbuch', d, () => { if (oeffne.buch) oeffne.buch(); }, { Position: hoch ? P.o(a.b / s - rand * 2 / s - d * 2 - 10, 0) : P.o(0, 62), Parent: links });
   U.knoepfe.sammlung = knopf('貨', 'Sammlung', d, () => { if (oeffne.sammlung) oeffne.sammlung(); }, { Position: hoch ? P.o(a.b / s - rand * 2 / s - d, 0) : P.o(d + 10, 62), Parent: links });
-  if (oeffne.heim) U.knoepfe.heim = knopf('帰', 'Heimweg', d, () => { if (oeffne.heim) oeffne.heim(); }, { Position: hoch ? P.o(a.b / s - rand * 2 / s - d * 3 - 20, 0) : P.o(d * 2 + 20, 62), Parent: links });
-  if (!a.touch && !hoch) { if (oeffne.heim) B.text('H', 17, { Size: P.o(50, 18), Position: P.o(120, 114), Font: 'dick', TextColor3: C.goldH, Parent: links }, [B.strich(C.lack0, 2)]); B.text('J', 17, { Size: P.o(50, 18), Position: P.o(0, 114), Font: 'dick', TextColor3: C.goldH, Parent: links }, [B.strich(C.lack0, 2)]); B.text('M', 17, { Size: P.o(50, 18), Position: P.o(60, 114), Font: 'dick', TextColor3: C.goldH, Parent: links }, [B.strich(C.lack0, 2)]); }
+  U.knoepfe.karte = knopf('図', 'Weltkarte', d, () => { if (oeffne.karte) oeffne.karte(); }, { Position: hoch ? P.o(0, 60) : P.o(d * 2 + 20, 62), Parent: links });
+  if (oeffne.heim) U.knoepfe.heim = knopf('帰', 'Heimweg', d, () => { if (oeffne.heim) oeffne.heim(); }, { Position: hoch ? P.o(a.b / s - rand * 2 / s - d * 3 - 20, 0) : P.o(d * 3 + 30, 62), Parent: links });
+  if (!a.touch && !hoch) { B.text('K', 17, { Size: P.o(50, 18), Position: P.o(120, 114), Font: 'dick', TextColor3: C.goldH, Parent: links }, [B.strich(C.lack0, 2)]); if (oeffne.heim) B.text('H', 17, { Size: P.o(50, 18), Position: P.o(180, 114), Font: 'dick', TextColor3: C.goldH, Parent: links }, [B.strich(C.lack0, 2)]); B.text('J', 17, { Size: P.o(50, 18), Position: P.o(0, 114), Font: 'dick', TextColor3: C.goldH, Parent: links }, [B.strich(C.lack0, 2)]); B.text('M', 17, { Size: P.o(50, 18), Position: P.o(60, 114), Font: 'dick', TextColor3: C.goldH, Parent: links }, [B.strich(C.lack0, 2)]); }
   // Fünf Siegel
   const w = 46, b = 5 * w + 4 * 8 + 28, mitte = E('Frame', { Name: 'Siegel', Size: P.o(b, 64), Position: hoch ? P.ud(.5, 0, 0, rand + a.oben + 58 * s) : P.ud(.5, 0, 0, rand), AnchorPoint: P.v2(.5, 0), BackgroundColor3: C.weiss, BackgroundTransparency: .12, BorderSizePixel: 0, Parent: U.gui }, [B.ecke(18), B.verlauf(V.lack, 90), B.strich(C.gold, 1.5, .45), B.skaliert(hoch ? s * .86 : s)]);
   U.siegel = {}; U.siegelBox = mitte; D.GEBER.forEach((g, i) => { const f = B.rahmen({ Name: g.id, Size: P.o(w, 60), Position: P.o(14 + i * (w + 8), 5), Parent: mitte }); H.setzeFeld(U.siegel, g.id, f); });
+  if (U.kompass) U.kompass(U.gui, { Position: P.ud(.5, 0, 0, hoch ? rand + a.oben + 118 * s : rand + 70 * s) }, s);
   // Laufende Quest
-  U.quest = B.rahmen({ Name: 'Quest', Size: P.o(300, 120), Position: hoch ? P.ud(.5, 0, 0, rand + a.oben + 122 * s) : P.ud(1, -rand, 0, rand), AnchorPoint: hoch ? P.v2(.5, 0) : P.v2(1, 0), Parent: U.gui }, [B.skaliert(s)]);
+  U.quest = B.rahmen({ Name: 'Quest', Size: P.o(300, 120), Position: hoch ? P.ud(.5, 0, 0, rand + a.oben + 158 * s) : P.ud(1, -rand, 0, rand), AnchorPoint: hoch ? P.v2(.5, 0) : P.v2(1, 0), Parent: U.gui }, [B.skaliert(s)]);
   // Ansprechen
   U.ansage = B.rahmen({ Name: 'Ansage', Size: P.o(420, 62), Position: P.ud(.5, 0, 1, hoch ? -190 * s : -34 * s), AnchorPoint: P.v2(.5, 1), Visible: false, Parent: U.gui }, [B.skaliert(hoch ? s : Math.max(s, .8))]); U.ansageText = '';
   U.s = s; U.hoch = hoch; frisch(); questAnzeige();
@@ -58,6 +60,10 @@ export function zeige(an) { U.sicht = an; frisch(); }
 
 // ── Laufende Quest ── k = { g, q, zahl, ziel, zeit, dauer, leben, abbruch() }
 let gezeigt = null;
+const uhrlauf = (k) => k.q.sterne !== undefined && k.saat !== 0;
+function sterneUhr() { // Zeit bis zum nächsten verlorenen Stern
+  const z = gezeigt; if (!z || !z.sterne) return; const q = z.k.q, t = P.jetzt() - z.k.seit, n = t <= q.sterne[0] ? 3 : t <= q.sterne[1] ? 2 : 1; if (n !== z.sternzahl) { const alt = z.sternzahl; z.sternzahl = n; P.leere(z.sterne); B.sterne(n, 23, { Parent: z.sterne }); if (alt > n) P.ton('hauch'); } z.sternuhr.Text = n > 1 ? `noch ${H.uhr(q.sterne[3 - n] - t)}` : 'Lass dir Zeit';
+}
 export function questAnzeige() {
   if (!P.lebt(U.quest)) return; P.leere(U.quest); gezeigt = null; const k = S.quest; if (!k) return;
   const g = k.g, q = k.q, a = feld(ARTEN, q.art), f = P.farbe(g.farbe);
@@ -67,6 +73,7 @@ export function questAnzeige() {
   if (k.ziel !== undefined) { const z = B.rahmen({ Size: P.ud(1, 0, 0, 26), LayoutOrder: 3, Parent: p }); gezeigt.zahl = B.text('', 20, { Size: P.ud(1, 0, 1, 0), Font: 'dick', TextXAlignment: 'Right', Parent: z }); const b = B.balken(190, 14, P.verlauf([[0, H.mischfarbe(g.farbe, '#ffffff', .45)], [1, g.farbe]]), { Position: P.o(2, 6) }); b.rahmen.Parent = z; gezeigt.balken = b; }
   if (k.zeit !== undefined) { const z = B.rahmen({ Size: P.ud(1, 0, 0, 34), LayoutOrder: 4, Parent: p }); gezeigt.uhr = B.text('', 30, { Size: P.o(90, 34), Font: 'dick', TextXAlignment: 'Left', TextColor3: C.goldH, Parent: z }); const b = B.balken(170, 12, V.goldRuhig, { Position: P.o(98, 11) }); b.rahmen.Parent = z; gezeigt.zeit = b; }
   if (k.leben !== undefined) { const z = B.rahmen({ Size: P.ud(1, 0, 0, 24), LayoutOrder: 5, Parent: p }, [B.liste(8, { quer: true, y: 'Center' })]); gezeigt.leben = z; gezeigt.lebenZahl = -1; }
+  if (uhrlauf(k)) { const z = B.rahmen({ Size: P.ud(1, 0, 0, 28), LayoutOrder: 6, Parent: p }); gezeigt.sterne = B.rahmen({ Size: P.o(80, 28), Parent: z }); gezeigt.sternzahl = 0; gezeigt.sternuhr = B.text('', 18, { Size: P.ud(1, -84, 1, 0), Position: P.o(82, 0), TextXAlignment: 'Left', TextColor3: C.goldH, Parent: z }); sterneUhr(); }
   questWerte(true);
 }
 export function questWerte(sofort = false) {
@@ -86,12 +93,14 @@ export function ansage(text, fn) {
 
 // ── Hinweise ──
 export function hinweis(text, hex = null) {
-  const a = P.schirm(), s = U.s ?? 1, n = U.hinweise.length, sk = B.skaliert(.8), y = (a.art === 'hoch' ? (S.quest ? 316 : 196) : 92) * s + (a.art === 'hoch' ? a.oben : 0), l = B.rahmen({ Size: P.ud(1, 0, 0, 50), Position: P.o(0, y + n * 50 * s), Parent: U.oben });
+  const a = P.schirm(), s = U.s ?? 1, n = U.hinweise.length, sk = B.skaliert(.8), y = (a.art === 'hoch' ? (S.quest ? 366 : 206) : 134) * s + (a.art === 'hoch' ? a.oben : 0), l = B.rahmen({ Size: P.ud(1, 0, 0, 50), Position: P.o(0, y + n * 50 * s), Parent: U.oben });
   const p = E('CanvasGroup', { AutomaticSize: 'X', Size: P.o(0, 44), Position: P.ud(.5, 0, 0, 3), AnchorPoint: P.v2(.5, 0), BackgroundColor3: C.weiss, BorderSizePixel: 0, GroupTransparency: 1, Parent: l }, [B.ecke(22), B.verlauf(V.lack, 90), B.rand(20, 0, 20, 0), B.liste(10, { quer: true, y: 'Center' }), sk]);
   B.rahmen({ Size: P.o(14, 14), LayoutOrder: 1, Parent: p }, [B.raute(11, hex ? P.farbe(hex) : C.gold, { Position: P.o(7, 7) })]); B.text(text, a.art === 'hoch' ? 17 : 21, { AutomaticSize: 'X', Size: P.o(0, 44), LayoutOrder: 2, Parent: p });
   U.hinweise.push(l); P.tween(p, { GroupTransparency: 0 }, .2); P.tween(sk, { Scale: s }, .35, 'Back');
   P.spaeter(2.6 + text.length * .02, () => { P.tween(p, { GroupTransparency: 1 }, .35); P.spaeter(.36, () => { P.weg(l); U.hinweise = U.hinweise.filter((x) => x !== l); U.hinweise.forEach((x, i) => { P.tween(x, { Position: P.o(0, y + i * 50 * s) }, .25); }); }); });
 }
+// Vor großen Momenten räumen Hinweise den Platz
+export function hinweiseWeg() { for (const l of U.hinweise) P.weg(l); U.hinweise = []; }
 // ── Großer Schriftzug mit Pinselstrich ──
 export function* banner(titel, unter = '', kanji = '', hex = '#d8352a', dauer = 1.9) {
   const a = P.schirm(), hoch = a.art === 'hoch', s = hoch ? a.b / 460 : H.klemme(Math.min(a.h / 640, a.b / 900), .55, 1.3), l = B.rahmen({ Size: P.o(1000, 260), Position: P.ud(.5, 0, .42, 0), AnchorPoint: P.v2(.5, .5), Parent: U.oben }, [B.skaliert(s)]);

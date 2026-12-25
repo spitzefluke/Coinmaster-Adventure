@@ -180,6 +180,14 @@ function F.versetze(p, ry)
 	Kamera.hinter(ry, nil)
 end
 
+-- Stoß durch die Luft (Geysir, Treffer): Geschwindigkeit { x, y, z }, passend zur Schwerkraft der Place
+function F.stoss(v)
+	if not wurzel or not wurzel.Parent then return end
+	mensch:ChangeState(Enum.HumanoidStateType.Freefall)
+	local k = math.sqrt(workspace.Gravity / 196.2)
+	wurzel.AssemblyLinearVelocity = ursprung:VectorToWorldSpace(Vector3.new(v[1], v[2] * k, v[3]))
+end
+
 -- ── Steuerung ──
 function F.steuerung(an) frei = an end
 function F.gehen(t, s)

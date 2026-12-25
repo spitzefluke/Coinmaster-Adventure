@@ -8,7 +8,7 @@ import * as K from './kopf.js';
 import { S, sperre } from './sitzung.js';
 
 const C = B.C, V = B.V, G = { gui: null, person: null, satz: '', gezeigt: 0, wahl: null, antworten: null, karten: false, taste: null, groesse: null, text: null };
-const STIMME = { akari: 1.25, hayato: .7, nami: 1.4, genji: .55, yumi: 1.1, laden: .85, miko: 1.2 };
+const STIMME = { akari: 1.25, hayato: .7, nami: 1.4, genji: .55, yumi: 1.1, laden: .85, miko: 1.2, kohaku: 1.05, haruko: 1.15, shogun: .5 };
 
 function kamera(p, dauer) {
   const q = P.punkt(p.id), a = q[3] * .0174533, vx = Math.sin(a), vz = Math.cos(a), rx = vz, rz = -vx, art = P.schirm().art, w = art === 'hoch' ? 11.5 : 9.4, s = art === 'hoch' ? 0 : art === 'quer' ? 2.4 : 2.1, h = art === 'hoch' ? 1.5 : 3.5;
@@ -29,10 +29,10 @@ function antwortenZeichnen(l, t, b, h, hoch, seit) {
   G.antworten.forEach((x, i) => { const k = B.knopf(x.text, bb, 52, x.art, () => { G.wahl = 10 + i; }, { LayoutOrder: i, Parent: r, _gross: hoch ? 19 : 22 }); k.ZIndex = 6; });
 }
 function kartenZeichnen(l, b, h, hoch, quer) {
-  const kb = hoch ? 350 : 400, kh = hoch ? 78 : quer ? 72 : 92, r = B.rahmen({ Size: P.o(kb, kh * 3 + 24), Position: hoch ? P.ud(.5, 0, 1, -h - 46) : P.ud(1, -6, 1, quer ? -66 : -h - 84), AnchorPoint: hoch ? P.v2(.5, 1) : P.v2(1, 1), Parent: l }, [B.liste(12)]), g = G.person;
+  const kb = hoch ? 350 : 400, kh = hoch ? 78 : quer ? 72 : 92, r = B.rahmen({ Size: P.o(kb, kh * 3 + 24), Position: hoch ? P.ud(.5, 0, 1, -h - 46) : P.ud(1, -6, 1, quer ? -66 : -h - 84), AnchorPoint: hoch ? P.v2(.5, 1) : P.v2(1, 1), Parent: l }, [B.liste(12, { y: 'Bottom' })]), g = G.person;
   g.quests.forEach((q, i) => {
     const da = feld(S.stand.quests, q.id) !== undefined, zuK = R.gesperrt(S.stand, g, q), a = feld(K.ARTEN, q.art), lohn = R.lohnFuer(S.stand, q, S.tag), sk = B.skaliert(.6), d = kh - 26;
-    const k = P.E('TextButton', { Name: q.id, Text: '', Size: P.o(kb, kh), BackgroundColor3: C.weiss, BorderSizePixel: 0, AutoButtonColor: false, LayoutOrder: i, Parent: r }, [B.ecke(16), B.verlauf(P.verlauf([[0, '#3d2852'], [1, '#1b1127']]), 90), B.strich(zuK ? C.lack3 : C.weiss, 2.2, 0, zuK ? null : V.gold), B.marke(zuK ? '封' : a.zeichen, d, zuK ? '#7a6a88' : a.farbe, { Position: P.o(13, 13) }), B.text(q.titel, 25, { Size: P.ud(1, -d - 100, 0, 30), Position: P.o(d + 28, kh / 2 - 31), Font: 'titel', TextColor3: zuK ? C.grau : C.goldH, TextXAlignment: 'Left' }), B.text(zuK ? 'Erst Suche und Rätsel schaffen' : a.name, 17, { Size: P.ud(1, -d - 100, 0, 22), Position: P.o(d + 28, kh / 2 + 4), TextColor3: zuK ? C.grau : P.farbe(H.mischfarbe(a.farbe, '#ffffff', .35)), TextXAlignment: 'Left' }), da ? B.erledigt(d - 6, { Position: P.ud(1, -d - 6, .5, -(d - 6) / 2) }) : B.preis(lohn, 21, { Position: P.ud(1, -14, .5, -14), AnchorPoint: P.v2(1, 0) }), sk]);
+    const k = P.E('TextButton', { Name: q.id, Text: '', Size: P.o(kb, kh), BackgroundColor3: C.weiss, BorderSizePixel: 0, AutoButtonColor: false, LayoutOrder: i, Parent: r }, [B.ecke(16), B.verlauf(P.verlauf([[0, '#3d2852'], [1, '#1b1127']]), 90), B.strich(zuK ? C.lack3 : C.weiss, 2.2, 0, zuK ? null : V.gold), B.marke(zuK ? '封' : a.zeichen, d, zuK ? '#7a6a88' : a.farbe, { Position: P.o(13, 13) }), B.text(q.titel, 25, { Size: P.ud(1, -d - 100, 0, 30), Position: P.o(d + 28, kh / 2 - 31), Font: 'titel', TextColor3: zuK ? C.grau : C.goldH, TextXAlignment: 'Left' }), B.text(zuK ? 'Erst Suche und Rätsel schaffen' : a.name, 17, { Size: P.ud(1, -d - 100, 0, 22), Position: P.o(d + 28, kh / 2 + 4), TextColor3: zuK ? C.grau : P.farbe(H.mischfarbe(a.farbe, '#ffffff', .35)), TextXAlignment: 'Left' }), da ? B.sterne(R.sterneVon(S.stand, q), 17, { Position: P.o(d + 28 + 96, kh / 2 + 5) }) : false, da ? B.erledigt(d - 6, { Position: P.ud(1, -d - 6, .5, -(d - 6) / 2) }) : B.preis(lohn, 21, { Position: P.ud(1, -14, .5, -14), AnchorPoint: P.v2(1, 0) }), sk]);
     P.tween(sk, { Scale: 1 }, .3 + i * .08, 'Back'); B.gefuehl(k, sk); P.klick(k, () => { if (zuK) { P.ton('falsch'); K.hinweis('Schaff zuerst die Suche und das Rätsel.', '#ff6a4e'); } else G.wahl = i; });
   });
 }

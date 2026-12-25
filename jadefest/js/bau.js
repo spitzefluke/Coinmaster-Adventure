@@ -176,7 +176,7 @@ export class Bauplan {
   // Licht einer Laterne. gruppe: 0 immer an, 1–5 ab so vielen fertigen Ständen, 6 Tempel, 7 Torii-Weg, ab 8 einzeln schaltbar
   licht(x, y, z, farbe, weite = 14, kraft = 1, gruppe = 0) {
     const p = punkt(this.cf, x, y, z);
-    this.lichter.push({ p, farbe: hex(farbe), weite, kraft, gruppe, bewegt: this.gruppe });
+    this.lichter.push({ p, farbe: hex(farbe), weite, kraft, gruppe, bewegt: this.gruppe, pfad: this.ordnerPfad.join('/') });
   }
   // Partikel mit Eigenschaften wie beim Roblox-ParticleEmitter
   funken(x, y, z, o) {

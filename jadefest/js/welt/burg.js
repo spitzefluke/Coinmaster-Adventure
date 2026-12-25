@@ -66,7 +66,7 @@ function hof(b) {
 function kampfplatz(b) {
   const [x, z, r] = KAMPF; b.ordner('Kampfplatz', () => b.an(x, 0, z, 0, () => {
     b.zyl(0, .1, 0, r * 2 + 5, .5, '#5a5560', 'mauer', { boden: true }); b.zyl(0, .2, 0, r * 2 + 1, .5, '#3a3440', 'platten', { boden: true }); b.zyl(0, .26, 0, r * 2 - 2, .5, '#8f867e', 'platten', { boden: true }); b.deko(() => { for (const [q, n, w] of [[r - .4, 60, .5], [r * .55, 36, .24]]) for (let i = 0; i < n; i++) { const a = (i + .5) / n * 2 * PI; b.block(cos(a) * q, .5, sin(a) * q, 2 * PI * q / n * 1.03, .1, w, '#ff6a3a', 'neon', { licht: 15, glut: .7, ry: -a * G - 90, ...S }); } mitsudomoeFlach(b, 7); });
-    for (let i = 0; i < 10; i++) { const a = (i + .5) / 10 * 2 * PI; if (abs(sin(a)) < .35) continue; b.an(cos(a) * (r + 5), 0, sin(a) * (r + 5), 90 - a * G + 180, () => i % 2 ? feuerschale(b, 15) : banner(b, 0, 0, 0, 13, i % 4 ? FAHNE : '#24304e')); }
+    for (let i = 0; i < 10; i++) { const a = (i + .5) / 10 * 2 * PI; if (abs(sin(a)) < .35) continue; b.an(cos(a) * (r + 5), 0, sin(a) * (r + 5), 90 - a * G + 180, () => i % 2 || i % 5 === 2 ? feuerschale(b, 15) : banner(b, 0, 0, 0, 13, i % 4 ? FAHNE : '#24304e')); }
     b.punkt('arena', 0, .55, 0, 0);
   }));
 }

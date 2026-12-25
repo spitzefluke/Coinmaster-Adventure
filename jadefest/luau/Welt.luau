@@ -7,7 +7,7 @@ local Modell = require(script.Parent.Modell)
 local Bewegung = require(script.Parent.Bewegung)
 local bewege = Bewegung.bewege
 
-local W = { an = true, eigene = {}, nah = 95, fern = 170, laterne = 1 }
+local W = { an = true, eigene = {}, knapp = false, nah = 95, fern = 170, laterne = 1 }
 local plan = Modell.plan(Daten.gruppen)
 local gruppen = Daten.gruppen
 local wurzelVon, mitte, immer, lampeVon, stand, alt = {}, {}, {}, {}, {}, {}
@@ -73,11 +73,19 @@ local function lampen(nr)
 	end
 	for _, q in ipairs(Liste.lichter[nr] or {}) do
 		q.l.Brightness = q.kraft * w * W.laterne
-		q.l.Enabled = w > 0.04
+		q.l.Enabled = w > 0.04 and not (W.knapp and q.l.Range < 14)
 	end
 	for _, q in ipairs(Liste.funken[nr] or {}) do
-		q.e.Rate = q.rate * math.min(1.5, w)
+		q.e.Rate = q.rate * math.min(1.5, w) * (if W.knapp then 0.35 else 1)
 		q.e.Enabled = W.an and w > 0.04
+	end
+end
+-- Schwache Geräte: kleine Lampen aus, weniger Partikel
+function W.sparen(an)
+	if W.knapp == an then return end
+	W.knapp = an
+	for i in pairs(wert) do
+		schmutz[i] = true
 	end
 end
 function W.zeige(an)

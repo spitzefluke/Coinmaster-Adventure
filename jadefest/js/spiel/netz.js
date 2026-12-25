@@ -9,7 +9,7 @@ export class Netz {
   sichern() { if (this.g) try { localStorage.setItem(KEY, JSON.stringify({ ...this.stand, aktiv: undefined })); } catch { /* egal */ } }
   umgebung() {
     const s = this, jetzt = this.uhr(); return { jetzt, tag: Math.floor(jetzt / 86400), zufall: Math.random, ort: this.ort ? this.ort() : null, waren: this.waren,
-      nummer: () => 1 + Math.floor(Math.random() * 240), muenze() {}, ware() {},
+      punkt: (n) => (s.punkt ? s.punkt(n) : [0, 0, 0]), reise() {}, nummer: () => 1 + Math.floor(Math.random() * 240), muenze() {}, ware() {},
       besitzt: (st, k) => !!st.muenzen[k] || BEISPIELE.some((b) => b.id === k), mutiere(st, k) { if (st.muenzen[k]) st.muenzen[k].mut = true; else (st.extra ||= {})[k] = true; },
       liste: (st) => s.liste(st) };
   }
@@ -18,7 +18,7 @@ export class Netz {
     for (const b of BEISPIELE) l.push({ key: b.id, bild: b.id, name: b.name, wert: b.wert, farbe: b.farbe, mutation: !!(st.extra && st.extra[b.id]), nr: 0 }); return l;
   }
   // Abkürzung aus der Werkstatt: die Quest gilt als geschafft. Das gibt es nur in der Vorschau, nicht im Roblox-Paket.
-  _geschenkt(id, um) { const q = D.quest(id).q, art = q.art; this.stand.aktiv = { id, seit: 0, saat: 1, funde: Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`n${i}`, true])) }; q.art = 'suche'; try { return R.bearbeite(this.stand, 'fertig', { id }, um); } finally { q.art = art; } }
+  _geschenkt(id, um) { const q = D.quest(id).q, art = q.art; this.stand.aktiv = { id, seit: um.jetzt - 40, saat: 1, funde: Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`n${i}`, true])) }; q.art = 'suche'; try { return R.bearbeite(this.stand, 'fertig', { id }, um); } finally { q.art = art; } }
   *frage(aktion, daten) { yield .08; const um = this.umgebung(); if (this.erzwinge) um.zufall = () => 0; const r = aktion === 'fertig' && this.schummel ? this._geschenkt(daten.id, um) : R.bearbeite(this.stand, aktion, daten, um); if (aktion === 'fertig') this.schummel = false; this.sichern(); return { ...r, stand: structuredClone(this.stand), tag: um.tag, waren: this.waren }; }
   neu() { this.stand = R.neuerStand(); this.sichern(); }
 }

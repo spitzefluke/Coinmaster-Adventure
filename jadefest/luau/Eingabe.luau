@@ -11,7 +11,7 @@ local TASTE = {
 	One = "1", Two = "2", Three = "3", Four = "4", Five = "5", Six = "6", Seven = "7", Eight = "8", Nine = "9", Zero = "0",
 	KeypadOne = "1", KeypadTwo = "2", KeypadThree = "3", KeypadFour = "4", KeypadFive = "5",
 	-- Gamepad
-	ButtonX = "E", ButtonB = "Weg", ButtonA = "Leer", ButtonY = "J", ButtonL1 = "F", ButtonR1 = "K",
+	ButtonX = "E", ButtonB = "Weg", ButtonA = "Leer", ButtonY = "J", ButtonL1 = "F", ButtonR1 = "K", ButtonL2 = "Umschalt",
 	DPadUp = "W", DPadDown = "S", DPadLeft = "A", DPadRight = "D",
 }
 local function melde(name, an)
