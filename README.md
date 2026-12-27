@@ -631,9 +631,15 @@ Glück steigt von +1.300 % (Quarzfeld) bis +3.200 % (Diamantkern), der Edelstein
 - **Roblox:** `WorldData.Galaxies`, `PlanetsOf`, `GalaxyOfWorld`, `FindsGems`, `Supernova`, `SupernovaMultiplier`,
   `CanSupernova`, `NextGalaxy`; das Attribut `Supernovas` wird gespeichert. `ShopRemote` kennt die Aktion
   `supernova` (prüft der Server mit `WorldData.CanSupernova`).
-- **Achtung Balance:** Eine Wiedergeburt kostet 1 Mio. Moneten × 4ⁿ. Die 100. kostet damit rund 10⁶⁵ Moneten, also
-  praktisch unerreichbar, solange die Kosten so steigen. Bevor die Supernova im Spiel erreichbar ist, muss die
-  Kostenkurve der Wiedergeburt flacher werden (`REBIRTH.cost` in `welten/js/worlds.js`).
+- **Expeditionslager** (`welten/js/juwelLager.js`): In jeder der neun Welten steht ein kleiner Ort aus Modellen, der
+  erzählt, wer schon hier war: Landeplatz mit Fähre (Quarzfeld), Stollen (Amethystgrotte), Karawane an einer Ruine
+  (Topasdünen), Waldlager (Smaragdwald), Schrein (Jadetempel), Anglerplatz (Saphirsee), Bohrturm (Rubinvulkan),
+  Steinbogen (Opalwolken) und Schatzkammer (Diamantkern).
+- **Balance:** Die ersten sieben Wiedergeburten kosten wie bisher 1 Mio. Moneten × 4ⁿ (1 Mio. bis 4,1 Mrd.). Danach
+  steigt der Preis nur noch um 5 % je Wiedergeburt (`REBIRTH.lateFrom`, `lateFactor` in `welten/js/worlds.js`), die
+  100. kostet rund 383 Mrd. Mit × 4 bis zum Ende wären es rund 4 × 10⁶⁵ gewesen, die Supernova also unerreichbar.
+  Überschlag für Wiedergeburt 7 bis 100: rund 180 Stunden im Götterthron ohne Skills und Boosts, bei einem Fund alle
+  1,4 Sekunden; Skills verkürzen das deutlich.
 
 **Feinschliff aller Welten (Profi-Überarbeitung):** Nichts Neues gebaut, nur das Bestehende sauberer:
 - **Boden:** statt eines Säulenrasters eine glatte Geländefläche aus Dreiecken (in Roblox je zwei Keile, `triangleWedges`
@@ -893,7 +899,7 @@ Sturm, Blasen …).
 - In jeder Welt findet man **alle Münzen**. Spätere Welten erhöhen die Chance auf seltene Stufen
   (`luck`) und den Münzwert (`value`).
 - Welten kauft man pro Planet der Reihe nach mit **Moneten**.
-- **Wiedergeburt:** kostet Moneten (1 Mio., danach jeweils ×4), setzt die Moneten auf 0 und macht
+- **Wiedergeburt:** kostet Moneten (1 Mio., danach jeweils ×4, ab der 8. nur noch +5 %), setzt die Moneten auf 0 und macht
   jede Münze dauerhaft 50 % mehr wert. Welten, Münzen, Level und Skills bleiben.
 - **Planet 3 (Tiefsee)** hat Lichtmuster auf dem Meeresboden, Quallen, Schildkröten, einen Mantarochen,
   Anemonen mit Clownfischen, Kelp und Seeigel. Wahrzeichen: Schiffswrack und Korallenbogen
@@ -1585,7 +1591,7 @@ Kameraflug in die Ego-Perspektive) direkt in den 3D-Spawn.
 - **Skilltree** (Knopf „Skills“, Taste K): der große Zauberwald mit allen fünf Bäumen aus `spiel/js/skills.js` im Vollbild
   (Ziehen, Mausrad oder + / − zum Zoomen, Karte mit Preis und „Lernen“). Alte Lobby-Skills wurden beim ersten Start mit
   dem neuen Spielstand erstattet.
-- **Wiedergeburt** (Knopf „Rebirth“, Taste B): möglich ab 1 Mio. Moneten × 4ⁿ (wie `REBIRTH` in `welten/js/worlds.js`) **und**
+- **Wiedergeburt** (Knopf „Rebirth“, Taste B): möglich ab 1 Mio. Moneten × 4ⁿ, ab der 8. Wiedergeburt nur noch + 5 % (wie `REBIRTH` in `welten/js/worlds.js`) **und**
   mindestens min(10 + 5n, alle) Münzen im Index. Das Fenster zeigt beide Balken. Ab 100 Wiedergeburten gibt es die Supernova.
 - **Nach der ersten Supernova:** erst dann erscheinen die Sternentor-Halle (Planet 5), die Edelstein-Taschen im Spawn,
   Diamantstaub und Essenz oben im HUD und der Edelstein-Reiter in der Tasche.

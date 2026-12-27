@@ -1148,7 +1148,7 @@ const eff=k=>SKM&&S?SKM.effect(S.skills,k):0;
 const wal=c=>c==='moneten'?S.mon:c==='essenz'?S.ess:c==='staub'?S.staub||0:S[c]||0;
 function payCur(c,n){if(c==='moneten')S.mon-=n;else if(c==='essenz')S.ess-=n;else S[c]=Math.round(((S[c]||0)-n)*100)/100}
 const luckSkill=()=>1+eff('rare');
-/* Wiedergeburt: Preis wie bisher (1 Mio. × 4 je Wiedergeburt, Skills senken ihn um bis zu 60 %) und dazu Münzen im Index */
+/* Wiedergeburt: Preis aus REBIRTH in welten/js/worlds.js (1 Mio. × 4 je Wiedergeburt, ab der 8. nur noch + 5 %, Skills senken ihn um bis zu 60 %) und dazu Münzen im Index */
 const RB_COST=n=>Math.round(WM.REBIRTH.cost(n)*(1-Math.min(.6,eff('rbreq'))));
 const RB_IDX=n=>Math.min(ALL.length,10+5*n);
 const rbMulAt=n=>(1+WM.REBIRTH.bonus*n*(1+eff('rbmul')))*Math.pow(WM.SUPERNOVA.bonus,S.sn||0),rbMul=()=>rbMulAt(S.rb||0);

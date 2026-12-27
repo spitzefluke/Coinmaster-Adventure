@@ -238,7 +238,12 @@ export const playable = (planetId) => worldsOf(planetId).filter((w) => !w.soon);
 // Kostet Moneten, setzt die Moneten auf 0 und macht alle Münzen dauerhaft mehr wert.
 // Welten, Münzen, Level und Skills bleiben.
 export const REBIRTH = {
-  cost: (n) => 1000000 * Math.pow(4, n), // n = Wiedergeburten bisher
+  base: 1000000, // die erste Wiedergeburt
+  factor: 4, // so viel teurer je Wiedergeburt, bis lateFrom
+  lateFrom: 6, // ab so vielen Wiedergeburten (alle Portale der Milchstraße offen) steigt der Preis flacher,
+  lateFactor: 1.05, // damit die 100 für die Supernova erreichbar sind (mit × 4 wären es rund 10^65 Moneten)
+  // n = Wiedergeburten bisher
+  cost: (n) => REBIRTH.base * Math.pow(REBIRTH.factor, Math.min(n, REBIRTH.lateFrom)) * Math.pow(REBIRTH.lateFactor, Math.max(0, n - REBIRTH.lateFrom)),
   bonus: 0.5, // +50 % Münzwert je Wiedergeburt
 };
 export const rebirthMultiplier = (n) => 1 + REBIRTH.bonus * n;

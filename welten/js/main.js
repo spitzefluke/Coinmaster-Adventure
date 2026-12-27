@@ -408,7 +408,7 @@ function portalNeeds(p) {
   return [sn ? (sn > 1 ? `${sn} Supernovas` : 'Supernova') : '', n ? `${n} Wiedergeburt${n > 1 ? 'en' : ''}` : ''].filter(Boolean).join(' und ');
 }
 
-$('rebirth-text').textContent = `Für ${fmtPrice(REBIRTH.cost(0))} Moneten (danach jeweils viermal so viel) wirst du wiedergeboren: Deine Moneten sind weg, aber jede Münze ist für immer ${Math.round(REBIRTH.bonus * 100)} % mehr wert. Welten, Münzen, Level und Skills bleiben.`;
+$('rebirth-text').textContent = `Für ${fmtPrice(REBIRTH.cost(0))} Moneten (danach jeweils viermal so viel, nach ${REBIRTH.lateFrom} Wiedergeburten nur noch ${Math.round((REBIRTH.lateFactor - 1) * 100)} % mehr) wirst du wiedergeboren: Deine Moneten sind weg, aber jede Münze ist für immer ${Math.round(REBIRTH.bonus * 100)} % mehr wert. Welten, Münzen, Level und Skills bleiben.`;
 $('portal-text').textContent = PLANETS.filter((p) => p.portal && !p.soon)
   .map((p) => {
     const prev = PLANETS[PLANETS.indexOf(p) - 1];

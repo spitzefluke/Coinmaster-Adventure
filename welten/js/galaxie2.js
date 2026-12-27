@@ -4,6 +4,7 @@
 
 import * as THREE from 'three';
 import { floatingIsles, neighborIsles, domeAt } from './modelWorlds.js';
+import { lager } from './juwelLager.js';
 
 const TAU = Math.PI * 2;
 
@@ -247,12 +248,14 @@ function druse(kit, rand, size, rock, gem, gem2) {
 
 // Welt-Rezept: Farben und was gestreut wird
 // deko: Anzahlen je Welt ({ druse, cluster, rocks, stones }), rockFn/stoneFn ersetzen Fels und Steinchen
-function make({ gem, gem2, base, ring, rock, extra, emitters, sounds, landmarkSize, deko = {} }) {
+function make({ gem, gem2, base, ring, rock, extra, emitters, sounds, landmarkSize, deko = {}, lagerZuerst = false }) {
   return {
     build(ctx, kit) {
       const { rand, rr, R, scatter } = ctx;
       landmark(ctx, kit, gem, { size: landmarkSize ?? 2.4, base, ring });
+      if (lagerZuerst) lager(ctx, kit);
       extra?.(ctx, kit);
+      if (!lagerZuerst) lager(ctx, kit); // Lager der Expedition (juwelLager.js)
       // Boden: Flecken aus Gestein und Kristallsand, leicht dunkler und heller als der Bodenton der Welt
       // (fest dunkle Flecken wirkten auf dunklen Welten wie Löcher)
       const g0 = ctx.world.ground, gl = new THREE.Color(g0).getHSL({}).l;
@@ -463,6 +466,7 @@ const TOPASDUENEN = make({
 });
 const SMARAGDWALD = make({
   gem: '#1ec870', gem2: '#b4ffd6', base: '#1e6a44', rock: '#2a5a40', ring: '#b4ffd6',
+  lagerZuerst: true, // zwischen den vielen Bäumen wäre danach kein Platz mehr
   extra(ctx, kit) {
     ctx.scatter(18, () => gemTree(kit, ctx.rand, ctx.rr(2.4, 3.8), '#5a4430', ctx.rand() < 0.7 ? '#1ec870' : '#3ee08a'), 1.1, 4, ctx.R - 2.6);
     ctx.scatter(16, () => kit.bush(ctx.rr(0.3, 0.5), '#2fa86a', ctx.rand), 0.5, 3, ctx.R - 2.6);

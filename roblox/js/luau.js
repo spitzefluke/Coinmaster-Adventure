@@ -757,14 +757,17 @@ function WorldData.OfPlanet(planetId)
 end
 
 WorldData.Rebirth = {
-	BaseCost = ${num(REBIRTH.cost(0))},
-	CostFactor = ${num(REBIRTH.cost(1) / REBIRTH.cost(0))},
+	BaseCost = ${num(REBIRTH.base)},
+	CostFactor = ${num(REBIRTH.factor)},
+	LateFrom = ${num(REBIRTH.lateFrom)}, -- ab so vielen Wiedergeburten steigt der Preis nur noch um LateFactor
+	LateFactor = ${num(REBIRTH.lateFactor)},
 	Bonus = ${num(REBIRTH.bonus)},
 }
 
 -- Kosten der nächsten Wiedergeburt, wenn man schon n hat
 function WorldData.RebirthCost(n)
-	return WorldData.Rebirth.BaseCost * WorldData.Rebirth.CostFactor ^ n
+	local r = WorldData.Rebirth
+	return r.BaseCost * r.CostFactor ^ math.min(n, r.LateFrom) * r.LateFactor ^ math.max(0, n - r.LateFrom)
 end
 
 -- Münzwert-Faktor bei n Wiedergeburten
