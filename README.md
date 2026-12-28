@@ -48,6 +48,7 @@ das Spiel weiter mit der Roblox-Engine.
 | Spiel-Oberfläche | `spiel/` | Vorschau |
 | Event-Läden | `eventlaeden/` | Vorschau, Zeiträume in Supabase (`eventlaeden/supabase.sql`) |
 | Event-Shops | `eventshops/` | Vorschau (aus dem Artifact), Spawn-Test auf der Event-Baufläche |
+| Update-Icons | `updateicons/` | Vorschau, Spiel-Icons mit Sanduhr und Countdown zum Herunterladen |
 | Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
 | Portal-Event | `portalevent/` | Vorschau, spielbar (Teil 1 und 2, Bosskampf Stufe 1–3 mit Zwischensequenzen, Finale mit der Wächterin, Das Nichts mit Abstimmung über vier Säulen, Münzfalter und Rückkehr auf die Insel), Waffen-Vorschau `portalevent/waffe.html` |
 | Jadefest | `jadefest/` | Vorschau (auch als Artifact), Roblox-Paket direkt auf der Seite |
@@ -2013,6 +2014,8 @@ Kameraflug in die Ego-Perspektive) direkt in den 3D-Spawn.
 Das Seitenmenü lässt sich mit der Lasche rechts daneben oder mit Taste M einklappen; der Zustand bleibt gespeichert.
 
 - `index.html`: die ganze Seite. `ladebildschirm.html`: der Ladebildschirm allein, in Schleife.
+- `js/ladeicons.js` zeigt im Ladebildschirm zu jedem Schritt ein animiertes Icon und neben dem Text eine drehende
+  Münze, für beide Seiten. Die Bilder in `ladeicons/` sind Tafeln mit je 16 Bildern (4 × 4).
 - `normal-teile.txt`: alle sichtbaren Teile aus `Insel_Normal.rbxmx` als Base64-Binärdaten (Lage, Größe, Drehung, Farbe,
   Form). `normal-modelle.txt`: die 26 Modelle der Insel aus `assets/modelle/bibliothek.glb` (gekürzt, Base64).
 - `sky/`: zugeschnittene Himmelsbilder aus `assets/himmel/`. `startmusik.mp3`: Startmusik (128 kbit/s).
