@@ -1,0 +1,43 @@
+/* Große Szenen (Fund, Schlüpfen, Wiedergeburt, Supernova) und kleine Effekte aus js/effekte.js */
+.kino{position:absolute;inset:0;z-index:62;overflow:hidden;cursor:pointer;color:#fff;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--t) 26%,#150f2c) 0,#0d0920 48%,#05030d 100%);background-color:#05030d;animation:kinoAn .22s ease-out}
+.kino.all{background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--t) 20%,#0b0820) 0,#060412 55%,#010006 100%)}
+.kino.dunkel{background:#010006!important}
+.kino.weg{opacity:0;transition:opacity .22s;pointer-events:none}
+.kino>canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.kino-blitz{position:absolute;inset:0;opacity:0;pointer-events:none}
+.kino-text{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(14px,5vh,54px));display:grid;justify-items:center;gap:clamp(4px,1.2vh,10px);padding:0 16px;text-align:center;visibility:hidden}
+.kino.da .kino-text{visibility:visible}
+.kino-stufe{font:700 clamp(15px,2.6vh,22px) Fredoka;color:color-mix(in srgb,var(--t) 78%,#fff);paint-order:stroke;-webkit-text-stroke:4px var(--edge)}
+.kino-name{margin:0;font:700 clamp(30px,min(7vw,8.4vh),64px)/1.02 Fredoka;paint-order:stroke;-webkit-text-stroke:7px var(--edge)}
+.kino-name span{display:inline-block;white-space:nowrap}
+.kino-name i,.levelup i{display:inline-block;font-style:normal}
+.kino-wert{font:700 clamp(15px,2.6vh,20px) Fredoka;color:var(--gold);paint-order:stroke;-webkit-text-stroke:4px var(--edge);font-variant-numeric:tabular-nums}
+.kino-text .btn{margin-top:4px;min-width:150px;justify-content:center}
+.kino.da .kino-name i{animation:kinoBuch .5s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--i)*26ms + 90ms)}
+.kino.da .kino-stufe{animation:kinoHoch .4s ease-out both}
+.kino.da .kino-wert,.kino.da .kino-mult{animation:kinoHoch .4s ease-out .4s both}
+.kino.da .kino-text .btn{animation:kinoHoch .35s ease-out .55s both}
+.kino-name.regenbogen i{color:hsl(calc(var(--i)*32deg) 100% 74%)}
+.kino-tipp{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);text-align:center;font:600 14px Fredoka;color:#fff;opacity:0;animation:kinoTipp .5s 1s forwards}
+.kino.da .kino-tipp{display:none}
+.kino-mult{display:flex;align-items:center;gap:14px;font:700 clamp(22px,4.4vh,36px) Fredoka;paint-order:stroke;-webkit-text-stroke:5px var(--edge)}
+.kino-mult s{opacity:.65}.kino-mult b{color:#ffd84a;font-size:1.3em;animation:kinoMult .6s cubic-bezier(.2,1.8,.4,1) 1s both}
+.kino-mult small{font-size:.5em}
+@keyframes kinoAn{from{opacity:0}}
+@keyframes kinoTipp{to{opacity:.7}}
+@keyframes kinoHoch{from{opacity:0;transform:translateY(16px)}}
+@keyframes kinoBuch{from{opacity:0;transform:translateY(-34px) scale(1.9) rotate(-14deg)}}
+@keyframes kinoMult{from{opacity:0;transform:scale(3)}}
+/* Funken und Flug auf der Oberfläche */
+.fx-knall{position:fixed;z-index:70;width:0;height:0;pointer-events:none}
+.fx-knall i,.fx-knall b{position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
+.fx-knall i{width:14px;height:14px;background:color-mix(in srgb,var(--t) 70%,#fff);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.fx-knall b{width:52px;height:52px;border-radius:50%;border:5px solid var(--t);box-sizing:border-box}
+.fx-flug{position:fixed;z-index:69;width:52px;height:52px;pointer-events:none;transform:translate(-50%,-50%);opacity:0}
+.fx-flug svg{width:100%;height:100%;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+.tpov-cv{position:absolute;inset:0;width:100%;height:100%}
+.tpov>:not(canvas){position:relative}
+/* Levelaufstieg: Buchstaben springen einzeln herein */
+.levelup i{animation:kinoBuch .5s cubic-bezier(.2,1.7,.4,1) both;animation-delay:calc(var(--i)*32ms)}
+.levelup::before{content:"";position:absolute;left:50%;top:50%;width:140%;height:3.4em;transform:translate(-50%,-50%);background:radial-gradient(ellipse,color-mix(in srgb,var(--lc,#c9b6ff) 55%,transparent),transparent 68%);z-index:-1}
+@media (prefers-reduced-motion:reduce){.kino-tipp{opacity:.7}}

@@ -2722,8 +2722,11 @@ local function fillEggs(w)
 			local hold = new("Frame", { Size = UDim2.new(0, 150, 0, 44), Position = UDim2.new(1, -164, 0.5, 0), AnchorPoint = Vector2.new(0, 0.5), BackgroundTransparency = 1, Parent = row })
 			local hb = actionButton(hold, "🐣 Schlüpfen", C.green, true, function()
 				local ok, msg, petId = options.Invoke("hatch", egg.Id)
-				result(ok, msg, egg.Glow, ok and "Geschlüpft!" or nil)
-				if ok and GameUI.PetReveal then GameUI.PetReveal(petId) end
+				if not ok then result(ok, msg, egg.Glow) return end
+				GameUI.PlayHatch(egg.Id, petId, function()
+					result(true, msg, egg.Glow, "Geschlüpft!")
+					GameUI.PetReveal(petId)
+				end)
 			end)
 			hb.Size = UDim2.new(1, 0, 1, 0)
 			hb.Position = UDim2.new(0, 0, 0, 0)
@@ -4052,6 +4055,52 @@ function GameUI.PetReveal(petId)
 	Juice.rays(Vector2.new(ui.fx.AbsoluteSize.X * 0.5, ui.fx.AbsoluteSize.Y * 0.4), pet.Glow, rare and 620 or 380, rare and 2.2 or 1.4)
 	banner(GameUI.Upper(pet.Rarity) .. "!", pet.Name, pet.Glow, rare and 2.2 or 1.4)
 	if rare then Juice.shake(12, 0.5) end
+end
+
+-- Schlüpfen in der Welt vor dem Spieler (HatchFx): Das Fenster geht zu, das Ei bebt und platzt, das Tier springt heraus.
+-- done() läuft genau einmal, wenn die Schale platzt. Ohne Figur (Webseiten-Vorschau) oder mit ausgeschalteten
+-- Animationen sofort. Weitere Eier, solange noch eins schlüpft, zeigen nur die Ansage.
+local hatching = false
+function GameUI.PlayHatch(eggId, petId, done)
+	local shown = false
+	local function reveal()
+		if shown then return end
+		shown = true
+		done()
+	end
+	local character = player.Character
+	local hrp = character and character:FindFirstChild("HumanoidRootPart")
+	local module = root:FindFirstChild("HatchFx")
+	if hatching or not hrp or not module or not PetData.ById[petId or ""] or Juice.calm() or setting("skipAnimations", false) then
+		reveal()
+		return
+	end
+	hatching = true
+	GameUI.Close("inventar")
+	-- auf den Boden vor dem Spieler, Vorderseite (−Z) zum Spieler
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { character }
+	local front = (hrp.CFrame * CFrame.new(0, 0, -13)).Position
+	local hit = workspace:Raycast(front + Vector3.new(0, 6, 0), Vector3.new(0, -24, 0), params)
+	local ground = Vector3.new(front.X, hit and hit.Position.Y or hrp.Position.Y - 3, front.Z)
+	local origin = CFrame.lookAt(ground, Vector3.new(hrp.Position.X, ground.Y, hrp.Position.Z))
+	local holder = new("Folder", { Name = "SchluepfenAnsicht", Parent = workspace })
+	task.spawn(function()
+		local ok, err = pcall(function()
+			require(module).Play(eggId, petId, { CFrame = origin, Parent = holder, Stage = false, OnPhase = function(phase)
+				if phase == "burst" then
+					Juice.shake(9, 0.4)
+					reveal()
+				end
+			end })
+		end)
+		if not ok then warn("HatchFx: " .. tostring(err)) end
+		reveal()
+		hatching = false
+		task.wait(ok and 3.5 or 0)
+		holder:Destroy()
+	end)
 end
 
 local function gardenSignature(g, now)

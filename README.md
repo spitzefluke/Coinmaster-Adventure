@@ -467,6 +467,9 @@ gibt ein paar EP, je seltener der Baum, desto mehr (`FRUIT_XP`: Gewöhnlich 1 bi
 langsam bis Level 50 (`petXpFor(n) = 10 · n^1,5`). In Roblox steht die Liste im Attribut `Pets` (JSON, wird
 gespeichert); `ShopRemote` kennt `hatch` und `feedPet`, die Regeln stehen in `PetData` (`FruitXp`, `XpFor`, `AddXp`).
 
+In Roblox schlüpft das Ei dabei vor dem Spieler (`GameUI.PlayHatch` mit `HatchFx`), die Ansage kommt, wenn die Schale platzt.
+Mit „Animationen überspringen“ kommt nur die Ansage.
+
 `haustiere/` zeigt alle 99 Pets: 11 Eier mit je 9 Pets, eins pro Seltenheit. Als Karten je Ei mit Seltenheit,
 Drop-Chance und kurzer Beschreibung, oben eine Übersicht der Seltenheiten und Filter nach Ei. Die früheren
 49 Voxel-Tiere mit 3D-Modellen, Blender-Export und `Haustiere.rbxmx` sind entfernt.
@@ -1589,6 +1592,14 @@ Kameraflug in die Ego-Perspektive) direkt in den 3D-Spawn.
   mindestens min(10 + 5n, alle) Münzen im Index. Das Fenster zeigt beide Balken. Ab 100 Wiedergeburten gibt es die Supernova.
 - **Nach der ersten Supernova:** erst dann erscheinen die Sternentor-Halle (Planet 5), die Edelstein-Taschen im Spawn,
   Diamantstaub und Essenz oben im HUD und der Edelstein-Reiter in der Tasche.
+- **Animationen** (`js/effekte.js`, `css/effekte.css`, eigene Bühne mit three.js über dem Spiel): Beim Münzfund lädt sich eine
+  „?“-Münze Stufe für Stufe auf und platzt zur echten Münze mit ihrem Motiv aus `muenzen/js/emblems.js` auf, je seltener, desto
+  länger (etwa 1 bis 4 s) und mit mehr Effekten; Mutationen bringen eigene Funken mit. Eier fallen herein, reißen in drei Schlägen
+  auf (das Licht verrät die Seltenheit) und platzen, das Tier springt heraus. Dazu eigene Szenen für Wiedergeburt und Supernova,
+  Einsammeln mit Flug zur Figur und zur Tasche, Levelaufstieg, zerspringende Ketten beim Portalkauf, Sterntunnel beim Reisen
+  und weiche Bewegungen der Figur. Tippen, Enter oder Esc überspringt. „Animationen sparen“ lässt den Aufbau weg, „Effekte“
+  aus oder Grafik „Niedrig“ zeigt weniger Funken; bei reduzierter Bewegung im System erscheint gleich das Ergebnis.
+  `Effekte.schluepfen({ …, modell: url })` zeigt statt der Blockfigur ein GLB-Modell.
 - Dazu HUD mit Menü, Wetter und Mutationen, Index, Tasche, Robux-Shop, 13 Ränge mit Titeln, Event-Pass (Schalter „Event
   läuft“ in Optionen → Spiel), tägliche Belohnung, News, Codes und frei belegbare Tasten für Tastatur, Maus und Controller.
   Der Spielstand liegt nur im Browser.
