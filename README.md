@@ -81,8 +81,8 @@ Spawn, den Menüknopf „Abenteuer“ (Taste G) und die News. Der Bereich öffne
 schließt ihn. Der Code steht in `lobby/js/abenteuer.js`, ein neuer Eintrag in `js/bereiche.js` erscheint dort von selbst.
 
 Events öffnen in der Lobby nur in ihrem Zeitraum (`js/eventzeiten.js`, gemeinsam mit den Event-Läden). Das Münzlabor folgt
-den Festen. Das Jadefest läuft vom 5. bis 14. Februar 2027 (deutsche Zeit). Für Portal-Event und Admin gegen Admin steht
-noch „Termin folgt“. Admins können alle Zeiträume auf der Seite „Event-Läden“ unter „Wann kommt welcher Laden?“ ändern. Auf der Webseite bleiben alle Seiten zum Testen offen.
+den Festen. Das Jadefest läuft vom 5. bis 14. Februar 2027, Admin gegen Admin am 10. April 2027 (deutsche Zeit). Für das
+Portal-Event steht noch „Termin folgt“. Admins können alle Zeiträume auf der Seite „Event-Läden“ unter „Wann kommt welcher Laden?“ ändern. Auf der Webseite bleiben alle Seiten zum Testen offen.
 
 Fortschritt aus den Events kommt in den Spielstand, jede Belohnung einmal:
 
