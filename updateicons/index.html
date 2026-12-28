@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Update-Icons · Coinmaster Adventure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Fredoka:wght@700&family=Grenze+Gotisch:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../css/theme.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="ui-seite">
+  <header>
+    <h1>Update-Icons</h1>
+    <p>Spiel-Icons mit Sanduhr und Countdown. Icon wählen, Texte anpassen, herunterladen und in Roblox hochladen.</p>
+  </header>
+
+  <section aria-labelledby="t-icon">
+    <h2 id="t-icon">Icon</h2>
+    <div class="wahl" id="wahl"></div>
+  </section>
+
+  <div class="arbeit">
+    <section class="regler" aria-labelledby="t-stil">
+      <h2 id="t-stil">Aussehen</h2>
+      <fieldset class="stil">
+        <legend>Sanduhr</legend>
+        <label><input type="radio" name="uhr" value="gold" checked> Gold</label>
+        <label><input type="radio" name="uhr" value="weiss"> Weiß</label>
+      </fieldset>
+      <div id="regler"></div>
+      <label class="haken"><input type="checkbox" id="kontur" checked> Dunkle Kontur um Text und Sanduhr</label>
+      <button class="knopf" type="button" id="zurueck">Aussehen zurücksetzen</button>
+    </section>
+
+    <section aria-labelledby="t-vorschau">
+      <div class="kopf">
+        <h2 id="t-vorschau">Vorschau</h2>
+        <button class="knopf haupt" type="button" id="alle">Alle herunterladen</button>
+      </div>
+      <div class="karten" id="karten"></div>
+      <button class="knopf" type="button" id="neu">Text hinzufügen</button>
+      <p class="meldung" id="meldung" role="status"></p>
+    </section>
+  </div>
+</main>
+<script type="module" src="../js/nav.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
