@@ -47,6 +47,7 @@ das Spiel weiter mit der Roblox-Engine.
 | Event-Shops | `eventshops/` | Vorschau (aus dem Artifact), Spawn-Test auf der Event-Baufläche |
 | Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
 | Portal-Event | `portalevent/` | Vorschau, spielbar (Teil 1 und 2, Bosskampf Stufe 1–3 mit Zwischensequenzen, Finale mit der Wächterin, Das Nichts mit Abstimmung über vier Säulen, Münzfalter und Rückkehr auf die Insel), Waffen-Vorschau `portalevent/waffe.html` |
+| Jadefest | `jadefest/` | Vorschau (auch als Artifact), Roblox-Paket direkt auf der Seite |
 | Nach Roblox Studio übertragen | `roblox/` | nur mit Code |
 
 **Startseite und „In Roblox übertragen“:** Auf der Startseite stehen nur die Bereiche, die noch nach Roblox
@@ -1851,6 +1852,42 @@ Drache, Riese; bei großen Explosionen tritt sie kurz zurück.
 - **Himmel**: Die Nebel von Weltraum und Tunnel werden einmal in eine Würfeltextur gemalt (`bakeSky`), nur die Sterne laufen live. Neue Rauschhimmel ebenso einbacken, sonst kosten sie jedes Bild.
 - **Figuren und Kulisse**: Figuren mit Haaren (`HAIR`), Gesicht, Ärmeln, Gürtel und Schuhen, Kanten über `rbox` gerundet. Geprägte Münzen, Felsen mit glühenden Adern (auch bei den Brocken des Riesen), schwebende Inselstücke mit Tannen im Tunnel, Marmorweg mit Goldadern im Nichts.
 - **Zufall**: `rnd()` ist gemeinsam und gesetzt. Zusätzliche Aufrufe müssen `seed` sichern und zurücksetzen, sonst verschiebt sich die ganze Kulisse.
+
+## Jadefest (`jadefest/`)
+
+Event in einer eigenen Welt: Ein Torii-Portal führt in ein japanisches Dorf über den Wolken. Fünf Stände geben je drei
+Quests (Suche, Rätsel, Prüfung), drei Hüter in Bambuswald, Quellenberg und Shogunburg je eine weitere (freiwillig, für
+den Tempel nicht nötig). Jede Quest bringt Jademünzen für den Jade-Laden, jeder fertige Stand eine limitierte
+Münze. Sind alle fünf Stände fertig, öffnet sich der Tempel: fünf Gaben finden, das Drachenritual rufen, die geheime
+Münze „drache“ bekommen und eine eigene Münze wählen, die vielleicht die Mutation Drachenseele erhält.
+
+| Regel | Wert | Wo ändern |
+|---|---|---|
+| Chance auf Drachenseele | 3 % je Ritual | `MutationsChance` in `Einstellungen` |
+| Wert mit Drachenseele | ×25 | `MutationsFaktor` in `Einstellungen` |
+| Rituale | 1 am Tag | `RitualeProTag` in `Einstellungen` |
+| Geheime Münze | sicher beim ersten Ritual | `js/kern/regeln.js` |
+| Neuer Ort entdeckt | 25 Jademünzen, einmal je Ort | `EVENT.entdeckerLohn` in `js/daten.js` |
+| Sterne je Quest | 1 bis 3, nur Zierde | `sterne` in `js/daten.js` |
+
+**Welt:** rund 44.000 Teile. In Roblox lädt das Modell „Dorf“ für jeden Gast ganz (`PersistentPerPlayer`), die Modelle
+„Bambuswald“, „Quellenberg“ und „Burg“ kommen und gehen mit der Entfernung. Dafür muss `StreamingEnabled` an sein.
+Tasten: K Weltkarte mit Schnellreise, Umschalt sprinten, J Questbuch, M Sammlung.
+
+Die **Werkstatt** (Knopf mit den Reglern, nur in der Vorschau) springt zu Stand, Tempel und Laden, nimmt Name, Preis und
+Text der acht Waren auf und lädt das Paket. Waren ohne Namen bleiben verhüllt und sind nicht zu kaufen.
+
+**Nach Roblox:** Paket laden, entpacken, `Jadefest.rbxmx` im Workspace einfügen und in der Command Bar
+`require(workspace.Jadefest.Installieren)()` ausführen. Die Schritte stehen auch in `LIES MICH.txt` im Paket.
+
+| Ordner | Inhalt |
+|---|---|
+| `js/welt/`, `js/bau.js` | Welt als eine Liste von Roblox-Bauteilen, für Vorschau und Paket dieselbe |
+| `js/kern/` | Spiellogik und Oberfläche, einmal geschrieben und nach Luau übersetzt |
+| `js/spiel/`, `js/rendern/` | Nur Vorschau: Figur, Kamera, Klang, Zeichnen |
+| `luau/` | Handgeschriebene Luau-Teile: Server, Speichern, Plattform |
+| `js/export/` | Baut `.rbxmx` und `.zip` im Browser. `skripte.js` ist erzeugt, nicht von Hand ändern |
+| `werkzeug/` | `baue-skripte.mjs` (nach jeder Änderung an `js/kern/`, `js/daten.js`, `js/effekte.js`, `js/klang.js`, `js/stoffe.js` oder `luau/`) und `baue-artifact.mjs` (eine Datei für das Artifact) |
 
 ## Lobby & Spiel (`lobby/`)
 
