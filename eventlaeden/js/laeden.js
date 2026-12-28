@@ -940,7 +940,7 @@ function loop(){const dt=Math.min(.05,clock.getDelta());const t=clock.elapsedTim
 
 /* ---------- Eventliste und Anzeige auf der Bühne ---------- */
 const ddmm=s=>{const [m,d]=String(s||'').split('-');return d&&m?`${d}.${m}.`:'';};
-function ruleText(id){const z=ZEIT[id];const e=BUILTIN.find(x=>x.id===id);if(z&&z.modus==='aus')return'Ausgeschaltet';if(z&&z.modus==='fest'&&z.start&&z.ende)return`Fest: ${ddmm(z.start)} bis ${ddmm(z.ende)}`;return e?e.dateText:'Im Spiel geschlossen';}
+function ruleText(id){const z=ZEIT[id];const e=BUILTIN.find(x=>x.id===id);if(z&&z.modus==='aus')return'Ausgeschaltet';if(z&&z.modus==='fest'&&z.start&&z.ende)return`Fest: ${ddmm(z.start)} bis ${ddmm(z.ende)}`;return e?e.dateText:ABENTEUER_EVENTS.find(x=>x.id===id)?.termin||'Im Spiel geschlossen';}
 function evDates(e){const r=nextOcc(e.id);return{r,st:status(r)};}
 function renderList(){
   const L=$('#eventList');L.innerHTML='';
@@ -1190,10 +1190,10 @@ function renderZeit(){const box=$('#zeitList');if(!box)return;box.innerHTML='';
   // Unter den Läden stehen die Events der Lobby: Sie haben keinen Laden und ohne festen Zeitraum keinen Termin
   [...BUILTIN,...ABENTEUER_EVENTS].forEach(b=>{const ab=ABENTEUER_EVENTS.includes(b);const z=ZEIT[b.id]||{modus:'auto'};const r=nextOcc(b.id);const s=status(r);const row=document.createElement('div');row.className='z-row'+(cur&&cur.id===b.id?' is-cur':'');
     const nm=document.createElement('button');nm.type='button';nm.className='z-name';nm.textContent=b.name;nm.onclick=()=>{if(ab){location.href=`../${b.id}/`;return;}select(b.id);$('#stage').scrollIntoView({behavior:'smooth',block:'center'});};
-    const rule=document.createElement('div');rule.className='z-rule';const rl=document.createElement('span');rl.className='z-mode z-'+(z.modus||'auto');rl.textContent={auto:ab?'Noch kein Termin':'Automatisch',fest:'Fester Zeitraum',aus:'Ausgeschaltet'}[z.modus||'auto'];const rt=document.createElement('span');rt.textContent=z.modus==='aus'?'Kommt nicht':ruleText(b.id);rule.append(rl,rt);
+    const rule=document.createElement('div');rule.className='z-rule';const rl=document.createElement('span');rl.className='z-mode z-'+(z.modus||'auto');rl.textContent={auto:ab?(b.termin?'Einmalig':'Noch kein Termin'):'Automatisch',fest:'Fester Zeitraum',aus:'Ausgeschaltet'}[z.modus||'auto'];const rt=document.createElement('span');rt.textContent=z.modus==='aus'?'Kommt nicht':ruleText(b.id);rule.append(rl,rt);
     const nx=document.createElement('div');nx.className='z-next';nx.textContent=z.modus==='aus'?'–':r?fmtRange(r):'–';if(s&&z.modus!=='aus'){const c=document.createElement('span');c.className='chip '+(s.cls||'');c.textContent=s.txt;nx.appendChild(c);}
     row.append(nm,rule,nx);
-    if(admin){const ed=document.createElement('div');ed.className='z-edit';const sel=document.createElement('select');sel.setAttribute('aria-label',`Zeitraum für ${b.name}`);[['auto',ab?'Noch kein Termin':'Automatisch'],['fest','Fester Zeitraum'],['aus','Ausgeschaltet']].forEach(([v,l])=>{const o=new Option(l,v);if((z.modus||'auto')===v)o.selected=true;sel.add(o);});
+    if(admin){const ed=document.createElement('div');ed.className='z-edit';const sel=document.createElement('select');sel.setAttribute('aria-label',`Zeitraum für ${b.name}`);[['auto',ab?(b.termin?'Einmalig':'Noch kein Termin'):'Automatisch'],['fest','Fester Zeitraum'],['aus','Ausgeschaltet']].forEach(([v,l])=>{const o=new Option(l,v);if((z.modus||'auto')===v)o.selected=true;sel.add(o);});
       const a=document.createElement('input');a.placeholder='TT.MM.';a.inputMode='numeric';a.setAttribute('aria-label',`Start für ${b.name}`);a.value=z.modus==='fest'?ddmm(z.start):'';const bb=document.createElement('input');bb.placeholder='TT.MM.';bb.inputMode='numeric';bb.setAttribute('aria-label',`Ende für ${b.name}`);bb.value=z.modus==='fest'?ddmm(z.ende):'';
       const dash=document.createElement('span');dash.textContent='bis';const sync=()=>{const f=sel.value==='fest';a.hidden=bb.hidden=dash.hidden=!f;};sync();sel.onchange=sync;
       const sv=document.createElement('button');sv.type='button';sv.className='btn';sv.textContent='Speichern';

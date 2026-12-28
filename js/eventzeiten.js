@@ -2,11 +2,12 @@
 // (lobby/js/abenteuer.js).
 //
 // Feste haben einen automatischen Zeitraum (WHEN). Admins können ihn auf der Seite „Event-Läden“ fest setzen oder das
-// Event ausschalten; das liegt in Supabase (eventlaeden/supabase.sql). Jadefest, Portal-Event und „Admin gegen Admin“
-// haben keinen automatischen Zeitraum: Bis ein Admin Start und Ende setzt, sind sie im Spiel geschlossen.
+// Event ausschalten; das liegt in Supabase (eventlaeden/supabase.sql). Das Jadefest hat einen
+// einmaligen Termin (WHEN). Portal-Event und „Admin gegen Admin“ haben noch keinen: Bis Start und Ende feststehen, sind sie
+// im Spiel geschlossen. Alle Tage gelten nach deutscher Zeit, vom ersten Tag 0 Uhr bis zum letzten Tag 24 Uhr.
 
 /** Events ohne eigenen Laden, deren Zeitraum Admins setzen. */
-export const ABENTEUER_EVENTS=[{id:'jadefest',name:'Jadefest'},{id:'portalevent',name:'Portal-Event'},{id:'adminevent',name:'Admin gegen Admin'}];
+export const ABENTEUER_EVENTS=[{id:'jadefest',name:'Jadefest',termin:'5. bis 14.2.2027'},{id:'portalevent',name:'Portal-Event'},{id:'adminevent',name:'Admin gegen Admin'}];
 
 const D=(y,m,d)=>new Date(y,m-1,d);
 const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
@@ -14,6 +15,7 @@ function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=
 const CNY={2025:[1,29],2026:[2,17],2027:[2,6],2028:[1,26],2029:[2,13],2030:[2,3]};
 const HOLI={2025:[3,14],2026:[3,4],2027:[3,22],2028:[3,11],2029:[3,1],2030:[3,20]};
 export const WHEN={
+ jadefest:y=>y===2027?[D(2027,2,5),D(2027,2,14)]:null,
  silvester:y=>[D(y,12,31),D(y+1,1,1)],
  cny:y=>CNY[y]&&[D(y,...CNY[y]),addD(D(y,...CNY[y]),14)],
  valentin:y=>[D(y,2,14),D(y,2,14)],
@@ -30,13 +32,15 @@ export const WHEN={
  advent:y=>{let a4=D(y,12,24);while(a4.getDay()!==0)a4=addD(a4,-1);return[addD(a4,-21),D(y,12,23)];},
  weihnachten:y=>[D(y,12,24),D(y,12,26)],
 };
-const now=new Date();
+// Uhrzeit in Deutschland, egal wo der Browser steht
+const inDeutschland=ms=>new Date(new Date(ms).toLocaleString('en-US',{timeZone:'Europe/Berlin'}));
+const now=inDeutschland(Date.now());
 export const TODAY=D(now.getFullYear(),now.getMonth()+1,now.getDate());
 export function rangeFor(id,y,zeit){const z=zeit[id];if(z&&z.modus==='aus')return null;if(z&&z.modus==='fest'&&/^\d{2}-\d{2}$/.test(z.start)&&/^\d{2}-\d{2}$/.test(z.ende)){const [sm,sd]=z.start.split('-').map(Number),[em,ed]=z.ende.split('-').map(Number);const a=D(y,sm,sd);let b=D(y,em,ed);if(b<a)b=D(y+1,em,ed);return[a,b];}const f=WHEN[id];return f?f(y):null;}
 /** Der laufende oder nächste Zeitraum [Start, Ende] oder null, wenn keiner feststeht. */
 export function nextOcc(id,zeit){const Y=TODAY.getFullYear();for(const y of [Y-1,Y,Y+1,Y+2]){const r=rangeFor(id,y,zeit);if(r&&r[1]>=TODAY)return r;}return null;}
 /** Fällt der Zeitpunkt (ms) in einen Zeitraum des Events? */
-export function imZeitraum(id,ms,zeit){const d=new Date(ms),Y=d.getFullYear();return [Y-1,Y].some(y=>{const r=rangeFor(id,y,zeit);return !!r&&d>=r[0]&&d<addD(r[1],1);});}
+export function imZeitraum(id,ms,zeit){const d=inDeutschland(ms),Y=d.getFullYear();return [Y-1,Y].some(y=>{const r=rangeFor(id,y,zeit);return !!r&&d>=r[0]&&d<addD(r[1],1);});}
 export const fmt=d=>`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`;
 export function fmtRange([a,b]){if(+a===+b)return fmt(a);if(a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth())return `${a.getDate()}.–${fmt(b)}`;if(a.getFullYear()===b.getFullYear())return `${a.getDate()}.${a.getMonth()+1}.–${fmt(b)}`;return `${fmt(a)} – ${fmt(b)}`;}
 
