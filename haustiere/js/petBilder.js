@@ -25,9 +25,10 @@ export async function drawPets(canvases) {
     const pets = new Map((await loadPetModels()).map((p) => [p.id, p]));
     studio ||= makeStudio(canvases[0].width, canvases[0].height);
     const { renderer, scene, mesh, camera } = studio;
-    for (const canvas of canvases) {
+    for (const [i, canvas] of canvases.entries()) {
       const pet = pets.get(canvas.dataset.pet);
       if (!pet) continue;
+      if (i % 8 === 7) await new Promise((ok) => setTimeout(ok)); // Seite bleibt bedienbar
       const { geometry, material } = MESHES.get(pet.meshId);
       mesh.geometry = geometry;
       mesh.material = material;
@@ -37,7 +38,7 @@ export async function drawPets(canvases) {
       const dir = new THREE.Vector3(0.75, 0.35, -1).normalize();
       const breite = (x * Math.abs(dir.z) + z * Math.abs(dir.x)) / Math.hypot(dir.x, dir.z);
       const halb = Math.max(y * 1.3, breite / camera.aspect) / 2;
-      camera.position.copy(dir).multiplyScalar(halb / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) + z * 0.45);
+      camera.position.copy(dir).multiplyScalar(halb / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) + Math.max(x, z) * 0.45);
       camera.lookAt(0, 0, 0);
       renderer.render(scene, camera);
       const g = canvas.getContext('2d');

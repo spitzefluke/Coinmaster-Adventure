@@ -1,6 +1,6 @@
 // Haustiere: alle Pets als Karten, nach Ei gruppiert, mit Seltenheit, Drop-Chance und kurzer Beschreibung.
 
-import { PET_MODELS } from './petModels.js';
+import { PET_MODELS, PET_SOURCES, sketchfabUrl } from './petModels.js';
 import { EGGS, PETS, PET_RARITIES, rarityById, fmtChance } from './pets.js';
 
 const $ = (id) => document.getElementById(id);
@@ -22,11 +22,11 @@ function card(p) {
   const cls = ['card', r.index >= 6 ? 'is-top' : '', p.rarity === 'secret' ? 'is-secret' : ''].filter(Boolean).join(' ');
   return `<li class="${cls}" style="--c:${r.color}">
     <p class="pill">${r.name}</p>
-    ${m ? `<canvas class="pet-bild" data-pet="${p.id}" width="480" height="320" role="img" aria-label="3D-Modell: ${esc(p.name)}"></canvas>` : ''}
+    ${m ? `<canvas class="pet-bild" data-pet="${p.id}" width="384" height="256" role="img" aria-label="3D-Modell: ${esc(p.name)}"></canvas>` : ''}
     <h3>${esc(p.name)}</h3>
     <p>${esc(p.text)}</p>
     <dl class="facts"><div><dt>Chance</dt><dd>${fmtChance(p.chance)}</dd></div></dl>
-    ${m ? `<p class="pet-urheber">3D: <a href="${m.url}">${esc(m.name)}</a> von ${esc(m.von)}, CC BY 4.0</p>` : ''}
+    ${m?.von.length ? `<p class="pet-urheber">3D: ${m.von.map((u) => `<a href="${sketchfabUrl(u)}">${esc(PET_SOURCES[u].name)}</a> von ${esc(PET_SOURCES[u].von)} (${PET_SOURCES[u].lizenz})`).join(', ')}</p>` : ''}
   </li>`;
 }
 

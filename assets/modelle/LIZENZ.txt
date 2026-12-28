@@ -24,18 +24,120 @@ Gebaut mit tools/modelle/build.mjs (Auswahl: tools/modelle/auswahl.json).
 
 Modelle in haustiere.glb
 
-Alle Haustiere stammen von Sketchfab und stehen unter Creative Commons Attribution (CC BY 4.0),
-https://creativecommons.org/licenses/by/4.0/ – die Urheber MÜSSEN im Spiel genannt werden:
-  normal-hund     "Low Poly Dog" von Rodesqa   https://sketchfab.com/3d-models/335f2250195c407bac91695fbdd193e1
-  normal-hase     "Low poly rabbit" von Tin3D   https://sketchfab.com/3d-models/284412021a4c42879b894271c0bcc634
-  normal-fuchs    "Low poly fox by PixelMannen (Animated)" von tomkranis (Modell: PixelMannen)   https://sketchfab.com/3d-models/371dea88d7e04a76af5763f2a36866bc
-  normal-panda    "Panda" von RubiKeys   https://sketchfab.com/3d-models/388c3230515848cb9c07724f2230af43
-  normal-einhorn  "Unicorn - LowPoly" von Daringcuteseal   https://sketchfab.com/3d-models/1d2e7dfce37048ab941447fabd8b4627
-  wald-reh        "Low poly deer" von Tin3D   https://sketchfab.com/3d-models/b1282c04dffd4a44a8d755171337e143
-  wald-eule       "Cartoon Owl - Low Poly Game" von Theo Kain   https://sketchfab.com/3d-models/d328f509d988499bbef58b769b7efe43
-  eis-pinguin     "Low Poly Penguin" von Noah Hahn   https://sketchfab.com/3d-models/2447f7535657403f8b99256638d011e5
-  eis-robbe       "Low-poly Seal" von Zafflex   https://sketchfab.com/3d-models/349887b87b9540319ef502edfc998412
-  eis-eisbaer     "Basic Polar Bear" von KDS Development   https://sketchfab.com/3d-models/822dcd1a5bfd4fb3abe3217e7fd38f3e
-Geändert: ein Mesh in Ruhehaltung ohne Skelett, Größe und Blickrichtung angepasst, Bilder verkleinert; Fuchs und
-Einhorn sind breiter, das Einhorn hat neue Farben.
+Die meisten Haustiere sind aus diesen Modellen von Sketchfab gebaut, der Rest aus einfachen eigenen Formen. CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/) verlangt, dass die Urheber im Spiel genannt werden:
+  "Low Poly Dog" von Rodesqa, CC BY 4.0
+    https://sketchfab.com/3d-models/335f2250195c407bac91695fbdd193e1
+  "Low poly rabbit" von Tin3D, CC BY 4.0
+    https://sketchfab.com/3d-models/284412021a4c42879b894271c0bcc634
+  "Low poly fox by PixelMannen (Animated)" von tomkranis, CC BY 4.0
+    https://sketchfab.com/3d-models/371dea88d7e04a76af5763f2a36866bc
+  "Panda" von RubiKeys, CC BY 4.0
+    https://sketchfab.com/3d-models/388c3230515848cb9c07724f2230af43
+  "Unicorn - LowPoly" von Daringcuteseal, CC BY 4.0
+    https://sketchfab.com/3d-models/1d2e7dfce37048ab941447fabd8b4627
+  "Young Dragon" von jose.ranieri, CC BY 4.0
+    https://sketchfab.com/3d-models/fd27df134ab04945ac3d8678accc112b
+  "Pheonix" von x_blade, CC BY 4.0
+    https://sketchfab.com/3d-models/b8168164356a4b7daa44cec17a65e5c1
+  "Adult Dragon" von jose.ranieri, CC BY 4.0
+    https://sketchfab.com/3d-models/b1667e01947148e5bea733b3b69cdccc
+  "Hedgehog plush" von SunnyBuns, CC BY 4.0
+    https://sketchfab.com/3d-models/91716a0e862d42a492cea83d2603bb1d
+  "Low poly deer" von Tin3D, CC BY 4.0
+    https://sketchfab.com/3d-models/b1282c04dffd4a44a8d755171337e143
+  "Low-poly wolf" von sinork123, CC BY 4.0
+    https://sketchfab.com/3d-models/d8c1d7dc47cb40128826157775031dcc
+  "Cartoon Owl - Low Poly Game" von Theo Kain, CC BY 4.0
+    https://sketchfab.com/3d-models/d328f509d988499bbef58b769b7efe43
+  "Low-poly Brown Bear" von Zafflex, CC BY 4.0
+    https://sketchfab.com/3d-models/4befc0f57d414a76ba7a827f709a9f51
+  "Forest Creature-Shroo" von danimotea, CC BY 4.0
+    https://sketchfab.com/3d-models/f3292ff616284e969457ac91d1711d70
+  "Treant Guard" von Alexey, CC BY 4.0
+    https://sketchfab.com/3d-models/510ff82f96b042cbb0cd6cccc8a5796d
+  "Ancient Forest Golem – Guardian of the Woods" von LBruene, CC BY 4.0
+    https://sketchfab.com/3d-models/bad042da35f3454ea7e2f3666e389a9f
+  "Crystal Heart" von Talaei, CC BY 4.0
+    https://sketchfab.com/3d-models/8e8515a0834b4c1e9e477ce0f392a90c
+  "Low Poly Penguin" von Noah Hahn, CC BY 4.0
+    https://sketchfab.com/3d-models/2447f7535657403f8b99256638d011e5
+  "Low-poly Seal" von Zafflex, CC BY 4.0
+    https://sketchfab.com/3d-models/349887b87b9540319ef502edfc998412
+  "Basic Polar Bear" von KDS Development, CC BY 4.0
+    https://sketchfab.com/3d-models/822dcd1a5bfd4fb3abe3217e7fd38f3e
+  "Low Poly Wolf" von Ezgarth, CC BY 4.0
+    https://sketchfab.com/3d-models/ca673585e3df4dbcb3bf95261a8af647
+  "Lowpoly bigfoot" von Sololopenko, CC BY 4.0
+    https://sketchfab.com/3d-models/a85b050494a14d8aa7a5a94c82a6176c
+  "Ice Golem" von Caboose3d, CC BY 4.0
+    https://sketchfab.com/3d-models/f7370eebe4cf4f81b49c83925c0d3d0c
+  "Ice Elemental" von InaLaAtzu, CC BY 4.0
+    https://sketchfab.com/3d-models/aad46bfde099472481b1536428a122ae
+  "Pigeon" von FourthGreen, CC BY 4.0
+    https://sketchfab.com/3d-models/5884a0f5200c44ceaa7d0399bea577f9
+  "Toon Cat FREE" von Omabuarts Studio, CC BY 4.0
+    https://sketchfab.com/3d-models/b2bd1ee7858444bda366110a2d960386
+  "Stylized lava golem" von murhusey0, CC BY 4.0
+    https://sketchfab.com/3d-models/d1a175b2c9034240a110bc468d8d4d85
+  "Golem T-Pose" von Ricky Paul Club, CC BY 4.0
+    https://sketchfab.com/3d-models/55583851dfea4665a0c287c69a588be7
+  "King posed - Medieval Fantasy Challenge" von tuturu, CC BY 4.0
+    https://sketchfab.com/3d-models/41ca59bd28b74fcea352299d2351d0c5
+  "Cherub" von Dominic Baker, CC BY 4.0
+    https://sketchfab.com/3d-models/c5ef898af6f044c997c933792a7b9133
+  "(Simple) Slime Creature" von BlaizeJ, CC BY 4.0
+    https://sketchfab.com/3d-models/f176c00e63c24155b2c308b06cdb32d8
+  "Astronaut Helmet #free" von Jinjaninja, CC BY 4.0
+    https://sketchfab.com/3d-models/90ba50add5ac4869b3d796c9b37be248
+  "Ocean Whale" von Damco, CC BY 4.0
+    https://sketchfab.com/3d-models/4030f07ee96144069fb3b63695f96176
+  "Lowpoly golem" von inoii, CC BY 4.0
+    https://sketchfab.com/3d-models/0b3203f0338548d4b93f76197939172a
+  "Gummy Bear" von Isabella Baranyk, CC BY 4.0
+    https://sketchfab.com/3d-models/6c807780df124dbfb7105dd64160bb2b
+  "Hamster" von myuseum3, CC BY 4.0
+    https://sketchfab.com/3d-models/d76fce2f47a24d1293d057d27e37832d
+  "Donut [free download]" von scrampunk, CC BY 4.0
+    https://sketchfab.com/3d-models/8655b5bf7d4e4398b6cdd1dd90b0bb4a
+  "Cupcake" von nathanielmoore, CC BY 4.0
+    https://sketchfab.com/3d-models/8dbd9cf630b34a7db505565547282172
+  "Baby dragon" von Kanna-Nakajima, CC BY 4.0
+    https://sketchfab.com/3d-models/8ebffa958b6247d09b0c40f33f03bbae
+  "Lollipop" von Francesca Cepparulo_3D, CC BY 4.0
+    https://sketchfab.com/3d-models/158655fd3f77415db3f853a3b6bed622
+  "Low Poly Cat" von volkanongun, CC BY 4.0
+    https://sketchfab.com/3d-models/1e7143dfafd04ff4891efcb06949a0b4
+  "Low poly rhinoceros beetle" von Mishi, CC BY 4.0
+    https://sketchfab.com/3d-models/4577c29670074ff7b19e623f0975265a
+  "Ghost" von freshlybaked, CC BY 4.0
+    https://sketchfab.com/3d-models/a0f01623a7c1418caaee24fa1c685c5e
+  "Royal Crown" von Incg5764, CC BY 4.0
+    https://sketchfab.com/3d-models/2d7c97ee437e42f2a93b85bb64bffa2b
+  "Stylized Shark" von kasperromer, CC BY 4.0
+    https://sketchfab.com/3d-models/50b7659bcd4a4ca7b123a50618840332
+  "Party Hat" von the milkwayster, CC BY 4.0
+    https://sketchfab.com/3d-models/286b99f778754c45ba3cd0616b838d03
+  "Gift box" von Multipainkiller Studio, CC BY 4.0
+    https://sketchfab.com/3d-models/9aadeeb6635440af88606903a06950d8
+  "Seahorse" von sirkitree, CC BY 4.0
+    https://sketchfab.com/3d-models/943cda6efec44f65b8b17280cc3d8132
+  "Jellyfish" von milkfromsaturn, CC BY 4.0
+    https://sketchfab.com/3d-models/807729ed9cf84372955fe383693ed743
+  "Low Poly Dolphin" von mano1creative, CC BY 4.0
+    https://sketchfab.com/3d-models/3a7112396c7642df9201094a9b3634b0
+  "Octopus" von yifatshaik, CC BY 4.0
+    https://sketchfab.com/3d-models/f791893db35147a5bba081c7b04af8db
+  "Low Poly Dragon" von louieoliva, CC BY 4.0
+    https://sketchfab.com/3d-models/91836e765d764e098a98a8069d64efc9
+  "Love Low Poly" von VARRRG, CC BY 4.0
+    https://sketchfab.com/3d-models/dd3b881a34904991878dc6a5a05aa1f6
+  "Low-poly Scarab Beetle" von Alice Ursu, CC BY 4.0
+    https://sketchfab.com/3d-models/2786cba44fdf4b7eb6859d6c37996d2e
+  "Fire Elemental" von Mateus Schwaab, CC BY 4.0
+    https://sketchfab.com/3d-models/237d96a17e5d47659667e74026a1ae2a
+  "Low poly fox" von Pandaaaaaaaa, CC BY 4.0
+    https://sketchfab.com/3d-models/d99158951c634f6cb52eab920ffb55eb
+Geändert: ein Mesh in Ruhehaltung ohne Skelett, Größe und Blickrichtung angepasst, Bilder verkleinert; viele Tiere sind
+umgefärbt, gestreckt oder mit Zubehör ergänzt.
 Gebaut mit tools/modelle/haustiere.mjs (Auswahl: tools/modelle/haustiere.json).

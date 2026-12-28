@@ -23,7 +23,7 @@ Roblox-Engine (`js/rbx/`):
 
 Umgestellt sind bisher Welten, das Wetter in den Welten, der Spiel-Hintergrund, Münzrollen, der Münzbaumgarten und alle Münzen
 (Münzindex mit Entdeckungs-Animation, Wetter-Seite), Eier mit Schlüpfen
-und die ganze Spiel-Oberfläche: HUD, Menü und alle Fenster. Haustiere sind eine Liste, zehn davon mit 3D-Modell. Die Taschen haben eine
+und die ganze Spiel-Oberfläche: HUD, Menü und alle Fenster. Haustiere sind eine Liste mit 3D-Bildern. Die Taschen haben eine
 eigene 3D-Vorschau mit Three.js (noch nicht mit der Roblox-Engine), ebenso der Aura-Shop. Die Auras selbst zeigt
 das Spiel weiter mit der Roblox-Engine.
 
@@ -34,7 +34,7 @@ das Spiel weiter mit der Roblox-Engine.
 | Eierhalle | `eier/` | Vorschau |
 | Münzrollen | `rollen/` | Vorschau |
 | Münzbaumgarten | `garten/` | Vorschau |
-| Haustiere | `haustiere/` | Liste, zehn Tiere mit 3D-Modell |
+| Haustiere | `haustiere/` | Liste mit 3D-Bildern |
 | Taschen | `taschen/` | Vorschau |
 | Edelsteine | `edelsteine/` | Vorschau |
 | Edelstein-Schleiferei | `schleiferei/` | Vorschau |
@@ -471,11 +471,14 @@ gespeichert); `ShopRemote` kennt `hatch` und `feedPet`, die Regeln stehen in `Pe
 Drop-Chance und kurzer Beschreibung, oben eine Übersicht der Seltenheiten und Filter nach Ei. Die früheren
 49 Voxel-Tiere mit 3D-Modellen, Blender-Export und `Haustiere.rbxmx` sind entfernt.
 
-**3D-Modelle (Probe mit zehn Tieren):** Hund, Hase, Fuchs, Panda, Einhorn, Reh, Eule, Pinguin, Robbe und Eisbär haben
-ein Modell von Sketchfab (CC BY 4.0). Sie erscheinen auf den Karten, beim Schlüpfen und in den Fenstern des Spiels.
-- `tools/modelle/haustiere.json` ist die Liste (Pet-Id, Sketchfab-Id, Urheber, Drehung, Farben). `npm run sketchfab -- <id>`
-  lädt ein Tier und bereitet es auf, `npm run haustiere` baut daraus `assets/modelle/haustiere.glb` und
-  `haustiere/js/petModels.js`. Neue Urheber auch in `LIZENZ.txt`, Lobby-Credits und „Mitwirkende“ eintragen.
+**3D-Modelle:** Alle 99 Tiere haben ein Modell. Sie erscheinen auf den Karten, beim Schlüpfen und in den Fenstern des
+Spiels. Die meisten sind aus Modellen von Sketchfab (CC BY 4.0) gebaut, umgefärbt oder mit Zubehör ergänzt; einige
+(Engelchen, Pixel-Hase, Goldenes Ticket …) bestehen aus einfachen eigenen Formen.
+- `tools/modelle/haustiere.json` ist die Liste. Die Angaben (Drehung, Farben, Verlauf, Zubehör) stehen oben in
+  `aufbereiten.mjs`. `npm run haustiere -- <id> …` holt und bereitet einzelne Tiere neu auf (Token wie bei
+  `npm run sketchfab`), `npm run haustiere` legt alle zu `assets/modelle/haustiere.glb` zusammen und schreibt
+  `haustiere/js/petModels.js`, `haustierQuellen.json` und den Abschnitt in `LIZENZ.txt`. Lobby-Credits und
+  „Mitwirkende“ in Roblox lesen die Urheber aus `petModels.js`.
 - In Roblox: `haustiere.glb` (liegt im Welten-ZIP) mit **Import 3D** einfügen, das Model in `CoinmasterHaustiere`
   umbenennen und nach **ReplicatedStorage** legen.
 

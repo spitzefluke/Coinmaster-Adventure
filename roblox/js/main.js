@@ -13,7 +13,7 @@ import { RARITIES as GARDEN_RARITIES, TREES, TOOLS, FENCES, GARDEN } from '../..
 import { PLANETS, WORLDS, REBIRTH } from '../../welten/js/worlds.js';
 import { AURAS, RARITIES, THEMES, BONUSES } from '../../auren/js/auras.js';
 import { PETS } from '../../haustiere/js/pets.js';
-import { PET_MODELS } from '../../haustiere/js/petModels.js';
+import { PET_MODELS, PET_SOURCES } from '../../haustiere/js/petModels.js';
 import { BOOSTS, ROBUX } from '../../spiel/js/state.js';
 import { TREES as SKILL_TREES, BRANCHES, SKILLS, CURRENCIES as SKILL_CURRENCIES } from '../../spiel/js/skills.js';
 import { DAILY, WHEEL, GROUP_BONUS, BOARDS, CODES } from '../../spiel/js/rewards.js';
@@ -265,12 +265,13 @@ MODELLE (Häuser, Bäume, Felsen, Berge in der Ferne) – einmalig:
   Einstellungen unter „Mitwirkende“): Magic crystals von Enn Shtyka, Stylized Crystal von LowlyPoly, Torii Japanese Gate Low Poly
   von konomori, Pagoda Small von BenjiToddArtist.
 
-HAUSTIERE (${Object.keys(PET_MODELS).length} Tiere haben schon ein eigenes 3D-Modell) – einmalig:
+HAUSTIERE (${Object.keys(PET_MODELS).length} Tiere mit eigenem 3D-Modell) – einmalig:
   1. Wie oben mit „Import 3D“ welten/haustiere.glb einfügen, nichts zusammenführen.
   2. Das Model in „CoinmasterHaustiere“ umbenennen und in ReplicatedStorage ziehen (nicht ServerStorage, die
-     Spieler müssen es sehen). Schlüpfen, Inventar und Eier-Laden zeigen dann diese Tiere, die übrigen wie bisher.
-  Die Tiere sind von Sketchfab (CC BY 4.0, angepasst), auch diese Urheber stehen unter „Mitwirkende“:
-${Object.values(PET_MODELS).map((m) => `  ${m.name} von ${m.von}`).join('\n')}
+     Spieler müssen es sehen). Schlüpfen, Inventar und Eier-Laden zeigen dann diese Tiere.
+     Solange das Model fehlt, erscheinen Kugeln und Block-Tiere als Ersatz.
+  Die meisten Tiere sind aus Modellen von Sketchfab gebaut (CC BY 4.0, angepasst), auch diese Urheber stehen unter „Mitwirkende“:
+${Object.values(PET_SOURCES).map((m) => `  ${m.name} von ${m.von}`).join('\n')}
 
 HIMMELSBILDER (gemalter Himmel mit Wolken) – je Welt einmal:
   Im Ordner welten/himmel/<welt>/ liegen seite.jpg, oben.jpg und unten.jpg.
