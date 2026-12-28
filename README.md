@@ -1928,6 +1928,8 @@ ins All.
   - Die Reise: `welt.js`, `schlucht.js` (Hängebrücke), `wetter.js` (Nebelmeer, Wolken, Regen, Blitze), `wesen.js` (Himmelsrochen
     und die mechanische Eule).
   - Das Labor: `labor.js` (Maschine), `einrichtung.js` (Raum), `tisch.js` (Arbeitstisch mit Zeichnung, Brenner und Wasserglas).
+  - Die Unendlichkeitsmünze: `muenze.js`. `lebe()` steuert das Licht, das durch die Schleife läuft (`strom`, `lauf`), die Welle im
+    Band, die Lichtfäden und die Funken; `schwung()` ist eine Drehung, die leicht überschwingt und auspendelt.
   - Das Finale: `muenze.js`, `knall.js`, `all.js`. Himmel, Materialien und Nachbearbeitung: `kern.js`.
   - Jedes Bild hängt nur von der Filmzeit ab, auch der Stoff rechnet in festen Schritten. Die Bewegungsunschärfe entsteht aus 2
     bis 16 Zwischenbildern (`UNSCHARF` in `film.js`), am meisten beim Zerspringen und beim Flug durchs All.
