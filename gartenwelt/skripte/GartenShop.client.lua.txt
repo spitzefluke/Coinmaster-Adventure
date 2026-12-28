@@ -1,0 +1,2594 @@
+-- Coinmaster Adventure · Läden der Gartenwelt mit Gartentokens (Client): Händler, Gartenhändler, Werkzeugladen, Eventshop
+-- Gehört nach StarterPlayer › StarterPlayerScripts (LocalScript „GartenShop“). Braucht in ReplicatedStorage ›
+-- CoinmasterAdventure: GardenData, LootBuilder, GameUI und die RemoteFunction GardenRemote (wie der Garten-Client).
+-- Die Läden kommen mit der Gartenwelt (Insel-Editor):
+--   Händler-Stand am Ende der Gärtnerei: Tresen mit Attribut Laden = "Haendler", Waagschale Laden = "Waage".
+--   Gartenhändler in der Gärtnerei: Theke mit Laden = "Gaertner".
+--   Werkzeugladen (ToolsLaden): Theke mit Laden = "Tools".
+--   Eventshop: Theke mit Laden = "Eventshop" (steht nur, solange ein Event läuft; sonst ist dort die Baustelle).
+--   Hinter jeder Theke steht eine Figur (Model mit Figur = "haendler", "gaertner", "tools" oder "eventshop", Teile mit
+--   Glied = Kopf/ArmL/ArmR).
+-- Dieses Skript hängt an jede Theke einen ProximityPrompt (Taste E). Welche Reiter es gibt, steht in GardenData.Shops.
+-- Öffnen: Die Kamera fliegt im Bogen zur Theke, Kinobalken gleiten herein, das Fenster baut sich mit Lichtblitz und
+-- Funken auf. Links steht die Vitrine: das gewählte Angebot groß und drehend auf einem Sockel, mit Seltenheit, Wirkung,
+-- Vorrat und Preis. Rechts die Angebote als kleine Karten (antippen = in die Vitrine). Angebote mit Vorrat gibt es
+-- je Spieler nur ein paar Mal, dann sind sie ausverkauft (grau), bis der Laden aufgefüllt wird: Die Leiste über den
+-- Karten zählt bis zum Nachschub herunter.
+-- Die Figur hinter der Theke schaut zum Spieler, atmet, winkt beim Kaufen und Verkaufen, schüttelt den Kopf, wenn die
+-- Tokens nicht reichen oder etwas ausverkauft ist, und sagt in einer Sprechblase etwas dazu (nur bei dir, der Server
+-- merkt davon nichts).
+-- Händler: nur Verkaufen – Früchte aus dem Korb gegen Gartentokens (GardenRemote "sell"), goldene Früchte zählen
+--   dreifach. Die Früchte fliegen auf die Waage, die wippt, Tokens regnen in die Anzeige und der Zähler rollt hoch.
+-- Gartenhändler:
+--   Samenkisten  – Glücksrolle: Die Kiste bebt und springt auf, ein Band aus Samentüten rast vorbei, wird langsamer,
+--                  ruckelt knapp am Ziel vorbei und rastet auf dem Gewinn ein. Seltene Treffer mit Strahlen und Konfetti.
+--   Garten       – wechselnde Auswahl: alle 15 Minuten neue Angebote (für alle gleich, GardenData.Rotation), je nur
+--                  wenig Vorrat. Die Leiste zählt bis zur neuen Auswahl herunter.
+-- Werkzeugladen: Gießkannen, Dünger (Boost für ein Beet), Spezial („Kommt bald“).
+-- Eventshop: verkleidet sich für das laufende Event (Farbe, Symbol, Titel).
+--   Jetzt        – die Artikel der laufenden Events und die Eventshop-Klassiker, je Event mit Schild und Countdown.
+--   Kalender     – alle Events nach Datum: LIVE / BALD, Zeitraum, Countdown und was es dort gibt.
+-- Kaufen mit Gartentokens (GardenRemote "tokenBuy").
+-- Schließen: ✕ oder Gamepad B. Die Kamera fliegt zurück.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+local Lighting = game:GetService("Lighting")
+
+local root = ReplicatedStorage:WaitForChild("CoinmasterAdventure")
+local GardenData = require(root:WaitForChild("GardenData"))
+local LootBuilder = require(root:WaitForChild("LootBuilder"))
+local GameUI = require(root:WaitForChild("GameUI"))
+local me = Players.LocalPlayer
+local playerGui = me:WaitForChild("PlayerGui")
+
+-- ── Farben ──
+local C = {
+	Gold = Color3.fromRGB(255, 212, 90),
+	GoldDeep = Color3.fromRGB(196, 136, 30),
+	Cream = Color3.fromRGB(255, 246, 223),
+	Ink = Color3.fromRGB(62, 38, 14),
+	Green = Color3.fromRGB(110, 214, 104),
+	GreenDeep = Color3.fromRGB(46, 140, 60),
+	Red = Color3.fromRGB(255, 110, 110),
+	Pink = Color3.fromRGB(255, 158, 200),
+	PinkDeep = Color3.fromRGB(150, 52, 98),
+	Grey = Color3.fromRGB(96, 104, 100),
+}
+-- Aussehen und Sprüche je Laden
+local THEMES = {
+	haendler = {
+		Title = "Händler", Sub = "Früchte gegen Gartentokens", Icon = "🪙", Speaker = "Händler",
+		Action = "Handeln", Object = "Händler · Gartentokens", Prompt = "HaendlerPrompt",
+		Panel = Color3.fromRGB(30, 58, 42), PanelDeep = Color3.fromRGB(16, 34, 24), Card = Color3.fromRGB(44, 80, 58), CardDeep = Color3.fromRGB(26, 50, 36),
+		Accent = Color3.fromRGB(255, 212, 90), AccentDeep = Color3.fromRGB(196, 136, 30), Muted = Color3.fromRGB(180, 208, 186),
+		StripeA = Color3.fromRGB(76, 175, 80), StripeB = Color3.fromRGB(255, 250, 240),
+		Lines = {
+			hello = { "Willkommen an meinem Stand!", "Frische Früchte? Ich zahle gut!", "Schön, dich zu sehen! Was darf's sein?" },
+			sell = { "Prächtige Ware! Hier, deine Tokens.", "Die sind ja knackig frisch!", "Gerne wieder, mein Freund!" },
+			buy = { "Gute Wahl!", "Viel Freude damit!", "Ein feines Stück!" },
+			crate = { "Mal sehen, was drin steckt …", "Ich bin gespannt!" },
+			lucky = { "Unglaublich! So eine hatte ich lange nicht!", "Was für ein Glück!" },
+			poor = { "Dafür fehlen dir noch %s Tokens.", "Hmm, da fehlen dir noch %s Tokens." },
+			soldout = { "Leider ausverkauft! Nachschub in %s.", "Alles weg! In %s gibt's Nachschub." },
+			blocked = { "%s." },
+			restock = { "Frische Ware ist da!", "Nachschub! Greif zu!" },
+			empty = { "Dein Korb ist leer. Ernte erst ein paar Bäume!" },
+			fail = { "Hm, das hat nicht geklappt.", "Moment, da hakt was." },
+			bye = { "Bis bald!", "Komm gut heim!", "Auf Wiedersehen!" },
+		},
+	},
+	tools = {
+		Title = "Werkzeugladen", Sub = "Kannen, Dünger und Spezialwerkzeug", Icon = "🛠️", Speaker = "Werkzeugmeister",
+		Action = "Einkaufen", Object = "Werkzeugladen · Gartentokens", Prompt = "WerkzeugPrompt",
+		Panel = Color3.fromRGB(34, 48, 70), PanelDeep = Color3.fromRGB(17, 25, 40), Card = Color3.fromRGB(50, 68, 96), CardDeep = Color3.fromRGB(28, 40, 60),
+		Accent = Color3.fromRGB(255, 150, 70), AccentDeep = Color3.fromRGB(194, 65, 12), Muted = Color3.fromRGB(182, 198, 222),
+		StripeA = Color3.fromRGB(255, 138, 61), StripeB = Color3.fromRGB(255, 243, 224),
+		Lines = {
+			hello = { "Moin! Gutes Werkzeug, faire Preise.", "Willkommen in der Werkstatt!", "Brauchst du was zum Gießen?" },
+			buy = { "Damit wächst alles schneller!", "Gut gewählt, das hält ewig.", "Pass gut drauf auf!" },
+			lucky = { "Das Beste aus meiner Werkstatt!" },
+			poor = { "Dafür fehlen dir noch %s Tokens.", "Spar noch %s Tokens, dann gehört es dir." },
+			soldout = { "Ausverkauft! Ich schmiede schon nach, in %s.", "Alles weg! In %s gibt's neue." },
+			blocked = { "%s." },
+			restock = { "Frisch aus der Werkstatt!", "Nachschub ist da!" },
+			fail = { "Hm, das hat nicht geklappt.", "Moment, da klemmt was." },
+			bye = { "Bis zum nächsten Mal!", "Viel Erfolg im Garten!" },
+		},
+	},
+	gaertner = {
+		Title = "Gartenhändler", Sub = "Samenkisten und alles für den Garten", Icon = "🌱", Speaker = "Gärtnerin",
+		Action = "Einkaufen", Object = "Gartenhändler · Gartentokens", Prompt = "GaertnerPrompt",
+		Panel = Color3.fromRGB(46, 62, 34), PanelDeep = Color3.fromRGB(24, 36, 18), Card = Color3.fromRGB(66, 88, 48), CardDeep = Color3.fromRGB(38, 54, 28),
+		Accent = Color3.fromRGB(176, 230, 96), AccentDeep = Color3.fromRGB(86, 150, 40), Muted = Color3.fromRGB(204, 222, 180),
+		StripeA = Color3.fromRGB(122, 190, 70), StripeB = Color3.fromRGB(255, 244, 214),
+		Lines = {
+			hello = { "Hallo! Frische Samen und neue Gartenideen!", "Schön, dass du da bist! Schau dich um.", "Heute habe ich etwas Besonderes da!" },
+			buy = { "Das wird deinem Garten gefallen!", "Gute Wahl!", "Viel Freude damit!" },
+			crate = { "Dreh das Glücksrad … ähm, die Rolle!", "Mal sehen, was drin steckt …", "Daumen drücken!" },
+			lucky = { "Wahnsinn! So ein Glück!", "Was für ein Fang! Den hatte ich lange nicht!" },
+			poor = { "Dafür fehlen dir noch %s Tokens.", "Hmm, da fehlen dir noch %s Tokens." },
+			soldout = { "Leider weg! Neue Ware in %s.", "Alles verkauft! In %s gibt's Nachschub." },
+			blocked = { "%s." },
+			restock = { "Neue Auswahl ist da!", "Frisch eingetroffen! Greif zu!" },
+			fail = { "Hm, das hat nicht geklappt.", "Moment, da hakt was." },
+			bye = { "Bis bald und viel Glück beim Gärtnern!", "Komm bald wieder!" },
+		},
+	},
+	eventshop = {
+		-- Farben, Symbol und Titel kommen vom laufenden Event (dressEventshop)
+		Title = "Eventshop", Sub = "Artikel nur für kurze Zeit", Icon = "🎪", Speaker = "Eventmeisterin",
+		Action = "Einkaufen", Object = "Eventshop · Gartentokens", Prompt = "EventshopPrompt",
+		Panel = Color3.fromRGB(40, 34, 64), PanelDeep = Color3.fromRGB(20, 16, 38), Card = Color3.fromRGB(58, 50, 92), CardDeep = Color3.fromRGB(32, 26, 58),
+		Accent = Color3.fromRGB(79, 209, 197), AccentDeep = Color3.fromRGB(30, 130, 120), Muted = Color3.fromRGB(200, 196, 226),
+		StripeA = Color3.fromRGB(79, 209, 197), StripeB = Color3.fromRGB(255, 246, 236),
+		Lines = {
+			hello = { "Willkommen im Eventshop! Nur für kurze Zeit!", "Hereinspaziert! Das gibt es nur jetzt!", "Schön, dich zu sehen! Schau, was neu ist!" },
+			buy = { "Ein echtes Sammlerstück!", "Das bleibt dir auch nach dem Event!", "Gute Wahl!" },
+			lucky = { "Das Beste aus dem ganzen Event!", "Wow, das Prunkstück!" },
+			poor = { "Dafür fehlen dir noch %s Tokens.", "Spar noch %s Tokens, das Event läuft ja noch!" },
+			soldout = { "Leider weg! Nachschub in %s.", "Alles verkauft! In %s kommt mehr." },
+			blocked = { "%s." },
+			restock = { "Nachschub für das Event!", "Frische Event-Ware!" },
+			noevent = { "Gerade läuft kein Event. Schau in den Kalender!" },
+			fail = { "Hm, das hat nicht geklappt.", "Moment, da klemmt was." },
+			bye = { "Bis zum nächsten Event!", "Viel Spaß beim Feiern!" },
+		},
+	},
+}
+local LADEN = { Haendler = "haendler", Gaertner = "gaertner", Tools = "tools", Eventshop = "eventshop" }
+local TAB_ICON = { verkaufen = "🧺", event = "🎉", kalender = "📅", kisten = "🎁", garten = "🏡", kannen = "💧", duenger = "✨", spezial = "⭐" }
+local TAB_HINT = {
+	verkaufen = "Goldene Früchte bringen dreimal so viele Tokens. Früchte kannst du auch an Haustiere verfüttern oder in der Gärtnerei gegen Samen tauschen.",
+	event = "Event-Artikel gibt es nur, solange ihr Event läuft. Was du kaufst, bleibt dir auch danach.",
+	kalender = "Jedes Event kommt jedes Jahr wieder. Tipp auf ein Event, um zu sehen, was es dort gibt.",
+	kisten = "In jeder Kiste steckt ein Samen. Tipp in der Vitrine auf „Chancen“, um zu sehen, was drin sein kann.",
+	garten = "Alle 15 Minuten eine neue Auswahl, für alle gleich. Seltenes taucht seltener auf, und von allem gibt es nur ein Stück.",
+	kannen = "Gießkannen lassen Pflanzen schneller wachsen. Bessere Kannen gießen mehrere Beete, haben mehrere Ladungen oder geben Bonus-Früchte.",
+	duenger = "Dünger gibt einem Beet eine Weile lang einen Boost: mehr Ernte, schneller wachsen, goldene Früchte oder Riesenwuchs.",
+	spezial = "Spezialwerkzeug ist in Arbeit und kommt bald.",
+}
+local TITLE = Enum.Font.FredokaOne
+local BOLD = Enum.Font.GothamBold
+local TEXT = Enum.Font.GothamMedium
+
+-- ── kleine Helfer ──
+local function make(className, props, parent)
+	local o = Instance.new(className)
+	for k, v in pairs(props) do
+		o[k] = v
+	end
+	if parent then o.Parent = parent end
+	return o
+end
+local function corner(parent, r)
+	return make("UICorner", { CornerRadius = r or UDim.new(0, 12) }, parent)
+end
+local function stroke(parent, color, thickness, transparency)
+	return make("UIStroke", { Color = color, Thickness = thickness or 2, Transparency = transparency or 0, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, parent)
+end
+local function gradient(parent, c0, c1, rotation)
+	return make("UIGradient", { Color = ColorSequence.new(c0, c1), Rotation = rotation or 90 }, parent)
+end
+local function label(parent, props)
+	local l = make("TextLabel", { BackgroundTransparency = 1, Font = TEXT, TextColor3 = C.Cream, TextScaled = true, Text = "" }, parent)
+	for k, v in pairs(props) do
+		l[k] = v
+	end
+	return l
+end
+local function maxText(parent, size)
+	return make("UITextSizeConstraint", { MaxTextSize = size }, parent)
+end
+local function pad(parent, x, y)
+	return make("UIPadding", { PaddingLeft = UDim.new(0, x), PaddingRight = UDim.new(0, x), PaddingTop = UDim.new(0, y), PaddingBottom = UDim.new(0, y) }, parent)
+end
+local function tween(o, t, props, style, dir)
+	local tw = TweenService:Create(o, TweenInfo.new(t, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), props)
+	tw:Play()
+	return tw
+end
+local function fmt(n)
+	return GardenData.FormatNumber(math.floor(n + 0.5))
+end
+-- 272 → "4:32", 3725 → "1:02:05"
+local function clock(sec)
+	sec = math.max(0, math.floor(sec))
+	local h, m, s = math.floor(sec / 3600), math.floor(sec / 60) % 60, sec % 60
+	if h > 0 then return string.format("%d:%02d:%02d", h, m, s) end
+	return string.format("%d:%02d", m, s)
+end
+local function rarityOf(item)
+	return GardenData.RarityById[item and item.Rarity or "gewoehnlich"] or GardenData.Rarities[1]
+end
+local function toast(text, color)
+	pcall(GameUI.Toast, text, color)
+end
+local function smooth(k)
+	k = math.clamp(k, 0, 1)
+	return k * k * (3 - 2 * k)
+end
+local function backOut(k)
+	k = math.clamp(k, 0, 1)
+	return 1 + 2.7 * (k - 1) ^ 3 + 1.7 * (k - 1) ^ 2
+end
+-- Uhrzeit des Servers (für den Nachschub-Takt; auf dem Server zählt os.time())
+local function serverNow()
+	local ok, t = pcall(function()
+		return workspace:GetServerTimeNow()
+	end)
+	if ok and type(t) == "number" then return math.floor(t) end
+	return os.time()
+end
+
+-- Spielstand (wie der Garten-Client: Attribut Garden am Spieler)
+local function gardenRaw()
+	return me:GetAttribute("Garden") or "null"
+end
+local function garden()
+	local ok, g = pcall(function()
+		return HttpService:JSONDecode(gardenRaw())
+	end)
+	return GardenData.Clean(ok and g or nil)
+end
+-- nach einer Aktion warten, bis der neue Spielstand da ist (höchstens 3 s)
+local function waitGarden(beforeRaw)
+	local t0 = os.clock()
+	while gardenRaw() == beforeRaw and os.clock() - t0 < 3 do
+		task.wait(0.05)
+	end
+	return garden()
+end
+local function invoke(action, a, b)
+	local remote = root:FindFirstChild("GardenRemote")
+	if not remote then return false, "Der Laden hat gerade zu" end
+	local ok, res, text = pcall(function()
+		return remote:InvokeServer(action, a, b)
+	end)
+	if not ok then return false, "Das geht gerade nicht" end
+	return res, text
+end
+
+-- ── 3D-Bild in einem ViewportFrame ──
+-- Vorderseite der Modelle zeigt nach −Z; die Kamera schaut schräg von vorne oben
+local spinning = nil -- Karte unter der Maus
+local vitView = nil -- Vitrine (dreht sich immer)
+local function aim(view)
+	local off = (CFrame.Angles(0, math.rad(view.Yaw), 0) * CFrame.Angles(math.rad(view.Pitch), 0, 0)):VectorToWorldSpace(Vector3.new(0, 0, -view.Dist))
+	view.Cam.CFrame = CFrame.lookAt(view.Center + off, view.Center)
+end
+local function viewport(parent, model, props)
+	props = props or {}
+	local vf = make("ViewportFrame", {
+		Name = "Bild",
+		BackgroundTransparency = 1,
+		Size = props.Size or UDim2.fromScale(1, 1),
+		Position = props.Position or UDim2.fromScale(0, 0),
+		AnchorPoint = props.AnchorPoint or Vector2.new(0, 0),
+		Ambient = Color3.fromRGB(150, 150, 150),
+		LightColor = Color3.fromRGB(255, 248, 230),
+		LightDirection = Vector3.new(-0.6, -1, 0.8),
+		ZIndex = props.ZIndex or 3,
+	}, parent)
+	local cam = make("Camera", { FieldOfView = 30 }, vf)
+	vf.CurrentCamera = cam
+	local view = { Cam = cam, Center = Vector3.new(0, 1, 0), Dist = 6, Pitch = props.Pitch or 14, Yaw = props.Yaw or 24, Frame = vf, Model = model }
+	if model then
+		model.Parent = vf
+		local ok, cf, size = pcall(function()
+			return model:GetBoundingBox()
+		end)
+		if ok and cf then
+			view.Center = cf.Position
+			view.Dist = math.max(0.5, size.Magnitude / 2 / math.tan(math.rad(15)) * (props.Zoom or 1.02))
+		end
+	end
+	aim(view)
+	return view
+end
+
+-- ── Zustand ──
+local state = {
+	Open = false, Busy = false, Shop = "haendler", Tab = "verkaufen", Tabs = {}, Sel = {}, Shown = 0, Cards = {}, Prompt = nil,
+	Part = nil, G = nil, Cycle = nil, Gen = 0, SayGen = 0, Restock = nil, VitStock = nil, ActiveUntil = 0,
+}
+local function theme()
+	return THEMES[state.Shop] or THEMES.haendler
+end
+-- Der Eventshop verkleidet sich für das laufende Event (höchste Prio): Farben, Symbol und Titel; ohne Event Türkis
+local EVENTSHOP_BASE = {}
+for k, v in pairs(THEMES.eventshop) do
+	EVENTSHOP_BASE[k] = v
+end
+local function dressEventshop(now)
+	local T = THEMES.eventshop
+	for k, v in pairs(EVENTSHOP_BASE) do
+		T[k] = v
+	end
+	local ev = GardenData.EventCurrent(now)
+	state.Dress = ev and ev.Id or "keins"
+	if not ev then return end
+	local white, black = Color3.new(1, 1, 1), Color3.new(0, 0, 0)
+	T.Title = "Eventshop · " .. ev.Name
+	T.Sub = ev.Title .. " · nur für kurze Zeit"
+	T.Icon = ev.Icon
+	T.Accent = ev.Color:Lerp(white, 0.12)
+	T.AccentDeep = ev.Color:Lerp(black, 0.45)
+	T.StripeA = ev.Color
+	T.Panel = ev.Color:Lerp(Color3.fromRGB(24, 20, 40), 0.8)
+	T.PanelDeep = ev.Color:Lerp(Color3.fromRGB(12, 10, 22), 0.88)
+	T.Card = ev.Color:Lerp(Color3.fromRGB(40, 34, 64), 0.72)
+	T.CardDeep = ev.Color:Lerp(Color3.fromRGB(22, 18, 40), 0.82)
+	T.Muted = ev.Color:Lerp(white, 0.7)
+end
+
+-- ── Läden und Figuren finden (kommen mit der Gartenwelt, vielleicht erst später eingestreamt) ──
+local figures = {} -- shopId → Model
+local opening = false
+local openShop -- vorwärts
+local function waageOf(part)
+	local holder = part:FindFirstAncestorWhichIsA("Model") or part.Parent
+	if holder then
+		for _, d in ipairs(holder:GetDescendants()) do
+			if d:IsA("BasePart") and d:GetAttribute("Laden") == "Waage" then return d end
+		end
+	end
+	return nil
+end
+local function attachStand(part, shopId)
+	local T = THEMES[shopId]
+	if part:FindFirstChild(T.Prompt) then return end
+	local prompt = make("ProximityPrompt", {
+		Name = T.Prompt,
+		ActionText = T.Action,
+		ObjectText = T.Object,
+		HoldDuration = 0.25,
+		MaxActivationDistance = 12,
+		RequiresLineOfSight = false,
+	}, part)
+	prompt.Triggered:Connect(function()
+		if not opening then
+			openShop(part, prompt, shopId)
+		end
+	end)
+end
+local function check(inst)
+	if inst:IsA("BasePart") then
+		local shopId = LADEN[inst:GetAttribute("Laden")]
+		if shopId then attachStand(inst, shopId) end
+	elseif inst:IsA("Model") then
+		local f = inst:GetAttribute("Figur")
+		if f and THEMES[f] then figures[f] = inst end
+	end
+end
+task.defer(function()
+	for _, d in ipairs(workspace:GetDescendants()) do
+		check(d)
+	end
+end)
+workspace.DescendantAdded:Connect(check)
+
+-- ── Oberfläche ──
+local gui = make("ScreenGui", { Name = "GartenShop", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 40, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Enabled = false }, playerGui)
+local barTop = make("Frame", { Name = "KinoOben", BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, Size = UDim2.fromScale(1, 0.1), Position = UDim2.fromScale(0, -0.1), ZIndex = 1 }, gui)
+local barBottom = make("Frame", { Name = "KinoUnten", BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, Size = UDim2.fromScale(1, 0.1), Position = UDim2.fromScale(0, 1), ZIndex = 1 }, gui)
+local flash = make("Frame", { Name = "Blitz", BackgroundColor3 = Color3.fromRGB(255, 250, 225), BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 90 }, gui)
+
+local PANEL_W, PANEL_MAX = 0.64, 1000
+local panel = make("Frame", { Name = "Fenster", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.fromScale(0.975, 0.52), Size = UDim2.fromScale(PANEL_W, 0.78), BackgroundColor3 = C.Cream, ZIndex = 2, Visible = false }, gui)
+corner(panel, UDim.new(0, 22))
+local panelGrad = gradient(panel, C.Cream, C.Cream, 90)
+local panelStroke = stroke(panel, C.Gold, 3)
+make("UISizeConstraint", { MaxSize = Vector2.new(PANEL_MAX, 680), MinSize = Vector2.new(460, 340) }, panel)
+local panelScale = make("UIScale", { Scale = 1 }, panel)
+-- Markise: bunte Bögen über der Oberkante
+local awning = make("Frame", { Name = "Markise", BackgroundTransparency = 1, Size = UDim2.new(1, -44, 0, 26), Position = UDim2.new(0, 22, 0, -13), ZIndex = 4 }, panel)
+make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, SortOrder = Enum.SortOrder.LayoutOrder }, awning)
+local scallops = {}
+for i = 1, 16 do
+	local s = make("Frame", { Name = "Bogen", Size = UDim2.fromScale(1 / 16, 1), BorderSizePixel = 0, LayoutOrder = i, ZIndex = 4 }, awning)
+	corner(s, UDim.new(0.5, 0))
+	scallops[i] = s
+end
+-- Licht, das beim Aufbau über das Fenster streicht, und weißer Schleier darüber
+local veil = make("Frame", { Name = "Schleier", BackgroundColor3 = Color3.fromRGB(255, 252, 235), BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 50, BackgroundTransparency = 1 }, panel)
+corner(veil, UDim.new(0, 22))
+local sweep = make("Frame", { Name = "Lichtstreif", BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 51, BackgroundTransparency = 0, Visible = false }, panel)
+corner(sweep, UDim.new(0, 22))
+local sweepGrad = make("UIGradient", {
+	Rotation = 20,
+	Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.42, 1), NumberSequenceKeypoint.new(0.5, 0.35), NumberSequenceKeypoint.new(0.58, 1), NumberSequenceKeypoint.new(1, 1) }),
+	Offset = Vector2.new(-1, 0),
+}, sweep)
+
+-- Kopf: Wappen, Titel, Tokens, Schließen
+local head = make("Frame", { Name = "Kopf", BackgroundTransparency = 1, Size = UDim2.new(1, -40, 0.13, 0), Position = UDim2.new(0, 20, 0, 18), ZIndex = 3 }, panel)
+local emblem = make("Frame", { Name = "Wappen", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.fromScale(0.95, 0.95), BackgroundColor3 = C.Gold, ZIndex = 3 }, head)
+make("UIAspectRatioConstraint", { AspectRatio = 1 }, emblem)
+corner(emblem, UDim.new(1, 0))
+local emblemGrad = gradient(emblem, C.Gold, C.GoldDeep, 60)
+local emblemStroke = stroke(emblem, C.Cream, 2.5)
+local emblemIcon = label(emblem, { Text = "🪙", Size = UDim2.fromScale(0.64, 0.64), Position = UDim2.fromScale(0.18, 0.17), ZIndex = 4 })
+local titleLabel = label(head, { Font = TITLE, Text = "Händler", TextColor3 = C.Gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromScale(0.46, 0.6), Position = UDim2.fromScale(0.105, 0.02), ZIndex = 3, TextStrokeColor3 = Color3.new(0, 0, 0), TextStrokeTransparency = 0.6 })
+local subLabel = label(head, { Text = "", TextColor3 = C.Cream, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromScale(0.46, 0.28), Position = UDim2.fromScale(0.107, 0.66), ZIndex = 3 })
+-- Eventshop: kleiner Kicker „🎪 EVENTSHOP“ über dem Namen des Events
+local kickLabel = label(head, { Name = "Kicker", Font = BOLD, Text = "", TextColor3 = C.Cream, TextTransparency = 0.15, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromScale(0.46, 0.2), Position = UDim2.fromScale(0.107, -0.04), ZIndex = 3, Visible = false })
+-- Eventshop: funkelnder Sternenhimmel hinter dem Inhalt (nur sichtbar, solange der Eventshop offen ist)
+local sky = make("Frame", { Name = "Sternenhimmel", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 2, Visible = false }, panel)
+local skyStars = {}
+for i = 1, 18 do
+	local star = make("Frame", { Name = "Stern", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(((i * 37) % 100) / 100, ((i * 53) % 100) / 100), Size = UDim2.fromOffset(3, 3), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 2 }, sky)
+	corner(star, UDim.new(1, 0))
+	TweenService:Create(star, TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true, (i * 0.37) % 3), { BackgroundTransparency = 0.1 }):Play()
+	skyStars[i] = star
+end
+local pill = make("Frame", { Name = "Tokens", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -62, 0.5, 0), Size = UDim2.fromScale(0.3, 0.72), BackgroundColor3 = Color3.new(0, 0, 0), ZIndex = 3 }, head)
+corner(pill, UDim.new(1, 0))
+local pillStroke = stroke(pill, C.Gold, 2)
+local pillScale = make("UIScale", { Scale = 1 }, pill)
+local function coinIcon(parent, size, pos, z)
+	local c = make("Frame", { Name = "Token", Size = size, Position = pos, AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = C.Gold, ZIndex = z or 4 }, parent)
+	make("UIAspectRatioConstraint", { AspectRatio = 1 }, c)
+	corner(c, UDim.new(1, 0))
+	gradient(c, Color3.fromRGB(255, 236, 150), C.GoldDeep, 60)
+	stroke(c, Color3.fromRGB(150, 96, 20), 2)
+	label(c, { Font = TITLE, Text = "G", TextColor3 = Color3.fromRGB(150, 96, 20), Size = UDim2.fromScale(0.7, 0.7), Position = UDim2.fromScale(0.15, 0.13), ZIndex = (z or 4) + 1 })
+	return c
+end
+coinIcon(pill, UDim2.fromScale(0.8, 0.8), UDim2.new(0, 22, 0.5, 0), 4)
+local tokenLabel = label(pill, { Font = TITLE, Text = "0", TextColor3 = C.Cream, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.new(1, -60, 0.7, 0), Position = UDim2.new(0, 44, 0.15, 0), ZIndex = 4 })
+local closeBtn = make("TextButton", { Name = "Schliessen", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.fromScale(0.72, 0.72), BackgroundColor3 = Color3.fromRGB(190, 60, 60), Text = "✕", Font = TITLE, TextScaled = true, TextColor3 = C.Cream, ZIndex = 4, AutoButtonColor = true }, head)
+make("UIAspectRatioConstraint", { AspectRatio = 1 }, closeBtn)
+corner(closeBtn, UDim.new(1, 0))
+stroke(closeBtn, Color3.fromRGB(110, 30, 30), 2)
+
+-- Reiter, Inhalt (Vitrine links, Angebote rechts) und Hinweis unten
+local tabBar = make("Frame", { Name = "Reiter", BackgroundTransparency = 1, Size = UDim2.new(1, -40, 0.068, 0), Position = UDim2.new(0, 20, 0.165, 0), ZIndex = 3 }, panel)
+make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, tabBar)
+local body = make("Frame", { Name = "Inhalt", BackgroundTransparency = 1, Size = UDim2.new(1, -40, 0.665, 0), Position = UDim2.new(0, 20, 0.248, 0), ZIndex = 2 }, panel)
+local offersBox = make("Frame", { Name = "Angebote", BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.25, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromScale(0.63, 1), ZIndex = 2, ClipsDescendants = true }, body)
+corner(offersBox, UDim.new(0, 14))
+local hint = label(panel, { Text = "", TextColor3 = C.Cream, TextWrapped = true, Size = UDim2.new(1, -40, 0.05, 0), Position = UDim2.new(0, 20, 0.928, 0), ZIndex = 3 })
+maxText(hint, 16)
+
+local tabButtons = {}
+local render, showcase, chooseOffer, eventSig -- vorwärts
+
+-- Token-Anzeige: rollt weich zum neuen Wert
+local rollConn = nil
+local function setTokens(value, animate)
+	if rollConn then rollConn:Disconnect() rollConn = nil end
+	if not animate then
+		state.Shown = value
+		tokenLabel.Text = fmt(value)
+		return
+	end
+	local from, t0 = state.Shown, os.clock()
+	rollConn = RunService.RenderStepped:Connect(function()
+		local k = math.min(1, (os.clock() - t0) / 0.9)
+		state.Shown = from + (value - from) * smooth(k)
+		tokenLabel.Text = fmt(state.Shown)
+		if k >= 1 then
+			rollConn:Disconnect()
+			rollConn = nil
+		end
+	end)
+end
+local function pulsePill(color)
+	pillScale.Scale = 1.12
+	tween(pillScale, 0.25, { Scale = 1 }, Enum.EasingStyle.Back)
+	tokenLabel.TextColor3 = color or C.Gold
+	tween(tokenLabel, 0.5, { TextColor3 = C.Cream })
+end
+
+-- Funken rund um ein Fenster (kleine Rauten fliegen nach außen und verblassen)
+local function sparks(parent, n, color, z)
+	for i = 1, n do
+		local a = (i / n) * math.pi * 2 + math.random() * 0.4
+		local s = make("Frame", { Name = "Funke", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(10, 10), Rotation = 45, BackgroundColor3 = color or C.Gold, BorderSizePixel = 0, ZIndex = z or 55 }, parent)
+		local px, py = 0.5 + math.cos(a) * 0.5, 0.5 + math.sin(a) * 0.5
+		s.Position = UDim2.fromScale(px, py)
+		local dist = 40 + math.random() * 70
+		tween(s, 0.7 + math.random() * 0.3, { Position = UDim2.new(px, math.cos(a) * dist, py, math.sin(a) * dist), BackgroundTransparency = 1, Size = UDim2.fromOffset(2, 2), Rotation = 45 + math.random(-90, 90) }, Enum.EasingStyle.Quart)
+		task.delay(1.1, function() s:Destroy() end)
+	end
+end
+local function shake(frame)
+	if not frame or not frame.Parent then return end
+	task.spawn(function()
+		for i = 1, 6 do
+			if not frame.Parent then return end
+			frame.Rotation = (i % 2 == 0 and 2 or -2)
+			task.wait(0.03)
+		end
+		if frame.Parent then frame.Rotation = 0 end
+	end)
+end
+
+-- Farben des Ladens auf das Fenster legen, Reiter neu bauen
+local function applyTheme()
+	local T = theme()
+	panel.BackgroundColor3 = T.Panel
+	panelGrad.Color = ColorSequence.new(T.Panel, T.PanelDeep)
+	panelStroke.Color = T.Accent
+	for i, s in ipairs(scallops) do
+		s.BackgroundColor3 = i % 2 == 1 and T.StripeA or T.StripeB
+	end
+	emblem.BackgroundColor3 = T.Accent
+	emblemGrad.Color = ColorSequence.new(T.Accent:Lerp(Color3.new(1, 1, 1), 0.35), T.AccentDeep)
+	emblemStroke.Color = T.StripeB
+	emblemIcon.Text = T.Icon
+	-- Eventshop: „Eventshop · Halloween“ wird zu Kicker „🎪 EVENTSHOP“ und großem Titel „Halloween“
+	local cut = state.Shop == "eventshop" and string.find(T.Title, " · ", 1, true)
+	if cut then
+		kickLabel.Text = "🎪 " .. string.upper(string.sub(T.Title, 1, cut - 1))
+		kickLabel.Visible = true
+		titleLabel.Text = string.sub(T.Title, cut + #" · ")
+		titleLabel.Position = UDim2.fromScale(0.105, 0.14)
+		titleLabel.Size = UDim2.fromScale(0.46, 0.52)
+	else
+		kickLabel.Visible = false
+		titleLabel.Text = T.Title
+		titleLabel.Position = UDim2.fromScale(0.105, 0.02)
+		titleLabel.Size = UDim2.fromScale(0.46, 0.6)
+	end
+	sky.Visible = state.Shop == "eventshop"
+	for _, star in ipairs(skyStars) do
+		star.BackgroundColor3 = T.Accent:Lerp(Color3.new(1, 1, 1), 0.6)
+	end
+	titleLabel.TextColor3 = T.Accent
+	subLabel.Text = T.Sub
+	subLabel.TextColor3 = T.Muted
+	pill.BackgroundColor3 = T.PanelDeep
+	pillStroke.Color = T.Accent
+	offersBox.BackgroundColor3 = T.PanelDeep
+	hint.TextColor3 = T.Muted
+	for _, b in pairs(tabButtons) do
+		b:Destroy()
+	end
+	tabButtons = {}
+	local tabs = (GardenData.Shops[state.Shop] or GardenData.Shops.haendler).Tabs
+	for i, tab in ipairs(tabs) do
+		local b = make("TextButton", { Name = tab.Id, Size = UDim2.new(1 / #tabs, -6, 1, 0), BackgroundColor3 = T.CardDeep, Font = TITLE, TextScaled = true, Text = (TAB_ICON[tab.Id] and (TAB_ICON[tab.Id] .. " ") or "") .. tab.Name .. (tab.Soon and " · bald" or ""), TextColor3 = C.Cream, LayoutOrder = i, ZIndex = 3, AutoButtonColor = true }, tabBar)
+		corner(b, UDim.new(0, 12))
+		stroke(b, T.Accent, 1.5, 0.6)
+		pad(b, 8, 6)
+		maxText(b, 22)
+		b.Activated:Connect(function()
+			if state.Busy or state.Tab == tab.Id then return end
+			state.Tab = tab.Id
+			state.Tabs[state.Shop] = tab.Id
+			render()
+		end)
+		tabButtons[tab.Id] = b
+	end
+end
+
+-- ── Figur hinter der Theke: Sprechblase und Bewegung (nur bei uns) ──
+local function buildBubble(parent, screen)
+	local holder
+	if screen then
+		holder = make("Frame", { Name = "Sprechblase", BackgroundTransparency = 1, Position = UDim2.fromScale(0.04, 0.13), Size = UDim2.fromScale(0.24, 0.12), ZIndex = 60, Visible = false }, parent)
+		make("UISizeConstraint", { MaxSize = Vector2.new(330, 110) }, holder)
+	else
+		holder = parent
+	end
+	-- innerer Rahmen: wächst beim Erscheinen von unten (der Spitze) aus
+	local inner = make("Frame", { Name = "Rahmen", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromScale(1, 1), ZIndex = 60 }, holder)
+	local scale = make("UIScale", { Scale = 1 }, inner)
+	local tail = make("Frame", { Name = "Spitze", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(screen and 0.18 or 0.5, 0, 1, -12), Size = UDim2.fromOffset(18, 18), Rotation = 45, BackgroundColor3 = C.Cream, BorderSizePixel = 0, ZIndex = 61 }, inner)
+	stroke(tail, C.Ink, 2.5)
+	local blob = make("Frame", { Name = "Blase", BackgroundColor3 = C.Cream, Size = UDim2.new(1, 0, 1, -14), ZIndex = 62 }, inner)
+	corner(blob, UDim.new(0, 16))
+	local blobStroke = stroke(blob, C.Ink, 2.5)
+	local who = make("TextLabel", { Name = "Wer", BackgroundColor3 = C.Gold, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0, 0), Size = UDim2.new(0.5, 0, 0, 20), Font = TITLE, TextScaled = true, TextColor3 = C.Ink, Text = "", ZIndex = 64 }, blob)
+	corner(who, UDim.new(1, 0))
+	pad(who, 8, 2)
+	local text = label(blob, { Name = "Text", Font = BOLD, TextColor3 = C.Ink, TextWrapped = true, Size = UDim2.new(1, -24, 1, -22), Position = UDim2.new(0, 12, 0, 14), ZIndex = 63 })
+	maxText(text, 22)
+	return { Root = holder, Scale = scale, Text = text, Who = who, Stroke = blobStroke }
+end
+local billboard = make("BillboardGui", { Name = "LadenSprechblase", Size = UDim2.fromOffset(290, 96), StudsOffsetWorldSpace = Vector3.new(0, 3.3, 0), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = 150, Enabled = false, ResetOnSpawn = false }, playerGui)
+local worldBubble = buildBubble(billboard, false)
+local screenBubble = buildBubble(gui, true)
+
+-- Gelenke der Figur: Teile mit Glied = Kopf/ArmL/ArmR, alles andere ist Rumpf. Drehpunkte: Hals unter dem Kopf,
+-- Schultern oben an den Armen. Die Figur schaut nach −Z (zu den Kunden).
+local rigs = {}
+local function restoreRig(rig)
+	for _, e in ipairs(rig.Parts) do
+		if e.Part.Parent then e.Part.CFrame = e.Base end
+	end
+	rig.Posed = false
+end
+local function rigOf(model)
+	if not model or not model.Parent then return nil end
+	local parts = {}
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") then table.insert(parts, d) end
+	end
+	local rig = rigs[model]
+	if rig and rig.Count == #parts then return rig end
+	if rig then restoreRig(rig) end
+	local pivot = model:GetPivot()
+	rig = { Model = model, Pivot = pivot, Count = #parts, Parts = {}, Head = nil, Neck = Vector3.new(0, 5, 0), Shoulder = {}, Yaw = 0, Anim = {}, Posed = false }
+	for _, p in ipairs(parts) do
+		local rel = pivot:ToObjectSpace(p.CFrame)
+		table.insert(rig.Parts, { Part = p, Base = p.CFrame, Rel = rel, Group = p:GetAttribute("Glied") or "Rumpf" })
+		if p.Name == "Kopf" then
+			rig.Head = p
+			rig.Neck = (rel * CFrame.new(0, -p.Size.Y / 2, 0)).Position
+		elseif p.Name == "ArmL" or p.Name == "ArmR" then
+			rig.Shoulder[p.Name] = (rel * CFrame.new(0, p.Size.Y / 2, 0)).Position
+		end
+	end
+	rigs[model] = rig
+	return rig
+end
+local function currentRig()
+	return rigOf(figures[state.Shop])
+end
+local function figureDo(kind)
+	local rig = currentRig()
+	if rig then rig.Anim[kind] = os.clock() end
+	state.ActiveUntil = math.max(state.ActiveUntil, os.clock() + 3)
+end
+local function poseRig(rig, t, dt)
+	local a = rig.Anim
+	local now = os.clock()
+	-- Kopf dreht sich zur Kamera (höchstens 40°), nickt beim Reden, schüttelt sich bei „nein“
+	local cam = workspace.CurrentCamera
+	local want = 0
+	if cam then
+		local rel = rig.Pivot:PointToObjectSpace(cam.CFrame.Position)
+		if rel.Z < 0 then want = math.clamp(math.atan2(-rel.X, -rel.Z), -0.7, 0.7) end
+	end
+	rig.Yaw = rig.Yaw + (want - rig.Yaw) * math.min(1, dt * 5)
+	local yaw, pitch = rig.Yaw, 0
+	if now < (a.TalkUntil or 0) then pitch = math.sin(now * 13) * 0.07 end
+	local sk = now - (a.Shake or -10)
+	if sk < 0.9 then yaw = yaw + math.sin(sk * 22) * 0.35 * (1 - sk / 0.9) end
+	-- Arme: leichtes Pendeln; Winken (rechter Arm hoch, wackelt); Jubeln (beide Arme hoch, hüpfen)
+	local sway = math.sin(t * 2.2) * 0.04
+	local raiseR, raiseL, hop = sway, sway, 0
+	local wv = now - (a.Wave or -10)
+	if wv < 1.5 then
+		local up = wv < 0.3 and smooth(wv / 0.3) or (wv > 1.2 and 1 - smooth((wv - 1.2) / 0.3) or 1)
+		raiseR = raiseR + up * (2.45 + math.sin(wv * 18) * 0.25)
+	end
+	local ch = now - (a.Cheer or -10)
+	if ch < 1.8 then
+		local up = ch < 0.25 and smooth(ch / 0.25) or (ch > 1.5 and 1 - smooth((ch - 1.5) / 0.3) or 1)
+		raiseR = math.max(raiseR, up * (2.7 + math.sin(ch * 14) * 0.15))
+		raiseL = math.max(raiseL, up * (2.7 - math.sin(ch * 14) * 0.15))
+		hop = up * math.abs(math.sin(ch * 9)) * 0.35
+	end
+	local body = CFrame.new(0, math.sin(t * 2.2) * 0.05 + hop, 0)
+	local neck = rig.Neck
+	local headPose = CFrame.new(neck) * CFrame.Angles(pitch, yaw, 0) * CFrame.new(-neck)
+	local shR = rig.Shoulder.ArmR or Vector3.new(1.5, 4.6, 0)
+	local shL = rig.Shoulder.ArmL or Vector3.new(-1.5, 4.6, 0)
+	local armR = CFrame.new(shR) * CFrame.Angles(0, 0, raiseR) * CFrame.new(-shR)
+	local armL = CFrame.new(shL) * CFrame.Angles(0, 0, -raiseL) * CFrame.new(-shL)
+	for _, e in ipairs(rig.Parts) do
+		local pose = nil
+		if e.Group == "Kopf" then
+			pose = headPose
+		elseif e.Group == "ArmR" then
+			pose = armR
+		elseif e.Group == "ArmL" then
+			pose = armL
+		end
+		if e.Part.Parent then
+			e.Part.CFrame = rig.Pivot * body * (pose and pose * e.Rel or e.Rel)
+		end
+	end
+	rig.Posed = true
+end
+
+local function hideBubble()
+	billboard.Enabled = false
+	screenBubble.Root.Visible = false
+end
+local function say(kind, arg)
+	local T = theme()
+	local lines = T.Lines[kind]
+	if not lines then return end
+	local text = lines[math.random(1, #lines)]
+	if arg ~= nil then text = string.format(text, tostring(arg)) end
+	state.SayGen = state.SayGen + 1
+	local gen = state.SayGen
+	local rig = currentRig()
+	local b
+	if rig and rig.Head and rig.Head.Parent then
+		billboard.Adornee = rig.Head
+		billboard.Enabled = true
+		screenBubble.Root.Visible = false
+		b = worldBubble
+		rig.Anim.TalkUntil = os.clock() + 0.4 + utf8.len(text) * 0.035
+	else
+		billboard.Enabled = false
+		screenBubble.Root.Visible = true
+		b = screenBubble
+	end
+	b.Who.Text = T.Speaker
+	b.Who.BackgroundColor3 = T.Accent
+	b.Stroke.Color = T.AccentDeep:Lerp(C.Ink, 0.5)
+	b.Text.Text = text
+	b.Text.MaxVisibleGraphemes = 0
+	b.Scale.Scale = 0.55
+	tween(b.Scale, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+	state.ActiveUntil = math.max(state.ActiveUntil, os.clock() + 3)
+	task.spawn(function()
+		local n = utf8.len(text) or #text
+		local shown = 0
+		while shown < n do
+			if gen ~= state.SayGen then return end
+			shown = math.min(n, shown + 2)
+			b.Text.MaxVisibleGraphemes = shown
+			task.wait(0.035)
+		end
+		b.Text.MaxVisibleGraphemes = -1
+		task.wait(2.6 + n * 0.025)
+		if gen == state.SayGen then hideBubble() end
+	end)
+end
+
+-- Figuren bewegen: die des offenen Ladens, und jede, an der man gerade vorbeigeht (bis 45 Studs)
+local active = {}
+local scanAt = 0
+local animT = 0
+RunService.RenderStepped:Connect(function(dt)
+	animT = animT + dt
+	local now = os.clock()
+	if now >= scanAt then
+		scanAt = now + 0.5
+		local cam = workspace.CurrentCamera
+		local want = {}
+		for shopId, model in pairs(figures) do
+			if model.Parent then
+				local near = false
+				if cam then
+					local ok, pv = pcall(function()
+						return model:GetPivot()
+					end)
+					near = ok and pv and (pv.Position - cam.CFrame.Position).Magnitude < 45 or false
+				end
+				if near or (shopId == state.Shop and (state.Open or now < state.ActiveUntil)) then
+					local rig = rigOf(model)
+					if rig then want[rig] = true end
+				end
+			end
+		end
+		for rig in pairs(active) do
+			if not want[rig] then restoreRig(rig) end
+		end
+		active = want
+	end
+	for rig in pairs(active) do
+		poseRig(rig, animT, dt)
+	end
+	-- Vitrine dreht sich langsam, Strahlen kreisen
+	if vitView and vitView.Frame.Parent then
+		vitView.Yaw = vitView.Yaw + dt * 38
+		aim(vitView)
+		if vitView.Rays then vitView.Rays.Rotation = vitView.Rays.Rotation + dt * 12 end
+	end
+	if spinning and spinning.Frame.Parent then
+		spinning.Yaw = spinning.Yaw + dt * 70
+		aim(spinning)
+	end
+end)
+
+-- ── Angebote ──
+local function offerInfo(offer, g)
+	-- Name, Text, Seltenheit, Modell-Bauer
+	if offer.Kind == "Item" then
+		local item = GardenData.ById[offer.Item]
+		return {
+			Name = item.Type == "Tree" and (item.SeedName or item.Name) or item.Name,
+			Text = item.Text or "",
+			Rarity = rarityOf(item),
+			Build = function()
+				if item.Type == "Tree" then return LootBuilder.Seed(item) end
+				return LootBuilder.Build(item)
+			end,
+		}
+	elseif offer.Kind == "Crate" then
+		local crate = GardenData.CrateById[offer.Crate]
+		-- Rang der Kiste (wie in der Vorschau): Holz gewöhnlich, Silber selten, Gold episch, Sternen legendär
+		-- Event-Kisten wirken episch (sie geben immer etwas vom Event, mit Glück das mythische Prunkstück)
+		local tier = crate.Event and "episch" or ({ holzkiste = "gewoehnlich", pflanzenkiste = "selten", silberkiste = "selten", goldkiste = "episch", sternenkiste = "legendaer" })[crate.Id] or "gewoehnlich"
+		return { Name = crate.Name, Text = crate.Text, Rarity = GardenData.RarityById[tier], Crate = crate, Build = function() return LootBuilder.Crate(crate) end }
+	elseif offer.Kind == "Bed" then
+		local style = GardenData.ById[g.Style] or GardenData.ById[GardenData.StandardGarden]
+		return { Name = "Neues Beet", Text = "Beet " .. math.min(g.Beds + 1, GardenData.Garden.MaxBeds) .. " von " .. GardenData.Garden.MaxBeds .. " für deinen Garten. Jedes weitere kostet etwas mehr.", Rarity = GardenData.RarityById.selten, Build = function() return LootBuilder.Build(style) end }
+	elseif offer.Kind == "FenceUp" then
+		local fence = GardenData.ById[g.Fence] or GardenData.Fences[1]
+		return { Name = "Zaun ×2", Text = "Dein Zaun wird doppelt so hoch, Tor und Pfosten wachsen mit.", Rarity = GardenData.RarityById.episch, Build = function() return LootBuilder.Fence(fence) end }
+	end
+	return { Name = offer.Id, Text = "", Rarity = GardenData.Rarities[1], Build = function() return Instance.new("Model") end }
+end
+local function tabOffers(shopId, tab)
+	local list = {}
+	for _, o in ipairs(GardenData.TokenShop) do
+		if o.Shop == shopId and o.Tab == tab then table.insert(list, o) end
+	end
+	return list
+end
+local function selKey()
+	return state.Shop .. ":" .. state.Tab
+end
+local function tabOf(shopId, tabId)
+	for _, tab in ipairs((GardenData.Shops[shopId] or GardenData.Shops.haendler).Tabs) do
+		if tab.Id == tabId then return tab end
+	end
+	return nil
+end
+-- Angebote, die ein Reiter gerade zeigt: wechselnde Auswahl (Rotate) nur die aktuelle, „Jetzt“ nur laufende Events.
+-- Zweiter Wert: true, wenn der Reiter eine wechselnde Auswahl hat.
+local function visibleOffers(tab, now, eventOn)
+	local list = tabOffers(state.Shop, tab)
+	local rotating = false
+	for _, o in ipairs(list) do
+		if o.Rotate then rotating = true end
+	end
+	if rotating then
+		local out = {}
+		for _, o in ipairs(list) do
+			if not o.Rotate then table.insert(out, o) end
+		end
+		for _, o in ipairs((GardenData.Rotation(state.Shop, tab, now))) do
+			table.insert(out, o)
+		end
+		return out, true
+	end
+	if tab == "event" then
+		local out = {}
+		for _, o in ipairs(list) do
+			if o.Event and eventOn[o.Event] then table.insert(out, o) end
+		end
+		return out, false
+	end
+	return list, false
+end
+-- welche Events gerade laufen, als Text (ändert er sich, baut der Laden neu)
+function eventSig(now)
+	local on = {}
+	for _, ev in ipairs(GardenData.Events) do
+		if GardenData.EventActive(ev.Id, now) then table.insert(on, ev.Id) end
+	end
+	return table.concat(on, ",")
+end
+-- Artikel eines Events (für den Kalender)
+local function eventOffers(evId)
+	local out = {}
+	for _, o in ipairs(GardenData.TokenShop) do
+		if o.Event == evId then table.insert(out, o) end
+	end
+	return out
+end
+-- gewähltes Angebot im Reiter; sonst das erste, das man kaufen kann
+local function selectedOffer(g, now, eventOn)
+	local list = visibleOffers(state.Tab, now, eventOn or GardenData.EventStates(now))
+	local id = state.Sel[selKey()]
+	for _, o in ipairs(list) do
+		if o.Id == id then return o end
+	end
+	local pick = list[1]
+	for _, o in ipairs(list) do
+		if not GardenData.OfferBlock(o, g, eventOn, now) then
+			pick = o
+			break
+		end
+	end
+	if pick then state.Sel[selKey()] = pick.Id end
+	return pick
+end
+
+local buy, sell, showChances -- vorwärts
+
+local function priceRow(parent, price, affordable, z)
+	local row = make("Frame", { Name = "Preis", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = z }, parent)
+	coinIcon(row, UDim2.fromScale(0.9, 0.9), UDim2.new(0, 10, 0.5, 0), z + 1)
+	label(row, { Font = TITLE, Text = fmt(price), TextColor3 = affordable and C.Gold or C.Red, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -26, 0.9, 0), Position = UDim2.new(0, 24, 0.05, 0), ZIndex = z + 1 })
+	return row
+end
+
+-- Art eines Angebots (Symbol, Wort) für das kleine Schild auf Event-Karten und in der Vitrine
+local function offerKind(offer)
+	if offer.Kind == "Crate" then return "🎁", "Kiste" end
+	if offer.Kind ~= "Item" then return nil, nil end
+	local item = GardenData.ById[offer.Item]
+	if not item then return nil, nil end
+	if item.Type == "Fence" then return "🧱", "Zaun" end
+	if item.Type == "Garden" then return "🏡", "Gartenart" end
+	if item.Type == "Tree" then
+		if item.Plant then return "🌷", "Pflanze" end
+		return "🌱", "Samen"
+	end
+	return nil, nil
+end
+-- Effekte je Seltenheit (Karten und Vitrine): Episch glüht, Legendär glänzt, Mythisch hat einen wandernden
+-- Regenbogenrand und funkelt. Die Endlos-Tweens enden mit dem Fenster (Destroy).
+local RAINBOW_COLS = { Color3.fromRGB(255, 90, 138), Color3.fromRGB(255, 212, 90), Color3.fromRGB(125, 255, 154), Color3.fromRGB(90, 200, 255), Color3.fromRGB(180, 120, 255) }
+local RAINBOW = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, RAINBOW_COLS[1]),
+	ColorSequenceKeypoint.new(0.2, RAINBOW_COLS[2]),
+	ColorSequenceKeypoint.new(0.4, RAINBOW_COLS[3]),
+	ColorSequenceKeypoint.new(0.6, RAINBOW_COLS[4]),
+	ColorSequenceKeypoint.new(0.8, RAINBOW_COLS[5]),
+	ColorSequenceKeypoint.new(1, RAINBOW_COLS[1]),
+})
+local function loop(o, t, props, reverses, delay)
+	local tw = TweenService:Create(o, TweenInfo.new(t, reverses and Enum.EasingStyle.Sine or Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1, reverses or false, delay or 0), props)
+	tw:Play()
+	return tw
+end
+local function rarityFx(f, st, glow, rarityId, z)
+	local rank = ({ episch = 1, legendaer = 2, mythisch = 3 })[rarityId] or 0
+	if rank >= 1 and glow then
+		loop(glow, 1.2, { BackgroundTransparency = math.max(0.45, glow.BackgroundTransparency - 0.3) }, true)
+	end
+	if rank >= 2 then
+		-- Glanz, der schräg über die Karte streicht
+		f.ClipsDescendants = true
+		local shine = make("Frame", { Name = "Glanz", BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = z }, f)
+		corner(shine, UDim.new(0, 12))
+		local g = make("UIGradient", { Rotation = 20, Offset = Vector2.new(-1, 0), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.4, 1), NumberSequenceKeypoint.new(0.5, 0.72), NumberSequenceKeypoint.new(0.6, 1), NumberSequenceKeypoint.new(1, 1) }) }, shine)
+		loop(g, 1.6, { Offset = Vector2.new(1, 0) }, false, 1.8)
+	end
+	if rank >= 3 and st then
+		st.Color = Color3.new(1, 1, 1)
+		st.Transparency = 0
+		st.Thickness = math.max(st.Thickness, 2.5)
+		local rg = make("UIGradient", { Color = RAINBOW, Rotation = 0 }, st)
+		loop(rg, 3, { Rotation = 360 })
+		for i, p in ipairs({ { 0.14, 0.08 }, { 0.8, 0.36 } }) do
+			local tw = label(f, { Name = "Funkeln", Text = "✦", TextColor3 = Color3.new(1, 1, 1), TextTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(p[1], p[2]), Size = UDim2.fromScale(0.12, 0.1), ZIndex = z })
+			loop(tw, 0.9, { TextTransparency = 0 }, true, i * 0.45)
+		end
+	end
+	return rank
+end
+local function card(parent, offer, g, eventOn, order, now)
+	local T = theme()
+	local info = offerInfo(offer, g)
+	local price = GardenData.OfferPrice(offer, g)
+	local block = GardenData.OfferBlock(offer, g, eventOn, now)
+	local left = GardenData.StockLeft(offer, g, now)
+	local soldOut = left == 0
+	local affordable = (g.Tokens or 0) >= price
+	local ev = offer.Event and GardenData.EventById[offer.Event]
+	local isEvent = ev ~= nil
+	local accent = isEvent and ev.Color or info.Rarity.Color
+	local black = Color3.new(0, 0, 0)
+	local f = make("Frame", { Name = offer.Id, BackgroundColor3 = isEvent and ev.Color:Lerp(black, 0.62) or T.Card, LayoutOrder = order, ZIndex = 3 }, parent)
+	corner(f, UDim.new(0, 12))
+	gradient(f, isEvent and ev.Color:Lerp(black, 0.5) or T.Card:Lerp(accent, 0.12), isEvent and ev.Color:Lerp(black, 0.78) or T.CardDeep, 90)
+	local st = stroke(f, accent, 1.5, 0.45)
+	local scale = make("UIScale", { Scale = 1 }, f)
+	-- Lichtschein hinter dem Bild
+	local glow = make("Frame", { Name = "Schein", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.33), Size = UDim2.fromScale(0.74, 0.46), BackgroundColor3 = accent, BackgroundTransparency = 0.8, ZIndex = 3 }, f)
+	corner(glow, UDim.new(1, 0))
+	local ok, model = pcall(info.Build)
+	local view = viewport(f, ok and model or nil, { Size = UDim2.fromScale(0.88, 0.56), Position = UDim2.fromScale(0.06, 0.04), ZIndex = 4 })
+	label(f, { Name = "Seltenheit", Font = BOLD, Text = info.Rarity.Name, TextColor3 = accent, Size = UDim2.fromScale(0.88, 0.07), Position = UDim2.fromScale(0.06, 0.6), ZIndex = 4 })
+	-- Event-Karten mit Samen zeigen den Namen des Baums, das Schild unten rechts sagt die Art
+	local shown = info.Name
+	local item = offer.Kind == "Item" and GardenData.ById[offer.Item]
+	if isEvent and item and item.Type == "Tree" then shown = item.Name end
+	local nameLabel = label(f, { Name = "Name", Font = TITLE, Text = shown, TextColor3 = C.Cream, Size = UDim2.fromScale(0.9, 0.12), Position = UDim2.fromScale(0.05, 0.68), ZIndex = 4 })
+	maxText(nameLabel, 20)
+	local kindIcon = isEvent and offerKind(offer)
+	if kindIcon then
+		local chip = make("TextLabel", { Name = "Art", AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(0.95, 0.6), Size = UDim2.fromScale(0.2, 0.2), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.35, Font = TEXT, TextScaled = true, Text = kindIcon, ZIndex = 6 }, f)
+		make("UIAspectRatioConstraint", { AspectRatio = 1 }, chip)
+		corner(chip, UDim.new(1, 0))
+		stroke(chip, accent:Lerp(Color3.new(1, 1, 1), 0.3), 1.5)
+		pad(chip, 3, 3)
+	end
+	local priceHolder = make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(0.6, 0.1), Position = UDim2.fromScale(0.2, 0.84), ZIndex = 4 }, f)
+	priceRow(priceHolder, price, affordable, 4)
+	-- Vorrat oben links
+	if left ~= nil and not soldOut then
+		local badge = make("TextLabel", { Name = "Vorrat", BackgroundColor3 = T.PanelDeep, BackgroundTransparency = 0.15, Position = UDim2.fromScale(0.05, 0.04), Size = UDim2.fromScale(0.34, 0.09), Font = BOLD, TextScaled = true, Text = "×" .. left, TextColor3 = left <= 1 and C.Red or T.Accent, ZIndex = 6 }, f)
+		corner(badge, UDim.new(1, 0))
+		pad(badge, 4, 2)
+	end
+	if soldOut then
+		-- grau, mit Band „AUSVERKAUFT“
+		view.Frame.ImageColor3 = Color3.fromRGB(120, 120, 120)
+		view.Frame.ImageTransparency = 0.3
+		make("Frame", { Name = "Grau", BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, Size = UDim2.fromScale(1, 1), ZIndex = 7 }, f)
+		local band = make("TextLabel", { Name = "Ausverkauft", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.36), Size = UDim2.fromScale(1.1, 0.13), Rotation = -14, BackgroundColor3 = Color3.fromRGB(200, 60, 60), BorderSizePixel = 0, Font = TITLE, TextScaled = true, Text = "AUSVERKAUFT", TextColor3 = C.Cream, ZIndex = 8 }, f)
+		pad(band, 6, 3)
+		f.ClipsDescendants = true
+		st.Color = C.Grey
+	elseif block then
+		make("Frame", { Name = "Grau", BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.6, Size = UDim2.fromScale(1, 1), ZIndex = 7 }, f)
+		label(f, { Name = "Schloss", Text = "🔒", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(0.95, 0.04), Size = UDim2.fromScale(0.2, 0.12), ZIndex = 8 })
+	end
+	-- antippen = in die Vitrine; Maus darüber = Bild dreht sich
+	local pick = make("TextButton", { Name = "Waehlen", BackgroundTransparency = 1, Text = "", Size = UDim2.fromScale(1, 1), ZIndex = 9 }, f)
+	pick.Activated:Connect(function()
+		chooseOffer(offer.Id)
+	end)
+	pick.MouseEnter:Connect(function()
+		tween(scale, 0.15, { Scale = 1.04 })
+		spinning = view
+		hint.Text = info.Text
+	end)
+	pick.MouseLeave:Connect(function()
+		tween(scale, 0.15, { Scale = 1 })
+		if spinning == view then
+			spinning = nil
+			view.Yaw = 24
+			aim(view)
+		end
+	end)
+	local rank = 0
+	if not soldOut then rank = rarityFx(f, st, glow, info.Rarity.Id, 8) end
+	state.Cards[offer.Id] = { Frame = f, Stroke = st, Accent = soldOut and C.Grey or accent, Scale = scale, Rainbow = rank >= 3 }
+	return f
+end
+local function markSelection()
+	local T = theme()
+	local id = state.Sel[selKey()]
+	for oid, c in pairs(state.Cards) do
+		local on = oid == id
+		if c.Rainbow then
+			-- Regenbogenrand bleibt, gewählt wird er dicker
+			c.Stroke.Thickness = on and 4 or 2.5
+		else
+			c.Stroke.Color = on and T.Accent or c.Accent
+			c.Stroke.Thickness = on and 3.5 or 1.5
+			c.Stroke.Transparency = on and 0 or 0.45
+		end
+	end
+end
+
+-- Chancen einer Kiste (Tafel über den Angeboten)
+function showChances(crate)
+	local T = theme()
+	local old = offersBox:FindFirstChild("ChancenTafel")
+	if old then old:Destroy() end
+	local board = make("Frame", { Name = "ChancenTafel", BackgroundColor3 = T.PanelDeep, Size = UDim2.fromScale(1, 1), ZIndex = 20 }, offersBox)
+	corner(board, UDim.new(0, 14))
+	label(board, { Font = TITLE, Text = crate.Name .. " · Chancen", TextColor3 = T.Accent, Size = UDim2.new(1, -60, 0.11, 0), Position = UDim2.fromScale(0.03, 0.03), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 21 })
+	local back = make("TextButton", { Name = "Zurueck", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(0.97, 0, 0.03, 0), Size = UDim2.fromScale(0.2, 0.1), BackgroundColor3 = T.Card, Font = TITLE, TextScaled = true, Text = "Zurück", TextColor3 = C.Cream, ZIndex = 21 }, board)
+	corner(back, UDim.new(1, 0))
+	back.Activated:Connect(function() board:Destroy() end)
+	local list = make("ScrollingFrame", { BackgroundTransparency = 1, Size = UDim2.fromScale(0.94, 0.82), Position = UDim2.fromScale(0.03, 0.16), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 6, ZIndex = 21 }, board)
+	make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, list)
+	local byTier = {}
+	for _, row in ipairs(GardenData.CrateChances(crate)) do
+		byTier[row.Tier.Id] = byTier[row.Tier.Id] or { Tier = row.Tier, Chance = 0, Names = {} }
+		byTier[row.Tier.Id].Chance = byTier[row.Tier.Id].Chance + row.Chance
+		table.insert(byTier[row.Tier.Id].Names, row.Tree.Name)
+	end
+	local n = 0
+	for i = #GardenData.Rarities, 1, -1 do
+		local entry = byTier[GardenData.Rarities[i].Id]
+		if entry then
+			n = n + 1
+			local r = make("Frame", { BackgroundColor3 = T.Card, Size = UDim2.new(1, -8, 0, 52), LayoutOrder = n, ZIndex = 22 }, list)
+			corner(r, UDim.new(0, 10))
+			stroke(r, entry.Tier.Color, 2)
+			label(r, { Font = TITLE, Text = entry.Tier.Name, TextColor3 = entry.Tier.Color, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.5, 0, 0, 24), Position = UDim2.new(0, 12, 0, 4), ZIndex = 23 })
+			local pct = entry.Chance >= 1 and string.format("%.0f %%", entry.Chance) or string.format("%.1f %%", entry.Chance)
+			label(r, { Font = TITLE, Text = pct, TextColor3 = C.Cream, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.new(0.4, 0, 0, 24), Position = UDim2.new(0.6, -12, 0, 4), ZIndex = 23 })
+			label(r, { Text = table.concat(entry.Names, " · "), TextColor3 = T.Muted, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -24, 0, 16), Position = UDim2.new(0, 12, 0, 30), ZIndex = 23 })
+		end
+	end
+end
+
+-- ── Vitrine (links): das gewählte Angebot groß ──
+local function vitrineFrame(accent, rarityId)
+	local T = theme()
+	local old = body:FindFirstChild("Vitrine")
+	if old then old:Destroy() end
+	vitView = nil
+	state.VitStock = nil
+	local vit = make("Frame", { Name = "Vitrine", BackgroundColor3 = T.PanelDeep, Size = UDim2.new(0.37, -10, 1, 0), ZIndex = 3, ClipsDescendants = true }, body)
+	corner(vit, UDim.new(0, 16))
+	gradient(vit, accent:Lerp(T.PanelDeep, 0.7), T.PanelDeep, 90)
+	local vst = stroke(vit, accent, 2, 0.15)
+	-- Mythisch: wandernder Regenbogenrand; ab Legendär (und für Events) steigen Funken auf
+	if rarityId == "mythisch" then
+		vst.Color = Color3.new(1, 1, 1)
+		vst.Thickness = 3
+		local rg = make("UIGradient", { Color = RAINBOW }, vst)
+		loop(rg, 3.4, { Rotation = 360 })
+	end
+	if rarityId == "legendaer" or rarityId == "mythisch" or rarityId == "ev" then
+		for i = 1, 9 do
+			local x = (12 + (i * 29) % 76) / 100
+			local spark = make("Frame", { Name = "Funke", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(x, 0.36), Size = UDim2.fromOffset(5, 5), BackgroundColor3 = (rarityId == "mythisch" and RAINBOW_COLS[i % 5 + 1] or accent):Lerp(Color3.new(1, 1, 1), 0.45), BackgroundTransparency = 0.1, BorderSizePixel = 0, ZIndex = 4 }, vit)
+			corner(spark, UDim.new(1, 0))
+			TweenService:Create(spark, TweenInfo.new(2.2 + (i % 3) * 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, -1, false, (i * 0.41) % 2.4), { Position = UDim2.fromScale(x, 0.06), BackgroundTransparency = 1 }):Play()
+		end
+	end
+	-- Lichtkegel von oben und Strahlenkranz hinter dem Modell
+	local cone = make("Frame", { Name = "Lichtkegel", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(0.8, 0.5), BackgroundColor3 = accent, BorderSizePixel = 0, ZIndex = 3 }, vit)
+	make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1) }) }, cone)
+	local rays = make("Frame", { Name = "Strahlen", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.25), Size = UDim2.fromScale(1.1, 1.1), BackgroundTransparency = 1, Rotation = 0, ZIndex = 3 }, vit)
+	make("UIAspectRatioConstraint", { AspectRatio = 1 }, rays)
+	for i = 1, 12 do
+		local arm = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Rotation = i * 30, ZIndex = 3 }, rays)
+		local r = make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 20, 0.42, 0), BackgroundColor3 = accent, BorderSizePixel = 0, ZIndex = 3 }, arm)
+		make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.6, 0.8), NumberSequenceKeypoint.new(1, 0.7) }) }, r)
+	end
+	-- Sockel: ovale Platte mit hellem Rand
+	local sockel = make("Frame", { Name = "Sockel", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.66, 0.06), BackgroundColor3 = T.CardDeep, ZIndex = 4 }, vit)
+	corner(sockel, UDim.new(1, 0))
+	stroke(sockel, accent, 2, 0.1)
+	local top = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromScale(0.5, 0.032), BackgroundColor3 = accent, BackgroundTransparency = 0.55, ZIndex = 4 }, vit)
+	corner(top, UDim.new(1, 0))
+	return vit, rays
+end
+-- Angaben untereinander zwischen y0 und yEnd (rücken bei vielen Angaben enger zusammen)
+local function factRows(vit, facts, y0, yEnd)
+	local T = theme()
+	local step = 0.048
+	if yEnd and #facts > 0 then step = math.min(step, (yEnd - y0) / #facts) end
+	for i, fct in ipairs(facts) do
+		local row = make("Frame", { Name = "Angabe", BackgroundTransparency = 1, Position = UDim2.fromScale(0.07, y0 + (i - 1) * step), Size = UDim2.fromScale(0.86, step * 0.875), ZIndex = 5 }, vit)
+		label(row, { Text = fct.Icon, Size = UDim2.fromScale(0.12, 1), ZIndex = 5 })
+		local t = label(row, { Text = fct.Text, TextColor3 = T.Muted, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromScale(0.86, 1), Position = UDim2.fromScale(0.14, 0), ZIndex = 5 })
+		maxText(t, 17)
+	end
+end
+-- Vorrat-Zeile der Vitrine (wird jede Viertelsekunde nachgezogen)
+local function updateVitStock(now)
+	local v = state.VitStock
+	if not v or not v.Label.Parent or not state.G then return end
+	local offer = v.Offer
+	local left = GardenData.StockLeft(offer, state.G, now)
+	local wait = clock(GardenData.RestockIn(offer.Shop, now))
+	if left == nil then
+		v.Label.Text = "Vorrat: unbegrenzt"
+		v.Fill.Size = UDim2.fromScale(1, 1)
+	elseif left == 0 then
+		v.Label.Text = "Ausverkauft · Nachschub in " .. wait
+		v.Label.TextColor3 = C.Red
+		v.Fill.Size = UDim2.fromScale(0, 1)
+	else
+		v.Label.Text = "Noch " .. left .. " von " .. offer.Stock .. " · Nachschub in " .. wait
+		v.Fill.Size = UDim2.fromScale(left / offer.Stock, 1)
+	end
+end
+
+-- Korb: alle Früchte zum Verkaufen; goldene als eigene Zeile (Key "gold:<Baum-Id>", zählen GoldFruitMult-fach)
+local function basket(g)
+	local list = {}
+	for id, n in pairs(g.Fruits) do
+		local tree = GardenData.ById[id]
+		if tree and type(n) == "number" and n > 0 then
+			table.insert(list, { Key = id, Tree = tree, Count = n, Gold = false, Per = GardenData.FruitTokens(tree) })
+		end
+	end
+	if type(g.Gold) == "table" then
+		for id, n in pairs(g.Gold) do
+			local tree = GardenData.ById[id]
+			if tree and type(n) == "number" and n > 0 then
+				table.insert(list, { Key = "gold:" .. id, Tree = tree, Count = n, Gold = true, Per = GardenData.FruitTokens(tree) * GardenData.GoldFruitMult })
+			end
+		end
+	end
+	table.sort(list, function(a, b)
+		if a.Gold ~= b.Gold then return a.Gold end
+		local ra, rb = rarityOf(a.Tree).Index, rarityOf(b.Tree).Index
+		if ra ~= rb then return ra > rb end
+		return a.Tree.Name < b.Tree.Name
+	end)
+	return list
+end
+local function fruitTitle(row)
+	return row.Gold and ("Goldene " .. row.Tree.FruitPlural) or row.Tree.FruitPlural
+end
+local function sellShowcase(g)
+	local T = theme()
+	local list = basket(g)
+	local row = nil
+	for _, r in ipairs(list) do
+		if r.Key == state.Sel[selKey()] then row = r end
+	end
+	row = row or list[1]
+	if not row then
+		local vit = vitrineFrame(T.Accent)
+		label(vit, { Name = "Leer", Text = "🧺", Size = UDim2.fromScale(0.5, 0.25), Position = UDim2.fromScale(0.25, 0.12), ZIndex = 5 })
+		label(vit, { Font = TITLE, Text = "Dein Korb ist leer", TextColor3 = T.Accent, Size = UDim2.fromScale(0.84, 0.08), Position = UDim2.fromScale(0.08, 0.52), ZIndex = 5 })
+		local t = label(vit, { Text = "Ernte reife Bäume in deinem Garten, dann kauft der Händler dir die Früchte ab.", TextColor3 = T.Muted, TextWrapped = true, Size = UDim2.fromScale(0.84, 0.18), Position = UDim2.fromScale(0.08, 0.62), ZIndex = 5 })
+		maxText(t, 18)
+		return
+	end
+	state.Sel[selKey()] = row.Key
+	local tree = row.Tree
+	local rar = rarityOf(tree)
+	local n, per = row.Count, row.Per
+	local accent = row.Gold and C.Gold or rar.Color
+	local vit, rays = vitrineFrame(accent)
+	local ok, fruit = pcall(LootBuilder.Fruit, tree, row.Gold)
+	vitView = viewport(vit, ok and fruit or nil, { Size = UDim2.fromScale(0.86, 0.38), Position = UDim2.fromScale(0.07, 0.03), ZIndex = 5, Pitch = 16, Zoom = 1.15 })
+	vitView.Rays = rays
+	local badge = make("TextLabel", { Name = "Seltenheit", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.47), Size = UDim2.fromScale(0.5, 0.05), BackgroundColor3 = accent, Font = TITLE, TextScaled = true, Text = row.Gold and ("✨ Golden ×" .. GardenData.GoldFruitMult) or rar.Name, TextColor3 = C.Ink, ZIndex = 5 }, vit)
+	corner(badge, UDim.new(1, 0))
+	pad(badge, 8, 2)
+	label(vit, { Name = "Name", Font = TITLE, Text = fruitTitle(row), TextColor3 = row.Gold and C.Gold or C.Cream, Size = UDim2.fromScale(0.88, 0.07), Position = UDim2.fromScale(0.06, 0.53), ZIndex = 5 })
+	factRows(vit, {
+		{ Icon = "🧺", Text = "×" .. fmt(n) .. " im Korb" },
+		{ Icon = "🪙", Text = "je " .. fmt(per) .. " Tokens" .. (row.Gold and (" (" .. GardenData.GoldFruitMult .. "-fach)") or "") },
+		{ Icon = "💰", Text = "zusammen " .. fmt(per * n) .. " Tokens" },
+	}, 0.62)
+	local one = make("TextButton", { Name = "VitrineEine", Position = UDim2.fromScale(0.06, 0.86), Size = UDim2.fromScale(0.42, 0.1), BackgroundColor3 = T.CardDeep, Font = TITLE, TextScaled = true, Text = "1 · +" .. fmt(per), TextColor3 = T.Accent, ZIndex = 6 }, vit)
+	corner(one, UDim.new(0, 10))
+	stroke(one, T.Accent, 1.5)
+	pad(one, 6, 6)
+	local every = make("TextButton", { Name = "VitrineAlle", Position = UDim2.fromScale(0.52, 0.86), Size = UDim2.fromScale(0.42, 0.1), BackgroundColor3 = C.Green, Font = TITLE, TextScaled = true, Text = "Alle · +" .. fmt(per * n), TextColor3 = C.Cream, ZIndex = 6 }, vit)
+	corner(every, UDim.new(0, 10))
+	gradient(every, C.Green, C.GreenDeep, 90)
+	pad(every, 6, 6)
+	one.Activated:Connect(function()
+		sell(row.Key, 1, vit)
+	end)
+	every.Activated:Connect(function()
+		sell(row.Key, nil, vit)
+	end)
+end
+
+-- Zeitraum eines Events als Text („27.12. – 3.1.“)
+local function eventDates(entry)
+	if entry.Start and entry.Ende then
+		return GardenData.DateText(entry.Start) .. " – " .. GardenData.DateText(entry.Ende - 1)
+	end
+	return "Termin wird angekündigt"
+end
+local function calendarEntry(evId, now)
+	for _, e in ipairs(GardenData.EventCalendar(now)) do
+		if e.Event.Id == evId then return e end
+	end
+	return nil
+end
+-- Vitrine für ein Event (Kalender, oder „Jetzt“ ohne laufendes Event): Prunkstück des Events, Zeitraum, Countdown
+local function eventShowcase(entry, now)
+	local ev = entry.Event
+	local items = eventOffers(ev.Id)
+	local best = nil
+	for _, o in ipairs(items) do
+		if not best or (o.Price or 0) > (best.Price or 0) then best = o end
+	end
+	local vit, rays = vitrineFrame(ev.Color, "ev")
+	local model = nil
+	if best then
+		local ok, m = pcall(offerInfo(best, state.G or garden()).Build)
+		model = ok and m or nil
+	end
+	vitView = viewport(vit, model, { Size = UDim2.fromScale(0.86, 0.36), Position = UDim2.fromScale(0.07, 0.03), ZIndex = 5, Pitch = 12, Zoom = 1.05 })
+	vitView.Rays = rays
+	if not model then
+		label(vit, { Name = "Symbol", Text = ev.Icon, Size = UDim2.fromScale(0.4, 0.2), Position = UDim2.fromScale(0.3, 0.12), ZIndex = 6 })
+	end
+	local live = entry.On
+	local badge = make("TextLabel", { Name = "Status", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.43), Size = UDim2.fromScale(0.36, 0.05), BackgroundColor3 = live and Color3.fromRGB(255, 70, 110) or Color3.fromRGB(90, 80, 110), Font = TITLE, TextScaled = true, Text = live and "LIVE" or "BALD", TextColor3 = C.Cream, ZIndex = 5 }, vit)
+	corner(badge, UDim.new(1, 0))
+	pad(badge, 8, 2)
+	local nameLabel = label(vit, { Name = "Name", Font = TITLE, Text = ev.Icon .. " " .. ev.Title, TextColor3 = C.Cream, Size = UDim2.fromScale(0.88, 0.07), Position = UDim2.fromScale(0.06, 0.49), ZIndex = 5 })
+	maxText(nameLabel, 28)
+	local facts = {
+		{ Icon = "📅", Text = eventDates(entry) },
+		{ Icon = "⏳", Text = GardenData.EventText(ev.Id, now) },
+		{ Icon = "🛍️", Text = #items .. " Artikel" .. (best and (" · Prunkstück: " .. offerInfo(best, state.G or garden()).Name) or "") },
+	}
+	factRows(vit, facts, 0.57)
+	local text = label(vit, { Name = "Text", Text = ev.Text or "", TextColor3 = theme().Muted, TextWrapped = true, Size = UDim2.fromScale(0.86, 0.13), Position = UDim2.fromScale(0.07, 0.72), ZIndex = 5 })
+	maxText(text, 16)
+	local canGo = live and state.Shop == "eventshop" and state.Tab ~= "event"
+	local btn = make("TextButton", {
+		Name = "ZumEvent",
+		Position = UDim2.fromScale(0.06, 0.88),
+		Size = UDim2.fromScale(0.88, 0.095),
+		BackgroundColor3 = canGo and C.Green or C.Grey,
+		Font = TITLE,
+		TextScaled = true,
+		TextColor3 = C.Cream,
+		Text = canGo and "🎉 Zu den Artikeln" or (live and "Läuft jetzt!" or (entry.Start and ("Startet am " .. GardenData.DateText(entry.Start)) or "Bald!")),
+		AutoButtonColor = canGo,
+		ZIndex = 6,
+	}, vit)
+	corner(btn, UDim.new(0, 12))
+	maxText(btn, 24)
+	pad(btn, 8, 4)
+	btn.Activated:Connect(function()
+		if not canGo or state.Busy then return end
+		state.Tab = "event"
+		state.Tabs[state.Shop] = "event"
+		render()
+	end)
+end
+
+function showcase(g, now)
+	local T = theme()
+	g = g or state.G or garden()
+	now = now or serverNow()
+	if state.Tab == "verkaufen" then
+		sellShowcase(g)
+		return
+	end
+	if state.Tab == "kalender" then
+		local cal = GardenData.EventCalendar(now)
+		local entry = calendarEntry(state.Sel[selKey()] or "", now) or cal[1]
+		if entry then
+			state.Sel[selKey()] = entry.Event.Id
+			eventShowcase(entry, now)
+		else
+			vitrineFrame(T.Accent)
+		end
+		return
+	end
+	local eventOn = GardenData.EventStates(now)
+	local offer = selectedOffer(g, now, eventOn)
+	if not offer then
+		-- „Jetzt“ ohne laufendes Event: das nächste Event zeigen
+		local nextEv = state.Tab == "event" and GardenData.EventNext(now)
+		local entry = nextEv and calendarEntry(nextEv.Id, now)
+		if entry then
+			eventShowcase(entry, now)
+		else
+			vitrineFrame(T.Accent)
+		end
+		return
+	end
+	local info = offerInfo(offer, g)
+	local price = GardenData.OfferPrice(offer, g)
+	local block = GardenData.OfferBlock(offer, g, eventOn, now)
+	local affordable = (g.Tokens or 0) >= price
+	local soldOut = GardenData.StockLeft(offer, g, now) == 0
+	local ev = offer.Event and GardenData.EventById[offer.Event]
+	local accent = ev and ev.Color or info.Rarity.Color
+	local vit, rays = vitrineFrame(accent, info.Rarity.Id)
+	-- viele Angaben: Bild, Abzeichen und Name rücken nach oben (bis 0,1), damit alles über die Vorrat-Zeile passt
+	local facts = GardenData.OfferFacts(offer, g)
+	local up = math.clamp((#facts - 3) * 0.046, 0, 0.1)
+	local ok, model = pcall(info.Build)
+	vitView = viewport(vit, ok and model or nil, { Size = UDim2.fromScale(0.86, 0.38 - up), Position = UDim2.fromScale(0.07, 0.03), ZIndex = 5, Pitch = 12, Zoom = 1.05 })
+	vitView.Rays = rays
+	if soldOut then
+		vitView.Frame.ImageColor3 = Color3.fromRGB(130, 130, 130)
+	end
+	local kIcon, kWord = offerKind(offer)
+	local badgeText = (ev and (ev.Icon .. " ") or "") .. info.Rarity.Name .. (kWord and (" · " .. kIcon .. " " .. kWord) or "")
+	local badge = make("TextLabel", { Name = "Seltenheit", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.45 - up), Size = UDim2.fromScale(kWord and 0.74 or 0.52, 0.05), BackgroundColor3 = accent, Font = TITLE, TextScaled = true, Text = badgeText, TextColor3 = C.Ink, ZIndex = 5 }, vit)
+	corner(badge, UDim.new(1, 0))
+	pad(badge, 8, 2)
+	local nameLabel = label(vit, { Name = "Name", Font = TITLE, Text = info.Name, TextColor3 = C.Cream, Size = UDim2.fromScale(0.88, 0.07), Position = UDim2.fromScale(0.06, 0.51 - up), ZIndex = 5 })
+	maxText(nameLabel, 28)
+	factRows(vit, facts, 0.59 - up, 0.735)
+	-- Vorrat mit Balken
+	local stockLabel = label(vit, { Name = "VorratText", Text = "", TextColor3 = C.Cream, Size = UDim2.fromScale(0.88, 0.036), Position = UDim2.fromScale(0.06, 0.74), ZIndex = 5 })
+	maxText(stockLabel, 15)
+	local barBg = make("Frame", { Name = "VorratBalken", Position = UDim2.fromScale(0.1, 0.785), Size = UDim2.fromScale(0.8, 0.014), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.4, ZIndex = 5 }, vit)
+	corner(barBg, UDim.new(1, 0))
+	local fill = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = T.Accent, ZIndex = 6 }, barBg)
+	corner(fill, UDim.new(1, 0))
+	state.VitStock = { Offer = offer, Label = stockLabel, Fill = fill }
+	updateVitStock(now)
+	-- Preis und Kaufen
+	local priceHolder = make("Frame", { Name = "VitrinePreis", BackgroundTransparency = 1, Size = UDim2.fromScale(0.5, 0.055), Position = UDim2.fromScale(0.3, 0.81), ZIndex = 5 }, vit)
+	priceRow(priceHolder, price, affordable, 5)
+	local btn = make("TextButton", {
+		Name = "Kaufen",
+		Position = UDim2.fromScale(0.06, 0.88),
+		Size = UDim2.fromScale(0.88, 0.095),
+		BackgroundColor3 = block and C.Grey or (affordable and C.Green or Color3.fromRGB(150, 120, 70)),
+		Font = TITLE,
+		TextScaled = true,
+		TextColor3 = C.Cream,
+		-- ausverkauft: die Zeit bis zum Nachschub steht in der Vorrat-Zeile darüber
+		Text = soldOut and "Ausverkauft" or block or (offer.Kind == "Crate" and "Öffnen" or "Kaufen"),
+		AutoButtonColor = true,
+		ZIndex = 6,
+	}, vit)
+	corner(btn, UDim.new(0, 12))
+	if not block then gradient(btn, affordable and C.Green or Color3.fromRGB(190, 150, 90), affordable and C.GreenDeep or Color3.fromRGB(120, 90, 50), 90) end
+	stroke(btn, Color3.new(0, 0, 0), 1.5, 0.6)
+	maxText(btn, block and 15 or 26)
+	pad(btn, 8, 4)
+	btn.Activated:Connect(function()
+		buy(offer)
+	end)
+	if info.Crate then
+		local chances = make("TextButton", { Name = "Chancen", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(0.96, 0.03), Size = UDim2.fromScale(0.34, 0.06), BackgroundColor3 = T.PanelDeep, Font = BOLD, TextScaled = true, Text = "🎲 Chancen", TextColor3 = T.Accent, ZIndex = 7 }, vit)
+		corner(chances, UDim.new(1, 0))
+		stroke(chances, T.Accent, 1.5)
+		pad(chances, 6, 3)
+		chances.Activated:Connect(function()
+			showChances(info.Crate)
+		end)
+	end
+end
+
+function chooseOffer(id)
+	if state.Busy then return end
+	if state.Sel[selKey()] == id then return end
+	state.Sel[selKey()] = id
+	markSelection()
+	showcase(state.G, serverNow())
+	local offer = GardenData.OfferById[id]
+	if offer then
+		hint.Text = offerInfo(offer, state.G or garden()).Text
+	elseif state.Tab == "kalender" and GardenData.EventById[id] then
+		hint.Text = GardenData.EventById[id].Text or ""
+	end
+	local vit = body:FindFirstChild("Vitrine")
+	if vit then
+		local s = make("UIScale", { Scale = 0.94 }, vit)
+		tween(s, 0.25, { Scale = 1 }, Enum.EasingStyle.Back)
+	end
+end
+
+-- ── Angebote (rechts) ──
+local function clearOffers()
+	spinning = nil
+	state.Cards = {}
+	state.Restock = nil
+	for _, c in ipairs(offersBox:GetChildren()) do
+		if not c:IsA("UICorner") then c:Destroy() end
+	end
+end
+local function scroller(y)
+	local T = theme()
+	return make("ScrollingFrame", { Name = "Liste", BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.new(1, -16, 1, -(y + 8)), Position = UDim2.fromOffset(8, y), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 6, ScrollBarImageColor3 = T.Accent, ZIndex = 3 }, offersBox)
+end
+
+local function renderSell(g)
+	local T = theme()
+	local list = basket(g)
+	local total, count = 0, 0
+	for _, row in ipairs(list) do
+		total = total + row.Count * row.Per
+		count = count + row.Count
+	end
+	hint.Text = TAB_HINT.verkaufen
+	if #list == 0 then
+		label(offersBox, { Font = TITLE, Text = "Noch nichts zu verkaufen", TextColor3 = T.Accent, Size = UDim2.fromScale(0.8, 0.1), Position = UDim2.fromScale(0.1, 0.36), ZIndex = 3 })
+		label(offersBox, { Text = "Reife Früchte landen beim Ernten in deinem Korb.", TextColor3 = T.Muted, TextWrapped = true, Size = UDim2.fromScale(0.8, 0.08), Position = UDim2.fromScale(0.1, 0.48), ZIndex = 3 })
+		return
+	end
+	-- großer Knopf: alles verkaufen
+	local all = make("TextButton", { Name = "AllesVerkaufen", Size = UDim2.new(1, -16, 0, 54), Position = UDim2.fromOffset(8, 8), BackgroundColor3 = C.Gold, Text = "", AutoButtonColor = true, ZIndex = 4 }, offersBox)
+	corner(all, UDim.new(0, 12))
+	gradient(all, Color3.fromRGB(255, 226, 120), C.GoldDeep, 90)
+	stroke(all, Color3.fromRGB(150, 96, 20), 2)
+	label(all, { Font = TITLE, Text = "Alles verkaufen · " .. fmt(count) .. (count == 1 and " Frucht" or " Früchte"), TextColor3 = C.Ink, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.62, 0, 0.6, 0), Position = UDim2.new(0, 16, 0.2, 0), ZIndex = 5 })
+	local gain = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(0.3, 0, 0.6, 0), Position = UDim2.new(0.68, 0, 0.2, 0), ZIndex = 5 }, all)
+	coinIcon(gain, UDim2.fromScale(0.9, 0.9), UDim2.new(0, 12, 0.5, 0), 6)
+	label(gain, { Font = TITLE, Text = "+" .. fmt(total), TextColor3 = C.Ink, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -30, 1, 0), Position = UDim2.new(0, 28, 0, 0), ZIndex = 6 })
+	all.Activated:Connect(function()
+		sell("all", nil, all)
+	end)
+	local s = scroller(70)
+	make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, s)
+	local selId = state.Sel[selKey()]
+	for i, row in ipairs(list) do
+		local tree, n, per = row.Tree, row.Count, row.Per
+		local rar = rarityOf(tree)
+		local accent = row.Gold and C.Gold or rar.Color
+		local on = row.Key == selId or (selId == nil and i == 1)
+		local r = make("Frame", { Name = row.Gold and ("Gold_" .. tree.Id) or tree.Id, BackgroundColor3 = T.Card, Size = UDim2.new(1, -10, 0, 64), LayoutOrder = i, ZIndex = 4 }, s)
+		corner(r, UDim.new(0, 12))
+		gradient(r, T.Card:Lerp(accent, row.Gold and 0.3 or 0.1), T.CardDeep, 90)
+		local st = stroke(r, on and T.Accent or accent, on and 3 or 2, on and 0 or 0.35)
+		state.Cards[row.Key] = { Frame = r, Stroke = st, Accent = accent }
+		local pick = make("TextButton", { Name = "Waehlen", BackgroundTransparency = 1, Text = "", Size = UDim2.fromScale(1, 1), ZIndex = 4 }, r)
+		pick.Activated:Connect(function()
+			chooseOffer(row.Key)
+		end)
+		local iconBox = make("Frame", { BackgroundColor3 = row.Gold and C.GoldDeep or T.CardDeep, Size = UDim2.fromOffset(52, 52), Position = UDim2.fromOffset(6, 6), ZIndex = 5 }, r)
+		corner(iconBox, UDim.new(0, 10))
+		local ok, fruit = pcall(LootBuilder.Fruit, tree, row.Gold)
+		viewport(iconBox, ok and fruit or nil, { ZIndex = 6, Pitch = 18, Zoom = 1.1 })
+		label(r, { Font = TITLE, Text = (row.Gold and "✨ " or "") .. fruitTitle(row) .. "  ×" .. fmt(n), TextColor3 = row.Gold and C.Gold or C.Cream, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.5, -70, 0, 24), Position = UDim2.fromOffset(68, 8), ZIndex = 5 })
+		label(r, { Text = (row.Gold and ("Golden ×" .. GardenData.GoldFruitMult) or rar.Name) .. " · je " .. fmt(per) .. " · zusammen " .. fmt(per * n), TextColor3 = T.Muted, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.6, -70, 0, 16), Position = UDim2.fromOffset(68, 38), ZIndex = 5 })
+		local one = make("TextButton", { Name = "Eine", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -100, 0.5, 0), Size = UDim2.fromOffset(84, 40), BackgroundColor3 = T.CardDeep, Font = TITLE, TextScaled = true, Text = "1 · +" .. fmt(per), TextColor3 = T.Accent, ZIndex = 6 }, r)
+		corner(one, UDim.new(0, 10))
+		stroke(one, T.Accent, 1.5)
+		pad(one, 6, 6)
+		local every = make("TextButton", { Name = "Alle", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(82, 40), BackgroundColor3 = C.Green, Font = TITLE, TextScaled = true, Text = "Alle", TextColor3 = C.Cream, ZIndex = 6 }, r)
+		corner(every, UDim.new(0, 10))
+		pad(every, 6, 6)
+		one.Activated:Connect(function()
+			sell(row.Key, 1, r)
+		end)
+		every.Activated:Connect(function()
+			sell(row.Key, nil, r)
+		end)
+	end
+end
+
+-- Leiste über den Karten: Zeit bis zum Nachschub
+local function restockStrip(y, prefix)
+	local T = theme()
+	local strip = make("Frame", { Name = "Nachschub", BackgroundColor3 = T.CardDeep, Size = UDim2.new(1, -16, 0, 30), Position = UDim2.fromOffset(8, y), ZIndex = 4 }, offersBox)
+	corner(strip, UDim.new(0, 10))
+	stroke(strip, T.Accent, 1, 0.5)
+	local text = label(strip, { Name = "Text", Font = BOLD, Text = "", TextColor3 = C.Cream, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.6, -12, 1, -10), Position = UDim2.fromOffset(12, 5), ZIndex = 5 })
+	local barBg = make("Frame", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0), Size = UDim2.new(0.38, 0, 0, 8), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.4, ZIndex = 5 }, strip)
+	corner(barBg, UDim.new(1, 0))
+	local fill = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = T.Accent, ZIndex = 6 }, barBg)
+	corner(fill, UDim.new(1, 0))
+	gradient(fill, T.Accent:Lerp(Color3.new(1, 1, 1), 0.3), T.AccentDeep, 0)
+	state.Restock = { Label = text, Fill = fill, Prefix = prefix or "🔄 Frische Ware in " }
+end
+local function updateRestock(now)
+	local r = state.Restock
+	if not r or not r.Label.Parent then return end
+	local shop = GardenData.Shops[state.Shop] or GardenData.Shops.haendler
+	local left = GardenData.RestockIn(state.Shop, now)
+	r.Label.Text = r.Prefix .. clock(left)
+	r.Fill.Size = UDim2.fromScale(math.clamp(1 - left / shop.Restock, 0, 1), 1)
+end
+
+-- Reihenfolge im Events-Reiter: laufende zuerst, dann kommende, der Eventshop, vorbei
+local function eventRank(ev, on, now)
+	if ev.Soon then return 2 end
+	if on then return 0 end
+	if ev.Start and now >= (ev.Ende or math.huge) then return 3 end
+	return 1
+end
+-- Events-Reiter: je Event ein Schild (Symbol, Name, Countdown, LIVE / BALD / VORBEI), darunter seine Artikel
+local function renderEvents(g, list, eventOn, now, y)
+	local s = scroller(y)
+	make("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, s)
+	make("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 10), PaddingBottom = UDim.new(0, 8) }, s)
+	local groups = {}
+	for i, ev in ipairs(GardenData.Events) do
+		local items = {}
+		for _, o in ipairs(list) do
+			if o.Event == ev.Id then table.insert(items, o) end
+		end
+		if #items > 0 then table.insert(groups, { Ev = ev, Items = items, Order = i, Rank = eventRank(ev, eventOn[ev.Id], now) }) end
+	end
+	table.sort(groups, function(a, b)
+		if a.Rank ~= b.Rank then return a.Rank < b.Rank end
+		return a.Order < b.Order
+	end)
+	local black = Color3.new(0, 0, 0)
+	local statuses = {}
+	local n = 0
+	for gi, grp in ipairs(groups) do
+		local ev = grp.Ev
+		local banner = make("Frame", { Name = "Event_" .. ev.Id, BackgroundColor3 = ev.Color:Lerp(black, 0.45), Size = UDim2.new(1, 0, 0, 56), LayoutOrder = gi * 2, ZIndex = 4 }, s)
+		corner(banner, UDim.new(0, 12))
+		gradient(banner, ev.Color:Lerp(black, 0.15), ev.Color:Lerp(black, 0.62), 0)
+		stroke(banner, ev.Color, 2)
+		label(banner, { Font = TITLE, Text = ev.Icon .. " " .. ev.Title, TextColor3 = C.Cream, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -120, 0, 26), Position = UDim2.fromOffset(14, 5), ZIndex = 5 })
+		local count = " · " .. #grp.Items .. " Artikel"
+		local status = label(banner, { Name = "Status", Text = "⏳ " .. GardenData.EventText(ev.Id, now) .. count, TextColor3 = Color3.fromRGB(255, 244, 236), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -120, 0, 17), Position = UDim2.fromOffset(14, 33), ZIndex = 5 })
+		local tag = grp.Rank == 0 and "LIVE" or grp.Rank == 3 and "VORBEI" or "BALD"
+		local tagColor = grp.Rank == 0 and Color3.fromRGB(255, 70, 110) or grp.Rank == 3 and Color3.fromRGB(70, 70, 76) or Color3.fromRGB(90, 70, 84)
+		local live = make("TextLabel", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0), Size = UDim2.fromOffset(92, 26), BackgroundColor3 = tagColor, Font = TITLE, TextScaled = true, Text = tag, TextColor3 = C.Cream, ZIndex = 5 }, banner)
+		corner(live, UDim.new(1, 0))
+		if grp.Rank == 0 then
+			-- LIVE pulsiert
+			TweenService:Create(live, TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { BackgroundColor3 = Color3.fromRGB(255, 130, 160) }):Play()
+		end
+		table.insert(statuses, { Label = status, Ev = ev, On = eventOn[ev.Id], Count = count })
+		local box = make("Frame", { Name = "Artikel_" .. ev.Id, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), LayoutOrder = gi * 2 + 1, ZIndex = 3 }, s)
+		local grid = make("UIGridLayout", { CellSize = UDim2.new(1 / 3, -8, 0, 0), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder }, box)
+		make("UIAspectRatioConstraint", { AspectRatio = 0.78 }, grid)
+		-- Höhe der Gruppe folgt ihren Karten
+		local function fit()
+			box.Size = UDim2.new(1, 0, 0, grid.AbsoluteContentSize.Y)
+		end
+		grid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fit)
+		task.defer(fit)
+		for _, offer in ipairs(grp.Items) do
+			n = n + 1
+			card(box, offer, g, eventOn, n, now)
+		end
+	end
+	-- Countdown jede Sekunde; beginnt oder endet ein Event, wird neu aufgebaut
+	task.spawn(function()
+		while s.Parent and state.Open do
+			task.wait(1)
+			if not s.Parent then break end
+			local t = serverNow()
+			for _, st in ipairs(statuses) do
+				st.Label.Text = st.Count and ("⏳ " .. GardenData.EventText(st.Ev.Id, t) .. st.Count) or GardenData.EventText(st.Ev.Id, t)
+				if GardenData.EventActive(st.Ev.Id, t) ~= st.On and not state.Busy then
+					render()
+					return
+				end
+			end
+		end
+	end)
+end
+
+-- Kalender: alle Events nach Datum (laufende oben), je Zeile Symbol, Name, Zeitraum, Countdown, LIVE / BALD, Artikel
+local function renderCalendar(now)
+	local T = theme()
+	local black = Color3.new(0, 0, 0)
+	local s = scroller(8)
+	make("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, s)
+	make("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 10), PaddingBottom = UDim.new(0, 8) }, s)
+	local cal = GardenData.EventCalendar(now)
+	local selId = state.Sel[selKey()] or (cal[1] and cal[1].Event.Id)
+	local statuses = {}
+	for i, entry in ipairs(cal) do
+		local ev = entry.Event
+		local on = ev.Id == selId
+		local r = make("Frame", { Name = "Kalender_" .. ev.Id, BackgroundColor3 = ev.Color:Lerp(black, 0.6), Size = UDim2.new(1, 0, 0, 92), LayoutOrder = i, ZIndex = 4 }, s)
+		corner(r, UDim.new(0, 12))
+		gradient(r, ev.Color:Lerp(black, entry.On and 0.25 or 0.5), ev.Color:Lerp(black, 0.8), 0)
+		local st = stroke(r, on and T.Accent or ev.Color, on and 3.5 or 1.5, on and 0 or 0.35)
+		local scale = make("UIScale", { Scale = 1 }, r)
+		state.Cards[ev.Id] = { Frame = r, Stroke = st, Accent = ev.Color, Scale = scale }
+		local icon = make("Frame", { Name = "Symbol", BackgroundColor3 = ev.Color, Size = UDim2.fromOffset(64, 64), Position = UDim2.fromOffset(12, 14), ZIndex = 5 }, r)
+		corner(icon, UDim.new(1, 0))
+		gradient(icon, ev.Color:Lerp(Color3.new(1, 1, 1), 0.3), ev.Color:Lerp(black, 0.35), 60)
+		stroke(icon, C.Cream, 2)
+		label(icon, { Text = ev.Icon, Size = UDim2.fromScale(0.64, 0.64), Position = UDim2.fromScale(0.18, 0.18), ZIndex = 6 })
+		label(r, { Name = "Titel", Font = TITLE, Text = ev.Title, TextColor3 = C.Cream, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -210, 0, 26), Position = UDim2.fromOffset(88, 6), ZIndex = 5 })
+		label(r, { Name = "Datum", Font = BOLD, Text = "📅 " .. eventDates(entry), TextColor3 = ev.Color:Lerp(Color3.new(1, 1, 1), 0.55), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -210, 0, 17), Position = UDim2.fromOffset(88, 34), ZIndex = 5 })
+		local names = {}
+		for _, o in ipairs(eventOffers(ev.Id)) do
+			table.insert(names, offerInfo(o, state.G or garden()).Name)
+		end
+		local chips = label(r, { Name = "Artikel", Text = #names > 0 and ("🛍️ " .. table.concat(names, " · ")) or "", TextColor3 = T.Muted, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, TextScaled = false, TextSize = 14, Size = UDim2.new(1, -100, 0, 18), Position = UDim2.fromOffset(88, 62), ZIndex = 5 })
+		chips.TextWrapped = false
+		local tag = make("TextLabel", { Name = "Tag", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 10), Size = UDim2.fromOffset(92, 26), BackgroundColor3 = entry.On and Color3.fromRGB(255, 70, 110) or Color3.fromRGB(90, 80, 110), Font = TITLE, TextScaled = true, Text = entry.On and "LIVE" or "BALD", TextColor3 = C.Cream, ZIndex = 5 }, r)
+		corner(tag, UDim.new(1, 0))
+		if entry.On then
+			TweenService:Create(tag, TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { BackgroundColor3 = Color3.fromRGB(255, 130, 160) }):Play()
+		end
+		local status = label(r, { Name = "Status", Font = BOLD, Text = GardenData.EventText(ev.Id, now), TextColor3 = C.Cream, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.new(0, 190, 0, 17), Position = UDim2.new(1, -202, 0, 40), ZIndex = 5 })
+		table.insert(statuses, { Label = status, Ev = ev, On = entry.On })
+		local pick = make("TextButton", { Name = "Waehlen", BackgroundTransparency = 1, Text = "", Size = UDim2.fromScale(1, 1), ZIndex = 9 }, r)
+		pick.Activated:Connect(function()
+			chooseOffer(ev.Id)
+		end)
+		pick.MouseEnter:Connect(function()
+			tween(scale, 0.15, { Scale = 1.02 })
+		end)
+		pick.MouseLeave:Connect(function()
+			tween(scale, 0.15, { Scale = 1 })
+		end)
+	end
+	-- Countdowns jede Sekunde; beginnt oder endet ein Event, wird neu aufgebaut
+	task.spawn(function()
+		while s.Parent and state.Open do
+			task.wait(1)
+			if not s.Parent then break end
+			local t = serverNow()
+			for _, st in ipairs(statuses) do
+				st.Label.Text = st.Count and ("⏳ " .. GardenData.EventText(st.Ev.Id, t) .. st.Count) or GardenData.EventText(st.Ev.Id, t)
+				if GardenData.EventActive(st.Ev.Id, t) ~= st.On and not state.Busy then
+					render()
+					return
+				end
+			end
+		end
+	end)
+end
+-- Reiter „bald“ (Spezial): Schild über den gesperrten Karten
+local function soonBanner(y)
+	local f = make("Frame", { Name = "Bald", BackgroundColor3 = Color3.fromRGB(60, 50, 20), Size = UDim2.new(1, -16, 0, 62), Position = UDim2.fromOffset(8, y), ZIndex = 4 }, offersBox)
+	corner(f, UDim.new(0, 12))
+	gradient(f, Color3.fromRGB(255, 200, 60), Color3.fromRGB(150, 100, 20), 0)
+	stroke(f, Color3.fromRGB(40, 30, 10), 2)
+	-- Warnstreifen links
+	local stripes = make("Frame", { Name = "Streifen", BackgroundColor3 = Color3.fromRGB(30, 26, 20), Size = UDim2.new(0, 16, 1, -12), Position = UDim2.fromOffset(8, 6), ZIndex = 5 }, f)
+	corner(stripes, UDim.new(0, 4))
+	label(f, { Font = TITLE, Text = "🚧 Kommt bald", TextColor3 = C.Ink, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -44, 0, 28), Position = UDim2.fromOffset(34, 4), ZIndex = 5 })
+	label(f, { Text = "Spezialwerkzeug ist in Arbeit. Schau bald wieder vorbei!", TextColor3 = C.Ink, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -44, 0, 18), Position = UDim2.fromOffset(34, 36), ZIndex = 5 })
+	return f
+end
+-- „Jetzt“ ohne laufendes Event
+local function noEventPanel(now, y)
+	local T = theme()
+	local nextEv, start = GardenData.EventNext(now)
+	label(offersBox, { Name = "KeinEvent", Font = TITLE, Text = "Gerade läuft kein Event", TextColor3 = T.Accent, Size = UDim2.fromScale(0.8, 0.1), Position = UDim2.new(0.1, 0, 0.28, y), ZIndex = 3 })
+	local info = label(offersBox, { Name = "Naechstes", Text = nextEv and ("Als Nächstes: " .. nextEv.Icon .. " " .. nextEv.Title .. " · Start in " .. GardenData.FormatDays(start - now)) or "Neue Events werden angekündigt.", TextColor3 = T.Muted, TextWrapped = true, Size = UDim2.fromScale(0.8, 0.08), Position = UDim2.new(0.1, 0, 0.4, y), ZIndex = 3 })
+	maxText(info, 18)
+	local btn = make("TextButton", { Name = "ZumKalender", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.52, y), Size = UDim2.fromScale(0.44, 0.09), BackgroundColor3 = T.Accent, Font = TITLE, TextScaled = true, Text = "📅 Zum Kalender", TextColor3 = C.Ink, ZIndex = 3 }, offersBox)
+	corner(btn, UDim.new(1, 0))
+	pad(btn, 10, 6)
+	btn.Activated:Connect(function()
+		if state.Busy then return end
+		state.Tab = "kalender"
+		state.Tabs[state.Shop] = "kalender"
+		render()
+	end)
+end
+
+local function renderOffers(g, tab, now)
+	local eventOn = GardenData.EventStates(now)
+	hint.Text = TAB_HINT[tab] or ""
+	if tab == "kalender" then
+		renderCalendar(now)
+		return
+	end
+	local list, rotating = visibleOffers(tab, now, eventOn)
+	local tabDef = tabOf(state.Shop, tab)
+	local y = 8
+	if tabDef and tabDef.Soon then
+		soonBanner(y)
+		y = y + 70
+	else
+		local stocked = false
+		for _, o in ipairs(list) do
+			if o.Stock then stocked = true end
+		end
+		if stocked or rotating then
+			restockStrip(y, rotating and "🔄 Neue Auswahl in " or nil)
+			updateRestock(now)
+			y = y + 38
+		end
+	end
+	if tab == "event" then
+		if #list == 0 then
+			noEventPanel(now, y)
+			return
+		end
+		renderEvents(g, list, eventOn, now, y)
+		return
+	end
+	local s = scroller(y)
+	local grid = make("UIGridLayout", { CellSize = UDim2.new(1 / 3, -8, 0, 0), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder }, s)
+	make("UIAspectRatioConstraint", { AspectRatio = 0.78 }, grid)
+	make("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 10), PaddingBottom = UDim.new(0, 8) }, s)
+	for i, offer in ipairs(list) do
+		card(s, offer, g, eventOn, i, now)
+	end
+end
+
+function render()
+	if not state.Open then return end
+	local T = theme()
+	local g = garden()
+	local now = serverNow()
+	state.G = g
+	state.Cycle = GardenData.RestockCycle(state.Shop, now)
+	state.EvSig = eventSig(now)
+	if state.Shop == "eventshop" then
+		-- beginnt oder endet ein Event, zieht sich der Eventshop um
+		local cur = GardenData.EventCurrent(now)
+		if (cur and cur.Id or "keins") ~= state.Dress then
+			dressEventshop(now)
+			applyTheme()
+			T = theme()
+		end
+	end
+	clearOffers()
+	for id, b in pairs(tabButtons) do
+		local on = id == state.Tab
+		b.BackgroundColor3 = on and T.Accent or T.CardDeep
+		b.TextColor3 = on and C.Ink or C.Cream
+	end
+	if state.Tab == "verkaufen" then
+		renderSell(g)
+	else
+		renderOffers(g, state.Tab, now)
+	end
+	showcase(g, now)
+	markSelection()
+end
+
+-- ── Effekte ──
+local fxFolder = nil
+local function folder()
+	if not fxFolder or not fxFolder.Parent then
+		fxFolder = make("Folder", { Name = "HaendlerEffekte" }, workspace)
+	end
+	return fxFolder
+end
+-- Münzen fliegen von einem Bildschirmpunkt in die Token-Anzeige
+local function coinRain(fromScreen, n, onLand)
+	local target = pill.AbsolutePosition + Vector2.new(22, pill.AbsoluteSize.Y / 2)
+	for i = 1, n do
+		task.delay((i - 1) * 0.045, function()
+			local c = coinIcon(gui, UDim2.fromOffset(26, 26), UDim2.fromOffset(fromScreen.X, fromScreen.Y), 58)
+			local spread = Vector2.new(math.random(-70, 70), math.random(-90, -20))
+			local p0, p1 = fromScreen, fromScreen + spread
+			local t0 = os.clock()
+			local conn
+			conn = RunService.RenderStepped:Connect(function()
+				local k = math.min(1, (os.clock() - t0) / 0.75)
+				local e = k * k
+				local a = p0:Lerp(p1, smooth(k))
+				local b = p1:Lerp(target, e)
+				local pos = a:Lerp(b, k)
+				c.Position = UDim2.fromOffset(pos.X, pos.Y)
+				c.Rotation = k * 360
+				if k >= 1 then
+					conn:Disconnect()
+					c:Destroy()
+					if onLand then onLand(i) end
+				end
+			end)
+		end)
+	end
+end
+-- Funkenwolke an einem Punkt in der Welt
+local function burst(pos, color, n)
+	local a = make("Part", { Name = "Funken", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(0.2, 0.2, 0.2), CFrame = CFrame.new(pos) }, folder())
+	local e = make("ParticleEmitter", {
+		Texture = "rbxasset://textures/particles/sparkles_main.dds",
+		Rate = 0,
+		LightEmission = 1,
+		Color = ColorSequence.new(color, Color3.new(1, 1, 1)),
+		Lifetime = NumberRange.new(0.4, 0.9),
+		Speed = NumberRange.new(4, 9),
+		SpreadAngle = Vector2.new(180, 180),
+		Size = NumberSequence.new(0.5, 0),
+		Drag = 3,
+	}, a)
+	e:Emit(n or 18)
+	task.delay(1.2, function() a:Destroy() end)
+end
+
+-- Verkaufen: Früchte fliegen aus dem Fenster auf die Waage, die wippt, und Tokens regnen in die Anzeige
+local function sellCinematic(sold, toTokens)
+	local cam = workspace.CurrentCamera
+	local stand = state.Part
+	local waage = stand and waageOf(stand)
+	local goalPart = waage or stand
+	local goal = goalPart and (goalPart.Position + Vector3.new(0, goalPart.Size.Y / 2 + 0.4, 0)) or (cam.CFrame * CFrame.new(-3, -1, -10)).Position
+	-- Startpunkt: linker Rand des Fensters, ein paar Studs vor der Kamera
+	local sx = panel.AbsolutePosition.X + 20
+	local sy = panel.AbsolutePosition.Y + panel.AbsoluteSize.Y * 0.45
+	local ray = cam:ViewportPointToRay(sx, sy)
+	local start = ray.Origin + ray.Direction * 7
+	local flyers = {}
+	for _, s in ipairs(sold) do
+		for _ = 1, math.min(s.Count, 4) do
+			if #flyers < 10 then table.insert(flyers, s) end
+		end
+	end
+	local landed = 0
+	local baseCF = waage and waage.CFrame
+	for i, fl in ipairs(flyers) do
+		local tree = fl.Tree
+		task.delay((i - 1) * 0.09, function()
+			local ok, m = pcall(LootBuilder.Fruit, tree, fl.Gold)
+			if not ok or not m then return end
+			local parts = {}
+			for _, p in ipairs(m:GetDescendants()) do
+				if p:IsA("BasePart") then
+					p.Anchored = true
+					p.CanCollide = false
+					p.CanQuery = false
+					p.CastShadow = false
+					table.insert(parts, { Part = p, Rel = p.CFrame })
+				end
+			end
+			m.Parent = folder()
+			local from = start + Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5)
+			local ctrl = (from + goal) / 2 + Vector3.new(0, 3.5, 0)
+			local t0 = os.clock()
+			local conn
+			conn = RunService.RenderStepped:Connect(function()
+				local k = math.min(1, (os.clock() - t0) / 0.7)
+				local e = smooth(k)
+				local pos = from:Lerp(ctrl, e):Lerp(ctrl:Lerp(goal, e), e)
+				local cf = CFrame.new(pos) * CFrame.Angles(k * 5, k * 7, 0)
+				for _, p in ipairs(parts) do
+					p.Part.CFrame = cf * p.Rel
+				end
+				if k >= 1 then
+					conn:Disconnect()
+					m:Destroy()
+					landed = landed + 1
+					burst(goal, fl.Gold and C.Gold or rarityOf(tree).Color, fl.Gold and 14 or 8)
+					-- Waage wippt (nur bei uns, der Server merkt nichts)
+					if waage and baseCF and waage.Parent then
+						waage.CFrame = baseCF * CFrame.new(0, -0.18, 0)
+						task.delay(0.08, function()
+							if waage.Parent then waage.CFrame = baseCF end
+						end)
+					end
+					if landed == #flyers then
+						local screen = cam:WorldToViewportPoint(goal)
+						coinRain(Vector2.new(screen.X, screen.Y), math.clamp(#flyers * 2, 6, 18), function(n)
+							if n % 3 == 0 then pulsePill(C.Gold) end
+						end)
+						task.delay(0.55, function()
+							setTokens(toTokens, true)
+							pulsePill(C.Gold)
+						end)
+					end
+				end
+			end)
+		end)
+	end
+	if #flyers == 0 then
+		setTokens(toTokens, true)
+	end
+	return 0.09 * #flyers + 1.4
+end
+
+-- Samenkiste öffnen: Glücksrolle in einer eigenen Szene über dem Fenster
+-- Ein Band aus Samentüten (so gemischt wie die Chancen der Kiste) rast unter dem Zeiger vorbei, wird langsamer, kriecht
+-- knapp auf die nächste (meist seltenere) Tüte zu und rastet dann auf dem Gewinn ein.
+local REEL_N, REEL_WIN, REEL_VISIBLE = 44, 37, 7
+local function reelTrees(crate, tree)
+	local rows = GardenData.CrateChances(crate) -- seltenste zuerst
+	local sum = 0
+	for _, r in ipairs(rows) do
+		sum = sum + r.Chance
+	end
+	local function pickAny()
+		local x = math.random() * sum
+		for _, r in ipairs(rows) do
+			x = x - r.Chance
+			if x <= 0 then return r.Tree end
+		end
+		return rows[#rows] and rows[#rows].Tree or tree
+	end
+	local function pickTier(index)
+		local cand = {}
+		for _, r in ipairs(rows) do
+			if r.Tier.Index == index then table.insert(cand, r.Tree) end
+		end
+		return #cand > 0 and cand[math.random(1, #cand)] or nil
+	end
+	local list = {}
+	for i = 1, REEL_N do
+		list[i] = pickAny()
+	end
+	local top = rows[1] and rows[1].Tier.Index or 1
+	-- ein paar seltene Tüten unterwegs, damit das Band nach etwas aussieht
+	for _, i in ipairs({ 8, 19, 29 }) do
+		list[i] = pickTier(top) or list[i]
+	end
+	list[REEL_WIN] = tree
+	local mine = rarityOf(tree).Index or 1
+	if mine < top then
+		-- knapp daneben: direkt hinter dem Gewinn die seltenste Stufe, davor die zweitseltenste
+		list[REEL_WIN + 1] = pickTier(top) or list[REEL_WIN + 1]
+		for _, r in ipairs(rows) do
+			if r.Tier.Index < top then
+				if r.Tier.Index > mine then list[REEL_WIN - 1] = pickTier(r.Tier.Index) or list[REEL_WIN - 1] end
+				break
+			end
+		end
+	end
+	return list
+end
+-- Konfetti rieselt über den ganzen Bildschirm
+local function confetti(parent, n, colors, z)
+	for _ = 1, n do
+		local x = math.random()
+		local c = make("Frame", { Name = "Konfetti", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(x, -0.05 - math.random() * 0.25), Size = UDim2.fromOffset(math.random(6, 12), math.random(10, 18)), BackgroundColor3 = colors[math.random(1, #colors)], BorderSizePixel = 0, Rotation = math.random(0, 360), ZIndex = z }, parent)
+		local d = 1.6 + math.random() * 1.6
+		tween(c, d, { Position = UDim2.fromScale(x + (math.random() - 0.5) * 0.3, 1.1), Rotation = math.random(-540, 540) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		task.delay(d + 0.05, function()
+			c:Destroy()
+		end)
+	end
+end
+-- eine Tüte im Band: nahe am Gewinn mit 3D-Bild, weiter weg (dort rast das Band nur vorbei) als flache Tüte
+local function reelCard(track, tree, i, rich)
+	local rar = rarityOf(tree)
+	local black = Color3.new(0, 0, 0)
+	local f = make("Frame", { Name = "Tuete" .. i, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale((i - 0.5) / REEL_N, 0.5), Size = UDim2.new(1 / REEL_N, -10, 0.9, 0), BackgroundColor3 = rar.Color:Lerp(black, 0.55), ZIndex = 75 }, track)
+	corner(f, UDim.new(0, 12))
+	gradient(f, rar.Color:Lerp(black, 0.25), rar.Color:Lerp(black, 0.7), 90)
+	stroke(f, rar.Color, 2.5, 0.1)
+	local scale = make("UIScale", { Scale = 1 }, f)
+	local view = nil
+	if rich then
+		local ok, bag = pcall(LootBuilder.Seed, tree)
+		view = viewport(f, ok and bag or nil, { Size = UDim2.fromScale(0.92, 0.7), Position = UDim2.fromScale(0.04, 0.02), ZIndex = 76, Pitch = 8, Yaw = 0, Zoom = 1.12 })
+	else
+		local packet = make("Frame", { Name = "Tuete", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.08), Size = UDim2.fromScale(0.56, 0.58), BackgroundColor3 = rar.Color:Lerp(Color3.new(1, 1, 1), 0.25), ZIndex = 76 }, f)
+		corner(packet, UDim.new(0, 8))
+		stroke(packet, rar.Color:Lerp(black, 0.4), 2)
+		label(packet, { Text = "🌱", Size = UDim2.fromScale(0.7, 0.5), Position = UDim2.fromScale(0.15, 0.25), ZIndex = 77 })
+	end
+	label(f, { Name = "Name", Font = TITLE, Text = tree.Name, TextColor3 = C.Cream, Size = UDim2.fromScale(0.9, 0.13), Position = UDim2.fromScale(0.05, 0.71), ZIndex = 77 })
+	local strip = make("TextLabel", { Name = "Seltenheit", BackgroundColor3 = rar.Color, Size = UDim2.fromScale(0.84, 0.1), Position = UDim2.fromScale(0.08, 0.86), Font = BOLD, TextScaled = true, Text = rar.Name, TextColor3 = C.Ink, ZIndex = 77 }, f)
+	corner(strip, UDim.new(1, 0))
+	local dim = make("Frame", { Name = "Dunkel", BackgroundColor3 = black, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 78 }, f)
+	corner(dim, UDim.new(0, 12))
+	return { Frame = f, Scale = scale, View = view, Dim = dim, Tree = tree }
+end
+local function crateCinematic(crate, tree)
+	local rar = rarityOf(tree)
+	local tier = rar.Index or 1
+	local blur = make("BlurEffect", { Name = "KistenUnschaerfe", Size = 0 }, Lighting)
+	tween(blur, 0.4, { Size = 14 })
+	local scene = make("Frame", { Name = "Kiste", BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 70 }, gui)
+	tween(scene, 0.35, { BackgroundTransparency = 0.3 })
+	-- Lichtstrahlen hinter dem Gewinn
+	local rays = make("Frame", { Name = "Strahlen", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.9, 0.9), BackgroundTransparency = 1, ZIndex = 71, Visible = false }, scene)
+	make("UIAspectRatioConstraint", { AspectRatio = 1 }, rays)
+	local rayScale = make("UIScale", { Scale = 0 }, rays)
+	local nRays = 10 + tier * 2
+	for i = 1, nRays do
+		-- jeder Strahl steckt in einem eigenen Rahmen so groß wie der Kranz: der dreht um die Mitte des Kranzes
+		local arm = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Rotation = i * 360 / nRays, ZIndex = 71 }, rays)
+		local r = make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 26 + tier * 3, 0.5, 0), BackgroundColor3 = rar.Color, BorderSizePixel = 0, ZIndex = 71 }, arm)
+		make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.7, 0.55), NumberSequenceKeypoint.new(1, 0.25) }) }, r)
+	end
+	-- die Kiste: fällt herein, bebt, springt auf und rückt dann nach oben über das Band
+	local box = make("Frame", { Name = "Bühne", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.46), Size = UDim2.fromScale(0.5, 0.62), BackgroundTransparency = 1, ZIndex = 72 }, scene)
+	make("UIAspectRatioConstraint", { AspectRatio = 1 }, box)
+	local crateModel = LootBuilder.Crate(crate)
+	local view = viewport(box, crateModel, { ZIndex = 73, Pitch = 16, Yaw = 18, Zoom = 1.7 })
+	view.Frame.LightDirection = Vector3.new(-0.4, -1, 0.6)
+	local crateParts, glow = {}, {}
+	for _, p in ipairs(crateModel:GetDescendants()) do
+		if p:IsA("BasePart") then
+			local e = { Part = p, Rel = p.CFrame, Color = p.Color }
+			table.insert(crateParts, e)
+			if p.Material == Enum.Material.Neon then table.insert(glow, e) end
+		end
+	end
+	local hinge = CFrame.new(0, 1.5, 0.85)
+	-- das Band: Tüten auf einer Schiene, die unter dem Zeiger durchläuft
+	local reel = make("Frame", { Name = "Gluecksrolle", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.58), Size = UDim2.fromScale(0.86, 0.27), BackgroundColor3 = Color3.fromRGB(18, 14, 28), BackgroundTransparency = 0.15, ZIndex = 74, ClipsDescendants = true, Visible = false }, scene)
+	corner(reel, UDim.new(0, 18))
+	stroke(reel, C.Gold, 3)
+	local reelScale = make("UIScale", { Scale = 0.6 }, reel)
+	local track = make("Frame", { Name = "Schiene", BackgroundTransparency = 1, Size = UDim2.fromScale(REEL_N / REEL_VISIBLE, 1), ZIndex = 74 }, reel)
+	for side = 0, 1 do
+		local fade = make("Frame", { Name = side == 0 and "SchattenL" or "SchattenR", BackgroundColor3 = Color3.fromRGB(10, 8, 18), BorderSizePixel = 0, Size = UDim2.fromScale(0.2, 1), Position = UDim2.fromScale(side * 0.8, 0), ZIndex = 79 }, reel)
+		make("UIGradient", { Rotation = side == 0 and 0 or 180, Transparency = NumberSequence.new(0, 1) }, fade)
+	end
+	local line = make("Frame", { Name = "Mittellinie", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(0, 4, 1, 0), BackgroundColor3 = C.Gold, BackgroundTransparency = 0.25, BorderSizePixel = 0, ZIndex = 80 }, reel)
+	local pointerTop = label(scene, { Name = "ZeigerOben", Font = TITLE, Text = "▼", TextColor3 = C.Gold, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.58 - 0.135), Size = UDim2.fromScale(0.05, 0.06), ZIndex = 80, Visible = false, TextStrokeColor3 = Color3.new(0, 0, 0), TextStrokeTransparency = 0.3 })
+	local pointerBottom = label(scene, { Name = "ZeigerUnten", Font = TITLE, Text = "▲", TextColor3 = C.Gold, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.58 + 0.135), Size = UDim2.fromScale(0.05, 0.06), ZIndex = 80, Visible = false, TextStrokeColor3 = Color3.new(0, 0, 0), TextStrokeTransparency = 0.3 })
+	local trees = reelTrees(crate, tree)
+	local cards = {}
+	local built = 0
+	local function buildSome(n)
+		while built < REEL_N and n > 0 do
+			built = built + 1
+			n = n - 1
+			cards[built] = reelCard(track, trees[built], built, built >= REEL_WIN - 5 and built <= REEL_WIN + 4)
+		end
+	end
+	-- Gewinn groß: die Samentüte steigt in der Mitte auf
+	local winBox = make("Frame", { Name = "Gewinn", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.44), Size = UDim2.fromScale(0.42, 0.56), BackgroundTransparency = 1, ZIndex = 81 }, scene)
+	make("UIAspectRatioConstraint", { AspectRatio = 1 }, winBox)
+	local seedView = nil
+	local title = label(scene, { Font = TITLE, Text = "", TextColor3 = rar.Color, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.77), Size = UDim2.fromScale(0.6, 0.08), ZIndex = 83, TextTransparency = 1, TextStrokeColor3 = Color3.new(0, 0, 0), TextStrokeTransparency = 1 })
+	local titleScale = make("UIScale", { Scale = 1 }, title)
+	local sub = label(scene, { Font = BOLD, Text = "", TextColor3 = C.Cream, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.855), Size = UDim2.fromScale(0.6, 0.045), ZIndex = 83, TextTransparency = 1 })
+	local okBtn = make("TextButton", { Name = "Weiter", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.91), Size = UDim2.fromScale(0.16, 0.06), BackgroundColor3 = C.Green, Font = TITLE, TextScaled = true, Text = "Weiter", TextColor3 = C.Cream, ZIndex = 84, Visible = false }, scene)
+	corner(okBtn, UDim.new(0, 12))
+	make("UIPadding", { PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6) }, okBtn)
+	local skipBtn = make("TextButton", { Name = "Ueberspringen", AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(0.97, 0.88), Size = UDim2.fromScale(0.14, 0.05), BackgroundColor3 = Color3.fromRGB(40, 36, 56), Font = BOLD, TextScaled = true, Text = "Überspringen ⏩", TextColor3 = C.Cream, ZIndex = 84, Visible = false }, scene)
+	corner(skipBtn, UDim.new(1, 0))
+	pad(skipBtn, 8, 4)
+	local done = false
+	okBtn.Activated:Connect(function()
+		done = true
+	end)
+	-- Zeitplan (Sekunden ab Start)
+	local OPEN, SPIN0, SPIN_T, SETTLE_T = 1.7, 1.95, 4.4, 0.45
+	local WIN = SPIN0 + SPIN_T + SETTLE_T
+	local REVEAL = WIN + 0.9
+	local c0 = 4
+	local over = 0.3 + math.random() * 0.12 -- so weit kriecht das Band über den Gewinn hinaus
+	local tOff = 0
+	local t0 = os.clock()
+	-- Überspringen: die Zeit springt ans Ende der Drehung
+	skipBtn.Activated:Connect(function()
+		local t = os.clock() - t0 + tOff
+		if t >= SPIN0 and t < SPIN0 + SPIN_T then tOff = tOff + (SPIN0 + SPIN_T - t) end
+	end)
+	local opened, won, revealed = false, false, false
+	local lastTick = nil
+	local kick = 0
+	local conn
+	conn = RunService.RenderStepped:Connect(function(dt)
+		local t = os.clock() - t0 + tOff
+		buildSome(t < OPEN and 4 or REEL_N)
+		-- 0–0,45 s hereinfallen, bis 1,7 s beben (immer stärker), dann springt der Deckel auf
+		local y, quake = 0, 0
+		if t < 0.45 then
+			y = 5 * (1 - backOut(t / 0.45))
+		elseif t < OPEN then
+			quake = ((t - 0.45) / (OPEN - 0.45)) ^ 2
+		end
+		local rot = CFrame.Angles(math.sin(t * 47) * 0.05 * quake, math.sin(t * 31) * 0.08 * quake, math.sin(t * 53) * 0.06 * quake)
+		local rootCF = CFrame.new(0, y, 0) * rot
+		local lidA = 0
+		if t >= OPEN then
+			lidA = 1.95 * backOut(math.min(1, (t - OPEN) / 0.35))
+		end
+		local lidCF = hinge * CFrame.Angles(lidA, 0, 0) * hinge:Inverse()
+		for _, e in ipairs(crateParts) do
+			e.Part.CFrame = rootCF * (e.Part.Name == "Deckel" and lidCF or CFrame.new()) * e.Rel
+		end
+		-- Fugen glühen: erst in der Kistenfarbe, kurz vor dem Öffnen golden
+		local heat = t < 1.2 and 0 or math.min(1, (t - 1.2) / 0.5)
+		for _, e in ipairs(glow) do
+			e.Part.Color = e.Color:Lerp(C.Gold, heat)
+		end
+		if t >= OPEN and not opened then
+			opened = true
+			flash.BackgroundTransparency = 0.2
+			tween(flash, 0.5, { BackgroundTransparency = 1 })
+			sparks(box, 16, C.Gold, 74)
+			-- Kiste rückt nach oben, das Band klappt auf
+			tween(box, 0.45, { Position = UDim2.fromScale(0.5, 0.2), Size = UDim2.fromScale(0.24, 0.3) }, Enum.EasingStyle.Back)
+			reel.Visible = true
+			pointerTop.Visible = true
+			pointerBottom.Visible = true
+			tween(reelScale, 0.4, { Scale = 1 }, Enum.EasingStyle.Back)
+			skipBtn.Visible = true
+		end
+		-- Lage des Bands: c = Nummer der Tüte unter dem Zeiger
+		local c = c0
+		if t >= SPIN0 then
+			local k = math.min(1, (t - SPIN0) / SPIN_T)
+			local e = 1 - (1 - k) ^ 4
+			c = c0 + (REEL_WIN + over - c0) * e
+			if k >= 1 then
+				local k2 = math.min(1, (t - SPIN0 - SPIN_T) / SETTLE_T)
+				c = REEL_WIN + over * (1 - backOut(k2))
+			end
+		end
+		track.Position = UDim2.fromScale(0.5 - (c - 0.5) / REEL_VISIBLE, 0)
+		-- Zeiger zuckt bei jeder Tüte, die unter ihm durchläuft
+		local under = math.floor(c + 0.5)
+		if lastTick and under ~= lastTick then
+			kick = (under % 2 == 0) and 1 or -1
+			line.BackgroundTransparency = 0
+		end
+		lastTick = under
+		kick = kick * math.max(0, 1 - (dt or 0.016) * 9)
+		pointerTop.Rotation = kick * 16
+		pointerBottom.Rotation = -kick * 16
+		line.BackgroundTransparency = math.min(0.25, line.BackgroundTransparency + (dt or 0.016) * 2)
+		-- Tüte unter dem Zeiger ist etwas größer
+		if not won then
+			for i, card in pairs(cards) do
+				local d = math.abs(i - c)
+				card.Scale.Scale = d < 1 and 1 + 0.1 * (1 - d) or 1
+			end
+		end
+		if t >= WIN and not won then
+			won = true
+			skipBtn.Visible = false
+			local card = cards[REEL_WIN]
+			for i, other in pairs(cards) do
+				if i ~= REEL_WIN then tween(other.Dim, 0.3, { BackgroundTransparency = 0.45 }) end
+			end
+			if card then
+				card.Scale.Scale = 1.3
+				tween(card.Scale, 0.5, { Scale = 1.15 }, Enum.EasingStyle.Back)
+				sparks(card.Frame, 18 + tier * 3, rar.Color, 82)
+			end
+			flash.BackgroundTransparency = 0.3
+			tween(flash, 0.5, { BackgroundTransparency = 1 })
+			rays.Position = UDim2.fromScale(0.5, 0.58)
+			rays.Visible = true
+			tween(rayScale, 0.5, { Scale = 0.7 }, Enum.EasingStyle.Back)
+			title.Text = rar.Name .. "!"
+			sub.Text = tree.SeedName or (tree.Name .. "-Samen")
+			titleScale.Scale = 2.2
+			tween(titleScale, 0.45, { Scale = 1 }, Enum.EasingStyle.Back)
+			tween(title, 0.25, { TextTransparency = 0, TextStrokeTransparency = 0.4 })
+			tween(sub, 0.4, { TextTransparency = 0 })
+		end
+		if t >= REVEAL and not revealed then
+			revealed = true
+			-- Band und Kiste weg, die Samentüte steigt groß auf
+			tween(reelScale, 0.25, { Scale = 0 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+			task.delay(0.26, function()
+				reel.Visible = false
+			end)
+			pointerTop.Visible = false
+			pointerBottom.Visible = false
+			box.Visible = false
+			rays.Position = UDim2.fromScale(0.5, 0.44)
+			tween(rayScale, 0.5, { Scale = 1 }, Enum.EasingStyle.Back)
+			local ok, bag = pcall(LootBuilder.Seed, tree)
+			if ok and bag then
+				seedView = viewport(winBox, bag, { ZIndex = 82, Pitch = 8, Yaw = 0, Zoom = 1.25 })
+				seedView.Frame.Position = UDim2.fromScale(0, 0.3)
+			end
+			sparks(winBox, 14 + tier * 3, rar.Color, 82)
+			if tier >= 4 then
+				-- ab Legendär: Konfetti, der Bildschirm bebt kurz, mehr Funken
+				confetti(scene, 50 + tier * 10, { rar.Color, C.Gold, C.Cream, C.Pink, Color3.fromRGB(120, 200, 255) }, 85)
+				sparks(scene, 30, rar.Color, 82)
+				local base = scene.Position
+				task.spawn(function()
+					for _ = 1, 8 do
+						scene.Position = base + UDim2.fromOffset(math.random(-8, 8), math.random(-8, 8))
+						task.wait(0.03)
+					end
+					scene.Position = base
+				end)
+			end
+			task.delay(0.5, function()
+				okBtn.Visible = true
+			end)
+		end
+		if rays.Visible then rays.Rotation = t * (18 + tier * 4) end
+		if seedView then
+			local k = math.min(1, (t - REVEAL) / 0.6)
+			seedView.Frame.Position = UDim2.fromScale(0, 0.3 - 0.3 * backOut(k))
+			seedView.Yaw = math.sin(t * 1.6) * 35
+			aim(seedView)
+		end
+	end)
+	-- ohne Klick schließt die Szene ein paar Sekunden nach dem Gewinn von selbst
+	while not done and os.clock() - t0 + tOff < REVEAL + 5 do
+		task.wait()
+	end
+	conn:Disconnect()
+	tween(scene, 0.3, { BackgroundTransparency = 1 })
+	tween(blur, 0.3, { Size = 0 })
+	tween(rayScale, 0.25, { Scale = 0 })
+	box.Visible = false
+	reel.Visible = false
+	winBox.Visible = false
+	title.Visible = false
+	sub.Visible = false
+	okBtn.Visible = false
+	skipBtn.Visible = false
+	pointerTop.Visible = false
+	pointerBottom.Visible = false
+	task.delay(0.35, function()
+		scene:Destroy()
+		blur:Destroy()
+	end)
+end
+
+-- Gekauft: Karte und Vitrine hüpfen, Funken
+local function purchasePop(offerId)
+	local entry = state.Cards[offerId]
+	local f = entry and entry.Frame
+	if f and f.Parent then
+		if entry.Scale then
+			entry.Scale.Scale = 1.15
+			tween(entry.Scale, 0.4, { Scale = 1 }, Enum.EasingStyle.Back)
+		end
+		sparks(f, 16, C.Gold, 20)
+	end
+	local vit = body:FindFirstChild("Vitrine")
+	if vit then sparks(vit, 18, theme().Accent, 20) end
+end
+
+-- ── Kaufen und Verkaufen ──
+function buy(offer)
+	if state.Busy then return end
+	local g = garden()
+	local now = serverNow()
+	local entry = state.Cards[offer.Id]
+	local cardFrame = entry and entry.Frame
+	local block = GardenData.OfferBlock(offer, g, GardenData.EventStates(now), now)
+	if block then
+		-- gesperrt: kein Serveraufruf, die Figur schüttelt den Kopf
+		if GardenData.StockLeft(offer, g, now) == 0 then
+			say("soldout", clock(GardenData.RestockIn(offer.Shop, now)))
+		else
+			say("blocked", block)
+		end
+		figureDo("Shake")
+		toast(block, C.Red)
+		shake(cardFrame)
+		return
+	end
+	local price = GardenData.OfferPrice(offer, g)
+	if (g.Tokens or 0) < price then
+		local miss = fmt(price - (g.Tokens or 0))
+		say("poor", miss)
+		figureDo("Shake")
+		toast("Zu wenig Gartentokens (" .. miss .. " fehlen)", C.Red)
+		shake(cardFrame)
+		return
+	end
+	state.Busy = true
+	local ok, err = pcall(function()
+		local beforeRaw = gardenRaw()
+		local before = garden()
+		local good, text = invoke("tokenBuy", offer.Id)
+		if not good then
+			toast(text or "Das geht gerade nicht", C.Red)
+			say("fail")
+			figureDo("Shake")
+			shake(cardFrame)
+			return
+		end
+		local after = waitGarden(beforeRaw)
+		setTokens(after.Tokens or 0, true)
+		pulsePill(C.Red)
+		if offer.Kind == "Crate" then
+			local crate = GardenData.CrateById[offer.Crate]
+			say("crate")
+			-- welcher Samen? Unterschied im Inventar, sonst aus dem Text
+			local tree = nil
+			for _, t in ipairs(GardenData.Trees) do
+				if (after.Inv[t.Id] or 0) > (before.Inv[t.Id] or 0) then tree = t end
+			end
+			if not tree and type(text) == "string" then
+				local best = 0
+				for _, t in ipairs(GardenData.Trees) do
+					local name = t.SeedName or ""
+					if #name > best and string.find(text, name, 1, true) then
+						tree, best = t, #name
+					end
+				end
+			end
+			if tree then
+				crateCinematic(crate, tree)
+				if (rarityOf(tree).Index or 1) >= 4 then
+					say("lucky")
+					figureDo("Cheer")
+				else
+					say("buy")
+					figureDo("Wave")
+				end
+			end
+			toast(text, rarityOf(tree).Color)
+		else
+			purchasePop(offer.Id)
+			local item = offer.Item and GardenData.ById[offer.Item]
+			if item and (rarityOf(item).Index or 1) >= 5 then
+				say("lucky")
+				figureDo("Cheer")
+			else
+				say("buy")
+				figureDo("Wave")
+			end
+			toast(text, C.Green)
+		end
+	end)
+	if not ok then warn("Laden: " .. tostring(err)) end
+	state.Busy = false
+	render()
+end
+
+function sell(id, count, rowFrame)
+	if state.Busy then return end
+	state.Busy = true
+	local ok, err = pcall(function()
+		local beforeRaw = gardenRaw()
+		local before = garden()
+		local good, text = invoke("sell", id, count and tostring(count) or nil)
+		if not good then
+			toast(text or "Das geht gerade nicht", C.Red)
+			say((next(before.Fruits) == nil and (type(before.Gold) ~= "table" or next(before.Gold) == nil)) and "empty" or "fail")
+			figureDo("Shake")
+			return
+		end
+		local after = waitGarden(beforeRaw)
+		local sold = {}
+		for treeId, n in pairs(before.Fruits) do
+			local diff = n - (after.Fruits[treeId] or 0)
+			local tree = GardenData.ById[treeId]
+			if diff > 0 and tree then table.insert(sold, { Tree = tree, Count = diff, Gold = false }) end
+		end
+		local goldBefore = type(before.Gold) == "table" and before.Gold or {}
+		local goldAfter = type(after.Gold) == "table" and after.Gold or {}
+		for treeId, n in pairs(goldBefore) do
+			local diff = n - (goldAfter[treeId] or 0)
+			local tree = GardenData.ById[treeId]
+			if diff > 0 and tree then table.insert(sold, 1, { Tree = tree, Count = diff, Gold = true }) end
+		end
+		if rowFrame and rowFrame.Parent then sparks(rowFrame, 10, C.Gold, 20) end
+		say("sell")
+		figureDo("Wave")
+		local wait = sellCinematic(sold, after.Tokens or 0)
+		toast(text, C.Gold)
+		task.wait(math.min(wait, 2.2))
+	end)
+	if not ok then warn("Laden: " .. tostring(err)) end
+	state.Busy = false
+	render()
+end
+
+-- Nachschub-Uhr: zählt herunter, füllt den Laden auf, wenn der Takt wechselt
+local function ticker(gen)
+	while state.Open and state.Gen == gen do
+		local now = serverNow()
+		updateRestock(now)
+		updateVitStock(now)
+		local cyc = GardenData.RestockCycle(state.Shop, now)
+		if state.EvSig and eventSig(now) ~= state.EvSig and not state.Busy and (state.Shop == "eventshop" or state.Tab == "event" or state.Tab == "kalender") then
+			-- ein Event beginnt oder endet: Laden neu (Eventshop zieht sich um)
+			render()
+		elseif state.Cycle and cyc ~= state.Cycle and not state.Busy then
+			render()
+			say("restock")
+			figureDo("Wave")
+		end
+		task.wait(0.25)
+	end
+end
+
+-- ── Öffnen und Schließen ──
+local controls = nil
+local function setControls(on)
+	pcall(function()
+		if not controls then
+			controls = require(me:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule")):GetControls()
+		end
+		if on then controls:Enable() else controls:Disable() end
+	end)
+end
+
+-- Kamera im Bogen fliegen lassen (Position auf einer Kurve, Blickziel gleitet mit)
+local camConn = nil
+local function flyCamera(toCF, toFov, duration, done)
+	local cam = workspace.CurrentCamera
+	if camConn then camConn:Disconnect() camConn = nil end
+	local fromCF, fromFov = cam.CFrame, cam.FieldOfView
+	local fromFocus = fromCF.Position + fromCF.LookVector * 12
+	local toFocus = toCF.Position + toCF.LookVector * 12
+	local ctrl = (fromCF.Position + toCF.Position) / 2 + Vector3.new(0, math.min(8, (fromCF.Position - toCF.Position).Magnitude * 0.35), 0)
+	local t0 = os.clock()
+	camConn = RunService.RenderStepped:Connect(function()
+		local k = math.min(1, (os.clock() - t0) / duration)
+		local e = k < 0.5 and 4 * k * k * k or 1 - (-2 * k + 2) ^ 3 / 2
+		local pos = fromCF.Position:Lerp(ctrl, e):Lerp(ctrl:Lerp(toCF.Position, e), e)
+		cam.CFrame = CFrame.lookAt(pos, fromFocus:Lerp(toFocus, e))
+		cam.FieldOfView = fromFov + (toFov - fromFov) * e
+		if k >= 1 then
+			camConn:Disconnect()
+			camConn = nil
+			if done then done() end
+		end
+	end)
+end
+
+local function closeShop()
+	if not state.Open then return end
+	state.Open = false
+	state.Gen = state.Gen + 1
+	spinning = nil
+	vitView = nil
+	say("bye")
+	state.ActiveUntil = os.clock() + 2.5
+	local cam = workspace.CurrentCamera
+	tween(panelScale, 0.25, { Scale = 0.6 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+	tween(veil, 0.2, { BackgroundTransparency = 0 })
+	task.delay(0.26, function()
+		if state.Open then return end
+		panel.Visible = false
+		clearOffers()
+		local vit = body:FindFirstChild("Vitrine")
+		if vit then vit:Destroy() end
+	end)
+	tween(barTop, 0.5, { Position = UDim2.fromScale(0, -0.1) })
+	tween(barBottom, 0.5, { Position = UDim2.fromScale(0, 1) })
+	local backCF = state.CamCF or cam.CFrame
+	-- zurück hinter den Spieler, wo die Kamera vorher war (relativ zum Charakter)
+	local char = me.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	if hrp and state.CamRel then
+		backCF = hrp.CFrame * state.CamRel
+	end
+	flyCamera(backCF, state.Fov or 70, 0.8, function()
+		if state.Open then return end
+		cam.CameraType = state.CamType or Enum.CameraType.Custom
+		gui.Enabled = false
+		setControls(true)
+		opening = false
+		if state.Prompt and state.Prompt.Parent then state.Prompt.Enabled = true end
+	end)
+end
+closeBtn.Activated:Connect(closeShop)
+UserInputService.InputBegan:Connect(function(input)
+	if state.Open and not state.Busy and input.KeyCode == Enum.KeyCode.ButtonB then
+		closeShop()
+	end
+end)
+
+function openShop(part, prompt, shopId)
+	if state.Open or opening then return end
+	local char = me.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not hrp or not hum or hum.Health <= 0 then return end
+	opening = true
+	state.Open = true
+	state.Gen = state.Gen + 1
+	local gen = state.Gen
+	state.Shop = THEMES[shopId] and shopId or "haendler"
+	state.Part = part
+	state.Prompt = prompt
+	-- letzter Reiter dieses Ladens, sonst der erste
+	local tabs = (GardenData.Shops[state.Shop] or GardenData.Shops.haendler).Tabs
+	state.Tab = state.Tabs[state.Shop] or tabs[1].Id
+	if state.Shop == "eventshop" then dressEventshop(serverNow()) end
+	applyTheme()
+	prompt.Enabled = false
+	local cam = workspace.CurrentCamera
+	state.CamType = cam.CameraType
+	state.CamCF = cam.CFrame
+	state.CamRel = hrp.CFrame:ToObjectSpace(cam.CFrame)
+	state.Fov = cam.FieldOfView
+	setControls(false)
+	cam.CameraType = Enum.CameraType.Scriptable
+	-- Blick auf die Theke: von dort, wo der Spieler steht, etwas erhöht; die Theke rückt nach links, rechts ist Platz fürs Fenster
+	local front = (hrp.Position - part.Position) * Vector3.new(1, 0, 1)
+	if front.Magnitude < 0.5 then front = -part.CFrame.LookVector * Vector3.new(1, 0, 1) end
+	if front.Magnitude < 0.01 then front = Vector3.new(0, 0, 1) end
+	front = front.Unit
+	local focus = part.Position + Vector3.new(0, 1.8, 0)
+	local look = -front
+	local right = look:Cross(Vector3.new(0, 1, 0)).Unit
+	-- so weit vor die Theke und so weit seitlich, dass Theke und Figur (etwa 14 Studs breit) mittig im freien Platz links stehen
+	local vp = cam.ViewportSize
+	local free = (vp.X * 0.975 - math.min(vp.X * PANEL_W, PANEL_MAX)) / math.max(vp.X, 1)
+	local tanH = math.tan(math.rad(26)) * vp.X / math.max(vp.Y, 1)
+	local dist, shift = 22, 0
+	if free > 0.28 then
+		dist = math.clamp(14 / (free * 2 * tanH), 22, 36)
+		shift = (1 - free) * dist * tanH
+	end
+	local camPos = focus + front * dist + Vector3.new(0, 2.5, 0) + right * shift
+	local target = focus + Vector3.new(0, 1, 0) + right * shift
+	gui.Enabled = true
+	panel.Visible = false
+	tween(barTop, 0.6, { Position = UDim2.fromScale(0, 0) }, Enum.EasingStyle.Quart)
+	tween(barBottom, 0.6, { Position = UDim2.fromScale(0, 0.9) }, Enum.EasingStyle.Quart)
+	setTokens(garden().Tokens or 0, false)
+	flyCamera(CFrame.lookAt(camPos, target), 52, 1.15, function()
+		if not state.Open or state.Gen ~= gen then return end
+		-- Fenster baut sich auf: Lichtblitz, Schleier löst sich, Lichtstreif, Funken
+		local T = theme()
+		panel.Visible = true
+		panelScale.Scale = 0.82
+		veil.BackgroundTransparency = 0
+		tween(panelScale, 0.45, { Scale = 1 }, Enum.EasingStyle.Back)
+		tween(veil, 0.55, { BackgroundTransparency = 1 })
+		flash.BackgroundTransparency = 0.45
+		tween(flash, 0.5, { BackgroundTransparency = 1 })
+		render()
+		sweep.Visible = true
+		sweepGrad.Offset = Vector2.new(-1, 0)
+		local tw = tween(sweepGrad, 0.8, { Offset = Vector2.new(1, 0) }, Enum.EasingStyle.Sine)
+		tw.Completed:Connect(function() sweep.Visible = false end)
+		task.delay(0.1, function() sparks(panel, 22, T.Accent, 55) end)
+		panelStroke.Color = Color3.new(1, 1, 1)
+		tween(panelStroke, 0.8, { Color = T.Accent })
+		opening = false
+		say((state.Shop == "eventshop" and not GardenData.EventCurrent(serverNow())) and "noevent" or "hello")
+		figureDo("Wave")
+		task.spawn(ticker, gen)
+	end)
+end
+
+-- Fenster aktuell halten, wenn sich der Spielstand ändert (nicht mitten in einem Kauf: der baut am Ende selbst neu)
+local pending = false
+me:GetAttributeChangedSignal("Garden"):Connect(function()
+	if not state.Open or state.Busy or pending then return end
+	pending = true
+	task.delay(0.2, function()
+		pending = false
+		if state.Open and not state.Busy then
+			setTokens(garden().Tokens or 0, true)
+			render()
+		end
+	end)
+end)
+-- Event an- oder ausgeschaltet (Workspace-Attribute, z. B. KirschbluetenEvent oder WinterEvent): Events-Reiter neu
+for _, ev in ipairs(GardenData.Events) do
+	if ev.Attr then
+		workspace:GetAttributeChangedSignal(ev.Attr):Connect(function()
+			if state.Open and not state.Busy and (state.Tab == "event" or state.Tab == "kalender" or state.Shop == "eventshop") then render() end
+		end)
+	end
+end
+-- Stirbt der Spieler oder kommt ein neuer Charakter: Laden zu, Kamera zurück
+me.CharacterAdded:Connect(function()
+	if state.Open then
+		state.Busy = false
+		closeShop()
+	end
+	opening = false
+end)

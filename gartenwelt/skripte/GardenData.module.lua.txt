@@ -1,0 +1,1704 @@
+-- Coinmaster Adventure · Münzbaumgarten
+-- Automatisch erzeugt von der Coinmaster-Webseite. Änderungen besser dort machen
+-- und neu übertragen, sonst gehen sie beim nächsten Import verloren.
+-- Angepasst im Insel-Editor (Trapez-Gärten, Zaun in Spielergröße, Zaun-Upgrade, Gartenarten). Beim nächsten Import
+-- von der Coinmaster-Webseite wird diese Datei überschrieben: die Änderungen dort übernehmen.
+
+-- Den Garten kauft man mit Moneten (Garden.Price). Samen und Werkzeug gibt es aus Münzrollen (RollData);
+-- ein Baum steckt als Samen (SeedName) im Inventar und wächst nach dem Säen mit Timer (Grow Sekunden).
+-- Geerntet werden keine Moneten, sondern Früchte (FruitName): Sie kommen ins Inventar (Fruits) und
+-- lassen sich gegen Samen desselben Baums tauschen (SeedCost Früchte), an Haustiere verfüttern oder beim Händler
+-- (Gärtnerei) gegen Gartentokens verkaufen (TokenValue je Frucht nach Seltenheit). Gartentokens (g.Tokens) gibt man im
+-- Gartenhändler (Samenkisten, Garten mit wechselnder Auswahl), im Werkzeugladen (Gießkannen, Dünger) und im Eventshop aus
+-- (TokenShop, Shops; Vorrat mit Nachschub: Stock/Restock). FruitPrice/MarketMult bleiben
+-- nur als Wert-Angabe.
+-- Event-Artikel (Event = Event-Id) gibt es nur im Eventshop, solange ihr Event läuft
+-- (GardenData.EventActive), nie aus Münzrollen (sie stehen nicht in GardenData.Loot).
+-- Ein Beet (Plot) im Spielstand: { Tree = id, Planted = os.time(), Bonus = 0, Harvested = 0, Boost = 1, BoostEnd = 0, Golden = true? }
+--   Bonus     Sekunden, die der Baum durch Gießen schon gewachsen ist
+--   Harvested Zeit der letzten Ernte
+--   Boost, BoostStart, BoostEnd, GrowF, GoldF, Giant: Dünger (× Ernte, wirkt von BoostStart bis BoostEnd, × so schnell
+--             wachsen, Goldchance je Ernte, Riesenwuchs)
+--   Extra     Früchte obendrauf bei der nächsten Ernte (Silber- und Sternenkanne)
+--   Golden    wächst golden (Chance Garden.GoldenChance beim Säen) und trägt doppelt
+-- Werkzeug (Kind): Water = gießen (siehe GardenData.Tools), Boost = Dünger, Moneten = Amount Moneten, Bed = ein Beet mehr.
+-- g.Charges = { [Kannen-Id] = schon benutzte Ladungen der angefangenen Kanne }, g.Gold = { [Baum-Id] = goldene Früchte }.
+-- Wichtig: Ernten und Benutzen nur auf dem Server rechnen.
+
+local GardenData = {}
+
+GardenData.Rarities = {
+	{ Id = "gewoehnlich", Name = "Gewöhnlich", Index = 1, Chance = 55, Color = Color3.fromHex("#c9c0ae") },
+	{ Id = "selten", Name = "Selten", Index = 2, Chance = 27, Color = Color3.fromHex("#5fd38d") },
+	{ Id = "episch", Name = "Episch", Index = 3, Chance = 11, Color = Color3.fromHex("#b07bff") },
+	{ Id = "legendaer", Name = "Legendär", Index = 4, Chance = 5, Color = Color3.fromHex("#ffb02e") },
+	{ Id = "mythisch", Name = "Mythisch", Index = 5, Chance = 1.6, Color = Color3.fromHex("#ff5f8a") },
+	{ Id = "goettlich", Name = "Göttlich", Index = 6, Chance = 0.4, Color = Color3.fromHex("#fff2a0") },
+	{ Id = "kosmisch", Name = "Kosmisch", Index = 7, Chance = 0.15, Color = Color3.fromHex("#7c86ff") },
+	{ Id = "himmlisch", Name = "Himmlisch", Index = 8, Chance = 0.06, Color = Color3.fromHex("#9ff4ff") },
+	{ Id = "geheim", Name = "???", Index = 9, Chance = 0.02, Color = Color3.fromHex("#ff4fd8"), Rainbow = true },
+}
+
+GardenData.Trees = {
+	{ Id = "pfennigbusch", Type = "Tree", Name = "Pfennigbusch", SeedName = "Pfennigbusch-Samen", Rarity = "gewoehnlich", Gardens = { "wiesengarten", "japangarten", "fruehlingsgarten" }, Grow = 60, Cycle = 30, Yield = 40, Harvests = 6, FruitName = "Pfennigbeere", FruitPlural = "Pfennigbeeren", FruitShape = "berry", Crown = "bush", Trunk = Color3.fromHex("#7a5230"), Leaf = Color3.fromHex("#5fae4a"), Fruit = Color3.fromHex("#c8743a"), Look = "Grass", Text = "Klein, rund und genügsam. Wächst überall, wo man ihn lässt." },
+	{ Id = "kupferbaum", Type = "Tree", Name = "Kupferbaum", SeedName = "Kupferbaum-Samen", Rarity = "gewoehnlich", Gardens = { "wiesengarten", "fruehlingsgarten", "herbstgarten" }, Grow = 120, Cycle = 45, Yield = 90, Harvests = 6, FruitName = "Kupferapfel", FruitPlural = "Kupferäpfel", FruitShape = "apple", Crown = "round", Trunk = Color3.fromHex("#6b4428"), Leaf = Color3.fromHex("#4f9a3c"), Fruit = Color3.fromHex("#d4834a"), Look = "Grass", Text = "Der Klassiker. Zwischen den Blättern klimpern Kupfermünzen." },
+	{ Id = "silberbirke", Type = "Tree", Name = "Silberbirke", SeedName = "Silberbirke-Samen", Rarity = "selten", Gardens = { "wiesengarten", "wintergarten" }, Grow = 240, Cycle = 60, Yield = 300, Harvests = 8, FruitName = "Silberbirne", FruitPlural = "Silberbirnen", FruitShape = "pear", Crown = "oval", Trunk = Color3.fromHex("#e8e4dc"), Leaf = Color3.fromHex("#9fd06a"), Fruit = Color3.fromHex("#d6dde8"), Look = "Grass", Text = "Weiße Rinde, helles Laub und Silberlinge, die im Wind glitzern." },
+	{ Id = "talertanne", Type = "Tree", Name = "Talertanne", SeedName = "Talertanne-Samen", Rarity = "selten", Gardens = { "wiesengarten", "wintergarten", "lebkuchengarten" }, Grow = 300, Cycle = 75, Yield = 420, Harvests = 8, FruitName = "Talerzapfen", FruitPlural = "Talerzapfen", FruitShape = "cone", Crown = "cone", Trunk = Color3.fromHex("#5a3a22"), Leaf = Color3.fromHex("#2f7a4a"), Fruit = Color3.fromHex("#ffd45a"), Look = "Grass", Text = "Das ganze Jahr grün und behängt mit goldenen Moneten wie mit Kugeln." },
+	{ Id = "goldeiche", Type = "Tree", Name = "Goldeiche", SeedName = "Goldeiche-Samen", Rarity = "episch", Gardens = { "wiesengarten", "herbstgarten" }, Grow = 600, Cycle = 90, Yield = 1500, Harvests = 10, FruitName = "Goldeichel", FruitPlural = "Goldeicheln", FruitShape = "acorn", Crown = "oak", Trunk = Color3.fromHex("#5b3b1f"), Leaf = Color3.fromHex("#e8b830"), Fruit = Color3.fromHex("#fff0a0"), Look = "Foil", Big = true, Text = "Uralt und mächtig. Ihre Blätter sind aus Blattgold." },
+	{ Id = "dukatenkirsche", Type = "Tree", Name = "Dukatenkirsche", SeedName = "Dukatenkirsche-Samen", Rarity = "episch", Gardens = { "wiesengarten", "japangarten", "kirschbluetengarten", "rosengarten" }, Grow = 540, Cycle = 80, Yield = 1300, Harvests = 10, FruitName = "Dukatenkirsche", FruitPlural = "Dukatenkirschen", FruitShape = "cherry", Crown = "blossom", Trunk = Color3.fromHex("#4a2c22"), Leaf = Color3.fromHex("#ff9ec8"), Fruit = Color3.fromHex("#ffcf4a"), Look = "SmoothPlastic", Text = "Blüht rosa und trägt statt Kirschen kleine Golddukaten." },
+	{ Id = "kristallweide", Type = "Tree", Name = "Kristallweide", SeedName = "Kristallweide-Samen", Rarity = "legendaer", Gardens = { "wassergarten", "wintergarten", "japangarten" }, Grow = 1200, Cycle = 120, Yield = 6000, Harvests = 12, FruitName = "Kristalltropfen", FruitPlural = "Kristalltropfen", FruitShape = "drop", Crown = "weeping", Trunk = Color3.fromHex("#6a7f96"), Leaf = Color3.fromHex("#8fe8ff"), Fruit = Color3.fromHex("#e6fbff"), Look = "Glass", Text = "Ihre Zweige hängen wie Eiszapfen herab und klingen beim Ernten." },
+	{ Id = "drachenpalme", Type = "Tree", Name = "Drachenpalme", SeedName = "Drachenpalme-Samen", Rarity = "mythisch", Gardens = { "wuestengarten" }, Grow = 2400, Cycle = 150, Yield = 25000, Harvests = 15, FruitName = "Drachenfrucht", FruitPlural = "Drachenfrüchte", FruitShape = "dragon", Crown = "palm", Trunk = Color3.fromHex("#5a2a1a"), Leaf = Color3.fromHex("#ff5a2a"), Fruit = Color3.fromHex("#ffb02e"), Look = "Neon", Text = "Wächst nur, wo es heiß ist. Ihre Früchte glühen wie Drachenschuppen." },
+	{ Id = "glueckspilz", Type = "Tree", Name = "Glückspilz", SeedName = "Glückspilz-Samen", Rarity = "gewoehnlich", Gardens = { "wiesengarten", "japangarten", "herbstgarten", "spukgarten", "sternennachtgarten" }, Grow = 90, Cycle = 40, Yield = 60, Harvests = 6, FruitName = "Glückssporling", FruitPlural = "Glückssporlinge", FruitShape = "berry", Crown = "mushroom", Trunk = Color3.fromHex("#efe6d2"), Leaf = Color3.fromHex("#e0453a"), Fruit = Color3.fromHex("#ffd45a"), Look = "SmoothPlastic", Text = "Ein riesiger Pilz mit Tupfen. Unter dem Hut wachsen Groschen." },
+	{ Id = "ahorngroschen", Type = "Tree", Name = "Ahorngroschen", SeedName = "Ahorngroschen-Samen", Rarity = "selten", Gardens = { "wiesengarten", "japangarten", "herbstgarten" }, Grow = 270, Cycle = 70, Yield = 380, Harvests = 8, FruitName = "Groschennuss", FruitPlural = "Groschennüsse", FruitShape = "acorn", Crown = "maple", Trunk = Color3.fromHex("#5a3a22"), Leaf = Color3.fromHex("#e8742a"), Fruit = Color3.fromHex("#ffcf4a"), Look = "Grass", Text = "Immer im Herbst: orangerotes Laub und goldene Groschen." },
+	{ Id = "frosttanne", Type = "Tree", Name = "Frosttanne", SeedName = "Frosttanne-Samen", Rarity = "episch", Gardens = { "wintergarten", "lebkuchengarten" }, Grow = 660, Cycle = 95, Yield = 1650, Harvests = 10, FruitName = "Frostzapfen", FruitPlural = "Frostzapfen", FruitShape = "cone", Crown = "spruce", Trunk = Color3.fromHex("#6a5a50"), Leaf = Color3.fromHex("#bfefff"), Fruit = Color3.fromHex("#e8f6ff"), Look = "Ice", Text = "Mit Raureif überzogen. Ihre Moneten sind kalt wie Eis." },
+	{ Id = "wolkenbaum", Type = "Tree", Name = "Wolkenbaum", SeedName = "Wolkenbaum-Samen", Rarity = "legendaer", Gardens = { "wiesengarten", "candygarten" }, Grow = 1300, Cycle = 125, Yield = 6500, Harvests = 12, FruitName = "Wolkenpflaume", FruitPlural = "Wolkenpflaumen", FruitShape = "apple", Crown = "cloud", Trunk = Color3.fromHex("#c9c2d6"), Leaf = Color3.fromHex("#ffffff"), Fruit = Color3.fromHex("#ffe9a0"), Look = "SmoothPlastic", Text = "Seine Krone ist eine weiche Wolke, aus der es Moneten regnet." },
+	{ Id = "kristallbaum", Type = "Tree", Name = "Kristallbaum", SeedName = "Kristallbaum-Samen", Rarity = "mythisch", Gardens = { "wintergarten", "wassergarten" }, Grow = 2600, Cycle = 155, Yield = 27000, Harvests = 15, FruitName = "Kristallfrucht", FruitPlural = "Kristallfrüchte", FruitShape = "drop", Crown = "crystal", Trunk = Color3.fromHex("#4a3a6a"), Leaf = Color3.fromHex("#d27bff"), Fruit = Color3.fromHex("#ffd6ff"), Look = "Glass", Text = "Statt Blättern wachsen leuchtende Kristalle aus den Ästen." },
+	{ Id = "sternenbaum", Type = "Tree", Name = "Sternenbaum", SeedName = "Sternenbaum-Samen", Rarity = "goettlich", Grow = 3600, Cycle = 180, Yield = 120000, Harvests = 20, FruitName = "Sternfrucht", FruitPlural = "Sternfrüchte", FruitShape = "star", Crown = "star", Trunk = Color3.fromHex("#2a1f4a"), Leaf = Color3.fromHex("#3b2a8a"), Fruit = Color3.fromHex("#fff2a0"), Look = "Glass", Text = "Seine Krone ist ein Stück Nachthimmel. Jede Frucht ist ein kleiner Stern." },
+	{ Id = "planetenbaum", Type = "Tree", Name = "Planetenbaum", SeedName = "Planetenbaum-Samen", Rarity = "kosmisch", Grow = 5400, Cycle = 200, Yield = 400000, Harvests = 25, FruitName = "Mondfrucht", FruitPlural = "Mondfrüchte", FruitShape = "moon", Crown = "planet", Trunk = Color3.fromHex("#1b1640"), Leaf = Color3.fromHex("#ff9a3c"), Fruit = Color3.fromHex("#9ad8ff"), Look = "SmoothPlastic", Text = "Trägt einen ganzen Planeten mit Ring. Monde kreisen als Moneten." },
+	{ Id = "engelsbaum", Type = "Tree", Name = "Engelsbaum", SeedName = "Engelsbaum-Samen", Rarity = "himmlisch", Grow = 7200, Cycle = 220, Yield = 1200000, Harvests = 30, FruitName = "Engelsfeige", FruitPlural = "Engelsfeigen", FruitShape = "pear", Crown = "angel", Trunk = Color3.fromHex("#f4ecd8"), Leaf = Color3.fromHex("#fff6e0"), Fruit = Color3.fromHex("#ffe680"), Look = "SmoothPlastic", Text = "Weiße Krone mit Heiligenschein und Flügeln. Er summt leise." },
+	{ Id = "regenbogenbaum", Type = "Tree", Name = "Regenbogenbaum", SeedName = "Regenbogenbaum-Samen", Rarity = "geheim", Grow = 10800, Cycle = 240, Yield = 5000000, Harvests = 40, FruitName = "Regenbogenfrucht", FruitPlural = "Regenbogenfrüchte", FruitShape = "star", Crown = "rainbow", Trunk = Color3.fromHex("#ffffff"), Leaf = Color3.fromHex("#ff5fd2"), Fruit = Color3.fromHex("#ffffff"), Look = "Neon", Text = "Niemand weiß, woher er kommt. Er leuchtet in allen Farben." },
+	{ Id = "eiskirschbaum", Type = "Tree", Name = "Eis-Kirschbaum", SeedName = "Eis-Kirschbaum-Samen", Rarity = "gewoehnlich", Gardens = { "wintergarten", "lebkuchengarten" }, Grow = 80, Cycle = 35, Yield = 55, Harvests = 6, FruitName = "Eis-Kirsche", FruitPlural = "Eis-Kirschen", FruitShape = "cherry", Crown = "icecherry", Trunk = Color3.fromHex("#9fd8ff"), Leaf = Color3.fromHex("#bdf2ff"), Fruit = Color3.fromHex("#7fd8ff"), Look = "Ice", Gallery = true, Text = "Hellblaue Rinde, verschneite Krone und Eiszapfen. Seine Kirschen sind gefroren." },
+	{ Id = "feuerapfelbaum", Type = "Tree", Name = "Feuer-Apfelbaum", SeedName = "Feuer-Apfelbaum-Samen", Rarity = "selten", Gardens = { "wuestengarten" }, Grow = 260, Cycle = 68, Yield = 360, Harvests = 8, FruitName = "Feuer-Apfel", FruitPlural = "Feuer-Äpfel", FruitShape = "apple", Crown = "fireapple", Trunk = Color3.fromHex("#3a1a10"), Leaf = Color3.fromHex("#ff5a1a"), Fruit = Color3.fromHex("#ff3a10"), Look = "Neon", Gallery = true, Text = "Seine Krone brennt, ohne zu verbrennen. Die Äpfel sind heiß wie Glut." },
+	{ Id = "candybaum", Type = "Tree", Name = "Candy-Baum", SeedName = "Candy-Baum-Samen", Rarity = "selten", Gardens = { "candygarten", "lebkuchengarten" }, Grow = 250, Cycle = 65, Yield = 340, Harvests = 8, FruitName = "Zucker-Erdbeere", FruitPlural = "Zucker-Erdbeeren", FruitShape = "strawberry", Crown = "candy", Trunk = Color3.fromHex("#ff6ea8"), Leaf = Color3.fromHex("#ff9ad0"), Fruit = Color3.fromHex("#ff3b6b"), Look = "SmoothPlastic", Gallery = true, Text = "Zuckerwatte statt Laub, obendrauf ein Lolli. Riecht nach Jahrmarkt." },
+	{ Id = "goldpalme", Type = "Tree", Name = "Gold-Palme", SeedName = "Gold-Palme-Samen", Rarity = "episch", Gardens = { "wuestengarten", "wassergarten", "strandgarten" }, Grow = 620, Cycle = 90, Yield = 1450, Harvests = 10, FruitName = "Gold-Kokosnuss", FruitPlural = "Gold-Kokosnüsse", FruitShape = "coconut", Crown = "goldpalm", Trunk = Color3.fromHex("#e6b422"), Leaf = Color3.fromHex("#2dd16a"), Fruit = Color3.fromHex("#ffd23f"), Look = "Grass", Gallery = true, Text = "Goldener Stamm, Wedel mit goldenen Spitzen und schwere Gold-Kokosnüsse." },
+	{ Id = "korallenbaum", Type = "Tree", Name = "Atlantis-Korallenbaum", SeedName = "Atlantis-Korallenbaum-Samen", Rarity = "episch", Gardens = { "wassergarten" }, Grow = 580, Cycle = 88, Yield = 1400, Harvests = 10, FruitName = "Atlantis-Perle", FruitPlural = "Atlantis-Perlen", FruitShape = "pearl", Crown = "coral", Trunk = Color3.fromHex("#ff7a9a"), Leaf = Color3.fromHex("#2dd1c0"), Fruit = Color3.fromHex("#eefcff"), Look = "SmoothPlastic", Gallery = true, Text = "Aus der versunkenen Stadt. Korallenäste, aufsteigende Blasen und Perlen in Muscheln." },
+	{ Id = "drachenbaum", Type = "Tree", Name = "Drachenbaum", SeedName = "Drachenbaum-Samen", Rarity = "legendaer", Gardens = { "wuestengarten" }, Grow = 1250, Cycle = 122, Yield = 6200, Harvests = 12, FruitName = "Drachenherz", FruitPlural = "Drachenherzen", FruitShape = "dragon", Crown = "dragon", Trunk = Color3.fromHex("#2a7a3a"), Leaf = Color3.fromHex("#2dd16a"), Fruit = Color3.fromHex("#ff3b8a"), Look = "Grass", Gallery = true, Text = "Mit Stacheln, Schwingen und einem Flämmchen in der Krone. Bewacht seine Früchte." },
+	{ Id = "galaxieorangenbaum", Type = "Tree", Name = "Galaxie-Orangenbaum", SeedName = "Galaxie-Orangenbaum-Samen", Rarity = "mythisch", Grow = 2500, Cycle = 150, Yield = 26000, Harvests = 15, FruitName = "Galaxie-Orange", FruitPlural = "Galaxie-Orangen", FruitShape = "orange", Crown = "galaxy", Trunk = Color3.fromHex("#2a1466"), Leaf = Color3.fromHex("#4a2aa8"), Fruit = Color3.fromHex("#ff8a1a"), Look = "Glass", Gallery = true, Text = "Eine Krone voller Sterne mit Ring und Mond. Die Orangen leuchten wie kleine Sonnen." },
+	{ Id = "blitzeiche", Type = "Tree", Name = "Blitz-Eiche", SeedName = "Blitz-Eiche-Samen", Rarity = "mythisch", Gardens = { "wiesengarten", "sternennachtgarten" }, Grow = 2450, Cycle = 148, Yield = 25000, Harvests = 15, FruitName = "Blitz-Banane", FruitPlural = "Blitz-Bananen", FruitShape = "banana", Crown = "storm", Trunk = Color3.fromHex("#2b2b38"), Leaf = Color3.fromHex("#3a3f5a"), Fruit = Color3.fromHex("#fff27a"), Look = "Slate", Gallery = true, Text = "Über der dunklen Krone hängt eine Gewitterwolke. Es blitzt, und die Bananen knistern." },
+	{ Id = "kristallbirnbaum", Type = "Tree", Name = "Kristall-Birnbaum", SeedName = "Kristall-Birnbaum-Samen", Rarity = "goettlich", Grow = 3600, Cycle = 180, Yield = 118000, Harvests = 20, FruitName = "Kristall-Birne", FruitPlural = "Kristall-Birnen", FruitShape = "pear", Crown = "crystalpear", Trunk = Color3.fromHex("#ff9ae6"), Leaf = Color3.fromHex("#ff5ac8"), Fruit = Color3.fromHex("#ffc8f2"), Look = "Glass", Gallery = true, Text = "Rosa Kristalle wachsen aus einem leuchtenden Herz. Die Birnen sind aus Glas." },
+	{ Id = "regenbogenprisma", Type = "Tree", Name = "Prismenbaum", SeedName = "Prismenbaum-Samen", Rarity = "kosmisch", Grow = 5400, Cycle = 200, Yield = 400000, Harvests = 25, FruitName = "Regenbogen-Kristall", FruitPlural = "Regenbogen-Kristalle", FruitShape = "gem", Crown = "prism", Trunk = Color3.fromHex("#ffffff"), Leaf = Color3.fromHex("#ff4d6d"), Fruit = Color3.fromHex("#ffffff"), Look = "Neon", Gallery = true, Text = "Sechs Farben in der Krone, darüber ein Regenbogen." },
+	{ Id = "engelsbaumgalerie", Type = "Tree", Name = "Seraphenbaum", SeedName = "Seraphenbaum-Samen", Rarity = "himmlisch", Grow = 7200, Cycle = 220, Yield = 1200000, Harvests = 30, FruitName = "Engels-Zitrone", FruitPlural = "Engels-Zitronen", FruitShape = "lemon", Crown = "seraph", Trunk = Color3.fromHex("#ffffff"), Leaf = Color3.fromHex("#ffffff"), Fruit = Color3.fromHex("#fff27a"), Look = "SmoothPlastic", Gallery = true, Text = "Hoch gewachsen mit vier Flügeln und goldenem Heiligenschein. Leuchtet von innen." },
+	{ Id = "voidbaum", Type = "Tree", Name = "Void-Baum", SeedName = "Void-Baum-Samen", Rarity = "geheim", Grow = 10800, Cycle = 240, Yield = 5000000, Harvests = 40, FruitName = "Void-Melone", FruitPlural = "Void-Melonen", FruitShape = "melon", Crown = "void", Trunk = Color3.fromHex("#1a1020"), Leaf = Color3.fromHex("#3a1860"), Fruit = Color3.fromHex("#b04dff"), Look = "Glass", Gallery = true, Text = "In seiner Krone dreht sich ein schwarzes Loch. Splitter kreisen darum." },
+	-- Neue Baumarten (gibt es in Kisten, Garten-Angebot und Münzrolle wie die anderen)
+	{ Id = "zitronenbaum", Type = "Tree", Name = "Zitronenbaum", SeedName = "Zitronen-Samen", Rarity = "gewoehnlich", Gardens = { "wiesengarten", "wuestengarten", "strandgarten" }, Grow = 100, Cycle = 40, Yield = 75, Harvests = 6, FruitName = "Zitrone", FruitPlural = "Zitronen", FruitShape = "lemon", Crown = "citrus", Trunk = Color3.fromHex("#7a5a3a"), Leaf = Color3.fromHex("#2f8a3e"), Fruit = Color3.fromHex("#ffe14a"), Look = "Grass", Text = "Blüht und trägt zugleich: Zwischen dem glänzenden Laub duften weiße Blüten neben sonnengelben Zitronen." },
+	{ Id = "jadebonsai", Type = "Tree", Name = "Jade-Bonsai", SeedName = "Jade-Bonsai-Samen", Rarity = "selten", Gardens = { "japangarten" }, Grow = 255, Cycle = 66, Yield = 350, Harvests = 8, FruitName = "Jadestein", FruitPlural = "Jadesteine", FruitShape = "gem", Crown = "bonsai", Trunk = Color3.fromHex("#5a4636"), Leaf = Color3.fromHex("#3fae7a"), Fruit = Color3.fromHex("#5ae0a0"), Look = "Grass", Text = "Ein geduldig geformter Bonsai mit Wolkenpolstern aus Jade. Darunter hängen glänzende Jadesteine." },
+	{ Id = "affenbrotbaum", Type = "Tree", Name = "Affenbrotbaum", SeedName = "Affenbrot-Samen", Rarity = "episch", Gardens = { "wuestengarten" }, Grow = 600, Cycle = 90, Yield = 1500, Harvests = 10, FruitName = "Affenbrot", FruitPlural = "Affenbrote", FruitShape = "pear", Crown = "baobab", Trunk = Color3.fromHex("#9a8470"), Leaf = Color3.fromHex("#6aa84a"), Fruit = Color3.fromHex("#d8b45a"), Look = "Grass", Text = "Ein dicker Flaschenstamm, der Wasser für die Wüste speichert. Oben eine flache Krone mit samtigen Früchten." },
+	{ Id = "phoenixbaum", Type = "Tree", Name = "Phönixbaum", SeedName = "Phönix-Samen", Rarity = "legendaer", Gardens = { "wuestengarten" }, Grow = 1200, Cycle = 120, Yield = 6000, Harvests = 12, FruitName = "Glutträne", FruitPlural = "Gluttränen", FruitShape = "drop", Crown = "phoenix", Trunk = Color3.fromHex("#3a2218"), Leaf = Color3.fromHex("#ff6a1a"), Fruit = Color3.fromHex("#ff8a2a"), Look = "Neon", Text = "Statt Blättern trägt er ein Gefieder aus Flammen. In seiner Mitte glüht ein Herz aus Glut." },
+	{ Id = "drachenblutbaum", Type = "Tree", Name = "Drachenblutbaum", SeedName = "Drachenblut-Samen", Rarity = "mythisch", Gardens = { "wuestengarten", "japangarten" }, Grow = 2600, Cycle = 152, Yield = 27000, Harvests = 15, FruitName = "Blutrubin", FruitPlural = "Blutrubine", FruitShape = "gem", Crown = "dracaena", Trunk = Color3.fromHex("#8a7a68"), Leaf = Color3.fromHex("#3a7a52"), Fruit = Color3.fromHex("#e0162e"), Look = "Grass", Text = "Ein Schirm aus spitzen Blättern auf vielen Ästen. Aus seiner Rinde quillt rotes Drachenblut." },
+	{ Id = "weltenbaum", Type = "Tree", Name = "Weltenbaum", SeedName = "Weltenbaum-Samen", Rarity = "goettlich", Grow = 3600, Cycle = 180, Yield = 120000, Harvests = 20, FruitName = "Weltenperle", FruitPlural = "Weltenperlen", FruitShape = "pearl", Crown = "yggdrasil", Big = true, Trunk = Color3.fromHex("#8a7f9a"), Leaf = Color3.fromHex("#4fb07a"), Fruit = Color3.fromHex("#f2f0ff"), Look = "Grass", Text = "Der älteste aller Bäume. Seine Wurzeln leuchten, und drei kleine Welten kreisen um seine Krone." },
+	-- Event: nur im Eventshop, solange das Kirschblüten Event läuft
+	{ Id = "kirschbluetenbaum", Type = "Tree", Name = "Kirschblütenbaum", SeedName = "Kirschblüten-Samen", Rarity = "legendaer", Event = "kirschbluete", Gardens = { "kirschbluetengarten", "japangarten" }, Grow = 1200, Cycle = 120, Yield = 6000, Harvests = 12, FruitName = "Sakura-Kirsche", FruitPlural = "Sakura-Kirschen", FruitShape = "cherry", Crown = "sakura", Trunk = Color3.fromHex("#4a2c2a"), Leaf = Color3.fromHex("#ffb7d5"), Fruit = Color3.fromHex("#ff4f7b"), Look = "SmoothPlastic", Text = "Nur zum Kirschblüten Event: Rosa Blütenwolken auf einem knorrigen Stamm, aus denen leise Blüten rieseln." },
+	-- Event-Bäume: nur im Eventshop, solange ihr Event läuft (GardenData.Events). Eventshop-Klassiker (Event =
+	-- "eventshop") gibt es bei jedem Event.
+	{ Id = "blauregen", Type = "Tree", Name = "Blauregen", SeedName = "Blauregen-Samen", Rarity = "selten", Event = "kirschbluete", Gardens = { "kirschbluetengarten", "japangarten", "wiesengarten" }, Grow = 260, Cycle = 68, Yield = 380, Harvests = 8, FruitName = "Blauregen-Traube", FruitPlural = "Blauregen-Trauben", FruitShape = "berry", Crown = "wisteria", Trunk = Color3.fromHex("#5a4034"), Leaf = Color3.fromHex("#7fae4f"), Fruit = Color3.fromHex("#9a7bff"), Look = "Grass", Text = "Nur zum Kirschblüten Event: Lange Trauben aus violetten Blüten hängen wie ein Vorhang von den Ästen." },
+	{ Id = "mondkirsche", Type = "Tree", Name = "Mondkirsche", SeedName = "Mondkirschen-Samen", Rarity = "episch", Event = "kirschbluete", Gardens = { "kirschbluetengarten", "japangarten" }, Grow = 600, Cycle = 90, Yield = 1550, Harvests = 10, FruitName = "Mondkirsche", FruitPlural = "Mondkirschen", FruitShape = "cherry", Crown = "mooncherry", Trunk = Color3.fromHex("#3a3050"), Leaf = Color3.fromHex("#f0f2ff"), Fruit = Color3.fromHex("#b9c8ff"), Look = "SmoothPlastic", Text = "Nur zum Kirschblüten Event: Weiße Blüten, die nachts silbern leuchten, und ein kleiner Mond in der Krone." },
+	{ Id = "lampionbaum", Type = "Tree", Name = "Lampionbaum", SeedName = "Lampionbaum-Samen", Rarity = "mythisch", Event = "kirschbluete", Gardens = { "kirschbluetengarten", "japangarten" }, Grow = 2400, Cycle = 150, Yield = 25500, Harvests = 15, FruitName = "Lampionfrucht", FruitPlural = "Lampionfrüchte", FruitShape = "lantern", Crown = "lantern", Trunk = Color3.fromHex("#3a2420"), Leaf = Color3.fromHex("#ff8fb8"), Fruit = Color3.fromHex("#ff6a3a"), Look = "SmoothPlastic", Text = "Nur zum Kirschblüten Event: Rosa Schirmkrone voller glühender Papierlampions." },
+	{ Id = "lichtertanne", Type = "Tree", Name = "Lichtertanne", SeedName = "Lichtertannen-Samen", Rarity = "selten", Event = "winter", Gardens = { "wintergarten", "wiesengarten", "lebkuchengarten" }, Grow = 270, Cycle = 70, Yield = 390, Harvests = 8, FruitName = "Lichterkugel", FruitPlural = "Lichterkugeln", FruitShape = "ornament", Crown = "lighttree", Trunk = Color3.fromHex("#5a3a22"), Leaf = Color3.fromHex("#1f6a3c"), Fruit = Color3.fromHex("#ff4a4a"), Look = "Grass", Text = "Nur zum Winterzauber Event: Geschmückte Tanne mit Lichterkette, Kugeln und goldenem Stern." },
+	{ Id = "zuckerstangenbaum", Type = "Tree", Name = "Zuckerstangenbaum", SeedName = "Zuckerstangen-Samen", Rarity = "episch", Event = "winter", Gardens = { "wintergarten", "candygarten", "lebkuchengarten" }, Grow = 620, Cycle = 92, Yield = 1600, Harvests = 10, FruitName = "Zuckerstange", FruitPlural = "Zuckerstangen", FruitShape = "cane", Crown = "candycane", Trunk = Color3.fromHex("#f6f2f2"), Leaf = Color3.fromHex("#e8f6ff"), Fruit = Color3.fromHex("#ff3b4f"), Look = "Snow", Text = "Nur zum Winterzauber Event: Ein Stamm aus rot-weißem Zucker, verschneite Krone, an jedem Zweig eine Zuckerstange." },
+	{ Id = "polarlichtbaum", Type = "Tree", Name = "Polarlichtbaum", SeedName = "Polarlicht-Samen", Rarity = "legendaer", Event = "winter", Gardens = { "wintergarten", "lebkuchengarten" }, Grow = 1250, Cycle = 122, Yield = 6300, Harvests = 12, FruitName = "Polarlicht-Kristall", FruitPlural = "Polarlicht-Kristalle", FruitShape = "gem", Crown = "aurora", Trunk = Color3.fromHex("#c8d8e8"), Leaf = Color3.fromHex("#5affc8"), Fruit = Color3.fromHex("#b07bff"), Look = "Glass", Text = "Nur zum Winterzauber Event: Über der eisigen Krone wehen Bänder aus grünem und violettem Polarlicht." },
+	{ Id = "kuerbisbaum", Type = "Tree", Name = "Kürbisbaum", SeedName = "Kürbisbaum-Samen", Rarity = "selten", Event = "halloween", Gardens = { "wiesengarten", "wuestengarten", "spukgarten" }, Grow = 260, Cycle = 68, Yield = 370, Harvests = 8, FruitName = "Mini-Kürbis", FruitPlural = "Mini-Kürbisse", FruitShape = "pumpkin", Crown = "pumpkintree", Trunk = Color3.fromHex("#3a2a1a"), Leaf = Color3.fromHex("#d8742a"), Fruit = Color3.fromHex("#ff8a1a"), Look = "Grass", Text = "Nur zum Halloween Event: Herbstlaub in Orange, oben grinst ein leuchtender Kürbis." },
+	{ Id = "spukweide", Type = "Tree", Name = "Spukweide", SeedName = "Spukweiden-Samen", Rarity = "episch", Event = "halloween", Gardens = { "wiesengarten", "wassergarten", "spukgarten" }, Grow = 610, Cycle = 90, Yield = 1550, Harvests = 10, FruitName = "Spukbeere", FruitPlural = "Spukbeeren", FruitShape = "berry", Crown = "spooky", Trunk = Color3.fromHex("#2a2430"), Leaf = Color3.fromHex("#4a3a6a"), Fruit = Color3.fromHex("#9dff5a"), Look = "Slate", Text = "Nur zum Halloween Event: Kahle, krumme Äste mit Spinnweben, dazwischen flattern Fledermäuse." },
+	{ Id = "geisterbaum", Type = "Tree", Name = "Geisterbaum", SeedName = "Geisterbaum-Samen", Rarity = "legendaer", Event = "halloween", Gardens = { "wiesengarten", "wintergarten", "japangarten", "spukgarten" }, Grow = 1250, Cycle = 122, Yield = 6250, Harvests = 12, FruitName = "Geisterfrucht", FruitPlural = "Geisterfrüchte", FruitShape = "drop", Crown = "ghost", Trunk = Color3.fromHex("#dfe8ef"), Leaf = Color3.fromHex("#b8ffd8"), Fruit = Color3.fromHex("#7dff9a"), Look = "Glass", Text = "Nur zum Halloween Event: Halb durchsichtig, um die Krone kreisen kleine Geister." },
+	{ Id = "kokospalme", Type = "Tree", Name = "Kokospalme", SeedName = "Kokospalmen-Samen", Rarity = "selten", Event = "sommer", Gardens = { "wuestengarten", "wassergarten", "strandgarten" }, Grow = 260, Cycle = 68, Yield = 370, Harvests = 8, FruitName = "Kokosnuss", FruitPlural = "Kokosnüsse", FruitShape = "coconut", Crown = "coco", Trunk = Color3.fromHex("#8a6a44"), Leaf = Color3.fromHex("#3ab84a"), Fruit = Color3.fromHex("#6a4a2a"), Look = "Grass", Text = "Nur zum Sommerfest: Schlanke Palme mit Hängematten-Gefühl. Die Kokosnüsse hängen in Büscheln." },
+	{ Id = "mangobaum", Type = "Tree", Name = "Mangobaum", SeedName = "Mango-Samen", Rarity = "episch", Event = "sommer", Gardens = { "wuestengarten", "wassergarten", "wiesengarten", "strandgarten" }, Grow = 600, Cycle = 90, Yield = 1500, Harvests = 10, FruitName = "Mango", FruitPlural = "Mangos", FruitShape = "lemon", Crown = "mango", Trunk = Color3.fromHex("#5a3a22"), Leaf = Color3.fromHex("#2f8a3a"), Fruit = Color3.fromHex("#ffa23a"), Look = "Grass", Text = "Nur zum Sommerfest: Dichte, dunkelgrüne Krone mit rot-gelben Mangos an langen Stielen." },
+	{ Id = "sonnenbaum", Type = "Tree", Name = "Sonnenbaum", SeedName = "Sonnenbaum-Samen", Rarity = "legendaer", Event = "sommer", Gardens = { "wuestengarten", "wiesengarten", "strandgarten" }, Grow = 1200, Cycle = 120, Yield = 6100, Harvests = 12, FruitName = "Sonnenfrucht", FruitPlural = "Sonnenfrüchte", FruitShape = "orange", Crown = "sun", Trunk = Color3.fromHex("#b0702a"), Leaf = Color3.fromHex("#ffd23f"), Fruit = Color3.fromHex("#ff7a1a"), Look = "Neon", Text = "Nur zum Sommerfest: In der Krone strahlt eine kleine Sonne, Strahlen drehen sich um sie." },
+	-- Neue Events (Runde 6): Valentinstag, Ostern, Erntefest
+	{ Id = "herzbaum", Type = "Tree", Name = "Herzbaum", SeedName = "Herzbaum-Samen", Rarity = "episch", Event = "valentin", Gardens = { "wiesengarten", "kirschbluetengarten", "candygarten", "rosengarten" }, Grow = 605, Cycle = 90, Yield = 1540, Harvests = 10, FruitName = "Herzfrucht", FruitPlural = "Herzfrüchte", FruitShape = "heart", Crown = "heart", Trunk = Color3.fromHex("#6a3a3a"), Leaf = Color3.fromHex("#ff5f8a"), Fruit = Color3.fromHex("#ff2f5a"), Look = "SmoothPlastic", Text = "Zum Valentinstag: Eine Krone aus lauter roten und rosa Herzen." },
+	{ Id = "amorbaum", Type = "Tree", Name = "Amorbaum", SeedName = "Amorbaum-Samen", Rarity = "legendaer", Event = "valentin", Gardens = { "wiesengarten", "kirschbluetengarten", "candygarten", "rosengarten" }, Grow = 1220, Cycle = 121, Yield = 6150, Harvests = 12, FruitName = "Liebesapfel", FruitPlural = "Liebesäpfel", FruitShape = "apple", Crown = "blossom", Trunk = Color3.fromHex("#efe4e6"), Leaf = Color3.fromHex("#ffc0d8"), Fruit = Color3.fromHex("#e0233a"), Look = "SmoothPlastic", Text = "Zum Valentinstag: Weiße Rinde, eine Wolke aus zartrosa Blüten und glänzende Liebesäpfel." },
+	{ Id = "ostereierbaum", Type = "Tree", Name = "Ostereierbaum", SeedName = "Ostereierbaum-Samen", Rarity = "episch", Event = "ostern", Gardens = { "wiesengarten", "kirschbluetengarten", "candygarten", "fruehlingsgarten" }, Grow = 610, Cycle = 91, Yield = 1560, Harvests = 10, FruitName = "Osterei", FruitPlural = "Ostereier", FruitShape = "egg", FruitMix = true, Crown = "round", Trunk = Color3.fromHex("#7a5230"), Leaf = Color3.fromHex("#8fd85a"), Fruit = Color3.fromHex("#ff9ec8"), Look = "Grass", Text = "Zu Ostern: Im hellgrünen Frühlingslaub hängen bunt bemalte Ostereier." },
+	{ Id = "goldeierbaum", Type = "Tree", Name = "Goldeierbaum", SeedName = "Goldeierbaum-Samen", Rarity = "legendaer", Event = "ostern", Gardens = { "wiesengarten", "wuestengarten", "candygarten", "fruehlingsgarten" }, Grow = 1230, Cycle = 122, Yield = 6200, Harvests = 12, FruitName = "Goldei", FruitPlural = "Goldeier", FruitShape = "egg", Crown = "blossom", Trunk = Color3.fromHex("#8a6a3a"), Leaf = Color3.fromHex("#fff2a0"), Fruit = Color3.fromHex("#ffd23f"), Look = "SmoothPlastic", Text = "Zu Ostern: Ein Baum voller gelber Blüten, an dem goldene Eier wachsen." },
+	{ Id = "herbstapfelbaum", Type = "Tree", Name = "Herbstapfelbaum", SeedName = "Herbstapfel-Samen", Rarity = "selten", Event = "erntefest", Gardens = { "wiesengarten", "japangarten", "herbstgarten" }, Grow = 265, Cycle = 69, Yield = 375, Harvests = 8, FruitName = "Herbstapfel", FruitPlural = "Herbstäpfel", FruitShape = "apple", Crown = "maple", Trunk = Color3.fromHex("#6a4a2a"), Leaf = Color3.fromHex("#e8702a"), Fruit = Color3.fromHex("#d8202a"), Look = "Grass", Text = "Zum Erntefest: Laub in Rot und Orange, dazwischen hängen dicke rote Äpfel." },
+	{ Id = "konfettibaum", Type = "Tree", Name = "Konfettibaum", SeedName = "Konfetti-Samen", Rarity = "episch", Event = "silvester", Grow = 600, Cycle = 90, Yield = 1550, Harvests = 10, FruitName = "Konfettikugel", FruitPlural = "Konfettikugeln", FruitShape = "ornament", Crown = "confetti", Trunk = Color3.fromHex("#7a4ad8"), Leaf = Color3.fromHex("#ff6ec7"), Fruit = Color3.fromHex("#ffd23f"), Look = "SmoothPlastic", Text = "Zu Silvester: Bunte Kugelkrone, aus der ständig Konfetti rieselt. Wächst in jedem Garten." },
+	{ Id = "ballonbaum", Type = "Tree", Name = "Ballonbaum", SeedName = "Ballon-Samen", Rarity = "legendaer", Event = "eventshop", Grow = 1200, Cycle = 120, Yield = 6200, Harvests = 12, FruitName = "Ballonfrucht", FruitPlural = "Ballonfrüchte", FruitShape = "balloon", Crown = "balloon", Trunk = Color3.fromHex("#8a5a3a"), Leaf = Color3.fromHex("#5ad1ff"), Fruit = Color3.fromHex("#ff4f6a"), Look = "SmoothPlastic", Text = "Eventshop-Klassiker: gibt es immer, wenn der Eventshop offen hat. Statt Blättern schweben Luftballons an Schnüren über dem Stamm. Wächst in jedem Garten." },
+	{ Id = "feuerwerksbaum", Type = "Tree", Name = "Feuerwerksbaum", SeedName = "Feuerwerks-Samen", Rarity = "mythisch", Event = "silvester", Grow = 2400, Cycle = 150, Yield = 26000, Harvests = 15, FruitName = "Feuerwerksrakete", FruitPlural = "Feuerwerksraketen", FruitShape = "star", Crown = "firework", Trunk = Color3.fromHex("#2a2440"), Leaf = Color3.fromHex("#3a2a7a"), Fruit = Color3.fromHex("#ffd23f"), Look = "Neon", Text = "Zu Silvester: Eine Krone wie ein explodierendes Feuerwerk in allen Farben. Wächst in jedem Garten." },
+	-- Mythische Event-Bäume (Runde 8): je Event der Höhepunkt im Eventshop, auch in der Event-Kiste
+	{ Id = "schneeflockenbaum", Type = "Tree", Name = "Schneeflockenbaum", SeedName = "Schneeflocken-Samen", Rarity = "mythisch", Event = "winter", Gardens = { "wintergarten", "lebkuchengarten" }, Grow = 2420, Cycle = 150, Yield = 25800, Harvests = 15, FruitName = "Schneestern", FruitPlural = "Schneesterne", FruitShape = "star", Crown = "snowflake", Trunk = Color3.fromHex("#cfe6f5"), Leaf = Color3.fromHex("#e8f7ff"), Fruit = Color3.fromHex("#9fe4ff"), Look = "Glass", Text = "Nur zum Winterzauber Event: Ein Stamm aus Eis, in der Krone drehen sich riesige Schneeflocken, und es schneit leise." },
+	{ Id = "rubinherzbaum", Type = "Tree", Name = "Rubinherzbaum", SeedName = "Rubinherz-Samen", Rarity = "mythisch", Event = "valentin", Gardens = { "wiesengarten", "kirschbluetengarten", "rosengarten" }, Grow = 2400, Cycle = 150, Yield = 25600, Harvests = 15, FruitName = "Rubinherz", FruitPlural = "Rubinherzen", FruitShape = "heart", Crown = "rubyheart", Trunk = Color3.fromHex("#f2e6ea"), Leaf = Color3.fromHex("#ff7aa2"), Fruit = Color3.fromHex("#e0103a"), Look = "Glass", Text = "Zum Valentinstag: Ein großes Rubinherz schwebt in der Krone, kleine Herzen kreisen darum." },
+	{ Id = "juweleneierbaum", Type = "Tree", Name = "Juweleneierbaum", SeedName = "Juwelenei-Samen", Rarity = "mythisch", Event = "ostern", Gardens = { "wiesengarten", "kirschbluetengarten", "fruehlingsgarten" }, Grow = 2410, Cycle = 150, Yield = 25700, Harvests = 15, FruitName = "Juwelenei", FruitPlural = "Juweleneier", FruitShape = "egg", FruitMix = true, Crown = "faberge", Trunk = Color3.fromHex("#e8d9a8"), Leaf = Color3.fromHex("#b8f08a"), Fruit = Color3.fromHex("#7ad8ff"), Look = "SmoothPlastic", Text = "Zu Ostern: Goldene Ranken und Blüten, dazwischen hängen Eier mit Edelsteinen wie aus einer Schatzkammer." },
+	{ Id = "eiscremebaum", Type = "Tree", Name = "Eiscremebaum", SeedName = "Eiscreme-Samen", Rarity = "mythisch", Event = "sommer", Gardens = { "wuestengarten", "candygarten", "strandgarten" }, Grow = 2400, Cycle = 150, Yield = 25500, Harvests = 15, FruitName = "Eiskugel", FruitPlural = "Eiskugeln", FruitShape = "scoop", FruitMix = true, Crown = "icecream", Trunk = Color3.fromHex("#d9a05b"), Leaf = Color3.fromHex("#ffd0e4"), Fruit = Color3.fromHex("#ff9ec8"), Look = "SmoothPlastic", Text = "Zum Sommerfest: Ein Stamm wie eine Eiswaffel, die Krone aus Eiskugeln mit Streuseln und einer Kirsche obendrauf." },
+	{ Id = "goldaehrenbaum", Type = "Tree", Name = "Goldährenbaum", SeedName = "Goldähren-Samen", Rarity = "mythisch", Event = "erntefest", Gardens = { "wiesengarten", "herbstgarten" }, Grow = 2400, Cycle = 150, Yield = 25500, Harvests = 15, FruitName = "Goldähre", FruitPlural = "Goldähren", FruitShape = "corn", Crown = "goldwheat", Trunk = Color3.fromHex("#8a5a2a"), Leaf = Color3.fromHex("#f0c040"), Fruit = Color3.fromHex("#ffd23f"), Look = "SmoothPlastic", Text = "Zum Erntefest: Eine Krone aus goldenen Ähren, die im Wind wogen, mit einem Kranz aus Herbstlaub." },
+	{ Id = "hexenbaum", Type = "Tree", Name = "Hexenbaum", SeedName = "Hexenbaum-Samen", Rarity = "mythisch", Event = "halloween", Gardens = { "wiesengarten", "spukgarten" }, Grow = 2430, Cycle = 151, Yield = 26000, Harvests = 15, FruitName = "Giftapfel", FruitPlural = "Giftäpfel", FruitShape = "apple", Crown = "witch", Trunk = Color3.fromHex("#2a2030"), Leaf = Color3.fromHex("#8a4ad8"), Fruit = Color3.fromHex("#7dff4a"), Look = "Slate", Text = "Nur zum Halloween Event: Ein krummer, schwarzer Baum mit violetten Flammen. Unter der Krone brodelt ein Hexenkessel." },
+}
+
+-- Pflanzen: wie Bäume (Typ Tree, gleiche Beete, Ernten, Samen und Früchte), aber kleiner, schneller und günstiger.
+-- Plant = Art (GardenData.PlantKinds). Ihre Früchte bringen etwas weniger Gartentokens (GardenData.FruitTokens).
+GardenData.Plants = {
+	-- Blumen
+	{ Id = "sonnenblume", Type = "Tree", Plant = "blume", Name = "Sonnenblume", SeedName = "Sonnenblumen-Samen", Rarity = "gewoehnlich", Gardens = { "wiesengarten", "wuestengarten", "rosengarten", "fruehlingsgarten", "strandgarten" }, Grow = 40, Cycle = 20, Yield = 25, Harvests = 8, FruitName = "Sonnenkern", FruitPlural = "Sonnenkerne", FruitShape = "seed", Crown = "sunflower", Trunk = Color3.fromHex("#4f8a2e"), Leaf = Color3.fromHex("#5fae3a"), Fruit = Color3.fromHex("#ffcf2a"), Look = "Grass", Text = "Groß, gelb und immer der Sonne zugewandt. Wächst auf der Wiese und in der Wüste." },
+	{ Id = "tulpenbeet", Type = "Tree", Plant = "blume", Name = "Tulpenbeet", SeedName = "Tulpenzwiebeln", Rarity = "gewoehnlich", Gardens = { "wiesengarten", "kirschbluetengarten", "rosengarten", "fruehlingsgarten" }, Grow = 45, Cycle = 22, Yield = 28, Harvests = 8, FruitName = "Tulpenzwiebel", FruitPlural = "Tulpenzwiebeln", FruitShape = "bulb", Crown = "tulips", Trunk = Color3.fromHex("#4f9a3a"), Leaf = Color3.fromHex("#6ab84a"), Fruit = Color3.fromHex("#ff4f6a"), Look = "Grass", Text = "Ein Büschel Tulpen in Rot, Gelb und Rosa." },
+	{ Id = "rosenbusch", Type = "Tree", Plant = "blume", Name = "Rosenbusch", SeedName = "Rosen-Stecklinge", Rarity = "selten", Gardens = { "wiesengarten", "japangarten", "kirschbluetengarten", "rosengarten" }, Grow = 160, Cycle = 44, Yield = 210, Harvests = 10, FruitName = "Hagebutte", FruitPlural = "Hagebutten", FruitShape = "cherry", Crown = "rosebush", Trunk = Color3.fromHex("#3f6a2a"), Leaf = Color3.fromHex("#2f7a34"), Fruit = Color3.fromHex("#e0233a"), Look = "Grass", Text = "Dichter, dunkelgrüner Busch voller roter Rosen." },
+	{ Id = "glockenblume", Type = "Tree", Plant = "blume", Name = "Glockenblume", SeedName = "Glockenblumen-Samen", Rarity = "selten", Gardens = { "wiesengarten", "wintergarten", "lebkuchengarten", "fruehlingsgarten" }, Grow = 150, Cycle = 42, Yield = 200, Harvests = 10, FruitName = "Glockenbeere", FruitPlural = "Glockenbeeren", FruitShape = "berry", Crown = "bellflower", Trunk = Color3.fromHex("#4f8a3a"), Leaf = Color3.fromHex("#6aae4a"), Fruit = Color3.fromHex("#7a7bff"), Look = "Grass", Text = "Blaue Glöckchen an gebogenen Stielen. Mag es frisch, auch im Schnee." },
+	-- Gemüse & Beeren
+	{ Id = "erdbeerstrauch", Type = "Tree", Plant = "gemuese", Name = "Erdbeerstrauch", SeedName = "Erdbeer-Setzlinge", Rarity = "gewoehnlich", Gardens = { "wiesengarten", "candygarten", "rosengarten", "fruehlingsgarten" }, Grow = 42, Cycle = 20, Yield = 26, Harvests = 8, FruitName = "Erdbeere", FruitPlural = "Erdbeeren", FruitShape = "strawberry", Crown = "strawbush", Trunk = Color3.fromHex("#4f8a2e"), Leaf = Color3.fromHex("#4f9a3a"), Fruit = Color3.fromHex("#ff2f4a"), Look = "Grass", Text = "Niedriger Strauch mit weißen Blüten. Die Erdbeeren hängen bis auf den Boden." },
+	{ Id = "karottenbeet", Type = "Tree", Plant = "gemuese", Name = "Karottenbeet", SeedName = "Karotten-Samen", Rarity = "gewoehnlich", Gardens = { "wiesengarten", "fruehlingsgarten", "herbstgarten" }, Grow = 38, Cycle = 18, Yield = 24, Harvests = 8, FruitName = "Karotte", FruitPlural = "Karotten", FruitShape = "carrot", Crown = "carrots", Trunk = Color3.fromHex("#4f8a2e"), Leaf = Color3.fromHex("#5fbf3a"), Fruit = Color3.fromHex("#ff8a1a"), Look = "Grass", Text = "Grüne Büschel schauen aus der Erde, darunter warten dicke Karotten." },
+	{ Id = "kuerbisranke", Type = "Tree", Plant = "gemuese", Name = "Kürbisranke", SeedName = "Kürbis-Kerne", Rarity = "selten", Gardens = { "wiesengarten", "herbstgarten", "spukgarten" }, Grow = 170, Cycle = 46, Yield = 220, Harvests = 10, FruitName = "Kürbis", FruitPlural = "Kürbisse", FruitShape = "pumpkin", Crown = "pumpkinvine", Trunk = Color3.fromHex("#4f7a2e"), Leaf = Color3.fromHex("#4f9a3a"), Fruit = Color3.fromHex("#ff8a1a"), Look = "Grass", Text = "Große Blätter und Ranken, dazwischen liegen runde orange Kürbisse." },
+	{ Id = "melonenranke", Type = "Tree", Plant = "gemuese", Name = "Melonenranke", SeedName = "Melonen-Kerne", Rarity = "episch", Gardens = { "wiesengarten", "wuestengarten", "strandgarten" }, Grow = 360, Cycle = 60, Yield = 900, Harvests = 12, FruitName = "Wassermelone", FruitPlural = "Wassermelonen", FruitShape = "melon", Crown = "melonvine", Trunk = Color3.fromHex("#3f7a2a"), Leaf = Color3.fromHex("#3f8a34"), Fruit = Color3.fromHex("#2f9a3a"), Look = "Grass", Text = "Lange Ranken mit gelben Blüten und dicken, gestreiften Wassermelonen. Liebt die Sonne." },
+	-- Kakteen & Pilze
+	{ Id = "kugelkaktus", Type = "Tree", Plant = "kaktus", Name = "Kugelkaktus", SeedName = "Kugelkaktus-Samen", Rarity = "gewoehnlich", Gardens = { "wuestengarten", "strandgarten" }, Grow = 45, Cycle = 22, Yield = 27, Harvests = 8, FruitName = "Kaktusblüte", FruitPlural = "Kaktusblüten", FruitShape = "drop", Crown = "barrelcactus", Trunk = Color3.fromHex("#3f8a4a"), Leaf = Color3.fromHex("#4fa85a"), Fruit = Color3.fromHex("#ff5fa8"), Look = "Grass", Text = "Drei stachelige Kugeln mit pinken Blüten obendrauf. Wächst nur in der Wüste." },
+	{ Id = "saeulenkaktus", Type = "Tree", Plant = "kaktus", Name = "Säulenkaktus", SeedName = "Säulenkaktus-Ableger", Rarity = "selten", Gardens = { "wuestengarten" }, Grow = 160, Cycle = 44, Yield = 215, Harvests = 10, FruitName = "Kaktusfeige", FruitPlural = "Kaktusfeigen", FruitShape = "pear", Crown = "cactus", Trunk = Color3.fromHex("#3f8a4a"), Leaf = Color3.fromHex("#4a9a50"), Fruit = Color3.fromHex("#e0405a"), Look = "Grass", Text = "Der Wüsten-Klassiker mit zwei Armen und roten Kaktusfeigen. Wächst nur in der Wüste." },
+	{ Id = "leuchtpilze", Type = "Tree", Plant = "kaktus", Name = "Leuchtpilze", SeedName = "Leuchtpilz-Sporen", Rarity = "selten", Gardens = { "japangarten", "wassergarten", "spukgarten", "sternennachtgarten" }, Grow = 150, Cycle = 42, Yield = 205, Harvests = 10, FruitName = "Leuchtspore", FruitPlural = "Leuchtsporen", FruitShape = "pearl", Crown = "glowshrooms", Trunk = Color3.fromHex("#e8f0f0"), Leaf = Color3.fromHex("#3ae0ff"), Fruit = Color3.fromHex("#aaffff"), Look = "Neon", Text = "Ein Grüppchen kleiner Pilze, deren Hüte türkis leuchten. Mag es schattig und feucht." },
+	{ Id = "riesenpilz", Type = "Tree", Plant = "kaktus", Name = "Riesenpilz", SeedName = "Riesenpilz-Sporen", Rarity = "episch", Gardens = { "wiesengarten", "japangarten", "herbstgarten", "spukgarten" }, Grow = 380, Cycle = 62, Yield = 950, Harvests = 12, FruitName = "Pilzkappe", FruitPlural = "Pilzkappen", FruitShape = "mushcap", Crown = "giantshroom", Trunk = Color3.fromHex("#f2ead8"), Leaf = Color3.fromHex("#b0603a"), Fruit = Color3.fromHex("#d8a06a"), Look = "SmoothPlastic", Text = "Ein Pilz so groß wie ein Spieler, mit braunem Hut und kleinen Pilzen am Fuß." },
+	-- Zauberpflanzen
+	{ Id = "feuerlilie", Type = "Tree", Plant = "zauber", Name = "Feuerlilie", SeedName = "Feuerlilien-Zwiebeln", Rarity = "episch", Gardens = { "wuestengarten" }, Grow = 370, Cycle = 60, Yield = 920, Harvests = 12, FruitName = "Feuersamen", FruitPlural = "Feuersamen", FruitShape = "drop", Crown = "firelily", Trunk = Color3.fromHex("#4a6a2a"), Leaf = Color3.fromHex("#ff6a1a"), Fruit = Color3.fromHex("#ffd23f"), Look = "Neon", Text = "Blüten aus Feuer, die leise knistern. Wächst nur in der heißen Wüste." },
+	{ Id = "kristallblume", Type = "Tree", Plant = "zauber", Name = "Kristallblume", SeedName = "Kristallblumen-Samen", Rarity = "legendaer", Gardens = { "wintergarten", "wassergarten", "sternennachtgarten" }, Grow = 720, Cycle = 80, Yield = 3600, Harvests = 14, FruitName = "Kristallsplitter", FruitPlural = "Kristallsplitter", FruitShape = "gem", Crown = "crystalflower", Trunk = Color3.fromHex("#8fd8e8"), Leaf = Color3.fromHex("#9ff4ff"), Fruit = Color3.fromHex("#e0b0ff"), Look = "Glass", Text = "Blütenblätter aus Kristall, die das Licht in Regenbogenfarben brechen." },
+	{ Id = "mondblume", Type = "Tree", Plant = "zauber", Name = "Mondblume", SeedName = "Mondblumen-Samen", Rarity = "legendaer", Gardens = { "japangarten", "wassergarten", "spukgarten", "sternennachtgarten" }, Grow = 740, Cycle = 82, Yield = 3700, Harvests = 14, FruitName = "Mondtau", FruitPlural = "Mondtaue", FruitShape = "moon", Crown = "moonflower", Trunk = Color3.fromHex("#3a4a6a"), Leaf = Color3.fromHex("#c8d4ff"), Fruit = Color3.fromHex("#e8ecff"), Look = "SmoothPlastic", Text = "Öffnet ihre silbernen Blüten für den Mond. Nachts leuchtet sie hell." },
+	{ Id = "sternenranke", Type = "Tree", Plant = "zauber", Name = "Sternenranke", SeedName = "Sternenranken-Samen", Rarity = "mythisch", Grow = 1450, Cycle = 100, Yield = 15000, Harvests = 16, FruitName = "Sternenfunke", FruitPlural = "Sternenfunken", FruitShape = "star", Crown = "starvine", Trunk = Color3.fromHex("#2a2a6a"), Leaf = Color3.fromHex("#4a3aa8"), Fruit = Color3.fromHex("#fff27a"), Look = "Neon", Text = "Eine Ranke aus Nachthimmel, die sich um einen Stab windet. Wächst in jedem Garten." },
+	-- Pflanzen der Gartenarten
+	{ Id = "seerose", Type = "Tree", Plant = "blume", Name = "Seerose", SeedName = "Seerosen-Knollen", Rarity = "gewoehnlich", Gardens = { "wassergarten" }, Grow = 44, Cycle = 21, Yield = 27, Harvests = 8, FruitName = "Seerosenperle", FruitPlural = "Seerosenperlen", FruitShape = "pearl", Crown = "waterlily", Trunk = Color3.fromHex("#3f8a4a"), Leaf = Color3.fromHex("#3fae5a"), Fruit = Color3.fromHex("#fff0f6"), Look = "Grass", Text = "Runde Blätter mit rosa Blüten. Wächst nur im Wassergarten." },
+	{ Id = "bambus", Type = "Tree", Plant = "gemuese", Name = "Bambus", SeedName = "Bambus-Sprossen", Rarity = "gewoehnlich", Gardens = { "japangarten" }, Grow = 40, Cycle = 20, Yield = 26, Harvests = 8, FruitName = "Bambussprosse", FruitPlural = "Bambussprossen", FruitShape = "cone", Crown = "bamboo", Trunk = Color3.fromHex("#8db84a"), Leaf = Color3.fromHex("#6aae3a"), Fruit = Color3.fromHex("#d8e89a"), Look = "Grass", Text = "Schlanke Bambusrohre mit Knoten. Wächst nur im Japangarten." },
+	{ Id = "eisblume", Type = "Tree", Plant = "blume", Name = "Eisblume", SeedName = "Eisblumen-Samen", Rarity = "gewoehnlich", Gardens = { "wintergarten", "lebkuchengarten" }, Grow = 44, Cycle = 21, Yield = 27, Harvests = 8, FruitName = "Eiskristall", FruitPlural = "Eiskristalle", FruitShape = "gem", Crown = "iceflower", Trunk = Color3.fromHex("#9fd8ff"), Leaf = Color3.fromHex("#cff4ff"), Fruit = Color3.fromHex("#e8fbff"), Look = "Ice", Text = "Blüten aus Raureif, die im Schnee glitzern. Wächst nur im Wintergarten." },
+	{ Id = "lutscherblume", Type = "Tree", Plant = "blume", Name = "Lutscherblume", SeedName = "Lutscherblumen-Samen", Rarity = "gewoehnlich", Gardens = { "candygarten" }, Grow = 42, Cycle = 20, Yield = 26, Harvests = 8, FruitName = "Lutscher", FruitPlural = "Lutscher", FruitShape = "berry", Crown = "lollipop", Trunk = Color3.fromHex("#f6f2f2"), Leaf = Color3.fromHex("#7ae8a0"), Fruit = Color3.fromHex("#ff5fa8"), Look = "SmoothPlastic", Text = "Bunte Lutscher statt Blüten. Wächst nur im Candy-Garten." },
+	{ Id = "zuckerwattestrauch", Type = "Tree", Plant = "gemuese", Name = "Zuckerwatte-Strauch", SeedName = "Zuckerwatte-Samen", Rarity = "episch", Gardens = { "candygarten" }, Grow = 360, Cycle = 60, Yield = 900, Harvests = 12, FruitName = "Zuckerwatte", FruitPlural = "Zuckerwatten", FruitShape = "pearl", Crown = "cottoncandy", Trunk = Color3.fromHex("#e8c8a0"), Leaf = Color3.fromHex("#ffb3e0"), Fruit = Color3.fromHex("#b3e8ff"), Look = "SmoothPlastic", Text = "Wolken aus rosa und blauer Zuckerwatte auf Waffelstielen. Wächst nur im Candy-Garten." },
+	{ Id = "perlenschilf", Type = "Tree", Plant = "zauber", Name = "Perlenschilf", SeedName = "Perlenschilf-Samen", Rarity = "episch", Gardens = { "wassergarten" }, Grow = 370, Cycle = 61, Yield = 930, Harvests = 12, FruitName = "Schilfperle", FruitPlural = "Schilfperlen", FruitShape = "pearl", Crown = "reed", Trunk = Color3.fromHex("#6a8a4a"), Leaf = Color3.fromHex("#8ab85a"), Fruit = Color3.fromHex("#f0f8ff"), Look = "Grass", Text = "Hohes Schilf mit Rohrkolben, an denen Perlen wachsen. Wächst nur im Wassergarten." },
+	-- Pflanzen der neuen Events
+	{ Id = "liebesrose", Type = "Tree", Plant = "blume", Name = "Liebesrose", SeedName = "Liebesrosen-Stecklinge", Rarity = "selten", Event = "valentin", Gardens = { "wiesengarten", "kirschbluetengarten", "japangarten", "rosengarten" }, Grow = 150, Cycle = 42, Yield = 205, Harvests = 10, FruitName = "Rosenherz", FruitPlural = "Rosenherzen", FruitShape = "heart", Crown = "rosebush", Trunk = Color3.fromHex("#3f6a2a"), Leaf = Color3.fromHex("#2f7a34"), Fruit = Color3.fromHex("#ff6aa0"), Look = "Grass", Text = "Zum Valentinstag: Ein Rosenbusch mit rosa Rosen. Seine Früchte sind kleine Herzen." },
+	{ Id = "osterglocke", Type = "Tree", Plant = "blume", Name = "Osterglocken", SeedName = "Osterglocken-Zwiebeln", Rarity = "gewoehnlich", Event = "ostern", Gardens = { "wiesengarten", "japangarten", "kirschbluetengarten", "fruehlingsgarten" }, Grow = 42, Cycle = 20, Yield = 26, Harvests = 8, FruitName = "Narzissenzwiebel", FruitPlural = "Narzissenzwiebeln", FruitShape = "bulb", Crown = "daffodil", Trunk = Color3.fromHex("#4f9a3a"), Leaf = Color3.fromHex("#6ab84a"), Fruit = Color3.fromHex("#ffd23f"), Look = "Grass", Text = "Zu Ostern: Gelbe Osterglocken, die als Erste im Frühling blühen." },
+	{ Id = "gluecksklee", Type = "Tree", Plant = "zauber", Name = "Glücksklee", SeedName = "Glücksklee-Samen", Rarity = "selten", Event = "silvester", Gardens = { "wiesengarten", "japangarten", "wintergarten" }, Grow = 155, Cycle = 43, Yield = 210, Harvests = 10, FruitName = "Glückstaler", FruitPlural = "Glückstaler", FruitShape = "gem", Crown = "clover", Trunk = Color3.fromHex("#3f8a2e"), Leaf = Color3.fromHex("#3fae4a"), Fruit = Color3.fromHex("#ffd23f"), Look = "Grass", Text = "Zu Silvester: Vierblättriger Klee für ein glückliches neues Jahr. Zwischen den Blättern glänzen Glückstaler." },
+	{ Id = "maisfeld", Type = "Tree", Plant = "gemuese", Name = "Maisfeld", SeedName = "Mais-Körner", Rarity = "gewoehnlich", Event = "erntefest", Gardens = { "wiesengarten", "wuestengarten", "herbstgarten" }, Grow = 44, Cycle = 21, Yield = 27, Harvests = 8, FruitName = "Maiskolben", FruitPlural = "Maiskolben", FruitShape = "corn", Crown = "corn", Trunk = Color3.fromHex("#6a9a3a"), Leaf = Color3.fromHex("#7ab84a"), Fruit = Color3.fromHex("#ffd23f"), Look = "Grass", Text = "Zum Erntefest: Hohe Maispflanzen mit gelben Kolben, wie auf dem Feld zur Erntezeit." },
+	{ Id = "riesenkuerbis", Type = "Tree", Plant = "gemuese", Name = "Riesenkürbis", SeedName = "Riesenkürbis-Kerne", Rarity = "legendaer", Event = "erntefest", Gardens = { "wiesengarten", "wuestengarten", "herbstgarten" }, Grow = 730, Cycle = 81, Yield = 3650, Harvests = 14, FruitName = "Riesenkürbis", FruitPlural = "Riesenkürbisse", FruitShape = "pumpkin", Crown = "pumpkinvine", Big = true, Trunk = Color3.fromHex("#4f7a2e"), Leaf = Color3.fromHex("#4f9a3a"), Fruit = Color3.fromHex("#ff7a0a"), Look = "Grass", Text = "Zum Erntefest: Ranken mit einem Kürbis so groß wie eine Schubkarre. Der Stolz jedes Erntefests." },
+}
+GardenData.PlantKinds = {
+	{ Id = "blume", Name = "Blumen", Icon = "🌷" },
+	{ Id = "gemuese", Name = "Gemüse & Beeren", Icon = "🥕" },
+	{ Id = "kaktus", Name = "Kakteen & Pilze", Icon = "🌵" },
+	{ Id = "zauber", Name = "Zauberpflanzen", Icon = "✨" },
+}
+for _, p in ipairs(GardenData.Plants) do
+	table.insert(GardenData.Trees, p)
+end
+
+-- Werkzeug. Gießkannen (Kind Water): Seconds = so viel wächst ein Beet schneller (math.huge: sofort ausgewachsen),
+--   Charges = Ladungen je Kanne (fehlt: 1), Beds = Beete je Gießen (1, 3 = das Beet und seine Nachbarn, 0 = der ganze
+--   Garten), GoldChance = Chance je gegossenem Beet, dass die Pflanze golden wird, Extra = Früchte obendrauf bei der
+--   nächsten Ernte. Dünger (Kind Boost) wirkt Seconds lang: Mult = × Ernte, Grow = × so schnell wachsen, Gold = Chance
+--   je Ernte auf goldene Früchte (bringen ×3 Tokens), Giant = Riesenwuchs (Pflanze größer und leuchtend, +50 % Ernte).
+--   Shop = true: gibt es nur in Läden, nicht aus Münzrollen.
+GardenData.Tools = {
+	{ Id = "talerbeutel", Type = "Tool", Name = "Monetenbeutel", Rarity = "gewoehnlich", Kind = "Moneten", Amount = 750, Model = "bag", Color = Color3.fromHex("#c9a46a"), Text = "Ein Säckchen voller Moneten. Sofort in die Kasse." },
+	{ Id = "blechkanne", Type = "Tool", Name = "Blechkanne", Rarity = "gewoehnlich", Kind = "Water", Seconds = 60, Model = "can", Color = Color3.fromHex("#9aa3ad"), Text = "Einmal gießen: Die Pflanze wächst 1 Minute schneller." },
+	{ Id = "gartenkanne", Type = "Tool", Name = "Gartenkanne", Rarity = "gewoehnlich", Kind = "Water", Seconds = 120, Charges = 3, Shop = true, Model = "can", Color = Color3.fromHex("#4fa85a"), Text = "Grüne Kanne für drei Mal gießen: jedes Mal 2 Minuten schneller." },
+	{ Id = "kupferkanne", Type = "Tool", Name = "Kupferkanne", Rarity = "selten", Kind = "Water", Seconds = 300, Charges = 2, Model = "can", Color = Color3.fromHex("#d4834a"), Text = "Reicht für zwei Mal gießen: jedes Mal 5 Minuten schneller." },
+	{ Id = "brausekanne", Type = "Tool", Name = "Brausekanne", Rarity = "selten", Kind = "Water", Seconds = 180, Charges = 2, Beds = 3, Shop = true, Model = "can", Spout = "brause", Color = Color3.fromHex("#4fb8e8"), Text = "Die große Brause gießt drei Beete nebeneinander: 3 Minuten schneller, zwei Ladungen." },
+	{ Id = "duenger", Type = "Tool", Name = "Dünger", Rarity = "selten", Kind = "Boost", Seconds = 600, Mult = 2, Grow = 1.5, Model = "sack", Color = Color3.fromHex("#6f8f3a"), Text = "Doppelte Ernte und schnelleres Wachsen, 10 Minuten lang." },
+	{ Id = "kompost", Type = "Tool", Name = "Kompost", Rarity = "gewoehnlich", Kind = "Boost", Seconds = 300, Grow = 2, Shop = true, Model = "sack", Color = Color3.fromHex("#7a5a3a"), Text = "Gute Gartenerde: Die Pflanze wächst 5 Minuten lang doppelt so schnell." },
+	{ Id = "silberkanne", Type = "Tool", Name = "Silberkanne", Rarity = "episch", Kind = "Water", Seconds = 900, Charges = 4, Extra = 1, Shop = true, Model = "can", Color = Color3.fromHex("#d8e0ea"), Text = "Vier Ladungen: jedes Mal 15 Minuten schneller und eine Frucht extra bei der nächsten Ernte." },
+	{ Id = "goldkanne", Type = "Tool", Name = "Goldkanne", Rarity = "episch", Kind = "Water", Seconds = 1800, Charges = 2, GoldChance = 0.03, Model = "can", Color = Color3.fromHex("#ffd45a"), Text = "Zwei Ladungen: jedes Mal 30 Minuten schneller, mit etwas Glück wird die Pflanze golden." },
+	{ Id = "goldstaub", Type = "Tool", Name = "Goldstaub-Dünger", Rarity = "episch", Kind = "Boost", Seconds = 900, Mult = 2, Gold = 0.2, Shop = true, Model = "sack", Color = Color3.fromHex("#e8b830"), Text = "Doppelte Ernte für 15 Minuten, und jede Ernte wird mit 20 % Chance golden (×3 Tokens)." },
+	{ Id = "goldspaten", Type = "Tool", Name = "Goldener Spaten", Rarity = "legendaer", Kind = "Bed", Model = "spade", Color = Color3.fromHex("#ffd45a"), Text = "Gräbt ein neues Beet in deinen Garten, ganz ohne Moneten." },
+	{ Id = "regenwolke", Type = "Tool", Name = "Regenwolke", Rarity = "legendaer", Kind = "Water", Seconds = 1200, Beds = 0, Shop = true, Model = "cloud", Color = Color3.fromHex("#c8d8ea"), Text = "Eine kleine Wolke regnet über deinem ganzen Garten: alles wächst 20 Minuten schneller." },
+	{ Id = "regenbogenkanne", Type = "Tool", Name = "Regenbogenkanne", Rarity = "legendaer", Kind = "Water", Seconds = math.huge, GoldChance = 0.08, Model = "can", Color = Color3.fromHex("#ff7ad9"), Rainbow = true, Text = "Einmal gießen: Die Pflanze ist sofort ausgewachsen und wird mit etwas Glück golden." },
+	{ Id = "riesenduenger", Type = "Tool", Name = "Riesendünger", Rarity = "legendaer", Kind = "Boost", Seconds = 1200, Grow = 2, Giant = true, Shop = true, Model = "sack", Color = Color3.fromHex("#3fae5a"), Text = "Riesenwuchs: 20 Minuten lang wird die Pflanze groß und leuchtet, wächst doppelt so schnell und trägt 50 % mehr." },
+	{ Id = "zauberduenger", Type = "Tool", Name = "Zauberdünger", Rarity = "mythisch", Kind = "Boost", Seconds = 1800, Mult = 3, Grow = 2, Gold = 0.1, Model = "sack", Color = Color3.fromHex("#8a4bd8"), Text = "Dreifache Ernte, doppelt so schnelles Wachsen und 10 % Goldchance, 30 Minuten lang." },
+	{ Id = "sternenkanne", Type = "Tool", Name = "Sternenkanne", Rarity = "mythisch", Kind = "Water", Seconds = math.huge, Beds = 3, Extra = 2, GoldChance = 0.15, Shop = true, Model = "can", Spout = "stern", Color = Color3.fromHex("#4a3aa8"), Text = "Sternenwasser für drei Beete: sofort ausgewachsen, zwei Früchte extra und 15 % Goldchance." },
+	{ Id = "talertruhe", Type = "Tool", Name = "Monetentruhe", Rarity = "goettlich", Kind = "Moneten", Amount = 250000, Model = "chest", Color = Color3.fromHex("#ffd45a"), Text = "Eine ganze Truhe Moneten. Selten wie ein Sternenbaum." },
+	{ Id = "kometenduenger", Type = "Tool", Name = "Kometendünger", Rarity = "kosmisch", Kind = "Boost", Seconds = 3600, Mult = 5, Grow = 3, Gold = 0.25, Giant = true, Model = "sack", Color = Color3.fromHex("#3a2a8a"), Text = "Alles auf einmal, eine Stunde lang: fünffache Ernte, dreifach schnelles Wachsen, 25 % Goldchance und Riesenwuchs." },
+	{ Id = "himmelstruhe", Type = "Tool", Name = "Himmelstruhe", Rarity = "himmlisch", Kind = "Moneten", Amount = 3000000, Model = "chest", Color = Color3.fromHex("#fff6c8"), Text = "Eine Truhe aus den Wolken, randvoll mit Moneten." },
+}
+
+-- Zäune: Standard = immer da; die anderen kommen aus Münzrollen und bleiben im Inventar (anbringen kostet nichts)
+GardenData.Fences = {
+	{ Id = "holzzaun", Type = "Fence", Name = "Holzzaun", Rarity = "gewoehnlich", Standard = true, Color = Color3.fromHex("#96683e"), Text = "Der gute alte Holzzaun, jetzt mit hellen Latten wie in der Galerie. Gehört zu jedem Garten." },
+	{ Id = "lattenzaun", Type = "Fence", Name = "Weißer Lattenzaun", Rarity = "gewoehnlich", Color = Color3.fromHex("#f2efe6"), Text = "Spitze weiße Latten wie vor einem Landhaus." },
+	{ Id = "steinmauer", Type = "Fence", Name = "Steinmauer", Rarity = "selten", Color = Color3.fromHex("#8a8f99"), Text = "Mauer aus versetzten Feldsteinen mit Deckstein und Moos. Das Tor gleitet zur Seite." },
+	{ Id = "bambuszaun", Type = "Fence", Name = "Bambuszaun", Rarity = "selten", Color = Color3.fromHex("#8db84a"), Text = "Dicht an dicht gestellte Bambusrohre mit Knoten." },
+	{ Id = "eisengitter", Type = "Fence", Name = "Eisengitter", Rarity = "episch", Color = Color3.fromHex("#2b2b33"), Text = "Schwarzes Gitter mit goldenen Spitzen und goldenen Kugeln auf den Pfosten." },
+	{ Id = "kristallzaun", Type = "Fence", Name = "Kristallzaun", Rarity = "legendaer", Color = Color3.fromHex("#8fe8ff"), Text = "Kristalle in Rosa und Violett auf einem Sockel. Funkelt, das Tor versinkt." },
+	{ Id = "lavazaun", Type = "Fence", Name = "Lavazaun", Rarity = "mythisch", Color = Color3.fromHex("#ff6a2a"), Text = "Glühende Lavastäbe zwischen Basaltpfosten, auf denen Feuer brennt." },
+	{ Id = "sternenzaun", Type = "Fence", Name = "Sternenzaun", Rarity = "goettlich", Color = Color3.fromHex("#b49cff"), Text = "Nachtblaue Pfosten mit leuchtenden Sternen, dazwischen Bänder aus Licht." },
+	{ Id = "wolkenzaun", Type = "Fence", Name = "Wolkenzaun", Rarity = "himmlisch", Color = Color3.fromHex("#f4f8ff"), Text = "Wolkentürme, darüber spannen sich Regenbögen. Das Tor schwebt davon." },
+	{ Id = "baumstammzaun", Type = "Fence", Name = "Baumstamm-Zaun", Rarity = "gewoehnlich", Gallery = true, Color = Color3.fromHex("#80552e"), Text = "Dicke Stämme als Pfosten, dazwischen liegen Rundhölzer. Man sieht die Jahresringe." },
+	{ Id = "hecke", Type = "Fence", Name = "Hecke", Rarity = "gewoehnlich", Gallery = true, Color = Color3.fromHex("#2f8f3a"), Text = "Dichte, geschnittene Hecke auf einem Holzbeet, mit bunten Blüten." },
+	{ Id = "neonzaun", Type = "Fence", Name = "Neon-Zaun", Rarity = "selten", Gallery = true, Color = Color3.fromHex("#00e5ff"), Text = "Drei leuchtende Röhren in Cyan, Pink und Grün. Das Tor verblasst einfach." },
+	{ Id = "candyzaun", Type = "Fence", Name = "Candy-Zaun", Rarity = "selten", Gallery = true, Color = Color3.fromHex("#ff3b5c"), Text = "Zuckerstangen dicht an dicht, auf den Pfosten drehen sich Lollis." },
+	{ Id = "eiszaun", Type = "Fence", Name = "Eis-Zaun", Rarity = "selten", Gallery = true, Color = Color3.fromHex("#8fe6ff"), Text = "Eiszapfen wachsen aus dem Schnee. Das Tor versinkt im Boden." },
+	{ Id = "atlantiszaun", Type = "Fence", Name = "Atlantis-Zaun", Rarity = "episch", Gallery = true, Color = Color3.fromHex("#2a8a8a"), Text = "Säulen aus der versunkenen Stadt mit Korallen, dazwischen wiegt sich Seetang." },
+	{ Id = "roboterzaun", Type = "Fence", Name = "Roboter-Zaun", Rarity = "episch", Gallery = true, Color = Color3.fromHex("#8a95a5"), Text = "Metallschienen, leuchtende Platten und ein Zahnrad. Die Pfosten schauen dich an." },
+	{ Id = "blitzzaun", Type = "Fence", Name = "Blitz-Zaun", Rarity = "legendaer", Gallery = true, Color = Color3.fromHex("#fff27a"), Text = "Zwischen den Pfosten zucken Blitze in Gelb und Blau." },
+	{ Id = "geisterzaun", Type = "Fence", Name = "Geister-Zaun", Rarity = "mythisch", Gallery = true, Color = Color3.fromHex("#7dff9a"), Text = "Knochen als Latten, grüne Geisterflammen und ein Schädel, der leuchtet." },
+	{ Id = "galaxiezaun", Type = "Fence", Name = "Galaxie-Zaun", Rarity = "kosmisch", Gallery = true, Color = Color3.fromHex("#9d6bff"), Text = "Über jedem Pfosten kreist ein kleiner Planet, dazwischen funkeln Sterne." },
+	{ Id = "schatzzaun", Type = "Fence", Name = "Schatz-Zaun", Rarity = "goettlich", Gallery = true, Color = Color3.fromHex("#ffd23f"), Text = "Gestapelte Goldmünzen statt Latten, auf jedem Pfosten ein Edelstein." },
+	{ Id = "engelzaun", Type = "Fence", Name = "Engel-Zaun", Rarity = "himmlisch", Gallery = true, Color = Color3.fromHex("#ffe27a"), Text = "Federn auf Wolken, über den Pfosten schweben goldene Heiligenscheine." },
+	{ Id = "regenbogenzaun", Type = "Fence", Name = "Regenbogenzaun", Rarity = "geheim", Color = Color3.fromHex("#ff4fd8"), Text = "Bögen in allen Farben des Regenbogens. Gibt es nur bei ???." },
+	-- Event: nur im Eventshop, solange das Kirschblüten Event läuft
+	{ Id = "kirschbluetenzaun", Type = "Fence", Name = "Kirschblütenzaun", Rarity = "legendaer", Event = "kirschbluete", Color = Color3.fromHex("#ff9ec8"), Text = "Nur zum Kirschblüten Event: Dunkle Holzbögen mit rosa Blütenranken und Papierlampions auf den Pfosten." },
+	-- Event-Zäune (Runde 8): je Event einer, nur im Eventshop
+	{ Id = "lichterzaun", Type = "Fence", Name = "Lichterkettenzaun", Rarity = "legendaer", Event = "winter", Color = Color3.fromHex("#e53935"), Text = "Nur zum Winterzauber Event: Verschneite Holzlatten, eine bunte Lichterkette und Zuckerstangen auf den Pfosten." },
+	{ Id = "wunderkerzenzaun", Type = "Fence", Name = "Wunderkerzenzaun", Rarity = "legendaer", Event = "silvester", Color = Color3.fromHex("#b48cff"), Text = "Nur zum Silvester Event: Dunkle Gitter mit Goldsternen, auf jedem Pfosten sprüht eine Wunderkerze." },
+	{ Id = "herzchenzaun", Type = "Fence", Name = "Herzchenzaun", Rarity = "legendaer", Event = "valentin", Color = Color3.fromHex("#ff4f7a"), Text = "Zum Valentinstag: Weiße Bögen voller Herzen, mit Rosenranken und einem Herz auf jedem Pfosten." },
+	{ Id = "osterzaun", Type = "Fence", Name = "Osterzaun", Rarity = "legendaer", Event = "ostern", Color = Color3.fromHex("#8fdc6a"), Text = "Zu Ostern: Bunte Pastell-Latten, auf jedem Pfosten ein bemaltes Ei, dazwischen Gras und Blumen." },
+	{ Id = "strandzaun", Type = "Fence", Name = "Strandzaun", Rarity = "legendaer", Event = "sommer", Color = Color3.fromHex("#3fb3d6"), Text = "Zum Sommerfest: Treibholz mit dickem Seil, Muscheln und Seesternen, auf den Pfosten kleine Fackeln." },
+	{ Id = "erntezaun", Type = "Fence", Name = "Erntezaun", Rarity = "legendaer", Event = "erntefest", Color = Color3.fromHex("#e0a03a"), Text = "Zum Erntefest: Grobe Holzlatten mit Strohbündeln, Maiskolben und kleinen Kürbissen auf den Pfosten." },
+	{ Id = "kuerbiszaun", Type = "Fence", Name = "Kürbiszaun", Rarity = "legendaer", Event = "halloween", Color = Color3.fromHex("#ff8a1a"), Text = "Nur zum Halloween Event: Schwarzes Spitzgitter mit Spinnweben, auf jedem Pfosten grinst ein leuchtender Kürbis." },
+}
+
+-- Gartenarten: Wiesengarten = immer da. Die anderen kommen aus Münzrollen und sind sofort freigeschaltet (nicht im
+-- Inventar, Liste g.Gardens); gewechselt wird am Torschild (Aktion gardenStyle). Eine doppelt gezogene Art zählt nicht.
+-- Look: Beetform (Bed: kasten, ring, eis, stein, keks, insel; gebaut von LootBuilder.Bed), Boden (Ground), Seegrund unter
+-- Wasser (Bottom), Beet-Erde (Soil), Beet-Rahmen (Frame), Kante oben auf dem Rahmen (Trim), Weg vor dem Tor (Path) als
+-- { Farbe, Material, Transparenz }; Fx = Effekt in der Luft.
+GardenData.Gardens = {
+	{ Id = "wiesengarten", Type = "Garden", Name = "Wiesengarten", Short = "Wiese", Rarity = "gewoehnlich", Standard = true, Color = Color3.fromHex("#58963e"), Look = { Bed = "kasten", Ground = { "#58963e", "Grass" }, Soil = { "#604028", "Pebble" }, Frame = { "#96683e", "WoodPlanks" }, Path = { "#c4aa78", "Sand" } }, Text = "Saftige Wiese und Holzkästen mit Eckpfosten als Beete. Damit fängt jeder Garten an." },
+	{ Id = "wuestengarten", Type = "Garden", Name = "Wüstengarten", Short = "Wüste", Rarity = "selten", Color = Color3.fromHex("#e3c98f"), Look = { Bed = "ring", Ground = { "#e3c98f", "Sand" }, Soil = { "#8a5a34", "Ground" }, Frame = { "#c99a62", "Sandstone" }, Trim = { "#b07f4c", "Sandstone" }, Path = { "#b98b55", "Sandstone" }, Fx = "dust" }, Text = "Warmer Sand, runde Beete in Ringen aus Sandstein und flirrender Staub in der Luft." },
+	{ Id = "wintergarten", Type = "Garden", Name = "Wintergarten", Short = "Winter", Rarity = "selten", Color = Color3.fromHex("#eef4fa"), Look = { Bed = "eis", Ground = { "#eef4fa", "Snow" }, Soil = { "#5a4636", "Ground" }, Frame = { "#9fdcff", "Ice", 0.1 }, Trim = { "#ffffff", "Snow" }, Path = { "#c9dbe8", "Glacier" }, Fx = "snow" }, Text = "Frischer Schnee, Beete mit Eisrand, Eiskristallen und Schneehauben. Es schneit leise." },
+	{ Id = "japangarten", Type = "Garden", Name = "Japangarten", Short = "Japan", Rarity = "episch", Color = Color3.fromHex("#d6d0c2"), Look = { Bed = "stein", Ground = { "#d6d0c2", "Pebble" }, Soil = { "#3f5a2c", "LeafyGrass" }, Frame = { "#8f8c84", "Slate" }, Trim = { "#6f8a36", "LeafyGrass" }, Path = { "#8d8f93", "Slate" }, Fx = "petals" }, Text = "Geharkter Kies, runde Moosbeete in Kreisen aus Flusssteinen und wehende Kirschblüten." },
+	{ Id = "candygarten", Type = "Garden", Name = "Candy-Garten", Short = "Candy", Rarity = "episch", Color = Color3.fromHex("#ffb3d6"), Look = { Bed = "keks", Ground = { "#ffb3d6", "SmoothPlastic" }, Soil = { "#6b3a2a", "SmoothPlastic" }, Frame = { "#d9a05b", "SmoothPlastic" }, Trim = { "#fff4f8", "SmoothPlastic" }, Path = { "#ffffff", "SmoothPlastic" }, Fx = "glitter" }, Text = "Rosa Zuckerboden, runde Keksbeete mit Zuckerguss und Streuseln, Glitzer überall." },
+	{ Id = "wassergarten", Type = "Garden", Name = "Wassergarten", Short = "Wasser", Rarity = "legendaer", Color = Color3.fromHex("#3fb3d6"), Look = { Bed = "insel", Ground = { "#3fb3d6", "Glass", 0.35 }, Bottom = { "#d8c597", "Sand" }, Soil = { "#4a3626", "Ground" }, Frame = { "#5e4630", "Ground" }, Trim = { "#4f8a3a", "LeafyGrass" }, Path = { "#a0703f", "WoodPlanks" }, Fx = "bubbles" }, Text = "Der Garten steht im klaren Wasser: Beete als schwimmende Inseln mit Seerosen, Luftblasen steigen auf." },
+	-- Event: nur im Eventshop, solange das Kirschblüten Event läuft
+	{ Id = "kirschbluetengarten", Type = "Garden", Name = "Kirschblütengarten", Short = "Kirschblüte", Rarity = "legendaer", Event = "kirschbluete", Color = Color3.fromHex("#f4cfdc"), Look = { Bed = "stein", Ground = { "#f4cfdc", "Grass" }, Soil = { "#5a3a2a", "Ground" }, Frame = { "#9a8f8a", "Slate" }, Trim = { "#ff9ec8", "LeafyGrass" }, Path = { "#d9c2b0", "Pavement" }, Fx = "petals" }, Text = "Nur zum Kirschblüten Event: Ein Teppich aus Blütenblättern, Steinkreise mit rosa Moos und ein ständiger Blütenregen." },
+	-- Event-Gartenarten (Runde 8): je Event eine, nur im Eventshop
+	{ Id = "lebkuchengarten", Type = "Garden", Name = "Lebkuchengarten", Short = "Lebkuchen", Rarity = "legendaer", Event = "winter", Color = Color3.fromHex("#f4f8fc"), Look = { Bed = "keks", Ground = { "#f4f8fc", "Snow" }, Soil = { "#6b3a2a", "Ground" }, Frame = { "#b8743a", "SmoothPlastic" }, Trim = { "#ffffff", "Snow" }, Path = { "#c98a4a", "SmoothPlastic" }, Fx = "snow" }, Text = "Nur zum Winterzauber Event: Frischer Schnee, Beete aus Lebkuchen mit Zuckerguss und ein leiser Schneefall." },
+	{ Id = "sternennachtgarten", Type = "Garden", Name = "Sternennacht-Garten", Short = "Sternennacht", Rarity = "legendaer", Event = "silvester", Color = Color3.fromHex("#3a3070"), Look = { Bed = "ring", Ground = { "#3a3070", "Slate" }, Soil = { "#2a2238", "Ground" }, Frame = { "#5a4a9a", "Slate" }, Trim = { "#ffd23f", "Neon" }, Path = { "#6a5aa8", "Pavement" }, Fx = "confetti" }, Text = "Nur zum Silvester Event: Nachtblauer Boden, Beete mit goldenem Leuchtrand und Konfetti in der Luft." },
+	{ Id = "rosengarten", Type = "Garden", Name = "Rosengarten", Short = "Rosen", Rarity = "legendaer", Event = "valentin", Color = Color3.fromHex("#ffd6e2"), Look = { Bed = "stein", Ground = { "#ffd6e2", "Grass" }, Soil = { "#5a2a2a", "Ground" }, Frame = { "#f4f0ee", "Marble" }, Trim = { "#e0234a", "LeafyGrass" }, Path = { "#f0c8d4", "Pavement" }, Fx = "hearts" }, Text = "Zum Valentinstag: Rosa Wiese, Marmorbeete mit roten Rosenrändern und schwebende Herzen." },
+	{ Id = "fruehlingsgarten", Type = "Garden", Name = "Frühlingsgarten", Short = "Frühling", Rarity = "legendaer", Event = "ostern", Color = Color3.fromHex("#9be06a"), Look = { Bed = "kasten", Ground = { "#9be06a", "Grass" }, Soil = { "#5a3a24", "Ground" }, Frame = { "#ffc8e4", "WoodPlanks" }, Trim = { "#fff2a0", "SmoothPlastic" }, Path = { "#eef6d0", "Sand" }, Fx = "pollen" }, Text = "Zu Ostern: Hellgrünes Frühlingsgras, Beete in Pastellfarben und goldener Blütenstaub in der Luft." },
+	{ Id = "strandgarten", Type = "Garden", Name = "Strandgarten", Short = "Strand", Rarity = "legendaer", Event = "sommer", Color = Color3.fromHex("#f4dc9a"), Look = { Bed = "ring", Ground = { "#f4dc9a", "Sand" }, Soil = { "#8a6a44", "Sand" }, Frame = { "#a0703f", "WoodPlanks" }, Trim = { "#3fb3d6", "SmoothPlastic" }, Path = { "#c89a5a", "WoodPlanks" }, Fx = "sun" }, Text = "Zum Sommerfest: Warmer Strandsand, runde Beete aus Treibholz mit blauem Rand und flirrende Sonnenfunken." },
+	{ Id = "herbstgarten", Type = "Garden", Name = "Herbstgarten", Short = "Herbst", Rarity = "legendaer", Event = "erntefest", Color = Color3.fromHex("#c8a050"), Look = { Bed = "kasten", Ground = { "#c8a050", "Grass" }, Soil = { "#4a3020", "Ground" }, Frame = { "#8a5a35", "WoodPlanks" }, Trim = { "#e8702a", "LeafyGrass" }, Path = { "#a8845a", "Ground" }, Fx = "leaves" }, Text = "Zum Erntefest: Goldbraune Wiese, Holzbeete mit Laubkränzen und tanzende Herbstblätter." },
+	{ Id = "spukgarten", Type = "Garden", Name = "Spukgarten", Short = "Spuk", Rarity = "legendaer", Event = "halloween", Color = Color3.fromHex("#3e3a4c"), Look = { Bed = "stein", Ground = { "#3e3a4c", "Ground" }, Soil = { "#2a1e1a", "Ground" }, Frame = { "#5a5a66", "Slate" }, Trim = { "#8a4ad8", "LeafyGrass" }, Path = { "#55525e", "Cobblestone" }, Fx = "wisps" }, Text = "Nur zum Halloween Event: Dunkle Erde, bemooste Grabsteinbeete und grüne Irrlichter, die über den Boden schweben." },
+}
+GardenData.StandardGarden = "wiesengarten"
+
+GardenData.Garden = { Price = 25000, StartBeds = 4, MaxBeds = 16, MaxRipe = 3, GoldenChance = 0.05, MarketSlot = 600 }
+-- Zaunhöhe je Stufe in Studs: Stufe 1 so hoch wie ein Spieler, Stufe 2 (Upgrade) doppelt so hoch
+GardenData.FenceHeights = { 5, 10 }
+GardenData.FenceUpPrice = 100000
+function GardenData.FenceHeight(level)
+	local h = GardenData.FenceHeights
+	return h[math.clamp(math.floor(tonumber(level) or 1), 1, #h)]
+end
+
+-- Preis für das nächste Beet, wenn man schon beds Beete hat: 15.000 für das 5., dann je ×1,6 (auf Tausender gerundet)
+function GardenData.BedPrice(beds)
+	return math.floor(15000 * 1.6 ^ (math.max(beds, 4) - 4) / 1000 + 0.5) * 1000
+end
+
+GardenData.RarityById = {}
+for _, r in ipairs(GardenData.Rarities) do
+	GardenData.RarityById[r.Id] = r
+end
+GardenData.TreeIndex = {}
+for i, t in ipairs(GardenData.Trees) do
+	GardenData.TreeIndex[t.Id] = i
+end
+GardenData.Loot = {}
+GardenData.ById = {}
+for _, group in ipairs({ GardenData.Trees, GardenData.Tools, GardenData.Fences, GardenData.Gardens }) do
+	for _, item in ipairs(group) do
+		-- Event- und Laden-Artikel kommen nie aus Münzrollen (nur aus den Läden)
+		if not item.Standard and not item.Event and not item.Shop then
+			table.insert(GardenData.Loot, item)
+		end
+		GardenData.ById[item.Id] = item
+	end
+end
+GardenData.StandardFence = "holzzaun"
+
+-- ── Gartenregeln ──
+-- Jede Pflanze und jeder Baum wächst nur in bestimmten Gartenarten (Tree.Gardens). Fehlt die Liste, wächst er überall
+-- (die magischen Bäume ab Göttlich, die Sternenranke und die Eventshop-Bäume). Säen geht nur, wenn er zur Gartenart
+-- passt. Wechselt der Spieler danach die Gartenart, welkt eine unpassende Pflanze (Plot.Paused = seit wann): Sie bleibt
+-- stehen, wächst und reift aber nicht weiter, bis der Garten wieder passt; dann geht es genau dort weiter.
+-- Was schon vor den Gartenregeln gesät war (Plot ohne R), welkt nie.
+function GardenData.Fits(tree, styleId)
+	if type(tree) ~= "table" or type(tree.Gardens) ~= "table" then return true end
+	return table.find(tree.Gardens, styleId or GardenData.StandardGarden) ~= nil
+end
+-- Kurznamen der passenden Gartenarten (leer = überall)
+function GardenData.FitNames(tree)
+	local out = {}
+	if type(tree) ~= "table" or type(tree.Gardens) ~= "table" then return out end
+	for _, id in ipairs(tree.Gardens) do
+		local gdn = GardenData.ById[id]
+		if gdn then table.insert(out, gdn.Short or gdn.Name) end
+	end
+	return out
+end
+-- „Wächst nur in: Wiese, Wüste“ (Hinweis am Beet und im Laden)
+function GardenData.FitText(tree)
+	if type(tree) ~= "table" or type(tree.Gardens) ~= "table" then return "Wächst in jedem Garten" end
+	return "Wächst nur in: " .. table.concat(GardenData.FitNames(tree), ", ")
+end
+-- „Baum“ oder „Pflanze“
+function GardenData.Noun(tree)
+	return tree and tree.Plant and "Pflanze" or "Baum"
+end
+-- Welkt diese Pflanze in der Gartenart?
+function GardenData.Wilts(plot, styleId)
+	return plot.R ~= nil and not GardenData.Fits(GardenData.ById[plot.Tree], styleId)
+end
+-- Uhrzeit, mit der eine Pflanze rechnet: welke bleiben auf dem Stand, an dem sie welk wurden
+local function at(plot, now)
+	local p = tonumber(plot.Paused)
+	return p and math.min(now, p) or now
+end
+GardenData.TimeOf = at
+-- Extra-Wachstum durch Dünger (GrowF) bis zum Zeitpunkt t
+local function boostGrow(plot, t)
+	local f = tonumber(plot.GrowF)
+	if not f or f <= 1 then return 0 end
+	local s = plot.BoostStart or 0
+	return (f - 1) * math.clamp(t - s, 0, math.max(0, (plot.BoostEnd or 0) - s))
+end
+-- Sekunden Wachstum, die die Pflanze schon hinter sich hat (mit Gießen und Dünger)
+function GardenData.Grown(plot, now)
+	local t = at(plot, now)
+	return t - plot.Planted + plot.Bonus + boostGrow(plot, t)
+end
+-- Welken und Erholen nachführen (Act ruft das selbst auf, auch nach einem Wechsel der Gartenart).
+-- Gibt zurück, wie viele Pflanzen gerade welk wurden und wie viele sich erholt haben.
+function GardenData.SyncWilt(g, now)
+	local wilted, revived = 0, 0
+	if type(g.Plots) ~= "table" or type(now) ~= "number" then return 0, 0 end
+	for _, plot in pairs(g.Plots) do
+		local wilt = GardenData.Wilts(plot, g.Style)
+		if wilt and not plot.Paused then
+			plot.Paused = now
+			wilted = wilted + 1
+		elseif not wilt and plot.Paused then
+			-- weiter wachsen: alles um die welke Zeit verschieben
+			local d = math.max(0, now - plot.Paused)
+			plot.Planted = plot.Planted + d
+			if (plot.Harvested or 0) > 0 then plot.Harvested = plot.Harvested + d end
+			if (plot.BoostEnd or 0) > plot.Paused then
+				plot.BoostEnd = plot.BoostEnd + d
+				if plot.BoostStart then plot.BoostStart = plot.BoostStart + d end
+			end
+			plot.Paused = nil
+			revived = revived + 1
+		end
+	end
+	return wilted, revived
+end
+
+-- Gartenart: gehört sie dem Spieler (Standard immer)? Look einer Art (unbekannt: Wiesengarten)
+function GardenData.HasGarden(g, id)
+	local item = GardenData.ById[id]
+	if not item or item.Type ~= "Garden" then return false end
+	return item.Standard == true or (type(g.Gardens) == "table" and table.find(g.Gardens, id) ~= nil)
+end
+function GardenData.GardenLook(id)
+	local item = GardenData.ById[id or ""]
+	if not item or item.Type ~= "Garden" then item = GardenData.ById[GardenData.StandardGarden] end
+	return item.Look, item
+end
+-- Gartenart aus einer Münzrolle liegt erst im Inventar: freischalten und aus dem Inventar nehmen
+function GardenData.Absorb(g)
+	if type(g.Gardens) ~= "table" then g.Gardens = {} end
+	if type(g.Inv) ~= "table" then return end
+	for id in pairs(g.Inv) do
+		local item = GardenData.ById[id]
+		if item and item.Type == "Garden" then
+			if not item.Standard and not table.find(g.Gardens, id) then
+				table.insert(g.Gardens, id)
+			end
+			g.Inv[id] = nil
+		end
+	end
+end
+
+-- Name im Inventar und beim Öffnen: Samen für Bäume, sonst der Name
+function GardenData.LootName(item)
+	return item.SeedName or item.Name
+end
+
+-- Sekunden, bis ein Beet ausgewachsen ist (0, wenn fertig)
+function GardenData.GrowLeft(plot, now)
+	return math.max(0, GardenData.GrownAt(plot) - at(plot, now))
+end
+
+-- 0 leer, 1 Keimling, 2 Jungbaum, 3 ausgewachsen
+function GardenData.Stage(plot, now)
+	if not plot then
+		return 0
+	end
+	local tree = GardenData.ById[plot.Tree]
+	local p = GardenData.Grown(plot, now) / tree.Grow
+	if p >= 1 then
+		return 3
+	elseif p >= 0.34 then
+		return 2
+	end
+	return 1
+end
+
+-- Zeitpunkt, an dem die Pflanze ausgewachsen ist (Dünger mit GrowF lässt sie zwischen BoostStart und BoostEnd
+-- GrowF-mal so schnell wachsen)
+function GardenData.GrownAt(plot)
+	local base = plot.Planted - plot.Bonus + GardenData.ById[plot.Tree].Grow
+	local f = tonumber(plot.GrowF)
+	if not f or f <= 1 then return base end
+	local s = plot.BoostStart or 0
+	local span = math.max(0, (plot.BoostEnd or 0) - s)
+	if base <= s then return base end
+	local need = base - s
+	if need <= span * f then return s + need / f end
+	return base - (f - 1) * span
+end
+
+-- Baum-Stufen 1–3: aufgewertete Bäume tragen mehr Früchte und lassen sich öfter ernten
+GardenData.Levels = {
+	{ Name = "Stufe 1", Fruits = 1, Harvests = 1 },
+	{ Name = "Stufe 2", Fruits = 1.5, Harvests = 1.25 },
+	{ Name = "Stufe 3", Fruits = 2, Harvests = 1.5 },
+}
+GardenData.MaxLevel = 3
+function GardenData.LevelOf(plot)
+	return math.clamp(math.floor(tonumber(plot.Level) or 1), 1, GardenData.MaxLevel)
+end
+-- Ernten insgesamt (mit Stufe)
+function GardenData.MaxHarvests(plot)
+	return math.floor(GardenData.ById[plot.Tree].Harvests * GardenData.Levels[GardenData.LevelOf(plot)].Harvests + 0.5)
+end
+-- Kosten für die nächste Stufe: Früchte desselben Baums und Moneten (nil auf der höchsten Stufe)
+function GardenData.UpgradeCost(plot)
+	local lv = GardenData.LevelOf(plot)
+	if lv >= GardenData.MaxLevel then return nil end
+	local tree = GardenData.ById[plot.Tree]
+	if lv == 1 then
+		return { Fruits = 3, Coins = math.max(1000, tree.Yield * 2) }
+	end
+	return { Fruits = 6, Coins = math.max(5000, tree.Yield * 5) }
+end
+
+-- Wunschrolle: Inhalt wählt der Spieler selbst (mindestens WishMin Sachen); ohne Wahl die Bäume aus der Galerie
+GardenData.WishMin = 3
+function GardenData.DefaultWishPool()
+	local list = {}
+	for _, t in ipairs(GardenData.Trees) do
+		if t.Gallery then table.insert(list, t.Id) end
+	end
+	return list
+end
+-- Liste von Ids prüfen: nur bekannte, ohne doppelte, höchstens so viele, wie es Sachen gibt; nil, wenn zu wenige
+function GardenData.CleanWishPool(ids)
+	if type(ids) ~= "table" then return nil end
+	local out, seen = {}, {}
+	for _, id in ipairs(ids) do
+		if type(id) == "string" and GardenData.ById[id] and not GardenData.ById[id].Event and not seen[id] and #out < #GardenData.Loot then
+			seen[id] = true
+			table.insert(out, id)
+		end
+	end
+	return #out >= GardenData.WishMin and out or nil
+end
+
+-- Ernten, die ein Baum noch hergibt (Ernten insgesamt minus schon geerntete); danach ist er abgeerntet
+function GardenData.HarvestsLeft(plot)
+	return math.max(0, GardenData.MaxHarvests(plot) - (plot.Count or 0))
+end
+
+-- Wie viele Ernten am Baum hängen (höchstens Garden.MaxRipe und höchstens, was er noch hergibt)
+function GardenData.Ripe(plot, now)
+	now = at(plot, now)
+	if GardenData.Stage(plot, now) < 3 then
+		return 0
+	end
+	local tree = GardenData.ById[plot.Tree]
+	local since = math.max(GardenData.GrownAt(plot), plot.Harvested or 0)
+	return math.max(0, math.min(GardenData.Garden.MaxRipe, GardenData.HarvestsLeft(plot), math.floor((now - since) / tree.Cycle)))
+end
+
+-- Wirkt der Dünger gerade? (Riesenwuchs nur dann)
+function GardenData.Boosted(plot, now)
+	return (plot.BoostEnd or 0) > at(plot, now)
+end
+function GardenData.IsGiant(plot, now)
+	return plot.Giant == true and GardenData.Boosted(plot, now)
+end
+-- Früchte, die eine Ernte jetzt bringt (Dünger, Riesenwuchs, goldene Bäume und Stufe vervielfachen; Extra obendrauf)
+function GardenData.HarvestFruits(plot, now)
+	now = at(plot, now)
+	local ripe = GardenData.Ripe(plot, now)
+	if ripe <= 0 then return 0 end
+	local boosted = (plot.BoostEnd or 0) > now
+	local mult = boosted and (tonumber(plot.Boost) or 1) or 1
+	local giant = boosted and plot.Giant and 1.5 or 1
+	return math.ceil(ripe * mult * giant * (plot.Golden and 2 or 1) * GardenData.Levels[GardenData.LevelOf(plot)].Fruits) + math.floor(tonumber(plot.Extra) or 0)
+end
+
+-- Wachstum 0–1
+function GardenData.Progress(plot, now)
+	return math.clamp(GardenData.Grown(plot, now) / GardenData.ById[plot.Tree].Grow, 0, 1)
+end
+
+-- Phase fürs Aussehen: 1 Keimling, 2 Schössling, 3 Jungbaum, 4 Knospen, 5 ausgewachsen
+function GardenData.PhaseOf(progress)
+	if progress >= 1 then return 5 elseif progress >= 0.8 then return 4 elseif progress >= 0.34 then return 3 elseif progress >= 0.15 then return 2 end
+	return 1
+end
+GardenData.PhaseNames = { "Keimling", "Schössling", "Jungbaum", "Knospen", "Ausgewachsen" }
+
+-- Marktpreis-Faktor 0,6–1,8 je Baum und Zeitfenster (Ganzzahl-Rechnung wie auf der Webseite)
+function GardenData.MarketMult(treeId, now)
+	local i = GardenData.TreeIndex[treeId] or 0
+	local slot = math.floor(now / GardenData.Garden.MarketSlot)
+	local h1 = ((slot % 10007) * 7919 + i * 104729) % 10007
+	local h2 = (h1 * h1 + 12345) % 10007
+	return (6 + math.floor(h2 * 13 / 10007)) / 10
+end
+function GardenData.FruitPrice(treeId, now)
+	return math.floor(GardenData.ById[treeId].Yield * GardenData.MarketMult(treeId, now) + 0.5)
+end
+function GardenData.MarketLeft(now)
+	return GardenData.Garden.MarketSlot - now % GardenData.Garden.MarketSlot
+end
+-- So viele Früchte kostet ein Samen desselben Baums
+function GardenData.SeedCost(tree)
+	return tree.Harvests
+end
+-- Name eines (goldenen) Baums; ??? schillert statt golden
+function GardenData.TreeName(tree, golden)
+	if not golden then return tree.Name end
+	if tree.Plant then
+		return (GardenData.RarityById[tree.Rarity].Rainbow and "Schimmer-" or "Gold-") .. tree.Name
+	end
+	return (GardenData.RarityById[tree.Rarity].Rainbow and "Schillernder " or "Goldener ") .. tree.Name
+end
+
+-- ── Spielstand eines Spielers ──
+-- garden = { Owned = bool, Beds = n, Fence = Zaun-Id, Plots = { ["1"] = Plot, … }, Inv = { [id] = Anzahl }, Fruits = { [Baum-Id] = Anzahl }, Receipts = { PurchaseIds }, WishPool = { Ids } oder nil, Tokens = Gartentokens,
+--   Stock = { [Laden-Id] = { C = Nachschub-Takt, B = { [Angebots-Id] = gekauft } } } oder nil }
+-- Plot.Level: Baum-Stufe 2 oder 3 (fehlt = Stufe 1)
+-- Plot.Count: wie oft der Baum schon abgeerntet wurde (Grenze: Tree.Harvests)
+-- Liegt als JSON im Attribut Garden am Spieler (schreibt nur der Server).
+
+function GardenData.New()
+	return { Owned = false, Beds = GardenData.Garden.StartBeds, Fence = "holzzaun", FenceLevel = 1, Style = GardenData.StandardGarden, Gardens = {}, Plots = {}, Inv = {}, Fruits = {}, Receipts = {}, Tokens = 0 }
+end
+
+-- Repariert geladene oder fremde Daten (fehlende Felder, falsche Typen, unbekannte Ids)
+function GardenData.Clean(g)
+	local out = GardenData.New()
+	if type(g) ~= "table" then
+		return out
+	end
+	out.Owned = g.Owned == true
+	if type(g.Fence) == "string" and GardenData.ById[g.Fence] and GardenData.ById[g.Fence].Type == "Fence" then
+		out.Fence = g.Fence
+	end
+	out.Beds = math.clamp(math.floor(tonumber(g.Beds) or out.Beds), 1, GardenData.Garden.MaxBeds)
+	out.FenceLevel = math.clamp(math.floor(tonumber(g.FenceLevel) or 1), 1, #GardenData.FenceHeights)
+	-- Gartentokens: ganze Zahl von 0 bis TokenMax
+	local tokens = tonumber(g.Tokens) or 0
+	if tokens ~= tokens then tokens = 0 end
+	out.Tokens = math.clamp(math.floor(tokens), 0, GardenData.TokenMax)
+	if type(g.Receipts) == "table" then
+		for _, r in ipairs(g.Receipts) do
+			if type(r) == "string" then table.insert(out.Receipts, r) end
+		end
+	end
+	if type(g.Gardens) == "table" then
+		for _, id in ipairs(g.Gardens) do
+			local item = GardenData.ById[id]
+			if type(id) == "string" and item and item.Type == "Garden" and not item.Standard and not table.find(out.Gardens, id) then
+				table.insert(out.Gardens, id)
+			end
+		end
+	end
+	if type(g.Inv) == "table" then
+		for id, n in pairs(g.Inv) do
+			n = math.floor(tonumber(n) or 0)
+			if GardenData.ById[id] and n > 0 then
+				out.Inv[id] = n
+			end
+		end
+	end
+	GardenData.Absorb(out)
+	if type(g.Style) == "string" and GardenData.HasGarden(out, g.Style) then
+		out.Style = g.Style
+	end
+	out.WishPool = GardenData.CleanWishPool(g.WishPool)
+	-- Nachschub: je Laden der Takt und wie oft welches Angebot darin gekauft wurde
+	if type(g.Stock) == "table" then
+		for shopId, s in pairs(g.Stock) do
+			if GardenData.Shops[shopId] and type(s) == "table" and tonumber(s.C) and type(s.B) == "table" then
+				local b = {}
+				for id, n in pairs(s.B) do
+					local offer = GardenData.OfferById[id]
+					n = math.floor(tonumber(n) or 0)
+					if offer and offer.Shop == shopId and offer.Stock and n > 0 then
+						b[id] = math.min(n, offer.Stock)
+					end
+				end
+				out.Stock = out.Stock or {}
+				out.Stock[shopId] = { C = math.floor(tonumber(s.C)), B = b }
+			end
+		end
+	end
+	if type(g.Fruits) == "table" then
+		for id, n in pairs(g.Fruits) do
+			n = math.floor(tonumber(n) or 0)
+			if GardenData.ById[id] and GardenData.ById[id].Type == "Tree" and n > 0 then
+				out.Fruits[id] = n
+			end
+		end
+	end
+	-- goldene Früchte (Dünger mit Goldchance)
+	if type(g.Gold) == "table" then
+		for id, n in pairs(g.Gold) do
+			n = math.floor(tonumber(n) or 0)
+			if GardenData.ById[id] and GardenData.ById[id].Type == "Tree" and n > 0 then
+				out.Gold = out.Gold or {}
+				out.Gold[id] = n
+			end
+		end
+	end
+	-- angefangene Kannen: benutzte Ladungen (nur solange noch eine Kanne im Inventar liegt)
+	if type(g.Charges) == "table" then
+		for id, n in pairs(g.Charges) do
+			local tool = GardenData.ById[id]
+			n = math.floor(tonumber(n) or 0)
+			if tool and tool.Type == "Tool" and (tool.Charges or 1) > 1 and (out.Inv[id] or 0) > 0 and n > 0 then
+				out.Charges = out.Charges or {}
+				out.Charges[id] = math.min(n, tool.Charges - 1)
+			end
+		end
+	end
+	if type(g.Plots) == "table" then
+		for key, p in pairs(g.Plots) do
+			local i = tonumber(key)
+			if i and i >= 1 and i <= out.Beds and type(p) == "table" and GardenData.ById[p.Tree] and GardenData.ById[p.Tree].Type == "Tree" then
+				out.Plots[tostring(i)] = {
+					Tree = p.Tree, Planted = tonumber(p.Planted) or 0, Bonus = tonumber(p.Bonus) or 0,
+					Harvested = tonumber(p.Harvested) or 0, Boost = tonumber(p.Boost) or 1, BoostEnd = tonumber(p.BoostEnd) or 0,
+					BoostStart = tonumber(p.BoostStart), GrowF = tonumber(p.GrowF) and math.clamp(tonumber(p.GrowF), 1, 10) or nil,
+					GoldF = tonumber(p.GoldF) and math.clamp(tonumber(p.GoldF), 0, 1) or nil, Giant = p.Giant == true or nil,
+					Extra = (tonumber(p.Extra) or 0) >= 1 and math.min(20, math.floor(tonumber(p.Extra))) or nil,
+					Count = math.max(0, math.floor(tonumber(p.Count) or 0)),
+					Golden = p.Golden == true or nil,
+					Level = (tonumber(p.Level) or 1) > 1 and math.clamp(math.floor(tonumber(p.Level)), 1, GardenData.MaxLevel) or nil,
+					R = tonumber(p.R) and 1 or nil, Paused = tonumber(p.Paused),
+				}
+			end
+		end
+	end
+	return out
+end
+
+local function take(g, id)
+	g.Inv[id] = (g.Inv[id] or 0) - 1
+	if g.Inv[id] <= 0 then
+		g.Inv[id] = nil
+	end
+end
+
+local function addFruit(g, id, n)
+	g.Fruits[id] = (g.Fruits[id] or 0) + n
+end
+
+local function fmtTime(sec)
+	sec = math.max(0, math.ceil(sec))
+	if sec >= 3600 then
+		return math.floor(sec / 3600) .. " h " .. math.floor(sec % 3600 / 60) .. " min"
+	elseif sec >= 60 then
+		return math.floor(sec / 60) .. " min" .. (sec % 60 > 0 and (" " .. sec % 60 .. " s") or "")
+	end
+	return sec .. " s"
+end
+GardenData.FormatTime = fmtTime
+
+-- 480270 → "480.270"
+local function fmtNum(n)
+	n = math.floor(n + 0.5)
+	-- %.0f statt tostring: große Zahlen nicht als „1e+12“
+	local out = string.format("%.0f", math.abs(n)):reverse():gsub("(%d%d%d)", "%1."):reverse()
+	out = out:gsub("^%.", "")
+	return (n < 0 and "-" or "") .. out
+end
+GardenData.FormatNumber = fmtNum
+
+-- 1 Kupferapfel, 3 Kupferäpfel
+function GardenData.FruitLabel(tree, n)
+	return fmtNum(n) .. " " .. (n == 1 and tree.FruitName or tree.FruitPlural)
+end
+-- Ladungen, die ein Spieler von einer Kanne noch hat (alle Kannen im Inventar zusammen)
+function GardenData.ChargesLeft(g, id)
+	local tool = GardenData.ById[id]
+	local n = (type(g.Inv) == "table" and g.Inv[id]) or 0
+	if not tool or n <= 0 then return 0 end
+	local per = tool.Charges or 1
+	return n * per - ((type(g.Charges) == "table" and g.Charges[id]) or 0)
+end
+-- Goldene Früchte bringen beim Verkaufen so viel mal mehr Tokens
+GardenData.GoldFruitMult = 3
+
+-- ── Gartentokens und Läden ──
+GardenData.TokenMax = 1e12
+-- Gartentokens je verkaufter Frucht, nach Seltenheit des Baums (goldene Bäume tragen doppelt, also doppelt so viele Tokens)
+GardenData.TokenValue = { gewoehnlich = 5, selten = 12, episch = 30, legendaer = 75, mythisch = 180, goettlich = 450, kosmisch = 1000, himmlisch = 2200, geheim = 5000 }
+-- Früchte von Pflanzen bringen 60 % (sie wachsen schneller)
+function GardenData.FruitTokens(tree)
+	local v = GardenData.TokenValue[tree.Rarity] or 1
+	if tree.Plant then return math.max(1, math.floor(v * 0.6 + 0.5)) end
+	return v
+end
+
+-- ── Events ──
+-- Event-Artikel (Event = Id) gibt es nur im Eventshop, solange ihr Event läuft. Die Events kommen jedes Jahr wieder:
+-- Window = { From = { Monat, Tag }, To = { Monat, Tag } } (UTC, To gehört nicht mehr dazu; über Silvester geht es ins
+-- nächste Jahr) oder Easter = { Tage vor, Tage nach Ostersonntag }. Mit dem Workspace-Attribut (Attr, z. B. WinterEvent
+-- = true/false) lässt sich jedes Event auch von Hand starten oder stoppen (fehlt = nach Datum). Kirschblüte hat kein
+-- Datum: Attribut KirschbluetenEvent (setzt das Skript KirschbluetenCountdown), Text dazu in KirschbluetenText.
+-- Always (Eventshop-Klassiker): gibt es, solange irgendein anderes Event läuft (der Eventshop also offen hat).
+-- Prio: laufen zwei Events gleichzeitig, verkleidet sich der Eventshop für das mit der höheren Prio.
+-- Look: Farben und Deko des Eventshops (Wall, Roof, Trim, Banner, Deco = Name der Deko-Gruppe am EventShop).
+GardenData.Events = {
+	{ Id = "kirschbluete", Name = "Kirschblüten", Title = "Kirschblüten Event", Block = "Nur während des Kirschblüten Events", Icon = "🌸", Color = Color3.fromHex("#ff9ec8"), Attr = "KirschbluetenEvent", TextAttr = "KirschbluetenText", Prio = 5,
+		Look = { Wall = "#fff0f5", Roof = "#e86a9a", Trim = "#8a4a5a", Banner = "#ff9ec8", Deco = "sakura" }, Text = "Rosa Blütenregen über der ganzen Insel. Kirschblütenbäume, Blauregen und der Kirschblütengarten." },
+	{ Id = "winter", Name = "Winterzauber", Title = "Winterzauber Event", Block = "Nur während des Winterzauber Events", Icon = "❄️", Color = Color3.fromHex("#9fdcff"), Attr = "WinterEvent", Window = { From = { 12, 1 }, To = { 1, 10 } }, Prio = 1,
+		Look = { Wall = "#f4f8ff", Roof = "#5a8ad8", Trim = "#ffffff", Banner = "#9fdcff", Deco = "winter" }, Text = "Schnee, Lichterketten und Zuckerstangen. Vom 1. Dezember bis 9. Januar." },
+	{ Id = "silvester", Name = "Silvester", Title = "Silvester Event", Block = "Nur während des Silvester Events", Icon = "🎆", Color = Color3.fromHex("#b48cff"), Attr = "SilvesterEvent", Window = { From = { 12, 27 }, To = { 1, 4 } }, Prio = 4,
+		Look = { Wall = "#2a2450", Roof = "#16123a", Trim = "#ffd23f", Banner = "#b48cff", Deco = "silvester" }, Text = "Feuerwerk, Konfetti und Glücksklee zum Jahreswechsel. Vom 27. Dezember bis 3. Januar." },
+	{ Id = "valentin", Name = "Valentinstag", Title = "Valentinstag", Block = "Nur zum Valentinstag", Icon = "💘", Color = Color3.fromHex("#ff4f7a"), Attr = "ValentinEvent", Window = { From = { 2, 7 }, To = { 2, 21 } }, Prio = 4,
+		Look = { Wall = "#fff0f3", Roof = "#e0234a", Trim = "#ff9ec0", Banner = "#ff4f7a", Deco = "valentin" }, Text = "Herzen, Rosen und Liebesäpfel. Vom 7. bis 20. Februar." },
+	{ Id = "ostern", Name = "Ostern", Title = "Oster-Event", Block = "Nur während des Oster-Events", Icon = "🐣", Color = Color3.fromHex("#8fdc6a"), Attr = "OsternEvent", Easter = { -9, 9 }, Prio = 3,
+		Look = { Wall = "#fffbe8", Roof = "#8fdc6a", Trim = "#ffb3d6", Banner = "#ffe27a", Deco = "ostern" }, Text = "Bunte Eier, Osterglocken und ein goldenes Ei. Rund um Ostersonntag (jedes Jahr anders)." },
+	{ Id = "sommer", Name = "Sommerfest", Title = "Sommerfest", Block = "Nur während des Sommerfests", Icon = "☀️", Color = Color3.fromHex("#ffd23f"), Attr = "SommerEvent", Window = { From = { 6, 21 }, To = { 9, 1 } }, Prio = 2,
+		Look = { Wall = "#fff6dc", Roof = "#3fb3d6", Trim = "#ffd23f", Banner = "#ffd23f", Deco = "sommer" }, Text = "Palmen, Mangos und ein Baum wie die Sonne. Vom 21. Juni bis 31. August." },
+	{ Id = "erntefest", Name = "Erntefest", Title = "Erntefest", Block = "Nur während des Erntefests", Icon = "🌾", Color = Color3.fromHex("#e0a03a"), Attr = "ErntefestEvent", Window = { From = { 9, 10 }, To = { 10, 1 } }, Prio = 2,
+		Look = { Wall = "#f4e2c0", Roof = "#a8502a", Trim = "#6a4a2a", Banner = "#e0a03a", Deco = "ernte" }, Text = "Mais, Herbstäpfel und Riesenkürbisse. Vom 10. bis 30. September." },
+	{ Id = "halloween", Name = "Halloween", Title = "Halloween Event", Block = "Nur während des Halloween Events", Icon = "🎃", Color = Color3.fromHex("#ff8a1a"), Attr = "HalloweenEvent", Window = { From = { 10, 15 }, To = { 11, 6 } }, Prio = 3,
+		Look = { Wall = "#3a2a4a", Roof = "#1e1428", Trim = "#ff8a1a", Banner = "#ff8a1a", Deco = "halloween" }, Text = "Kürbisse, Spukweiden und Geisterbäume. Vom 15. Oktober bis 5. November." },
+	{ Id = "eventshop", Name = "Eventshop", Title = "Eventshop-Klassiker", Block = "Nur, wenn der Eventshop offen hat", Icon = "🎪", Color = Color3.fromHex("#4fd1c5"), Always = true,
+		Text = "Gibt es bei jedem Event." },
+}
+GardenData.EventById = {}
+for _, ev in ipairs(GardenData.Events) do
+	GardenData.EventById[ev.Id] = ev
+end
+-- EventOverride nur für Tests: true/false (alle Events) oder { [Event-Id] = true/false }
+GardenData.EventOverride = nil
+
+-- Kalender: Tage seit 1970 für ein Datum (proleptischer Gregorianischer Kalender, nur Ganzzahl-Rechnung)
+local function dayNumber(y, m, d)
+	if m <= 2 then y = y - 1 end
+	local era = math.floor(y / 400)
+	local yoe = y - era * 400
+	local mp = m > 2 and m - 3 or m + 9
+	local doy = math.floor((153 * mp + 2) / 5) + d - 1
+	local doe = yoe * 365 + math.floor(yoe / 4) - math.floor(yoe / 100) + doy
+	return era * 146097 + doe - 719468
+end
+GardenData.DayNumber = dayNumber
+-- Ostersonntag eines Jahres (Monat, Tag), Gaußsche Osterformel
+local function easter(y)
+	local a, b, c = y % 19, math.floor(y / 100), y % 100
+	local d, e = math.floor(b / 4), b % 4
+	local f = math.floor((b + 8) / 25)
+	local g = math.floor((b - f + 1) / 3)
+	local h = (19 * a + b - d - g + 15) % 30
+	local i, k = math.floor(c / 4), c % 4
+	local l = (32 + 2 * e + 2 * i - h - k) % 7
+	local m = math.floor((a + 11 * h + 22 * l) / 451)
+	local month = math.floor((h + l - 7 * m + 114) / 31)
+	local day = (h + l - 7 * m + 114) % 31 + 1
+	return month, day
+end
+GardenData.Easter = easter
+-- Beginn und Ende (Unix-Sekunden) des Events im Jahr y
+local function windowIn(ev, y)
+	if ev.Easter then
+		local m, d = easter(y)
+		local base = dayNumber(y, m, d)
+		return (base + ev.Easter[1]) * 86400, (base + ev.Easter[2]) * 86400
+	end
+	local W = ev.Window
+	local ey = y
+	if W.To[1] < W.From[1] or (W.To[1] == W.From[1] and W.To[2] <= W.From[2]) then ey = y + 1 end
+	return dayNumber(y, W.From[1], W.From[2]) * 86400, dayNumber(ey, W.To[1], W.To[2]) * 86400
+end
+-- Das laufende oder nächste Zeitfenster eines Events: Beginn, Ende (nil ohne Datum)
+function GardenData.EventWindow(id, now)
+	local ev = type(id) == "table" and id or GardenData.EventById[id]
+	if not ev or not (ev.Window or ev.Easter) then return nil end
+	now = now or os.time()
+	local y0 = 1970 + math.floor(now / 31556952)
+	local bs, be
+	for y = y0 - 2, y0 + 1 do
+		local s, e = windowIn(ev, y)
+		if now >= s and now < e then return s, e end
+		if s > now and (not bs or s < bs) then bs, be = s, e end
+	end
+	return bs, be
+end
+-- Attribut am Workspace (nil, wenn nicht gesetzt)
+local function evAttr(name)
+	if not name then return nil end
+	local ok, v = pcall(function()
+		return workspace:GetAttribute(name)
+	end)
+	if ok then return v end
+	return nil
+end
+-- Läuft das Event? (ohne Id: Kirschblüte, wie früher)
+function GardenData.EventActive(id, now)
+	local ev = GardenData.EventById[id or "kirschbluete"]
+	if not ev then return false end
+	if ev.Always then
+		for _, other in ipairs(GardenData.Events) do
+			if not other.Always and GardenData.EventActive(other.Id, now) then return true end
+		end
+		return false
+	end
+	local o = GardenData.EventOverride
+	if type(o) == "table" then
+		if o[ev.Id] ~= nil then return o[ev.Id] == true end
+	elseif o ~= nil then
+		return o == true
+	end
+	local on = evAttr(ev.Attr)
+	if on ~= nil then return on == true end
+	if ev.Window or ev.Easter then
+		now = now or os.time()
+		local s, e = GardenData.EventWindow(ev, now)
+		return s ~= nil and now >= s and now < e
+	end
+	return false
+end
+-- Alle Events auf einmal: { [Id] = true/false }
+function GardenData.EventStates(now)
+	local out = {}
+	for _, ev in ipairs(GardenData.Events) do
+		out[ev.Id] = GardenData.EventActive(ev.Id, now)
+	end
+	return out
+end
+-- Das Event, für das sich der Eventshop gerade verkleidet (höchste Prio unter den laufenden), sonst nil
+function GardenData.EventCurrent(now)
+	local best
+	for _, ev in ipairs(GardenData.Events) do
+		if not ev.Always and GardenData.EventActive(ev.Id, now) and (not best or (ev.Prio or 0) > (best.Prio or 0)) then
+			best = ev
+		end
+	end
+	return best
+end
+-- Das nächste Event mit Datum, das noch nicht läuft: Event, Beginn (nil, wenn keins)
+function GardenData.EventNext(now)
+	now = now or os.time()
+	local best, bs
+	for _, ev in ipairs(GardenData.Events) do
+		if (ev.Window or ev.Easter) and not GardenData.EventActive(ev.Id, now) then
+			local s = GardenData.EventWindow(ev, now)
+			if s and s > now and (not bs or s < bs) then best, bs = ev, s end
+		end
+	end
+	return best, bs
+end
+-- Das zuletzt zu Ende gegangene Event mit Datum: Event, Ende (für die Baustelle bis zum nächsten Event)
+function GardenData.EventLast(now)
+	now = now or os.time()
+	local y0 = 1970 + math.floor(now / 31556952)
+	local best, be
+	for _, ev in ipairs(GardenData.Events) do
+		if ev.Window or ev.Easter then
+			for y = y0 - 2, y0 + 1 do
+				local _, e = windowIn(ev, y)
+				if e <= now and (not be or e > be) then best, be = ev, e end
+			end
+		end
+	end
+	return best, be
+end
+-- Alle Events nach Datum: laufende zuerst, dann nach Beginn (für den Kalender im Eventshop)
+function GardenData.EventCalendar(now)
+	now = now or os.time()
+	local list = {}
+	for i, ev in ipairs(GardenData.Events) do
+		if not ev.Always then
+			local s, e = GardenData.EventWindow(ev, now)
+			table.insert(list, { Event = ev, On = GardenData.EventActive(ev.Id, now), Start = s, Ende = e, Order = i })
+		end
+	end
+	table.sort(list, function(a, b)
+		if a.On ~= b.On then return a.On end
+		local sa, sb = a.Start or math.huge, b.Start or math.huge
+		if sa ~= sb then return sa < sb end
+		return a.Order < b.Order
+	end)
+	return list
+end
+-- Countdown-Text eines Events („Läuft! Noch 21 Tage 4 h“, „Start in …“)
+local function days(s)
+	s = math.max(0, math.floor(s))
+	if s >= 86400 then
+		local d = math.floor(s / 86400)
+		return d .. (d == 1 and " Tag " or " Tage ") .. math.floor(s % 86400 / 3600) .. " h"
+	end
+	return fmtTime(s)
+end
+GardenData.FormatDays = days
+function GardenData.EventText(id, now)
+	local ev = GardenData.EventById[id]
+	if not ev then return "" end
+	now = now or os.time()
+	if ev.Always then
+		return GardenData.EventActive(id, now) and "Gibt es bei jedem Event" or "Wenn der Eventshop offen hat"
+	end
+	if ev.TextAttr then
+		local t = evAttr(ev.TextAttr)
+		if type(t) == "string" and t ~= "" then return t end
+	end
+	local on = GardenData.EventActive(id, now)
+	local s, e = GardenData.EventWindow(ev, now)
+	if on then
+		if e and now >= (s or 0) and now < e then return "Läuft! Noch " .. days(e - now) end
+		return "Läuft jetzt!"
+	end
+	if s and now < s then return "Start in " .. days(s - now) end
+	return "Bald!"
+end
+-- Datum eines Zeitpunkts als „27.12.“ (UTC)
+function GardenData.DateText(t)
+	local z = math.floor(t / 86400) + 719468
+	local era = math.floor(z / 146097)
+	local doe = z - era * 146097
+	local yoe = math.floor((doe - math.floor(doe / 1460) + math.floor(doe / 36524) - math.floor(doe / 146096)) / 365)
+	local doy = doe - (365 * yoe + math.floor(yoe / 4) - math.floor(yoe / 100))
+	local mp = math.floor((5 * doy + 2) / 153)
+	local d = doy - math.floor((153 * mp + 2) / 5) + 1
+	local m = mp < 10 and mp + 3 or mp - 9
+	return d .. "." .. m .. "."
+end
+
+-- Samenkisten: Odds = Chance in Prozent je Seltenheit; dann ein zufälliger Baum dieser Seltenheit (ohne Event-Bäume).
+-- Plants = true: Pflanzenkiste (nur Pflanzen), sonst nur Bäume.
+-- Event = Event-Id: Event-Kiste (Geschenk in den Event-Farben, Ribbon = Schleife). Gibt nur Bäume und Pflanzen dieses
+-- Events; Seltenheiten, die das Event nicht hat, fallen weg (die anderen Chancen wachsen im selben Verhältnis).
+-- Event-Kisten gibt es nur im Eventshop, solange ihr Event läuft.
+GardenData.Crates = {
+	{ Id = "holzkiste", Name = "Holzkiste", Color = Color3.fromHex("#b0814f"), Odds = { gewoehnlich = 70, selten = 25, episch = 5 }, Text = "Eine einfache Kiste aus Gartenholz. Meist Gewöhnliches, manchmal Episches." },
+	{ Id = "silberkiste", Name = "Silberkiste", Color = Color3.fromHex("#c9d2de"), Odds = { selten = 60, episch = 30, legendaer = 9, mythisch = 1 }, Text = "Mit Silber beschlagen. Mindestens Selten, mit Glück Legendär oder Mythisch." },
+	{ Id = "goldkiste", Name = "Goldkiste", Color = Color3.fromHex("#ffd45a"), Odds = { episch = 55, legendaer = 30, mythisch = 12, goettlich = 2.5, kosmisch = 0.5 }, Text = "Schwer und golden. Mindestens Episch, selten sogar Göttlich oder Kosmisch." },
+	{ Id = "pflanzenkiste", Name = "Pflanzenkorb", Plants = true, Color = Color3.fromHex("#7ac85a"), Odds = { gewoehnlich = 60, selten = 28, episch = 9, legendaer = 2.5, mythisch = 0.5 }, Text = "Ein Weidenkorb voller Blumenzwiebeln, Kerne und Sporen. Immer eine Pflanze, mit Glück eine Zauberpflanze." },
+	{ Id = "ek_kirschbluete", Name = "Kirschblüten-Kiste", Event = "kirschbluete", Color = Color3.fromHex("#ff9ec8"), Ribbon = Color3.fromHex("#ffffff"), Odds = { gewoehnlich = 40, selten = 38, episch = 16, legendaer = 5, mythisch = 1 }, Text = "Ein Geschenk mit Blütenschleife. Immer ein Samen vom Kirschblüten Event, mit Glück der Lampionbaum." },
+	{ Id = "ek_winter", Name = "Winterzauber-Kiste", Event = "winter", Color = Color3.fromHex("#e53935"), Ribbon = Color3.fromHex("#ffd23f"), Odds = { gewoehnlich = 40, selten = 38, episch = 16, legendaer = 5, mythisch = 1 }, Text = "Ein verschneites Weihnachtsgeschenk. Immer ein Samen vom Winterzauber Event, mit Glück der Schneeflockenbaum." },
+	{ Id = "ek_silvester", Name = "Silvester-Kiste", Event = "silvester", Color = Color3.fromHex("#3a2a6a"), Ribbon = Color3.fromHex("#ffd23f"), Odds = { gewoehnlich = 40, selten = 38, episch = 16, legendaer = 5, mythisch = 1 }, Text = "Knallt beim Öffnen. Immer ein Samen vom Silvester Event, mit Glück der Feuerwerksbaum." },
+	{ Id = "ek_valentin", Name = "Herz-Kiste", Event = "valentin", Color = Color3.fromHex("#ff4f7a"), Ribbon = Color3.fromHex("#ffffff"), Odds = { gewoehnlich = 40, selten = 38, episch = 16, legendaer = 5, mythisch = 1 }, Text = "Mit Liebe verpackt. Immer ein Samen vom Valentinstag, mit Glück der Rubinherzbaum." },
+	{ Id = "ek_ostern", Name = "Oster-Kiste", Event = "ostern", Color = Color3.fromHex("#8fdc6a"), Ribbon = Color3.fromHex("#ff9ec8"), Odds = { gewoehnlich = 40, selten = 38, episch = 16, legendaer = 5, mythisch = 1 }, Text = "Ein Osternest im Karton. Immer ein Samen vom Oster-Event, mit Glück der Juweleneierbaum." },
+	{ Id = "ek_sommer", Name = "Sommer-Kiste", Event = "sommer", Color = Color3.fromHex("#3fb3d6"), Ribbon = Color3.fromHex("#ffd23f"), Odds = { gewoehnlich = 40, selten = 38, episch = 16, legendaer = 5, mythisch = 1 }, Text = "Riecht nach Sonnencreme. Immer ein Samen vom Sommerfest, mit Glück der Eiscremebaum." },
+	{ Id = "ek_erntefest", Name = "Ernte-Kiste", Event = "erntefest", Color = Color3.fromHex("#c0702a"), Ribbon = Color3.fromHex("#ffd23f"), Odds = { gewoehnlich = 40, selten = 38, episch = 16, legendaer = 5, mythisch = 1 }, Text = "Ein Erntekorb voller Saat. Immer ein Samen vom Erntefest, mit Glück der Goldährenbaum." },
+	{ Id = "ek_halloween", Name = "Grusel-Kiste", Event = "halloween", Color = Color3.fromHex("#2a2030"), Ribbon = Color3.fromHex("#ff8a1a"), Odds = { gewoehnlich = 40, selten = 38, episch = 16, legendaer = 5, mythisch = 1 }, Text = "Sie wackelt ein bisschen. Immer ein Samen vom Halloween Event, mit Glück der Hexenbaum." },
+	{ Id = "sternenkiste", Name = "Sternenkiste", Color = Color3.fromHex("#7c86ff"), Odds = { legendaer = 50, mythisch = 33, goettlich = 12, kosmisch = 4, himmlisch = 0.9, geheim = 0.1 }, Text = "Funkelt wie der Nachthimmel. Mindestens Legendär, mit einer winzigen Chance auf ???." },
+}
+GardenData.CrateById = {}
+for _, c in ipairs(GardenData.Crates) do
+	GardenData.CrateById[c.Id] = c
+end
+-- Bäume einer Seltenheit, die aus Kisten kommen können
+local function crateTrees(rarity, crate)
+	local plants = crate and crate.Plants == true
+	local event = crate and crate.Event
+	local list = {}
+	for _, t in ipairs(GardenData.Trees) do
+		if t.Rarity == rarity then
+			if event then
+				if t.Event == event then table.insert(list, t) end
+			elseif not t.Event and (t.Plant ~= nil) == plants then
+				table.insert(list, t)
+			end
+		end
+	end
+	return list
+end
+-- Chance je Seltenheit, nur Seltenheiten, aus denen die Kiste auch etwas geben kann: { [Seltenheit] = Gewicht }, Summe
+local function crateOdds(crate)
+	local out, sum = {}, 0
+	for _, tier in ipairs(GardenData.Rarities) do
+		local odds = crate.Odds[tier.Id] or 0
+		if odds > 0 and #crateTrees(tier.Id, crate) > 0 then
+			out[tier.Id] = odds
+			sum = sum + odds
+		end
+	end
+	return out, sum
+end
+-- Jeder mögliche Samen mit seiner Chance in Prozent (für die Anzeige): { { Tree, Chance, Tier } }, seltenste zuerst
+function GardenData.CrateChances(crate)
+	local out = {}
+	local odds, sum = crateOdds(crate)
+	local k = sum > 0 and 100 / sum or 0
+	for i = #GardenData.Rarities, 1, -1 do
+		local tier = GardenData.Rarities[i]
+		if odds[tier.Id] then
+			local list = crateTrees(tier.Id, crate)
+			for _, t in ipairs(list) do
+				table.insert(out, { Tree = t, Chance = odds[tier.Id] * k / #list, Tier = tier })
+			end
+		end
+	end
+	return out
+end
+-- Eine Kiste öffnen: gibt den gewürfelten Baum zurück
+function GardenData.OpenCrate(crate, rng)
+	rng = rng or Random.new()
+	local valid, sum = crateOdds(crate)
+	local roll = rng:NextNumber() * sum
+	local pick = nil
+	for _, tier in ipairs(GardenData.Rarities) do
+		local odds = valid[tier.Id] or 0
+		if odds > 0 then
+			pick = tier
+			roll = roll - odds
+			if roll <= 0 then break end
+		end
+	end
+	local list = crateTrees(pick.Id, crate)
+	return list[rng:NextInteger(1, #list)]
+end
+
+-- Läden mit Gartentokens:
+--   Händler (Stand am Ende der Gärtnerei): kauft nur Früchte an (Reiter Verkaufen)
+--   Gartenhändler (Theke in der Gärtnerei): Samenkisten und Garten. Im Reiter Garten wechselt das Angebot mit jedem
+--     Nachschub (alle 15 Minuten, für alle gleich): RotationSize zufällige Angebote, seltenere tauchen seltener auf
+--     (Rotate = Gewicht), jedes mit wenig Vorrat
+--   Werkzeugladen: Gießkannen, Dünger, Spezial (kommt bald: Soon)
+--   Eventshop: die Artikel der laufenden Events (Reiter Jetzt) und ein Kalender mit allen Events
+-- Jedes Angebot gehört zu einem Laden (Shop) und einem Tab.
+-- Kind = Item (Baum-Samen, Werkzeug, Zaun, Gartenart), Crate (Samenkiste), Bed (ein Beet mehr, Preis steigt wie beim
+-- Beet für Moneten), FenceUp (Zaun doppelt so hoch).
+-- Nachschub: Angebote mit Stock gibt es je Spieler nur so oft, dann sind sie ausverkauft, bis der Laden nach Restock
+-- Sekunden neu aufgefüllt wird (für alle zur selben Zeit: Takt aus der Uhrzeit). Ohne Stock unbegrenzt.
+GardenData.Shops = {
+	haendler = { Id = "haendler", Name = "Händler", Restock = 600, Tabs = {
+		{ Id = "verkaufen", Name = "Verkaufen" },
+	} },
+	gaertner = { Id = "gaertner", Name = "Gartenhändler", Restock = 900, Tabs = {
+		{ Id = "kisten", Name = "Samenkisten" },
+		{ Id = "garten", Name = "Garten" },
+	} },
+	tools = { Id = "tools", Name = "Werkzeugladen", Restock = 300, Tabs = {
+		{ Id = "kannen", Name = "Gießkannen" },
+		{ Id = "duenger", Name = "Dünger" },
+		{ Id = "spezial", Name = "Spezial", Soon = true },
+	} },
+	eventshop = { Id = "eventshop", Name = "Eventshop", Restock = 600, Tabs = {
+		{ Id = "event", Name = "Jetzt" },
+		{ Id = "kalender", Name = "Kalender" },
+	} },
+}
+GardenData.TokenTabs = GardenData.Shops.haendler.Tabs
+GardenData.RotationSize = 4
+GardenData.TokenShop = {
+	-- Eventshop: nach Event geordnet
+	{ Id = "ev_kirschbluetenbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "kirschbluetenbaum", Price = 1500, Stock = 3 },
+	{ Id = "ev_blauregen", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "blauregen", Price = 400, Stock = 4 },
+	{ Id = "ev_mondkirsche", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "mondkirsche", Price = 900, Stock = 3 },
+	{ Id = "ev_lampionbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "lampionbaum", Price = 3500, Stock = 1 },
+	{ Id = "ev_kirschbluetenzaun", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "kirschbluetenzaun", Price = 3000 },
+	{ Id = "ev_kirschbluetengarten", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "kirschbluetengarten", Price = 6000 },
+	{ Id = "ev_lichtertanne", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "lichtertanne", Price = 400, Stock = 4 },
+	{ Id = "ev_zuckerstangenbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "zuckerstangenbaum", Price = 900, Stock = 3 },
+	{ Id = "ev_polarlichtbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "polarlichtbaum", Price = 1500, Stock = 3 },
+	{ Id = "ev_gluecksklee", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "gluecksklee", Price = 300, Stock = 5 },
+	{ Id = "es_konfettibaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "konfettibaum", Price = 900, Stock = 3 },
+	{ Id = "es_feuerwerksbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "feuerwerksbaum", Price = 3500, Stock = 1 },
+	{ Id = "ev_liebesrose", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "liebesrose", Price = 300, Stock = 5 },
+	{ Id = "ev_herzbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "herzbaum", Price = 900, Stock = 3 },
+	{ Id = "ev_amorbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "amorbaum", Price = 1500, Stock = 3 },
+	{ Id = "ev_osterglocke", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "osterglocke", Price = 150, Stock = 6 },
+	{ Id = "ev_ostereierbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "ostereierbaum", Price = 900, Stock = 3 },
+	{ Id = "ev_goldeierbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "goldeierbaum", Price = 1500, Stock = 3 },
+	{ Id = "ev_kokospalme", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "kokospalme", Price = 400, Stock = 4 },
+	{ Id = "ev_mangobaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "mangobaum", Price = 900, Stock = 3 },
+	{ Id = "ev_sonnenbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "sonnenbaum", Price = 1500, Stock = 3 },
+	{ Id = "ev_maisfeld", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "maisfeld", Price = 150, Stock = 6 },
+	{ Id = "ev_herbstapfelbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "herbstapfelbaum", Price = 400, Stock = 4 },
+	{ Id = "ev_riesenkuerbis", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "riesenkuerbis", Price = 1500, Stock = 3 },
+	{ Id = "ev_kuerbisbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "kuerbisbaum", Price = 400, Stock = 4 },
+	{ Id = "ev_spukweide", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "spukweide", Price = 900, Stock = 3 },
+	{ Id = "ev_geisterbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "geisterbaum", Price = 1500, Stock = 3 },
+	{ Id = "es_ballonbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "ballonbaum", Price = 1500, Stock = 2 },
+	-- Runde 8: Event-Kisten, mythische Event-Bäume, Event-Zäune und Event-Gartenarten
+	{ Id = "ek_kirschbluete", Shop = "eventshop", Tab = "event", Kind = "Crate", Crate = "ek_kirschbluete", Price = 700, Stock = 3 },
+	{ Id = "ek_winter", Shop = "eventshop", Tab = "event", Kind = "Crate", Crate = "ek_winter", Price = 700, Stock = 3 },
+	{ Id = "ek_silvester", Shop = "eventshop", Tab = "event", Kind = "Crate", Crate = "ek_silvester", Price = 700, Stock = 3 },
+	{ Id = "ek_valentin", Shop = "eventshop", Tab = "event", Kind = "Crate", Crate = "ek_valentin", Price = 700, Stock = 3 },
+	{ Id = "ek_ostern", Shop = "eventshop", Tab = "event", Kind = "Crate", Crate = "ek_ostern", Price = 700, Stock = 3 },
+	{ Id = "ek_sommer", Shop = "eventshop", Tab = "event", Kind = "Crate", Crate = "ek_sommer", Price = 700, Stock = 3 },
+	{ Id = "ek_erntefest", Shop = "eventshop", Tab = "event", Kind = "Crate", Crate = "ek_erntefest", Price = 700, Stock = 3 },
+	{ Id = "ek_halloween", Shop = "eventshop", Tab = "event", Kind = "Crate", Crate = "ek_halloween", Price = 700, Stock = 3 },
+	{ Id = "ev_schneeflockenbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "schneeflockenbaum", Price = 3500, Stock = 1 },
+	{ Id = "ev_rubinherzbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "rubinherzbaum", Price = 3500, Stock = 1 },
+	{ Id = "ev_juweleneierbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "juweleneierbaum", Price = 3500, Stock = 1 },
+	{ Id = "ev_eiscremebaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "eiscremebaum", Price = 3500, Stock = 1 },
+	{ Id = "ev_goldaehrenbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "goldaehrenbaum", Price = 3500, Stock = 1 },
+	{ Id = "ev_hexenbaum", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "hexenbaum", Price = 3500, Stock = 1 },
+	{ Id = "ev_lichterzaun", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "lichterzaun", Price = 3000 },
+	{ Id = "ev_wunderkerzenzaun", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "wunderkerzenzaun", Price = 3000 },
+	{ Id = "ev_herzchenzaun", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "herzchenzaun", Price = 3000 },
+	{ Id = "ev_osterzaun", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "osterzaun", Price = 3000 },
+	{ Id = "ev_strandzaun", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "strandzaun", Price = 3000 },
+	{ Id = "ev_erntezaun", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "erntezaun", Price = 3000 },
+	{ Id = "ev_kuerbiszaun", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "kuerbiszaun", Price = 3000 },
+	{ Id = "ev_lebkuchengarten", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "lebkuchengarten", Price = 6000 },
+	{ Id = "ev_sternennachtgarten", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "sternennachtgarten", Price = 6000 },
+	{ Id = "ev_rosengarten", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "rosengarten", Price = 6000 },
+	{ Id = "ev_fruehlingsgarten", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "fruehlingsgarten", Price = 6000 },
+	{ Id = "ev_strandgarten", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "strandgarten", Price = 6000 },
+	{ Id = "ev_herbstgarten", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "herbstgarten", Price = 6000 },
+	{ Id = "ev_spukgarten", Shop = "eventshop", Tab = "event", Kind = "Item", Item = "spukgarten", Price = 6000 },
+	-- Werkzeugladen
+	{ Id = "wz_blechkanne", Shop = "tools", Tab = "kannen", Kind = "Item", Item = "blechkanne", Price = 25, Stock = 12 },
+	{ Id = "wz_gartenkanne", Shop = "tools", Tab = "kannen", Kind = "Item", Item = "gartenkanne", Price = 60, Stock = 8 },
+	{ Id = "wz_kupferkanne", Shop = "tools", Tab = "kannen", Kind = "Item", Item = "kupferkanne", Price = 120, Stock = 6 },
+	{ Id = "wz_brausekanne", Shop = "tools", Tab = "kannen", Kind = "Item", Item = "brausekanne", Price = 220, Stock = 4 },
+	{ Id = "wz_silberkanne", Shop = "tools", Tab = "kannen", Kind = "Item", Item = "silberkanne", Price = 450, Stock = 3 },
+	{ Id = "wz_goldkanne", Shop = "tools", Tab = "kannen", Kind = "Item", Item = "goldkanne", Price = 900, Stock = 2 },
+	{ Id = "wz_regenwolke", Shop = "tools", Tab = "kannen", Kind = "Item", Item = "regenwolke", Price = 1800, Stock = 1 },
+	{ Id = "wz_regenbogenkanne", Shop = "tools", Tab = "kannen", Kind = "Item", Item = "regenbogenkanne", Price = 2500, Stock = 1 },
+	{ Id = "wz_sternenkanne", Shop = "tools", Tab = "kannen", Kind = "Item", Item = "sternenkanne", Price = 8000, Stock = 1 },
+	{ Id = "wz_kompost", Shop = "tools", Tab = "duenger", Kind = "Item", Item = "kompost", Price = 50, Stock = 10 },
+	{ Id = "wz_duenger", Shop = "tools", Tab = "duenger", Kind = "Item", Item = "duenger", Price = 120, Stock = 6 },
+	{ Id = "wz_goldstaub", Shop = "tools", Tab = "duenger", Kind = "Item", Item = "goldstaub", Price = 600, Stock = 3 },
+	{ Id = "wz_riesenduenger", Shop = "tools", Tab = "duenger", Kind = "Item", Item = "riesenduenger", Price = 1200, Stock = 2 },
+	{ Id = "wz_zauberduenger", Shop = "tools", Tab = "duenger", Kind = "Item", Item = "zauberduenger", Price = 2500, Stock = 2 },
+	{ Id = "wz_kometenduenger", Shop = "tools", Tab = "duenger", Kind = "Item", Item = "kometenduenger", Price = 9000, Stock = 1 },
+	{ Id = "wz_goldspaten", Shop = "tools", Tab = "spezial", Kind = "Item", Item = "goldspaten", Price = 3000, Stock = 1, Soon = true },
+	-- Gartenhändler: Samenkisten
+	{ Id = "ki_holzkiste", Shop = "gaertner", Tab = "kisten", Kind = "Crate", Crate = "holzkiste", Price = 50, Stock = 10 },
+	{ Id = "ki_pflanzenkiste", Shop = "gaertner", Tab = "kisten", Kind = "Crate", Crate = "pflanzenkiste", Price = 120, Stock = 8 },
+	{ Id = "ki_silberkiste", Shop = "gaertner", Tab = "kisten", Kind = "Crate", Crate = "silberkiste", Price = 250, Stock = 5 },
+	{ Id = "ki_goldkiste", Shop = "gaertner", Tab = "kisten", Kind = "Crate", Crate = "goldkiste", Price = 1500, Stock = 2 },
+	{ Id = "ki_sternenkiste", Shop = "gaertner", Tab = "kisten", Kind = "Crate", Crate = "sternenkiste", Price = 6000, Stock = 1 },
+	-- Gartenhändler: Garten (wechselnde Auswahl, Rotate = Gewicht)
+	{ Id = "ga_beet", Shop = "gaertner", Tab = "garten", Kind = "Bed", Rotate = 6, Stock = 1 },
+	{ Id = "ga_zaun", Shop = "gaertner", Tab = "garten", Kind = "FenceUp", Price = 2000, Rotate = 2, Stock = 1 },
+	{ Id = "ga_wuestengarten", Shop = "gaertner", Tab = "garten", Kind = "Item", Item = "wuestengarten", Price = 800, Rotate = 4, Stock = 1 },
+	{ Id = "ga_wintergarten", Shop = "gaertner", Tab = "garten", Kind = "Item", Item = "wintergarten", Price = 800, Rotate = 4, Stock = 1 },
+	{ Id = "ga_japangarten", Shop = "gaertner", Tab = "garten", Kind = "Item", Item = "japangarten", Price = 2000, Rotate = 2.5, Stock = 1 },
+	{ Id = "ga_candygarten", Shop = "gaertner", Tab = "garten", Kind = "Item", Item = "candygarten", Price = 2000, Rotate = 2.5, Stock = 1 },
+	{ Id = "ga_wassergarten", Shop = "gaertner", Tab = "garten", Kind = "Item", Item = "wassergarten", Price = 5000, Rotate = 1, Stock = 1 },
+	{ Id = "ga_lattenzaun", Shop = "gaertner", Tab = "garten", Kind = "Item", Item = "lattenzaun", Price = 300, Rotate = 4, Stock = 1 },
+	{ Id = "ga_steinmauer", Shop = "gaertner", Tab = "garten", Kind = "Item", Item = "steinmauer", Price = 700, Rotate = 3, Stock = 1 },
+	{ Id = "ga_bambuszaun", Shop = "gaertner", Tab = "garten", Kind = "Item", Item = "bambuszaun", Price = 700, Rotate = 3, Stock = 1 },
+	{ Id = "ga_eisengitter", Shop = "gaertner", Tab = "garten", Kind = "Item", Item = "eisengitter", Price = 1800, Rotate = 2, Stock = 1 },
+	{ Id = "ga_kristallzaun", Shop = "gaertner", Tab = "garten", Kind = "Item", Item = "kristallzaun", Price = 4500, Rotate = 1, Stock = 1 },
+	{ Id = "ga_lavazaun", Shop = "gaertner", Tab = "garten", Kind = "Item", Item = "lavazaun", Price = 9000, Rotate = 0.5, Stock = 1 },
+}
+GardenData.OfferById = {}
+for _, o in ipairs(GardenData.TokenShop) do
+	o.Shop = o.Shop or "haendler"
+	GardenData.OfferById[o.Id] = o
+	local item = o.Item and GardenData.ById[o.Item]
+	local crate = o.Crate and GardenData.CrateById[o.Crate]
+	o.Event = item and item.Event or crate and crate.Event or nil
+end
+-- Wechselnde Auswahl eines Reiters (Angebote mit Rotate) im aktuellen Nachschub-Takt: Liste und { [Id] = true }.
+-- Für alle Spieler gleich: Zufall aus dem Takt (Ganzzahl-Rechnung, die Vorschau rechnet genauso).
+function GardenData.Rotation(shopId, tab, now)
+	local cycle = GardenData.RestockCycle(shopId, now)
+	local pool = {}
+	for _, o in ipairs(GardenData.TokenShop) do
+		if o.Shop == shopId and o.Tab == tab and o.Rotate then table.insert(pool, o) end
+	end
+	local seed = (cycle * 7919 + 104729) % 2147483647
+	if seed == 0 then seed = 1 end
+	local function nextR()
+		seed = (seed * 48271) % 2147483647
+		return seed / 2147483647
+	end
+	nextR()
+	local out, ids = {}, {}
+	for _ = 1, math.min(GardenData.RotationSize, #pool) do
+		local sum = 0
+		for _, o in ipairs(pool) do sum = sum + o.Rotate end
+		local r = nextR() * sum
+		local pick = #pool
+		for i, o in ipairs(pool) do
+			r = r - o.Rotate
+			if r < 0 then pick = i break end
+		end
+		local o = table.remove(pool, pick)
+		table.insert(out, o)
+		ids[o.Id] = true
+	end
+	return out, ids
+end
+-- Nachschub-Takt eines Ladens (zählt für alle Spieler gleich) und Sekunden bis zum nächsten Auffüllen
+function GardenData.RestockCycle(shopId, now)
+	local shop = GardenData.Shops[shopId] or GardenData.Shops.haendler
+	return math.floor((now or os.time()) / shop.Restock)
+end
+function GardenData.RestockIn(shopId, now)
+	local shop = GardenData.Shops[shopId] or GardenData.Shops.haendler
+	now = now or os.time()
+	return shop.Restock - (now % shop.Restock)
+end
+-- Wie viele von einem Angebot der Spieler noch kaufen kann (nil = unbegrenzt)
+function GardenData.StockLeft(offer, g, now)
+	if not offer.Stock then return nil end
+	local s = type(g.Stock) == "table" and g.Stock[offer.Shop]
+	if type(s) ~= "table" or s.C ~= GardenData.RestockCycle(offer.Shop, now) or type(s.B) ~= "table" then
+		return offer.Stock
+	end
+	return math.max(0, offer.Stock - (tonumber(s.B[offer.Id]) or 0))
+end
+-- Preis für ein neues Beet in Gartentokens (ein Fünfzigstel des Moneten-Preises, auf Zehner gerundet)
+function GardenData.BedTokenPrice(beds)
+	return math.max(100, math.floor(GardenData.BedPrice(beds) / 500 + 0.5) * 10)
+end
+function GardenData.OfferPrice(offer, g)
+	if offer.Kind == "Bed" then return GardenData.BedTokenPrice(g.Beds) end
+	return offer.Price
+end
+-- Warum ein Angebot gerade nicht geht (Text), sonst nil. eventOn = läuft das Event? now (optional) für den Nachschub
+-- eventOn: { [Event-Id] = läuft } (GardenData.EventStates), true/false für alle Events oder nil (selbst nachsehen)
+function GardenData.OfferBlock(offer, g, eventOn, now)
+	if offer.Soon then return "Kommt bald" end
+	if offer.Rotate then
+		local _, ids = GardenData.Rotation(offer.Shop, offer.Tab, now or os.time())
+		if not ids[offer.Id] then
+			return "Gerade nicht im Angebot · neue Auswahl in " .. GardenData.FormatTime(GardenData.RestockIn(offer.Shop, now))
+		end
+	end
+	if offer.Event then
+		local ev = GardenData.EventById[offer.Event]
+		local on
+		if not ev then
+			on = false
+		elseif type(eventOn) == "table" and eventOn[offer.Event] ~= nil then
+			on = eventOn[offer.Event] == true
+		elseif type(eventOn) == "boolean" then
+			on = eventOn
+		else
+			on = GardenData.EventActive(offer.Event, now)
+		end
+		if not on then return ev and ev.Block or "Nur während des Events" end
+	end
+	if GardenData.StockLeft(offer, g, now) == 0 then
+		return "Ausverkauft · Nachschub in " .. GardenData.FormatTime(GardenData.RestockIn(offer.Shop, now))
+	end
+	if offer.Kind == "Bed" then
+		if g.Beds >= GardenData.Garden.MaxBeds then return "Alle Beete gekauft" end
+	elseif offer.Kind == "FenceUp" then
+		if (g.FenceLevel or 1) >= #GardenData.FenceHeights then return "Dein Zaun ist schon doppelt so hoch" end
+	elseif offer.Kind == "Item" then
+		local item = GardenData.ById[offer.Item]
+		if item.Type == "Garden" and GardenData.HasGarden(g, item.Id) then return "Diese Gartenart hast du schon" end
+		if item.Type == "Fence" and ((g.Inv[item.Id] or 0) > 0 or g.Fence == item.Id) then return "Diesen Zaun hast du schon" end
+	end
+	return nil
+end
+
+-- Kurze Angaben für die Vitrine im Laden: Liste aus { Icon, Text }
+function GardenData.OfferFacts(offer, g)
+	local out = {}
+	local function add(icon, text)
+		table.insert(out, { Icon = icon, Text = text })
+	end
+	local function dur(s)
+		if s >= 3600 and s % 3600 == 0 then return math.floor(s / 3600) .. " h" end
+		return fmtTime(s)
+	end
+	if offer.Kind == "Item" then
+		local item = GardenData.ById[offer.Item]
+		if not item then return out end
+		if item.Type == "Tool" then
+			if item.Kind == "Water" then
+				add("💧", item.Seconds == math.huge and "Sofort ausgewachsen" or ("Wächst " .. dur(item.Seconds) .. " schneller"))
+				local n = item.Charges or 1
+				add("🪣", n == 1 and "Einmal gießen" or (n .. " Ladungen"))
+				if item.Beds == 0 then
+					add("🌧", "Der ganze Garten auf einmal")
+				elseif (item.Beds or 1) >= 3 then
+					add("🌱", "3 Beete auf einmal")
+				end
+				if item.Extra then add("🍎", "+" .. item.Extra .. (item.Extra == 1 and " Frucht" or " Früchte") .. " bei der nächsten Ernte") end
+				if item.GoldChance then add("✨", math.floor(item.GoldChance * 100 + 0.5) .. " % Chance: Pflanze wird golden") end
+			elseif item.Kind == "Boost" then
+				if (item.Mult or 1) > 1 then add("🧺", "×" .. item.Mult .. " Ernte") end
+				if (item.Grow or 1) > 1 then add("🌱", "Wächst ×" .. item.Grow .. " so schnell") end
+				if item.Gold then add("✨", math.floor(item.Gold * 100 + 0.5) .. " % goldene Ernte (×" .. GardenData.GoldFruitMult .. " Tokens)") end
+				if item.Giant then add("🌳", "Riesenwuchs: größer, leuchtet, +50 %") end
+				add("⏱", dur(item.Seconds) .. " lang")
+			elseif item.Kind == "Bed" then
+				add("🌱", "+1 Beet in deinem Garten")
+				add("🪙", "Kostet keine Moneten")
+			elseif item.Kind == "Moneten" then
+				add("💰", "+" .. fmtNum(item.Amount) .. " Moneten")
+			end
+		elseif item.Type == "Tree" then
+			if item.Plant then add("🌷", "Pflanze · klein und schnell") end
+			add("⏱", "Wächst in " .. dur(item.Grow))
+			add("🧺", item.Harvests .. " Ernten")
+			add("🪙", "Frucht: " .. fmtNum(GardenData.FruitTokens(item)) .. " Tokens")
+			add("🏡", item.Gardens and table.concat(GardenData.FitNames(item), ", ") or "Jeder Garten")
+		elseif item.Type == "Fence" then
+			add("🧱", "Neuer Zaun für deinen Garten")
+			add("🎒", "Bleibt im Inventar")
+		elseif item.Type == "Garden" then
+			add("🏡", "Neue Gartenart")
+			add("🔁", "Wechseln am Torschild")
+		end
+	elseif offer.Kind == "Crate" then
+		local crate = GardenData.CrateById[offer.Crate]
+		local cev = crate and crate.Event and GardenData.EventById[crate.Event]
+		if cev then
+			add("🎁", "Immer ein Samen vom " .. cev.Name .. "-Event")
+		else
+			add("🎁", crate and crate.Plants and "Eine zufällige Pflanze" or "Ein zufälliger Baum-Samen")
+		end
+		local best = crate and GardenData.CrateChances(crate)[1]
+		if best then add("⭐", best.Tier.Id == "geheim" and "Mit Glück sogar Geheimes" or ("Bis " .. best.Tier.Name)) end
+	elseif offer.Kind == "Bed" then
+		add("🌱", "Beet " .. math.min(g.Beds + 1, GardenData.Garden.MaxBeds) .. " von " .. GardenData.Garden.MaxBeds)
+	elseif offer.Kind == "FenceUp" then
+		add("📏", "Zaun doppelt so hoch")
+		add("🚪", "Tor und Pfosten wachsen mit")
+	end
+	return out
+end
+
+-- Eine Aktion auf dem Spielstand ausführen. Ändert g, rechnet aber keine Moneten ab:
+-- gibt ok, Text und die Moneten-Änderung zurück (negativ = kostet). taler = Moneten, die der Spieler hat.
+--   buyGarden · buyBed · plant (Beet, Baum-Id) · use (Werkzeug-Id, Beet) · harvest (Beet oder "all"): Früchte in den Korb · dig (Beet)
+--   fence (Zaun-Id): Zaun anbringen (aus dem Inventar oder der Standard-Holzzaun) · fenceUp: Zaun doppelt so hoch (Stufe 2)
+--   gardenStyle (Gartenart-Id): Gartenart wechseln (freigeschaltet oder Wiesengarten); unpassende Pflanzen welken
+--   Gartenregeln: plant geht nur mit einer Pflanze, die zur Gartenart passt (GardenData.Fits); welke Pflanzen lassen
+--   sich ernten (was schon reif war), ausgraben und ausreißen, aber nicht gießen, düngen oder aufwerten
+--   upgrade (Beet): ausgewachsenen Baum auf die nächste Stufe bringen (Früchte desselben Baums + Moneten)
+--   sell (Baum-Id oder "all", Anzahl als Text oder nil = alle): Früchte beim Händler gegen Gartentokens verkaufen
+--   tokenBuy (Angebots-Id aus TokenShop): beim Gartenhändler, im Werkzeugladen oder Eventshop mit Gartentokens kaufen (Samenkiste: rng
+--     würfelt den Samen); Angebote mit Stock zählen bis zum nächsten Nachschub mit (g.Stock)
+--   seed (Baum-Id): Früchte gegen einen Samen tauschen
+-- rng (Random, optional): würfelt beim Säen den goldenen Baum
+function GardenData.Act(g, action, a, b, now, taler, rng)
+	local G = GardenData.Garden
+	g.Fruits = g.Fruits or {}
+	GardenData.Absorb(g)
+	GardenData.SyncWilt(g, now)
+	local bed = tonumber(a)
+	local function plotAt(i)
+		return i and g.Plots[tostring(i)]
+	end
+	if action == "buyGarden" then
+		if g.Owned then return false, "Du hast schon einen Garten", 0 end
+		if taler < G.Price then return false, "Zu wenig Moneten", 0 end
+		g.Owned = true
+		g.Beds = math.max(g.Beds, G.StartBeds)
+		return true, "Der Münzbaumgarten gehört dir!", -G.Price
+	end
+	if not g.Owned then
+		return false, "Kauf zuerst den Garten", 0
+	end
+	if action == "buyBed" then
+		if g.Beds >= G.MaxBeds then return false, "Mehr Beete gehen nicht", 0 end
+		local price = GardenData.BedPrice(g.Beds)
+		if taler < price then return false, "Zu wenig Moneten", 0 end
+		g.Beds = g.Beds + 1
+		return true, "Beet " .. g.Beds .. " ist umgegraben", -price
+	elseif action == "plant" then
+		local tree = GardenData.ById[b]
+		if not bed or bed < 1 or bed > g.Beds or bed ~= math.floor(bed) then return false, "Dieses Beet gibt es nicht", 0 end
+		if plotAt(bed) then return false, "Das Beet ist schon belegt", 0 end
+		if not tree or tree.Type ~= "Tree" or (g.Inv[b] or 0) < 1 then return false, "Diese Samen hast du nicht", 0 end
+		if not GardenData.Fits(tree, g.Style) then return false, tree.Name .. " · " .. GardenData.FitText(tree), 0 end
+		take(g, b)
+		local golden = (rng or Random.new()):NextNumber() < G.GoldenChance
+		-- R: nach den Gartenregeln gesät (kann welken)
+		g.Plots[tostring(bed)] = { Tree = b, Planted = now, Bonus = 0, Harvested = 0, Boost = 1, BoostEnd = 0, Golden = golden or nil, R = 1 }
+		if golden then
+			if tree.Plant then
+				return true, "✨ " .. tree.SeedName .. " in Beet " .. bed .. " gesät: " .. GardenData.TreeName(tree, true) .. "!", 0
+			end
+			return true, "✨ " .. tree.SeedName .. " in Beet " .. bed .. " gesät: Es wächst ein " .. GardenData.TreeName(tree, true) .. "!", 0
+		end
+		return true, tree.SeedName .. " in Beet " .. bed .. " gesät", 0
+	elseif action == "use" then
+		local tool = GardenData.ById[a]
+		if not tool or tool.Type ~= "Tool" or (g.Inv[a] or 0) < 1 then return false, "Das hast du nicht", 0 end
+		if tool.Kind == "Moneten" then
+			take(g, a)
+			return true, "+" .. fmtNum(tool.Amount) .. " Moneten aus " .. tool.Name, tool.Amount
+		elseif tool.Kind == "Bed" then
+			if g.Beds >= G.MaxBeds then return false, "Mehr Beete gehen nicht", 0 end
+			take(g, a)
+			g.Beds = g.Beds + 1
+			return true, tool.Name .. ": Beet " .. g.Beds .. " ist umgegraben", 0
+		end
+		local i = tonumber(b)
+		local plot = plotAt(i)
+		if not plot then return false, "Auf dem Beet wächst nichts", 0 end
+		local tree = GardenData.ById[plot.Tree]
+		if tool.Kind == "Water" then
+			-- Beete, die diese Kanne gießt: das gewählte, bei Beds = 3 auch die Nachbarn, bei Beds = 0 alle
+			local keys = { i }
+			if tool.Beds == 0 then
+				keys = {}
+				for k = 1, g.Beds do table.insert(keys, k) end
+			elseif (tool.Beds or 1) >= 3 then
+				keys = { i, i - 1, i + 1 }
+			end
+			local watered, golden, done = 0, 0, 0
+			local r = rng or Random.new()
+			for _, k in ipairs(keys) do
+				local p = plotAt(k)
+				if p and not p.Paused then
+					local need = GardenData.ById[p.Tree].Grow - GardenData.Grown(p, now)
+					if need > 0 then
+						p.Bonus = p.Bonus + math.min(tool.Seconds, need)
+						watered = watered + 1
+						if tool.Seconds >= need then done = done + 1 end
+						if tool.Extra then p.Extra = math.min(20, (p.Extra or 0) + tool.Extra) end
+						if tool.GoldChance and not p.Golden and r:NextNumber() < tool.GoldChance then
+							p.Golden = true
+							golden = golden + 1
+						end
+					end
+				end
+			end
+			if watered == 0 then
+				if plot.Paused then return false, tree.Name .. " ist welk · " .. GardenData.FitText(tree), 0 end
+				return false, #keys > 1 and "Hier ist schon alles ausgewachsen" or (tree.Plant and "Die Pflanze ist schon ausgewachsen" or "Der Baum ist schon ausgewachsen"), 0
+			end
+			-- eine Ladung verbrauchen; die letzte nimmt die Kanne aus dem Inventar
+			local charges = tool.Charges or 1
+			local used = ((type(g.Charges) == "table" and g.Charges[a]) or 0) + 1
+			local leftText = ""
+			if used >= charges then
+				take(g, a)
+				if type(g.Charges) == "table" then g.Charges[a] = nil end
+			else
+				g.Charges = type(g.Charges) == "table" and g.Charges or {}
+				g.Charges[a] = used
+			end
+			if charges > 1 then
+				local left = GardenData.ChargesLeft(g, a)
+				leftText = left > 0 and (" · noch " .. left .. (left == 1 and " Ladung" or " Ladungen")) or " · Kanne leer"
+			end
+			local text
+			if watered > 1 then
+				text = watered .. " Beete gegossen" .. (done == watered and ": alle ausgewachsen!" or (tool.Seconds == math.huge and "" or (" (" .. fmtTime(tool.Seconds) .. " schneller)")))
+			else
+				text = (#keys == 1 and ("Beet " .. i) or "Ein Beet") .. " gegossen" .. (done > 0 and ": ausgewachsen!" or (" (" .. fmtTime(tool.Seconds) .. " schneller)"))
+			end
+			if tool.Extra then text = text .. " · +" .. tool.Extra .. (tool.Extra == 1 and " Frucht" or " Früchte") .. " extra" end
+			if golden > 0 then text = "✨ " .. text .. " · " .. (golden == 1 and "eine Pflanze wird golden!" or (golden .. " Pflanzen werden golden!")) end
+			return true, text .. leftText, 0
+		end
+		if plot.Paused then return false, tree.Name .. " ist welk · " .. GardenData.FitText(tree), 0 end
+		if tool.Kind == "Boost" then
+			-- schon gewachsenes Extra vom alten Dünger behalten, dann den neuen ansetzen
+			plot.Bonus = plot.Bonus + boostGrow(plot, at(plot, now))
+			plot.Boost = tool.Mult or 1
+			plot.BoostStart = now
+			plot.BoostEnd = now + tool.Seconds
+			plot.GrowF = (tool.Grow or 1) > 1 and tool.Grow or nil
+			plot.GoldF = tool.Gold
+			plot.Giant = tool.Giant or nil
+			take(g, a)
+			local parts = {}
+			if (tool.Mult or 1) > 1 then table.insert(parts, "×" .. tool.Mult .. " Ernte") end
+			if (tool.Grow or 1) > 1 then table.insert(parts, "×" .. tool.Grow .. " Wachstum") end
+			if tool.Gold then table.insert(parts, math.floor(tool.Gold * 100 + 0.5) .. " % Goldchance") end
+			if tool.Giant then table.insert(parts, "Riesenwuchs") end
+			return true, "Beet " .. i .. " gedüngt: " .. table.concat(parts, ", ") .. " für " .. fmtTime(tool.Seconds), 0
+		end
+		return false, "Das geht nicht", 0
+	elseif action == "harvest" then
+		local got, order, gone = {}, {}, {}
+		local goldGot = 0
+		for key, plot in pairs(g.Plots) do
+			if a == "all" or key == tostring(bed) then
+				local n = GardenData.Ripe(plot, now)
+				if n > 0 then
+					local fruits = GardenData.HarvestFruits(plot, now)
+					-- Dünger mit Goldchance: die ganze Ernte dieses Beets wird golden
+					if plot.GoldF and GardenData.Boosted(plot, now) and (rng or Random.new()):NextNumber() < plot.GoldF then
+						g.Gold = type(g.Gold) == "table" and g.Gold or {}
+						g.Gold[plot.Tree] = (g.Gold[plot.Tree] or 0) + fruits
+						goldGot = goldGot + fruits
+					else
+						if not got[plot.Tree] then table.insert(order, plot.Tree) end
+						got[plot.Tree] = (got[plot.Tree] or 0) + fruits
+					end
+					plot.Extra = nil
+					plot.Harvested = at(plot, now)
+					plot.Count = (plot.Count or 0) + n
+					-- Grenze erreicht: der Baum ist abgeerntet und verschwindet
+					if plot.Count >= GardenData.MaxHarvests(plot) then
+						table.insert(gone, GardenData.ById[plot.Tree].Name)
+						g.Plots[key] = nil
+					end
+				end
+			end
+		end
+		if #order == 0 and goldGot == 0 then return false, "Noch nichts reif", 0 end
+		local parts = {}
+		for _, id in ipairs(order) do
+			addFruit(g, id, got[id])
+			table.insert(parts, "+" .. GardenData.FruitLabel(GardenData.ById[id], got[id]))
+		end
+		if goldGot > 0 then
+			table.insert(parts, 1, "✨ +" .. fmtNum(goldGot) .. (goldGot == 1 and " goldene Frucht" or " goldene Früchte"))
+		end
+		local extra = #gone > 0 and (" · " .. table.concat(gone, ", ") .. " abgeerntet, das Beet ist frei") or ""
+		return true, table.concat(parts, ", ") .. " ins Inventar" .. extra, 0
+	elseif action == "dig" then
+		local plot = plotAt(bed)
+		if not plot then return false, "Auf dem Beet wächst nichts", 0 end
+		local fruits = GardenData.HarvestFruits(plot, now)
+		local tree = GardenData.ById[plot.Tree]
+		g.Plots[tostring(bed)] = nil
+		local extra = ""
+		if fruits > 0 then
+			addFruit(g, plot.Tree, fruits)
+			extra = " · +" .. GardenData.FruitLabel(tree, fruits) .. " ins Inventar"
+		end
+		-- nur ein noch nicht ausgewachsener Baum gibt seine Samen zurück (sonst ließe sich die Erntegrenze umgehen)
+		if GardenData.Stage(plot, now) < 3 then
+			g.Inv[plot.Tree] = (g.Inv[plot.Tree] or 0) + 1
+			return true, tree.Name .. " ausgegraben, die " .. tree.SeedName .. " liegen wieder im Inventar" .. extra, 0
+		end
+		return true, tree.Name .. " ausgerissen, das Beet ist frei" .. extra, 0
+	elseif action == "sell" then
+		-- Früchte beim Händler gegen Gartentokens verkaufen (Haustiere füttern geht weiterhin über das Inventar)
+		-- a = Baum-Id oder "all", b = Anzahl als Text (nur bei einer Baum-Id; fehlt: alle dieser Sorte)
+		local want = nil
+		if b ~= nil then
+			want = tonumber(b)
+			if not want or want ~= want or want < 1 or want ~= math.floor(want) then return false, "Ungültige Anzahl", 0 end
+		end
+		local list = {}
+		local goldId = type(a) == "string" and string.match(a, "^gold:(.+)$")
+		if a == "all" then
+			for id, n in pairs(g.Fruits) do
+				if n > 0 and GardenData.ById[id] then table.insert(list, id) end
+			end
+			table.sort(list)
+			want = nil
+		elseif goldId then
+			-- goldene Früchte einer Sorte (a = "gold:Baum-Id")
+			local tree = GardenData.ById[goldId]
+			local have = type(g.Gold) == "table" and g.Gold[goldId] or 0
+			if not tree or tree.Type ~= "Tree" then return false, "Diese Frucht gibt es nicht", 0 end
+			if have < 1 then return false, "Davon hast du keine goldenen " .. tree.FruitPlural, 0 end
+			local n = math.min(have, want or have)
+			local total = n * GardenData.FruitTokens(tree) * GardenData.GoldFruitMult
+			g.Gold[goldId] = have - n
+			if g.Gold[goldId] <= 0 then g.Gold[goldId] = nil end
+			g.Tokens = math.min(GardenData.TokenMax, (g.Tokens or 0) + total)
+			return true, "✨ +" .. fmtNum(total) .. " Gartentokens für " .. fmtNum(n) .. (n == 1 and " goldene Frucht (" .. tree.FruitName .. ")" or " goldene Früchte (" .. tree.FruitPlural .. ")"), 0
+		else
+			local tree = GardenData.ById[a]
+			if not tree or tree.Type ~= "Tree" then return false, "Diese Frucht gibt es nicht", 0 end
+			if (g.Fruits[a] or 0) < 1 then return false, "Davon hast du keine " .. tree.FruitPlural, 0 end
+			list = { a }
+		end
+		-- „alle“ verkauft auch die goldenen Früchte (×GoldFruitMult)
+		local goldTotal, goldCount = 0, 0
+		if a == "all" and type(g.Gold) == "table" then
+			for id, n in pairs(g.Gold) do
+				if n > 0 and GardenData.ById[id] then
+					goldTotal = goldTotal + n * GardenData.FruitTokens(GardenData.ById[id]) * GardenData.GoldFruitMult
+					goldCount = goldCount + n
+				end
+			end
+			g.Gold = nil
+		end
+		if #list == 0 and goldCount == 0 then return false, "Du hast keine Früchte zum Verkaufen", 0 end
+		local total, count, last = goldTotal, goldCount, nil
+		for _, id in ipairs(list) do
+			local n = math.min(g.Fruits[id], want or g.Fruits[id])
+			total = total + n * GardenData.FruitTokens(GardenData.ById[id])
+			count = count + n
+			last = id
+			g.Fruits[id] = g.Fruits[id] - n
+			if g.Fruits[id] <= 0 then g.Fruits[id] = nil end
+		end
+		g.Tokens = math.min(GardenData.TokenMax, (g.Tokens or 0) + total)
+		local what = (#list == 1 and goldCount == 0) and GardenData.FruitLabel(GardenData.ById[last], count) or (fmtNum(count) .. (count == 1 and " Frucht" or " Früchte"))
+		return true, "+" .. fmtNum(total) .. " Gartentokens für " .. what, 0
+	elseif action == "tokenBuy" then
+		-- Läden: mit Gartentokens kaufen (a = Angebots-Id)
+		local offer = GardenData.OfferById[a]
+		if not offer then return false, "Dieses Angebot gibt es nicht", 0 end
+		local block = GardenData.OfferBlock(offer, g, GardenData.EventStates(now), now)
+		if block then return false, block, 0 end
+		local price = GardenData.OfferPrice(offer, g)
+		local have = g.Tokens or 0
+		if have < price then return false, "Zu wenig Gartentokens (" .. fmtNum(price - have) .. " fehlen)", 0 end
+		local text
+		if offer.Kind == "Item" then
+			local item = GardenData.ById[offer.Item]
+			if item.Type == "Garden" then
+				table.insert(g.Gardens, item.Id)
+				text = "Neue Gartenart: " .. item.Name .. "! Wechseln am Torschild deines Gartens (Taste F)."
+			else
+				g.Inv[item.Id] = (g.Inv[item.Id] or 0) + 1
+				text = GardenData.LootName(item) .. " gekauft"
+			end
+		elseif offer.Kind == "Crate" then
+			local crate = GardenData.CrateById[offer.Crate]
+			local tree = GardenData.OpenCrate(crate, rng)
+			g.Inv[tree.Id] = (g.Inv[tree.Id] or 0) + 1
+			text = crate.Name .. ": " .. tree.SeedName .. " (" .. GardenData.RarityById[tree.Rarity].Name .. ")!"
+		elseif offer.Kind == "Bed" then
+			g.Beds = g.Beds + 1
+			text = "Beet " .. g.Beds .. " ist umgegraben"
+		elseif offer.Kind == "FenceUp" then
+			g.FenceLevel = (g.FenceLevel or 1) + 1
+			text = "Dein Zaun ist jetzt doppelt so hoch!"
+		else
+			return false, "Ungültig", 0
+		end
+		g.Tokens = have - price
+		-- Nachschub: gekauft zählt bis zum nächsten Auffüllen
+		if offer.Stock then
+			local cycle = GardenData.RestockCycle(offer.Shop, now)
+			g.Stock = type(g.Stock) == "table" and g.Stock or {}
+			local s = g.Stock[offer.Shop]
+			if type(s) ~= "table" or s.C ~= cycle or type(s.B) ~= "table" then
+				s = { C = cycle, B = {} }
+				g.Stock[offer.Shop] = s
+			end
+			s.B[offer.Id] = (tonumber(s.B[offer.Id]) or 0) + 1
+		end
+		return true, text .. " (−" .. fmtNum(price) .. " Gartentokens)", 0
+	elseif action == "seed" then
+		-- Samen ziehen: SeedCost Früchte eines Baums gegen einen Samen desselben Baums
+		local tree = GardenData.ById[a]
+		if not tree or tree.Type ~= "Tree" then return false, "Diesen Baum gibt es nicht", 0 end
+		local cost = GardenData.SeedCost(tree)
+		if (g.Fruits[a] or 0) < cost then return false, "Dafür brauchst du " .. GardenData.FruitLabel(tree, cost), 0 end
+		g.Fruits[a] = g.Fruits[a] - cost
+		if g.Fruits[a] <= 0 then g.Fruits[a] = nil end
+		g.Inv[a] = (g.Inv[a] or 0) + 1
+		return true, GardenData.FruitLabel(tree, cost) .. " eingetauscht: 1 " .. tree.SeedName, 0
+	elseif action == "upgrade" then
+		-- Baum auf die nächste Stufe bringen: nur ausgewachsen und solange er noch Ernten hat
+		local plot = plotAt(bed)
+		if not plot then return false, "Auf dem Beet wächst nichts", 0 end
+		local tree = GardenData.ById[plot.Tree]
+		if plot.Paused then return false, tree.Name .. " ist welk · " .. GardenData.FitText(tree), 0 end
+		if GardenData.Stage(plot, now) < 3 then return false, tree.Plant and "Erst wenn die Pflanze ausgewachsen ist" or "Erst wenn der Baum ausgewachsen ist", 0 end
+		if GardenData.HarvestsLeft(plot) <= 0 then return false, "Der Baum ist abgeerntet", 0 end
+		local cost = GardenData.UpgradeCost(plot)
+		if not cost then return false, "Höchste Stufe erreicht", 0 end
+		if (g.Fruits[plot.Tree] or 0) < cost.Fruits then return false, "Dafür brauchst du " .. GardenData.FruitLabel(tree, cost.Fruits), 0 end
+		if taler < cost.Coins then return false, "Zu wenig Moneten", 0 end
+		g.Fruits[plot.Tree] = g.Fruits[plot.Tree] - cost.Fruits
+		if g.Fruits[plot.Tree] <= 0 then g.Fruits[plot.Tree] = nil end
+		plot.Level = GardenData.LevelOf(plot) + 1
+		return true, tree.Name .. " ist jetzt auf " .. GardenData.Levels[plot.Level].Name, -cost.Coins
+	elseif action == "fence" then
+		local fence = GardenData.ById[a]
+		if not fence or fence.Type ~= "Fence" then return false, "Diesen Zaun gibt es nicht", 0 end
+		if not fence.Standard and (g.Inv[a] or 0) < 1 then return false, "Diesen Zaun hast du nicht", 0 end
+		g.Fence = a
+		return true, fence.Name .. " angebracht", 0
+	elseif action == "fenceUp" then
+		-- Zaun-Upgrade: doppelt so hoch
+		local level = g.FenceLevel or 1
+		if level >= #GardenData.FenceHeights then return false, "Dein Zaun ist schon doppelt so hoch", 0 end
+		local price = GardenData.FenceUpPrice
+		if taler < price then return false, "Zu wenig Moneten", 0 end
+		g.FenceLevel = level + 1
+		return true, "Dein Zaun ist jetzt doppelt so hoch!", -price
+	elseif action == "gardenStyle" then
+		-- Gartenart wechseln (a = Id): nur freigeschaltete oder der Standard
+		local style = GardenData.ById[a]
+		if not style or style.Type ~= "Garden" then return false, "Diese Gartenart gibt es nicht", 0 end
+		if not GardenData.HasGarden(g, a) then return false, "Diese Gartenart hast du noch nicht", 0 end
+		if (g.Style or GardenData.StandardGarden) == a then return false, "Das ist schon dein Garten", 0 end
+		g.Style = a
+		-- unpassende Pflanzen welken, passende erholen sich
+		local wilted, revived = GardenData.SyncWilt(g, now)
+		local extra = ""
+		if wilted > 0 then extra = extra .. " · " .. wilted .. (wilted == 1 and " Pflanze welkt hier" or " Pflanzen welken hier") end
+		if revived > 0 then extra = extra .. " · " .. revived .. (revived == 1 and " Pflanze erholt sich" or " Pflanzen erholen sich") end
+		return true, "Dein Garten ist jetzt ein " .. style.Name .. extra, 0
+	end
+	return false, "Ungültig", 0
+end
+
+return GardenData

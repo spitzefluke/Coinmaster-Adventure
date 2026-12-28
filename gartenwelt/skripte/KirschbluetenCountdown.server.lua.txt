@@ -1,0 +1,91 @@
+-- Kirschblüten Event · Countdown auf dem Banner über dem Kirschbaum in der Mitte der Gartenwelt
+-- Neu aus dem Insel-Editor. Als Script in ServerScriptService legen.
+-- Start und Ende stehen als Attribute am Model "CountdownBanner" (Welt_Garten > Plaza):
+--   EventStart, EventEnde = Zeit in UTC als Text, z. B. "2027-03-20T17:00:00Z" (oder Unix-Sekunden als Zahl).
+-- Das Skript schreibt jede Sekunde den Text in alle TextLabels namens "Countdown" und setzt am Banner
+-- das Attribut EventLaeuft (true, solange das Event läuft), damit andere Skripte darauf reagieren können.
+-- Dasselbe steht als Attribut KirschbluetenEvent am Workspace (immer auf allen Clients da, auch wenn das Banner nicht
+-- eingestreamt ist): Der Händler-Shop (GardenData.EventActive) verkauft Event-Artikel nur, solange es true ist.
+-- Der Countdown-Text steht zusätzlich als Attribut KirschbluetenText am Workspace (für den Händler-Shop).
+
+local welt = workspace:WaitForChild("Welt_Garten")
+local banner = welt:FindFirstChild("CountdownBanner", true)
+while not banner do
+	task.wait(1)
+	banner = welt:FindFirstChild("CountdownBanner", true)
+end
+
+local function zeitpunkt(wert)
+	if typeof(wert) == "number" then
+		return wert
+	end
+	if typeof(wert) == "string" then
+		local dt = DateTime.fromIsoDate(wert)
+		if dt then
+			return dt.UnixTimestamp
+		end
+	end
+	return nil
+end
+
+local function dauer(s)
+	s = math.max(0, math.floor(s))
+	local tage = math.floor(s / 86400)
+	local rest = string.format("%02d:%02d:%02d", math.floor(s % 86400 / 3600), math.floor(s % 3600 / 60), s % 60)
+	if tage == 1 then
+		return "1 Tag " .. rest
+	elseif tage > 1 then
+		return tage .. " Tage " .. rest
+	end
+	return rest
+end
+
+local function stand(jetzt)
+	local start = zeitpunkt(banner:GetAttribute("EventStart"))
+	local ende = zeitpunkt(banner:GetAttribute("EventEnde"))
+	if not start then
+		return "Bald!", false
+	end
+	if jetzt < start then
+		return "Start in " .. dauer(start - jetzt), false
+	end
+	if ende and jetzt < ende then
+		return "Läuft! Noch " .. dauer(ende - jetzt), true
+	end
+	if ende then
+		return "Vorbei – bis zum nächsten Mal!", false
+	end
+	return "Läuft jetzt!", true
+end
+
+local labels = {}
+local function sammeln()
+	labels = {}
+	for _, d in ipairs(banner:GetDescendants()) do
+		if d:IsA("TextLabel") and d.Name == "Countdown" then
+			table.insert(labels, d)
+		end
+	end
+end
+sammeln()
+banner.DescendantAdded:Connect(sammeln)
+
+while banner.Parent do
+	local text, laeuft = stand(DateTime.now().UnixTimestamp)
+	for _, l in ipairs(labels) do
+		if l.Text ~= text then
+			l.Text = text
+		end
+	end
+	if banner:GetAttribute("EventLaeuft") ~= laeuft then
+		banner:SetAttribute("EventLaeuft", laeuft)
+	end
+	if workspace:GetAttribute("KirschbluetenEvent") ~= laeuft then
+		workspace:SetAttribute("KirschbluetenEvent", laeuft)
+	end
+	-- Countdown-Text für den Händler-Shop
+	if workspace:GetAttribute("KirschbluetenText") ~= text then
+		workspace:SetAttribute("KirschbluetenText", text)
+	end
+	task.wait(1)
+end

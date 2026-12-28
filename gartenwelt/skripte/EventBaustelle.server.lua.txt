@@ -1,0 +1,470 @@
+-- Eventshop auf dem Event-Platz der Gartenwelt: offen, solange ein Event läuft, sonst Baustelle für das nächste Event
+-- Neu aus dem Insel-Editor. Als Script in ServerScriptService legen. Braucht ReplicatedStorage › CoinmasterAdventure ›
+-- GardenData (Events mit Datum, siehe GardenData.Events).
+-- Am Model "EventShop" (Welt_Garten > Plaza) hängen drei Gruppen, die der Editor mit „Für Roblox“ baut:
+--   Laden     – das Ladenhaus mit Theke (Laden = "Eventshop", dort öffnet GartenShop.client.lua den Laden) und Figur.
+--               Teile mit Attribut Look = Wall / Roof / Trim / Banner bekommen die Farben des Events (Event.Look),
+--               Texte mit Attribut EventText = "Titel" den Namen des Events.
+--   Deko      – je Event eine Gruppe (Name = Event.Look.Deco: sakura, winter, silvester, valentin, ostern, sommer, ernte,
+--               halloween). Nur die des laufenden Events steht.
+--   Baustelle – Absperrung, Fundament, Gerüst, Planen und Kran (wie bisher).
+-- Läuft ein Event (GardenData.EventCurrent, bei zwei Events das mit der höheren Prio), steht der Laden in dessen Farben
+-- mit dessen Deko, die Baustelle ist weg. Läuft keins, liegen Laden und Deko im ServerStorage (EventShopLager) und die
+-- Baustelle wächst vom Ende des letzten Events bis zum Beginn des nächsten: Name und Farbe des nächsten Events.
+-- Wechselt das, baut sich alles mit Staub auf oder ab.
+-- Attribute am Model EventShop (der Editor setzt sie über „Für Roblox“):
+--   EventKalender = true (Standard): wie oben. false: nur die Baustelle nach den Werten unten, der Laden bleibt zu.
+--   Baustelle  = true/false (false: der Platz bleibt frei, solange kein Event läuft)
+--   ShopName, ShopFarbe, Baubeginn, Eroeffnung = Baustelle von Hand (bei EventKalender = false, oder wenn kein Event
+--   mit Datum kommt). Zeiten in UTC als Text, z. B. "2027-03-20T17:00:00Z" (oder Unix-Sekunden als Zahl).
+-- Jedes Teil der Baustelle trägt Phase (0 Absperrung und Schild, 1 Fundament, 2 Gerüst, 3 Planen) und Ab:
+-- ab welchem Baufortschritt es zu sehen ist (0 = Baubeginn, 1 = Eröffnung, -1 = schon vorher), manche auch Bis.
+-- Der Fortschritt läuft mit der echten Zeit: bis 1/3 Fundament, bis 2/3 Gerüst Etage für Etage, dann die Planen.
+-- Am Model stehen für andere Skripte: BauPhase (-1 bis 4), BauFortschritt (0-1), EventAktiv (Event-Id oder ""),
+-- NaechstesEvent (Event-Id oder ""). Kran, Bauarbeiter, Blinklichter, Funken und Strahler bewegt
+-- EventBaustelleLeben.client.lua, die Figur hinter der Theke GartenShop.client.lua.
+
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+-- Events kommen aus GardenData (ohne GardenData: nur Baustelle von Hand)
+local GardenData = nil
+do
+	local root = ReplicatedStorage:WaitForChild("CoinmasterAdventure", 30)
+	local mod = root and root:WaitForChild("GardenData", 30)
+	if mod then
+		local ok, res = pcall(require, mod)
+		if ok then
+			GardenData = res
+		else
+			warn("EventBaustelle: GardenData lässt sich nicht laden – " .. tostring(res))
+		end
+	else
+		warn("EventBaustelle: GardenData fehlt – der Eventshop bleibt Baustelle")
+	end
+end
+
+local welt = workspace:WaitForChild("Welt_Garten")
+
+local function finde()
+	for _, d in ipairs(welt:GetDescendants()) do
+		if d:IsA("Model") and d.Name == "EventShop" and d:GetAttribute("Bereich") == "EventShop" then
+			return d
+		end
+	end
+	return nil
+end
+
+local shop = finde()
+while not shop do
+	task.wait(1)
+	shop = finde()
+end
+local baustelle = shop:WaitForChild("Baustelle", 30)
+if not baustelle then
+	warn("EventBaustelle: Model Baustelle fehlt am EventShop – Welt-Skript aus dem Editor neu ausführen")
+	return
+end
+
+local function zeitpunkt(wert)
+	if typeof(wert) == "number" then
+		return wert
+	end
+	if typeof(wert) == "string" and wert ~= "" then
+		local ok, dt = pcall(DateTime.fromIsoDate, wert)
+		if ok and dt then
+			return dt.UnixTimestamp
+		end
+	end
+	return nil
+end
+
+local function dauer(s)
+	s = math.max(0, math.floor(s))
+	local tage = math.floor(s / 86400)
+	local rest = string.format("%02d:%02d:%02d", math.floor(s % 86400 / 3600), math.floor(s % 3600 / 60), s % 60)
+	if tage == 1 then
+		return "1 Tag " .. rest
+	elseif tage > 1 then
+		return tage .. " Tage " .. rest
+	end
+	return rest
+end
+
+local function gross(s)
+	s = string.upper(s)
+	s = string.gsub(s, "ä", "Ä")
+	s = string.gsub(s, "ö", "Ö")
+	s = string.gsub(s, "ü", "Ü")
+	s = string.gsub(s, "ß", "SS")
+	return s
+end
+
+local PHASE = { [0] = "Bald geht es los", "Fundament", "Gerüst", "Planen", "Fertig" }
+
+local AUS = { aktiv = false, p = 0, phase = -1, name = "" }
+-- gleiche Regeln wie die Vorschau im Editor
+local function rechne(name, beginn, auf, farbe, jetzt)
+	if shop:GetAttribute("Baustelle") == false or typeof(name) ~= "string" or string.match(name, "^%s*$") or not auf then
+		return AUS
+	end
+	local p
+	if beginn and jetzt < beginn then
+		p = -0.5
+	elseif jetzt >= auf then
+		p = 1
+	elseif beginn and auf > beginn then
+		p = (jetzt - beginn) / (auf - beginn)
+	else
+		p = 0
+	end
+	local phase = if p < 0 then 0 elseif p < 1 / 3 then 1 elseif p < 2 / 3 then 2 elseif p < 1 then 3 else 4
+	local ptxt
+	if phase == 0 then
+		ptxt = "Baustart in " .. dauer((beginn :: number) - jetzt)
+	elseif phase == 4 then
+		ptxt = "Fertig! 🎉"
+	else
+		ptxt = "Phase " .. phase .. " von 3 · " .. PHASE[phase]
+	end
+	local ctxt = if jetzt < auf then "Eröffnung in " .. dauer(auf - jetzt) else "Eröffnung: jetzt! ✨"
+	return { aktiv = true, p = p, phase = phase, ptxt = ptxt, ctxt = ctxt, name = name, farbe = farbe }
+end
+-- Baustelle von Hand (Attribute aus dem Editor)
+local function standHand(jetzt)
+	return rechne(shop:GetAttribute("ShopName"), zeitpunkt(shop:GetAttribute("Baubeginn")), zeitpunkt(shop:GetAttribute("Eroeffnung")), shop:GetAttribute("ShopFarbe"), jetzt)
+end
+local function kalender()
+	return GardenData ~= nil and shop:GetAttribute("EventKalender") ~= false
+end
+-- Baustelle für das nächste Event: vom Ende des letzten Events bis zu seinem Beginn
+local function standKalender(jetzt)
+	local ev, auf = GardenData.EventNext(jetzt)
+	if not ev then return standHand(jetzt), nil end
+	local _, ende = GardenData.EventLast(jetzt)
+	local beginn = ende or (auf - 14 * 86400)
+	return rechne(ev.Name, beginn, auf, "#" .. ev.Color:ToHex(), jetzt), ev
+end
+
+-- Teile einsammeln: ursprüngliche Durchsichtigkeit, Kollision und Lage merken
+local teile = {}
+local labels = {}
+local function merken(d)
+	if d:IsA("BasePart") and d:GetAttribute("Ab") ~= nil and not teile[d] then
+		teile[d] = { T = d.Transparency, C = d.CanCollide, CF = d.CFrame, sichtbar = true }
+	elseif d:IsA("TextLabel") then
+		table.insert(labels, d)
+	end
+end
+for _, d in ipairs(baustelle:GetDescendants()) do
+	merken(d)
+end
+-- Teile, die sich bewegen (Kran, Arme der Bauarbeiter): ihre Grundlage als Attribut Basis. Die Bewegung selbst
+-- läuft flüssig bei jedem Spieler in EventBaustelleLeben.client.lua (Server schickt keine Bewegung übers Netz).
+for teil, info in pairs(teile) do
+	if teil:GetAttribute("Kran") ~= nil or teil:GetAttribute("Schwung") ~= nil or teil.Name == "Schulter" then
+		teil:SetAttribute("Basis", info.CF)
+	end
+end
+
+local function istBauschild(l)
+	local p = l:FindFirstAncestorWhichIsA("BasePart")
+	return p and p.Name or ""
+end
+
+local function staub(teil)
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	e.Color = ColorSequence.new(Color3.fromRGB(220, 205, 178))
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2), NumberSequenceKeypoint.new(1, 3) })
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1) })
+	e.Lifetime = NumberRange.new(0.6, 1)
+	e.Speed = NumberRange.new(2, 4)
+	e.SpreadAngle = Vector2.new(180, 180)
+	e.Rate = 0
+	e.Parent = teil
+	e:Emit(6)
+	Debris:AddItem(e, 2)
+end
+
+local function zeigen(teil, info, an, animiert)
+	if info.sichtbar == an then
+		return
+	end
+	info.sichtbar = an
+	for _, g in ipairs(teil:GetChildren()) do
+		if g:IsA("SurfaceGui") or g:IsA("Light") then
+			g.Enabled = an
+		end
+	end
+	if an then
+		teil.CanCollide = info.C
+		if animiert then
+			teil.Transparency = 1
+			teil.CFrame = info.CF + Vector3.new(0, 3, 0)
+			TweenService:Create(teil, TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { CFrame = info.CF, Transparency = info.T }):Play()
+			if teil.Size.X * teil.Size.Y * teil.Size.Z >= 4 then
+				staub(teil)
+			end
+		else
+			teil.CFrame = info.CF
+			teil.Transparency = info.T
+		end
+	else
+		teil.CanCollide = false
+		if animiert then
+			TweenService:Create(teil, TweenInfo.new(0.4), { Transparency = 1 }):Play()
+		else
+			teil.Transparency = 1
+		end
+	end
+end
+
+local farbeAlt = nil
+local function faerben(hex)
+	if hex == farbeAlt then
+		return
+	end
+	farbeAlt = hex
+	local ok, farbe = pcall(Color3.fromHex, typeof(hex) == "string" and hex or "")
+	if not ok then
+		return
+	end
+	local hell = farbe:Lerp(Color3.new(1, 1, 1), 0.55)
+	for teil in pairs(teile) do
+		local f = teil:GetAttribute("Faerben")
+		if f == "Farbe" then
+			teil.Color = farbe
+		elseif f == "Hell" then
+			teil.Color = hell
+		end
+	end
+	for _, l in ipairs(labels) do
+		local f = l:GetAttribute("Faerben")
+		if f == "Hintergrund" then
+			l.BackgroundColor3 = farbe
+		elseif f == "Text" then
+			l.TextColor3 = farbe
+		end
+	end
+end
+
+local function setzeText(l, t)
+	if l.Text ~= t then
+		l.Text = t
+	end
+end
+
+local torText = nil
+do
+	local schild = shop:FindFirstChild("Schild")
+	local gui = schild and schild:FindFirstChild("Vorne")
+	torText = gui and gui:FindFirstChild("Text")
+end
+
+-- ── Laden und Deko: stehen nur, solange ein Event läuft (sonst im Lager) ──
+local lager = ServerStorage:FindFirstChild("EventShopLager")
+if not lager then
+	lager = Instance.new("Folder")
+	lager.Name = "EventShopLager"
+	lager.Parent = ServerStorage
+end
+local laden = shop:FindFirstChild("Laden")
+local dekoOrdner = shop:FindFirstChild("Deko")
+local dekos = {} -- Name → Model
+if dekoOrdner then
+	for _, d in ipairs(dekoOrdner:GetChildren()) do
+		if d:IsA("Model") then dekos[d.Name] = d end
+	end
+end
+-- ursprüngliche Lage und Durchsichtigkeit jedes Teils
+local grund = {}
+local function grundVon(model)
+	if not model then return end
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") and not grund[d] then
+			grund[d] = { T = d.Transparency, CF = d.CFrame }
+		end
+	end
+end
+grundVon(laden)
+for _, d in pairs(dekos) do
+	grundVon(d)
+end
+local wann = {} -- Model → Zähler, damit ein späteres Abbauen ein früheres Aufbauen nicht stört
+local function aufbauen(model, ziel, animiert)
+	if not model or model.Parent == ziel then return end
+	wann[model] = (wann[model] or 0) + 1
+	for teil, g in pairs(grund) do
+		if teil:IsDescendantOf(model) then
+			teil.CFrame = g.CF
+			teil.Transparency = g.T
+		end
+	end
+	model.Parent = ziel
+	if not animiert then return end
+	-- Teile fallen von oben an ihren Platz, die großen mit Staub (höchstens 40 Staubwolken)
+	local n = 0
+	for teil, g in pairs(grund) do
+		if teil:IsDescendantOf(model) then
+			local hoehe = 2 + (g.CF.Position.Y % 3)
+			teil.Transparency = 1
+			teil.CFrame = g.CF + Vector3.new(0, hoehe, 0)
+			TweenService:Create(teil, TweenInfo.new(0.5 + (hoehe - 2) * 0.1, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { CFrame = g.CF, Transparency = g.T }):Play()
+			if n < 40 and teil.Size.X * teil.Size.Y * teil.Size.Z >= 8 then
+				n += 1
+				staub(teil)
+			end
+		end
+	end
+end
+local function abbauen(model, animiert)
+	if not model or model.Parent == lager then return end
+	wann[model] = (wann[model] or 0) + 1
+	local mein = wann[model]
+	if not animiert then
+		model.Parent = lager
+		return
+	end
+	for teil, g in pairs(grund) do
+		if teil:IsDescendantOf(model) then
+			TweenService:Create(teil, TweenInfo.new(0.45), { Transparency = 1, CFrame = g.CF + Vector3.new(0, -0.5, 0) }):Play()
+		end
+	end
+	task.delay(0.5, function()
+		if wann[model] ~= mein then return end
+		model.Parent = lager
+		for teil, g in pairs(grund) do
+			if teil:IsDescendantOf(model) then
+				teil.CFrame = g.CF
+				teil.Transparency = g.T
+			end
+		end
+	end)
+end
+-- Farben und Titel des Events auf den Laden legen
+local function einkleiden(ev)
+	if not laden then return end
+	local look = ev.Look or {}
+	for _, d in ipairs(laden:GetDescendants()) do
+		if d:IsA("BasePart") then
+			local k = d:GetAttribute("Look")
+			if k and typeof(look[k]) == "string" then
+				local ok, c = pcall(Color3.fromHex, look[k])
+				if ok then d.Color = c end
+			end
+		elseif d:IsA("TextLabel") and d:GetAttribute("EventText") == "Titel" then
+			setzeText(d, ev.Icon .. " " .. ev.Title)
+		elseif d:IsA("Light") and d:GetAttribute("Look") then
+			local ok, c = pcall(Color3.fromHex, look[d:GetAttribute("Look")] or "")
+			if ok then d.Color = c end
+		end
+	end
+end
+local offenFuer = nil -- Id des Events, für das der Laden gerade steht (false: zu)
+local function ladenZeigen(ev, animiert)
+	local id = ev and ev.Id or false
+	if id == offenFuer then return end
+	offenFuer = id
+	local deco = ev and ev.Look and ev.Look.Deco
+	for name, d in pairs(dekos) do
+		if name == deco then
+			aufbauen(d, dekoOrdner, animiert)
+		else
+			abbauen(d, animiert)
+		end
+	end
+	if ev then
+		einkleiden(ev)
+		aufbauen(laden, shop, animiert)
+	else
+		abbauen(laden, animiert)
+	end
+end
+if laden == nil and GardenData then
+	warn("EventBaustelle: Model Laden fehlt am EventShop – Welt-Skript aus dem Editor neu ausführen")
+end
+
+local erstes = true
+while shop.Parent and baustelle.Parent do
+	local jetzt = DateTime.now().UnixTimestamp
+	local ev, naechstes = nil, nil
+	local st
+	if kalender() then
+		ev = GardenData.EventCurrent(jetzt)
+		if ev and laden then
+			st = AUS
+		else
+			ev = nil
+			st, naechstes = standKalender(jetzt)
+		end
+	else
+		st = standHand(jetzt)
+	end
+	ladenZeigen(ev, not erstes)
+	if st.farbe then faerben(st.farbe) end
+	local n = 0
+	for teil, info in pairs(teile) do
+		if teil.Parent then
+			local ab = teil:GetAttribute("Ab") or 0
+			local bis = teil:GetAttribute("Bis")
+			local an = st.aktiv and st.p >= ab and (bis == nil or st.p < bis)
+			local animiert = not erstes and n < 60
+			if info.sichtbar ~= an then
+				n += 1
+				zeigen(teil, info, an, animiert)
+			end
+		end
+	end
+	erstes = false
+	if st.aktiv then
+		for _, l in ipairs(labels) do
+			local wo = istBauschild(l)
+			if wo == "Bauschild" then
+				if l.Name == "Titel" then
+					setzeText(l, "BALD: " .. gross(st.name))
+				elseif l.Name == "Phase" then
+					setzeText(l, st.ptxt)
+				elseif l.Name == "Countdown" then
+					setzeText(l, st.ctxt)
+				elseif l.Name == "Fuellung" then
+					local w = 0.92 * math.clamp(st.p, 0, 1)
+					if math.abs(l.Size.X.Scale - w) > 0.001 then
+						l.Size = UDim2.new(w, 0, l.Size.Y.Scale, 0)
+					end
+				end
+			elseif wo == "Banner" and l.Name == "Titel" then
+				setzeText(l, st.name)
+			end
+		end
+	end
+	if torText then
+		local t
+		if ev then
+			t = ev.Icon .. " " .. ev.Name .. " · jetzt offen!"
+		elseif st.aktiv then
+			t = "Bald: " .. st.name
+		else
+			t = "EVENT-SHOP · bald hier ✨"
+		end
+		setzeText(torText, t)
+	end
+	local aktivId = ev and ev.Id or ""
+	if shop:GetAttribute("EventAktiv") ~= aktivId then
+		shop:SetAttribute("EventAktiv", aktivId)
+	end
+	local naechstId = naechstes and naechstes.Id or ""
+	if shop:GetAttribute("NaechstesEvent") ~= naechstId then
+		shop:SetAttribute("NaechstesEvent", naechstId)
+	end
+	if shop:GetAttribute("BauPhase") ~= st.phase then
+		shop:SetAttribute("BauPhase", st.phase)
+	end
+	local fp = math.floor(math.clamp(st.p, 0, 1) * 1000) / 1000
+	if shop:GetAttribute("BauFortschritt") ~= fp then
+		shop:SetAttribute("BauFortschritt", fp)
+	end
+	task.wait(1)
+end

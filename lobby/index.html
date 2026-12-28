@@ -693,6 +693,7 @@ button.slot:hover{border-color:#4a4170}
 .mbtn .new{position:absolute;top:-8px;right:-10px;z-index:2;background:#ef4d5a;border:2px solid var(--edge);border-radius:999px;padding:1px 6px;font:700 11px Fredoka;animation:pulse2 1.6s infinite}
 .mb-badge{position:absolute;top:-8px;left:-8px;z-index:2;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#ffc83d;border:2px solid var(--edge);font:700 12px/18px Fredoka;color:#3a2300;text-align:center;animation:pulse2 1.6s infinite}
 .mbtn[data-open=index]{--bc:#3b8fe8}.mbtn[data-open=inv]{--bc:#d9822b}.mbtn[data-open=skills]{--bc:#2fbf71}.mbtn[data-open=robux]{--bc:#00b06f}.mbtn[data-open=settings]{--bc:#6b6488}
+.mbtn[data-open=abenteuer]{--bc:#e0662f}
 .mbtn[data-open=worlds]{--bc:#7b4fe0;background:radial-gradient(circle at 50% 120%,#5ff3ff55,transparent 60%),linear-gradient(180deg,#b9a0ff 0,#7b4fe0 38%,#3e1f9a 100%)}
 .mbtn[data-open=worlds] .mb-ic{width:60px;height:60px;margin-left:-30px;top:-22px}
 .wico .wland{animation:wspin 6s linear infinite}
@@ -925,6 +926,35 @@ button.slot:hover{border-color:#4a4170}
 .tprev{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 16px;border:3px solid var(--edge);border-radius:16px;background:linear-gradient(90deg,rgba(13,10,26,.55),rgba(13,10,26,.1)),url('sky/mond.jpg') center/cover}
 .tname{display:grid;gap:3px;font:700 12px Fredoka;color:#fff;paint-order:stroke;-webkit-text-stroke:3px #0d0a1a}
 .tname input{min-height:40px;padding:4px 10px;border:3px solid var(--edge);border-radius:10px;background:#1c1830;color:#fff;font:700 16px Fredoka;-webkit-text-stroke:0;width:200px;max-width:100%}
+/* Abenteuer: Fenster und Rahmen für alle Bereiche (lobby/js/abenteuer.js) */
+.pet-bild{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
+.sb-pet .pet-bild{border-radius:50%}
+.ab-helden{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.ab-held{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;min-height:150px;padding:12px;border:3px solid var(--edge);border-radius:18px;background:linear-gradient(180deg,transparent 30%,rgba(13,10,26,.92)),var(--img) center/cover,#2a1f55;color:#fff;text-align:left;cursor:pointer;transition:transform .15s,filter .15s}
+.ab-held:hover,.ab-karte:hover{transform:translateY(-3px);filter:brightness(1.1)}
+.ab-held:focus-visible,.ab-karte:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.ab-held[disabled],.ab-karte[disabled]{cursor:not-allowed;transform:none;filter:saturate(.45) brightness(.8)}
+.ab-held.zu .ab-los{background:#3a3456;color:#fff}
+.ab-txt{display:grid;gap:3px;min-width:0}
+.ab-txt b{font:700 20px/1.1 Fredoka;paint-order:stroke;-webkit-text-stroke:4px var(--edge)}
+.ab-txt small{font:600 13px/1.25 Barlow;color:#ffe9b0}
+.ab-held .ab-los{flex:none;padding:6px 12px;border:3px solid var(--edge);border-radius:12px;background:linear-gradient(#ffe08a,#ffb02e);color:#3a2300;font:700 14px Fredoka}
+.nfeat .ab-los{align-self:flex-start;margin-top:4px}
+.nitem .ab-los{margin-top:6px;font-size:13px;padding:4px 12px}
+.ab-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.ab-karte{display:grid;gap:2px;padding:10px 12px;border:3px solid var(--edge);border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 34%,#17122e),#17122e);color:#fff;text-align:left;cursor:pointer;transition:transform .15s,filter .15s}
+.ab-karte b{font:700 16px Fredoka}
+.ab-karte small{font:600 12px Barlow;color:#d6cdf2}
+.ab-rahmen{position:fixed;inset:0;z-index:200;display:grid;grid-template-rows:auto minmax(0,1fr);background:#0d0a1a}
+.ab-rahmen header{display:flex;align-items:center;gap:14px;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));background:#17122e;border-bottom:3px solid var(--edge);color:#fff}
+.ab-rahmen header b{font:700 18px Fredoka;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ab-rahmen header .btn{flex:none;font-size:15px;padding:8px 14px}
+.ab-rahmen iframe{grid-area:2/1;width:100%;height:100%;border:0;opacity:0}
+.ab-rahmen.da iframe{opacity:1}
+.ab-laedt{grid-area:2/1;place-self:center;color:#fff;font:700 20px Fredoka}
+.ab-rahmen.da .ab-laedt{display:none}
+@media (max-height:460px){.ab-rahmen header{padding-top:3px;padding-bottom:3px}.ab-rahmen header .btn{padding:4px 10px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){.ab-held,.ab-karte{transition:none}}
 .tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .tbtn{display:grid;gap:2px;padding:8px 10px;border:3px solid var(--edge);border-radius:12px;background:#120f22;text-align:left;color:#fff}
 .tbtn b{font:700 14px Fredoka;color:var(--rc)}
@@ -1078,6 +1108,7 @@ button.slot:hover{border-color:#4a4170}
       <button class="mbtn" data-open="rebirth" type="button" id="btn-rebirth"><span class="mb-ic"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><g class="rbspin"><path d="M24 5a19 19 0 0118 13" fill="none" stroke="#0d0a1a" stroke-width="6" stroke-linecap="round"/><path d="M24 5a19 19 0 0118 13" fill="none" stroke="#ffd84a" stroke-width="2.6" stroke-linecap="round"/><path d="M38 17l5 2 1-6" fill="#ffd84a" stroke="#0d0a1a" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 43A19 19 0 016 30" fill="none" stroke="#0d0a1a" stroke-width="6" stroke-linecap="round"/><path d="M24 43A19 19 0 016 30" fill="none" stroke="#ffd84a" stroke-width="2.6" stroke-linecap="round"/><path d="M10 31l-5-2-1 6" fill="#ffd84a" stroke="#0d0a1a" stroke-width="2.2" stroke-linejoin="round"/></g><circle cx="24" cy="24" r="11" fill="#ff7aa8" stroke="#0d0a1a" stroke-width="2.6"/><path d="M24 17.5l2 4.2 4.6.6-3.4 3.1.9 4.5L24 27.7l-4.1 2.2.9-4.5-3.4-3.1 4.6-.6z" fill="#fff8d6" stroke="#0d0a1a" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="20" cy="18" rx="3" ry="1.6" fill="#fff" opacity=".6" transform="rotate(-30 20 18)"/></svg></span><span class="mb-l">Rebirth</span><span class="kh" data-kh="rebirth"></span><span class="mb-badge" data-badge="rebirth" hidden></span></button>
       <button class="mbtn" data-open="robux" type="button" id="btn-robux"><span class="mb-ic"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l18 10v20L24 44 6 34V14z" fill="#fff" stroke="#0d0a1a" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 4l18 10L24 24 6 14z" fill="#e6fff4"/><rect x="17" y="17" width="14" height="14" fill="#00b06f" stroke="#0d0a1a" stroke-width="2.6"/><path d="M10 15l4-2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span><span class="mb-l">Robux</span><span class="new">NEU</span><span class="kh" data-kh="robux"></span><span class="mb-badge" data-badge="robux" hidden></span></button>
       <button class="mbtn" data-open="worlds" type="button" id="btn-worlds" hidden><span class="mb-ic"><svg class="ico wico" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="wg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#9be8ff"/><stop offset=".6" stop-color="#3b8fe8"/><stop offset="1" stop-color="#1d4fa8"/></radialGradient><clipPath id="wcl"><circle cx="24" cy="24" r="15"/></clipPath></defs><ellipse cx="24" cy="24" rx="22" ry="7" fill="none" stroke="#0d0a1a" stroke-width="5" transform="rotate(-20 24 24)"/><circle cx="24" cy="24" r="15" fill="url(#wg)" stroke="#0d0a1a" stroke-width="2.8"/><g clip-path="url(#wcl)"><g class="wland"><path d="M6 20q5-6 10-2t6 6-4 8-10 0zM26 10q6-2 10 4t-2 8-8-2zM30 30q6 0 8 4t-6 6-6-4z" fill="#2fbf71" stroke="#0d0a1a" stroke-width="1.6"/><path d="M54 20q5-6 10-2t6 6-4 8-10 0zM74 10q6-2 10 4t-2 8-8-2zM78 30q6 0 8 4t-6 6-6-4z" fill="#2fbf71" stroke="#0d0a1a" stroke-width="1.6"/></g></g><path d="M3.6 31.2A22 7 -20 0 0 44.4 16.8" fill="none" stroke="#ffc83d" stroke-width="3" transform=""/><circle cx="41" cy="14" r="3.4" fill="#fff3b0" stroke="#0d0a1a" stroke-width="1.6"/><ellipse cx="18" cy="16" rx="5" ry="2.4" fill="#fff" opacity=".55" transform="rotate(-30 18 16)"/></svg></span><span class="mb-l">Welten</span><span class="kh" data-kh="worlds"></span><span class="mb-badge" data-badge="worlds" hidden></span></button>
+      <button class="mbtn" data-open="abenteuer" type="button"><span class="mb-ic"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#6a35d9" stroke="#0d0a1a" stroke-width="2.8"/><path d="M24 11a13 13 0 0113 13 10 10 0 01-10 10 7 7 0 01-7-7 5 5 0 015-5" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><path d="M24 37a13 13 0 01-13-13" fill="none" stroke="#ff9a3d" stroke-width="4" stroke-linecap="round"/></svg></span><span class="mb-l">Abenteuer</span><span class="kh" data-kh="abenteuer"></span><span class="mb-badge" data-badge="abenteuer" hidden></span></button>
       <button class="mbtn" data-open="settings" type="button"><span class="mb-ic"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l4 5 6-2 1 6 6 1-2 6 5 4-5 4 2 6-6 1-1 6-6-2-4 5-4-5-6 2-1-6-6-1 2-6-5-4 5-4-2-6 6-1 1-6 6 2z" fill="#c9c2e6" stroke="#0d0a1a" stroke-width="2.6" stroke-linejoin="round"/><circle cx="24" cy="24" r="8" fill="#6b6488" stroke="#0d0a1a" stroke-width="2.6"/><circle cx="24" cy="24" r="3" fill="#0d0a1a"/><path d="M14 14l3 3" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/></svg></span><span class="mb-l">Optionen</span><span class="kh" data-kh="settings"></span><span class="mb-badge" data-badge="settings" hidden></span></button>
     </nav>
     <button class="side-tog" id="side-tog" type="button" aria-label="Menü einklappen" aria-expanded="true" aria-controls="side-nav"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5L5 8l5.5 5.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="st-n" id="side-n"></span></button>
@@ -1127,6 +1158,8 @@ const TIERS=[
 const PET_R=[['Common','#b8b3a7',40,.05],['Uncommon','#6fd36a',25,.1],['Rare','#4aa8ff',15,.2],['Epic','#b77bff',10,.4],['Legendary','#ffb02e',5,.8],['Mythic','#ff4f7b',3,1.5],['Divine','#fff1a8',1.5,3],['Celestial','#5ff3ff',.49,6],['Secret','#ff5af0',.01,15]];
 const PET_N=['Hund','Hase','Fuchs','Panda','Einhorn','Goldener Drache','Regenbogen-Phönix','Ewiger Weltendrache','Der Urhund'];
 const PET_W=['Igel','Reh','Wolf','Eule','Bär','Waldgeist','Uralter Baumwächter','Naturgott Sylvanus','Das Herz des Waldes'];
+/* Echte Bilder der Haustiere, gerendert aus den Blender-Modellen (haustiere/werkstatt) */
+const PET_BILD=Object.fromEntries([['normal',['hund','hase','fuchs','panda','einhorn','goldener-drache','regenbogen-phoenix','ewiger-weltendrache','der-urhund']],['wald',['igel','reh','wolf','eule','baer','waldgeist','uralter-baumwaechter','naturgott-sylvanus','das-herz-des-waldes']]].flatMap(([ei,l],j)=>l.map((id,i)=>[(j?PET_W:PET_N)[i],`../haustiere/werkstatt/renders/${ei}-${id}.jpg`])));
 const BOOSTS={luck:['Glückstrank','#3ee6c8'],double:['Doppelfund','#ffc83d'],xp:['EP-Elixier','#9d7bff']};
 /* Wetter: [id, Name, Mutation, Chance %, Wert, Effekt, Tönung, Farbe, Beschreibung, Dauer s] – Werte aus dem README */
 const WX=[
@@ -1145,7 +1178,7 @@ const WX=[
 const wxById=id=>WX.find(w=>w[0]===id);
 /* Spielregeln wie auf der Webseite: Welten, Preise und Planeten aus welten/js/worlds.js, der Skilltree (Zauberwald und
    vier Bäume) aus spiel/js/skills.js, Edelsteine und Edelstein-Taschen aus edelsteine/js/gems.js (geladen in start) */
-let WM=null,SKM=null,GMM=null;
+let WM=null,SKM=null,GMM=null;let ABT=null;
 const eff=k=>SKM&&S?SKM.effect(S.skills,k):0;
 const wal=c=>c==='moneten'?S.mon:c==='essenz'?S.ess:c==='staub'?S.staub||0:S[c]||0;
 function payCur(c,n){if(c==='moneten')S.mon-=n;else if(c==='essenz')S.ess-=n;else S[c]=Math.round(((S[c]||0)-n)*100)/100}
@@ -1202,7 +1235,7 @@ function coinSvg(name){
  const i=coinInfo[name],c=i?i.t.c:'#ffc83d',ch=i?name.replace(/^(Das|Der|Die|Auge des) /,'')[0]:'C';
  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="54" r="42" fill="#0d0a1a"/><circle cx="50" cy="50" r="42" fill="${c}" stroke="#0d0a1a" stroke-width="5"/><circle cx="50" cy="50" r="31" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="4" stroke-dasharray="1 7" stroke-linecap="round"/><ellipse cx="36" cy="32" rx="14" ry="7" fill="#fff" opacity=".45" transform="rotate(-30 36 32)"/><text x="50" y="64" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="40" fill="rgba(0,0,0,.42)">${esc(ch)}</text></svg>`;
 }
-function petSvg(p){const [,c]=PET_R[p.r];return `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="90" rx="30" ry="6" fill="#000" opacity=".3"/><path d="M26 30l6-18 12 14M74 30l-6-18-12 14" fill="${c}" stroke="#0d0a1a" stroke-width="4" stroke-linejoin="round"/><rect x="18" y="24" width="64" height="62" rx="26" fill="${c}" stroke="#0d0a1a" stroke-width="5"/><circle cx="38" cy="52" r="6" fill="#0d0a1a"/><circle cx="62" cy="52" r="6" fill="#0d0a1a"/><circle cx="40" cy="50" r="2" fill="#fff"/><circle cx="64" cy="50" r="2" fill="#fff"/><path d="M44 66q6 5 12 0" stroke="#0d0a1a" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`}
+function petSvg(p){const bild=p.ab?ABT.petBild(p.ab):p.n&&PET_BILD[p.n];if(bild)return `<img class="pet-bild" src="${bild}" alt="" loading="lazy">`;const [,c]=PET_R[p.r];return `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="90" rx="30" ry="6" fill="#000" opacity=".3"/><path d="M26 30l6-18 12 14M74 30l-6-18-12 14" fill="${c}" stroke="#0d0a1a" stroke-width="4" stroke-linejoin="round"/><rect x="18" y="24" width="64" height="62" rx="26" fill="${c}" stroke="#0d0a1a" stroke-width="5"/><circle cx="38" cy="52" r="6" fill="#0d0a1a"/><circle cx="62" cy="52" r="6" fill="#0d0a1a"/><circle cx="40" cy="50" r="2" fill="#fff"/><circle cx="64" cy="50" r="2" fill="#fff"/><path d="M44 66q6 5 12 0" stroke="#0d0a1a" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`}
 /* aktuelle Welt: Glück und Münzwert aus worlds.js (im Spawn wird nichts gefunden) */
 const world=()=>{const w=WM.worldById[S.world]||WM.worldById.normal;return {id:w.id,n:w.name,luck:1+(w.luck||0),mult:w.value||1,gems:WM.galaxyOfWorld(w).find==='gems',hub:!!w.hub,def:w}};
 const isOwned=id=>id==='spawn'||id==='normal'||S.owned.includes(id);
@@ -1508,6 +1541,7 @@ async function buildPartsWorld(id){
   else if(!n&&p.shape!=='Wedge'&&pads.some(s=>{const dy=p.pos[1]-s.pos[1];return Math.hypot(p.pos[0]-s.pos[0],p.pos[2]-s.pos[2])<7.5&&dy>-2&&dy<9}))hide[i]=1;
   else if(!n&&p.material==='Neon'&&sls.some(s=>Math.abs(Math.hypot(p.pos[0]-s.pos[0],p.pos[2]-s.pos[2])-8.8)<1.5&&Math.abs(p.pos[1]-s.pos[1])<2))hide[i]=1;
   else if((p.transparency||0)>=.99&&!/^PFX:[^:]+:lock:/.test(n))hide[i]=1});
+ if(id==='spawn'&&ABT)ABT.platzRaeumen(parts,hide);
  const B=buildPartsGroup(parts,hide);await nextTick();
  const G=hfBuild(parts,hide,d.meta.radius);
  const places=parts.filter(p=>p.model).map(p=>({m:p.model,p:p.pos,r:p.rot,s:p.size,ns:!!p.noShadow,nova:p.area==='portale-p5'}));
@@ -1516,6 +1550,7 @@ async function buildPartsWorld(id){
   land:(id==='spawn'?sls:pads).map(p=>p.pos.slice()),
   look:{fog:lt.FogColor||'#d6eefa',fs:lt.FogStart||360,fe:lt.FogEnd||1500,hemi:night?'#a8b8f0':'#e6f3ff',ground:night?'#2a2440':'#6b5a3a',hi:night?.62:.75,sun:night?'#c8d4ff':((lt.farbe&&lt.farbe.TintColor)||'#fff1d6'),si:night?.8:1.5}};
  if(!w.land.length)w.land=[[0,0,0]];
+ if(id==='spawn'&&ABT)ABT.portalBauen(w,parts);
  /* Modelle kommen nach, sobald die Bibliothek geladen ist (die Welt ist schon begehbar) */
  if(places.length)modelLib().then(lib=>{if(W3[id]!==w&&W3P[id]===undefined)return;for(const im of addModels(w.g,places,lib))if(im.userData.nova){w.nova.push(im);im.visible=!!(S&&S.sn>0)}}).catch(e=>console.warn(e));
  return w;
@@ -1655,7 +1690,7 @@ function islMount(host,mode){
  cancelAnimationFrame(ISL.raf);if(mode){let last=performance.now();const loop=now=>{ISL.raf=requestAnimationFrame(loop);islFrame(Math.min(.05,(now-last)/1000));last=now};ISL.raf=requestAnimationFrame(loop)}
 }
 function islFrame(dt){
- const {R,cam,sc}=ISL,el=R.domElement,w=el.clientWidth,h=el.clientHeight;if(!w||!h||document.hidden)return;
+ const {R,cam,sc}=ISL,el=R.domElement,w=el.clientWidth,h=el.clientHeight;if(!w||!h||document.hidden||ISL.pause)return;
  if(el.width!==Math.round(w*R.getPixelRatio())||el.height!==Math.round(h*R.getPixelRatio())){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;ISL.t+=still?0:dt;
  const game=ISL.mode==='game',port=w<h?1.35:1,rs=Math.max(1,((ISL.curW&&ISL.curW.radius)||150)/150);
@@ -1901,7 +1936,7 @@ const RANKS=[
 ];
 const RPERK=RANKS.map(r=>r[5]);
 const rankBonus=()=>{let luck=1,mon=1;for(const r of RANKS)if(S.lv>=r[0]){luck+=r[6];mon+=r[7]}return {luck,mon}};
-const titleOf=()=>{const i=S.title??RANKS.indexOf(rankOf(S.lv));return S.lv>=RANKS[i][0]?RANKS[i]:rankOf(S.lv)};
+const titleOf=()=>{const ab=ABT&&S.abTitel&&ABT.titel();if(ab)return ab;const i=S.title??RANKS.indexOf(rankOf(S.lv));return S.lv>=RANKS[i][0]?RANKS[i]:rankOf(S.lv)};
 function nameTag(){const t=titleOf();return `<span class="nt-t" style="--rc:${t[2]}">${esc(t[4])}</span><span class="nt-n">${esc(S.name||'Münzjäger')}</span>`}
 const rankOf=l=>{let r=RANKS[0];for(const x of RANKS)if(l>=x[0])r=x;return r};
 const LV_REW=l=>l%25===0?['egg',1,'Mystery-Ei']:l%10===0?['ess',50*l/10,`${50*l/10} Essenz`]:['mon',l*1e5,`${big(l*1e5)} Moneten`];
@@ -1931,9 +1966,9 @@ function renderLobby(){
   `<button class="btn gold claim" id="claim" type="button" ${ready?'':'disabled'}>${ready?`Tag ${d+1} abholen`:`Nächster Tag in ${hms(S.streak.next-now)}`}</button>`}
  if($('nw')){
   if(!NEWS_IMG.feat&&ISL.ready&&(ISL.cur==='normal'||ISL.mode!=='game'))NEWS_IMG.feat=islSnapshot();
-  const N=[['NEU','#ffc83d','Update 0.5: Der Spawn in 3D','Du landest jetzt im echten Spawn. Jede Welt hat dort ihr Portal: Kauf es, lauf hindurch und sammle auf der Insel. Dein Zuhause ist immer einen Klick entfernt.','sky/spawn.jpg'],['NEU','#7cc43a','Der große Zauberwald','Unter „Skills“ wächst jetzt der ganze Skilltree mit fünf Bäumen: Zauberwald, Pilzhain, Drachenhort, Himmelstempel und Supernova.',NEWS_IMG.feat||'sky/normal/seite.jpg'],['EVENT','#ffb02e','Riesenmond-Wochenende','GIGANT-Mutationen doppelt so oft. Endet in '+untilMonday()+'.','sky/mond.jpg'],['CODE','#2fbf71','Neuer Code: RIESENMOND','Unter „Codes einlösen“ gibt es 50 Essenz.','sky/candy.jpg'],['TIPP','#5cb8f0','Wiedergeburt mit Index','Für eine Wiedergeburt brauchst du genug Moneten und genug entdeckte Münzen im Index.','sky/eis.jpg']];
-  const NN=eventOn()?N:N.filter(x=>x[0]!=='EVENT');const [f,...rest]=NN;$('win').style.setProperty('--nbg',`url('${f[4]}')`);
-  $('nw').innerHTML=`<article class="nfeat" style="--img:url('${f[4]}')"><span class="nb" style="background:${f[1]}">${f[0]}</span><h3>${esc(f[2])}</h3><p>${esc(f[3])}</p></article><div class="nlist">${rest.map(([t,c,h,p,img])=>`<article class="nitem"><span class="th" style="--img:url('${img}')"></span><div><span class="nb" style="background:${c}">${t}</span><b>${esc(h)}</b><p>${esc(p)}</p></div></article>`).join('')}</div><p class="note">Beispiel-News für die Vorschau. Die Bildflächen sind Platzhalter für eure eigenen News-Bilder.</p>`}
+  const N=[['NEU','#ff8a3d','Alle Abenteuer im Spiel','Das Portal „Abenteuer“ im Spawn führt jetzt zu allen Events: Jadefest, Portal-Event, Münzlabor und die Filme.','bilder/jadefest.jpg','jadefest/'],['EVENT','#ff5fd2','Das Portal-Event','Der Himmel über der Insel Normal bricht auf. Besiege den Unbekannten und entscheide, wie es weitergeht.','bilder/portalevent.jpg','portalevent/'],['NEU','#ffc83d','Update 0.5: Der Spawn in 3D','Du landest jetzt im echten Spawn. Jede Welt hat dort ihr Portal: Kauf es, lauf hindurch und sammle auf der Insel. Dein Zuhause ist immer einen Klick entfernt.','sky/spawn.jpg'],['NEU','#7cc43a','Der große Zauberwald','Unter „Skills“ wächst jetzt der ganze Skilltree mit fünf Bäumen: Zauberwald, Pilzhain, Drachenhort, Himmelstempel und Supernova.',NEWS_IMG.feat||'sky/normal/seite.jpg'],['EVENT','#ffb02e','Riesenmond-Wochenende','GIGANT-Mutationen doppelt so oft. Endet in '+untilMonday()+'.','sky/mond.jpg'],['CODE','#2fbf71','Neuer Code: RIESENMOND','Unter „Codes einlösen“ gibt es 50 Essenz.','sky/candy.jpg'],['TIPP','#5cb8f0','Wiedergeburt mit Index','Für eine Wiedergeburt brauchst du genug Moneten und genug entdeckte Münzen im Index.','sky/eis.jpg']];
+  const NN=eventOn()?N:N.filter(x=>x[0]!=='EVENT'||x[5]);const [f,...rest]=NN;$('win').style.setProperty('--nbg',`url('${f[4]}')`);
+  $('nw').innerHTML=`<article class="nfeat" style="--img:url('${f[4]}')"><span class="nb" style="background:${f[1]}">${f[0]}</span><h3>${esc(f[2])}</h3><p>${esc(f[3])}</p>${f[5]?ABT.newsKnopf(f[5],'gold'):''}</article><div class="nlist">${rest.map(([t,c,h,p,img,ab])=>`<article class="nitem"><span class="th" style="--img:url('${img}')"></span><div><span class="nb" style="background:${c}">${t}</span><b>${esc(h)}</b><p>${esc(p)}</p>${ab?ABT.newsKnopf(ab):''}</div></article>`).join('')}</div><p class="note">Beispiel-News für die Vorschau. Die Bildflächen sind Platzhalter für eure eigenen News-Bilder.</p>`}
 }
 const COIN_O='<span class="coin-o" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><linearGradient id="mqR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4fb"/><stop offset=".5" stop-color="#a09eb0"/><stop offset="1" stop-color="#4e4c62"/></linearGradient><radialGradient id="mqF" cx=".45" cy=".4" r=".75"><stop offset="0" stop-color="#9f98ba"/><stop offset="1" stop-color="#4a4562"/></radialGradient><filter id="mqB" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter></defs><circle cx="50" cy="55" r="46" fill="#0d0a1a"/><circle cx="50" cy="50" r="46" fill="url(#mqR)" stroke="#0d0a1a" stroke-width="4"/><g class="mq-glow"><circle cx="50" cy="50" r="40.5" fill="none" stroke="#b46bff" stroke-width="7" filter="url(#mqB)"/><circle cx="50" cy="50" r="40.5" fill="none" stroke="#c99bff" stroke-width="2.6"/></g><g class="mq-glow2"><circle cx="50" cy="50" r="40.5" fill="none" stroke="#3ee6ff" stroke-width="7" filter="url(#mqB)"/><circle cx="50" cy="50" r="40.5" fill="none" stroke="#9ff6ff" stroke-width="2.6"/></g><circle cx="50" cy="50" r="37.5" fill="url(#mqF)" stroke="#16121f" stroke-width="2"/><circle cx="50" cy="50" r="32" fill="none" stroke="#d9d2ee" stroke-width="1.8" stroke-dasharray=".1 5.4" stroke-linecap="round" opacity=".55"/><g filter="url(#mqB)" fill="none" stroke-linecap="round" opacity=".9"><path d="M46 50a4 4 0 1 1 8 0a10 10 0 1 1-18 2a16 16 0 1 1 30-6" stroke="#c77dff" stroke-width="4.5"/><path d="M54 50a4 4 0 1 1-8 0a10 10 0 1 1 18-2a16 16 0 1 1-30 6" stroke="#5ff3ff" stroke-width="4.5"/></g><text x="51.5" y="71.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="58" fill="#0d0a1a" opacity=".4">?</text><text x="50" y="69" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="58" fill="#fff" stroke="#2a2639" stroke-width="1.5" paint-order="stroke">?</text><ellipse cx="33" cy="24" rx="12" ry="4.5" fill="#fff" opacity=".5" transform="rotate(-35 33 24)"/></svg><span class="sp" style="left:-16%;top:8%"></span><span class="sp" style="left:104%;top:-6%;animation-delay:.5s"></span><span class="sp" style="left:108%;top:70%;animation-delay:1s"></span><span class="sp" style="left:-10%;top:84%;animation-delay:1.4s"></span><span class="sp" style="left:44%;top:-22%;animation-delay:.8s"></span></span>';
 function logoIntro(){const h=$('logo-h');h.classList.remove('intro');void h.offsetWidth;h.classList.add('intro');clearTimeout(logoIntro.t);logoIntro.t=setTimeout(()=>h.classList.remove('intro'),2400)}
@@ -2043,7 +2078,7 @@ const VIEWS={
    <div class="sb-left"><span class="sb-tag">${own?'GEKAUFT':'LIMITIERT · NUR HEUTE'}</span><h3>Starter-Paket</h3><div class="sb-val"><b>1.250 %</b><span>mehr Wert</span></div>
    <div class="sb-chips">${chip('mon','2,5M Moneten')}${chip('luck','3 × Glückstrank')}${chip('egg','Einhorn · Legendary')}</div>
    ${own?'<p class="sb-done">Danke! Alles ist in deinem Inventar.</p>':`<div class="sb-buy"><span class="sb-old">${RBX} 499</span>${buyBtn('starter',199,false).replace('class="btn ','class="btn sb-btn ')}<span class="sb-time">Endet in <b data-sbt>${endOfDay()}</b></span></div>`}</div>
-   <div class="sb-art"><span class="sb-glow"></span><span class="sb-pet">${petSvg({r:4})}</span><span class="sb-cash">${packArt(2)}</span><span class="sb-pot">${potArt('#3ee6c8')}</span><span class="sb-off">−60 %</span></div></div>`;
+   <div class="sb-art"><span class="sb-glow"></span><span class="sb-pet">${petSvg({n:'Einhorn',r:4})}</span><span class="sb-cash">${packArt(2)}</span><span class="sb-pot">${potArt('#3ee6c8')}</span><span class="sb-off">−60 %</span></div></div>`;
   const evb=eventOn()?`<button class="evbanner" data-open="pass" type="button"><span class="nb" style="background:#ffb02e">EVENT</span><b>${PASS.n}</b><span>Premium-Spur mit Mondaura · ${RBX} ${PASS.price}</span><em>Ansehen →</em></button>`:'';
   const T=[['alle','Alle'],['pass','Gamepässe'],['mon','Moneten'],['pot','Tränke & Eier']];
   const sec=(id,h,sub,body)=>shopTab==='alle'||shopTab===id?`<h3 class="rs-sec">${h} <span>${sub}</span></h3>${body}`:'';
@@ -2059,7 +2094,7 @@ const VIEWS={
   return `<div class="lvhero" style="--rc:${r[2]};--rd:${r[3]}"><div class="lvbig">${rankIcon(r,110)}<b>${S.lv}</b></div><div class="lvinfo"><span class="lvrank">${r[1]} ${sub}</span><span class="lvperk">Rang-Bonus: ${RPERK[ri]}</span><div class="lvbar"><i style="width:${S.xp/need*100}%"></i><span>${fmt(S.xp)} / ${fmt(need)} EP bis Level ${S.lv+1}</span></div>`+
   `<div class="lvbar small"><i style="width:${Math.min(100,inR/span*100)}%"></i><span>${nx?`Rang ${nx[1]}: noch ${nx[0]-S.lv} Level`:'Höchster Rang erreicht!'}</span></div></div></div>`+
   `<h3 class="opt-h">Rang-Weg</h3><div class="rroad">${RANKS.map((x,i)=>{const on=S.lv>=x[0],cur=x===r;return `<div class="rr${on?' on':''}${cur?' cur':''}" style="--rc:${x[2]};--rd:${x[3]}"><span class="rr-ic">${rankIcon(x,cur?62:48)}</span><b>${x[1]}</b><small>ab Level ${x[0]}</small><em>${RPERK[i]}</em>${on?'<span class="rr-ok">✓</span>':''}</div>`}).join('<span class="rr-line"></span>')}</div>`+
-  `<h3 class="opt-h">Titel &amp; Name</h3><div class="tsec"><div class="tprev"><span class="ntag big">${nameTag()}</span><label class="tname"><span>Dein Name</span><input id="o-name" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(S.name||'Münzjäger')}"></label></div><div class="tlist">${RANKS.map((x,i)=>{const on=S.lv>=x[0],eq=titleOf()===x;return `<button class="tbtn${eq?' eq':''}" data-title="${i}" type="button" ${on?'':'disabled'} style="--rc:${x[2]}"><b>${esc(x[4])}</b><small>${on?(eq?'Ausgerüstet':'Ausrüsten'):'Rang '+x[1]}</small></button>`}).join('')}</div><p class="note">Der Titel steht über deinem Namen, über deiner Figur auf der Insel. Jeder Rang schaltet einen Titel frei.</p></div>`+
+  `<h3 class="opt-h">Titel &amp; Name</h3><div class="tsec"><div class="tprev"><span class="ntag big">${nameTag()}</span><label class="tname"><span>Dein Name</span><input id="o-name" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(S.name||'Münzjäger')}"></label></div><div class="tlist">${RANKS.map((x,i)=>{const on=S.lv>=x[0],eq=titleOf()===x;return `<button class="tbtn${eq?' eq':''}" data-title="${i}" type="button" ${on?'':'disabled'} style="--rc:${x[2]}"><b>${esc(x[4])}</b><small>${on?(eq?'Ausgerüstet':'Ausrüsten'):'Rang '+x[1]}</small></button>`}).join('')}</div>${ABT.titelKnoepfe()}<p class="note">Der Titel steht über deinem Namen, über deiner Figur auf der Insel. Jeder Rang schaltet einen Titel frei.</p></div>`+
   `<h3 class="opt-h">Level-Belohnungen</h3><div class="lvpath">${lvls.map(l=>{const rw=LV_REW(l),big5=l%5===0,done=S.lv>=l,got=S.lvGot.includes(l);return big5?`<div class="lvn big${done?' done':''}${got?' got':''}"><span class="ln">${l}</span><span class="li">${rewIcon(rw[0])}</span><small>${rw[2]}</small>${done&&!got?`<button class="btn gold" data-lvrew="${l}" type="button">Holen</button>`:got?'<em>Erhalten</em>':'<em>Gesperrt</em>'}</div>`:`<div class="lvn${done?' done':''}${l===S.lv?' here':''}"><span class="ln">${l}</span></div>`}).join('')}</div>`+
   `<h3 class="opt-h">So bekommst du EP</h3><div class="xpsrc"><span><b>+1 bis +600</b>Münzen finden, je seltener desto mehr</span><span><b>×3</b>mit EP-Elixier</span><span><b>×2</b>mit Doppelfund</span></div><button class="btn" data-open="skills" type="button">Zum Skilltree</button>`}],
  pass:[PASS.n,()=>{const ps=passState(),t=passTier(),max=PASS.tiers.length,inT=t>=max?PASS.per:ps.xp%PASS.per;
@@ -2131,7 +2166,7 @@ const VIEWS={
   return `<div class="hhero"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 50l6-28 12 12 4-20 4 20 12-12 6 28z" fill="#ffc83d" stroke="#0d0a1a" stroke-width="3.5" stroke-linejoin="round"/><rect x="10" y="50" width="44" height="8" rx="3" fill="#c98a12" stroke="#0d0a1a" stroke-width="3"/><circle cx="32" cy="40" r="5" fill="#b46bff" stroke="#0d0a1a" stroke-width="2.5"/></svg><div><b>Werde zum Coinmaster!</b><span>In sechs Schritten vom ersten Fund zum Münzmeister</span></div></div><div class="hgrid">${H.map(([t,d,svg],i)=>`<article class="hcard" style="--hc:${HC[i]};--n:${i}"><svg viewBox="0 0 160 96" aria-hidden="true">${svg}</svg><div><b><span>${i+1}</span>${t}</b><p>${d}</p></div></article>`).join('')}</div><p class="note">Tasten und Controller-Knöpfe kannst du in den Optionen unter „Steuerung“ ändern.</p>`}],
 };
 let cur=null;
-function open(v){if(v==='skills'){openSkills();return}if(!VIEWS[v])return;cur=v;rbSure=false;snSure=false;if(v==='index'){S.idxSeen=S.found.length;save()}confirmId=null;$('win').className='win'+(v==='robux'?' wide rbx':v==='daily'?' daily':v==='news'?' wide newsw':v==='help'?' wide howto':v==='settings'?' wide':v==='pass'?' wide passw':v==='level'||v==='worlds'?' wide':v==='portal'?' pwin':'');$('wt').innerHTML=typeof VIEWS[v][0]==='function'?VIEWS[v][0]():VIEWS[v][0];$('wb').innerHTML=VIEWS[v][1]();$('modal').hidden=false;if(v==='daily'||v==='news')renderLobby()}
+function open(v){if(v==='skills'){openSkills();return}if(!VIEWS[v])return;cur=v;rbSure=false;snSure=false;if(v==='index'){S.idxSeen=S.found.length;save()}confirmId=null;$('win').className='win'+(v==='robux'?' wide rbx':v==='daily'?' daily':v==='news'?' wide newsw':v==='help'?' wide howto':v==='settings'?' wide':v==='pass'?' wide passw':v==='level'||v==='worlds'||v==='abenteuer'?' wide':v==='portal'?' pwin':'');$('wt').innerHTML=typeof VIEWS[v][0]==='function'?VIEWS[v][0]():VIEWS[v][0];$('wb').innerHTML=VIEWS[v][1]();$('modal').hidden=false;if(v==='daily'||v==='news')renderLobby()}
 function close(){$('modal').hidden=true;cur=null}
 const refresh=()=>{if(cur){const y=$('wb').scrollTop;$('wb').innerHTML=VIEWS[cur][1]();$('wb').scrollTop=y}render();save()};
 
@@ -2160,7 +2195,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.skn!==undefined){if(SKT.noClick)return;SKT.sel=b.dataset.skn&&SKT.sel!==b.dataset.skn?b.dataset.skn:null;sktRender();return}
   if(b.dataset.learn){learn(b.dataset.learn);return}
   if(b.dataset.sktz!==undefined){const z=+b.dataset.sktz;if(z)sktZoom(z>0?1.25:.8);else{sktFit();sktPos()}return}
- if(b.dataset.title){const i=+b.dataset.title;if(S.lv<RANKS[i][0])return;S.title=i;save();drawTags();toast('Titel ausgerüstet: '+RANKS[i][4],RANKS[i][2]);return refresh()}
+ if(b.dataset.title){const i=+b.dataset.title;if(S.lv<RANKS[i][0])return;S.title=i;S.abTitel=null;save();drawTags();toast('Titel ausgerüstet: '+RANKS[i][4],RANKS[i][2]);return refresh()}
  if(b.id==='pass-all'){const ps=passState(),t=passTier();let n=0;PASS.tiers.forEach((r,i)=>{if(i<t&&!ps.got.includes(i)){ps.got.push(i);grant(r);n++}});if(ps.prem)PASS.prem.forEach((r,i)=>{if(i<t&&!ps.gotP.includes(i)){ps.gotP.push(i);grant(r);n++}});toast(n+' Belohnungen abgeholt!','#ffb02e');bump('p-mon');return refresh()}
  if(b.dataset.lvrew){const l=+b.dataset.lvrew;S.lvGot=S.lvGot||[];if(S.lv<l||S.lvGot.includes(l))return;S.lvGot.push(l);const r=LV_REW(l),m=grant(r);toast(`Level ${l}: ${m||r[2]}`,'#ffc83d');bump('p-mon');return refresh()}
  if(b.dataset.pass){const pr=b.dataset.pass[0]==='p',i=+b.dataset.pass.slice(1),ps=passState(),arr=pr?ps.gotP:ps.got;if(i>=passTier()||arr.includes(i)||(pr&&!ps.prem))return;arr.push(i);const r=(pr?PASS.prem:PASS.tiers)[i],m=grant(r);toast(`Stufe ${i+1}: ${m||r[2]}`,'#ffb02e');return refresh()}
@@ -2198,7 +2233,7 @@ document.addEventListener('click',e=>{
   case 'side-tog':{S.sideOff=!S.sideOff;sideState();save();break}
    case 'to-start':toStart();break;
   case 'reset':$('reset-q').hidden=false;break;
-   case 'reset-yes':{S=fresh();migrate();refreshPortals();toast('Neuer Spielstand');toStart();break}
+   case 'reset-yes':{ABT.vergessen();S=fresh();migrate();refreshPortals();toast('Neuer Spielstand');toStart();break}
  }
 });
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
@@ -2207,8 +2242,8 @@ document.addEventListener('submit',e=>{if(e.target.id==='code-f'){e.preventDefau
 
 /* Steuerung: Tasten, Maustasten und Controller-Knöpfe frei belegen (Standard-Layout der Gamepad-Schnittstelle) */
 const ACTS_X=[['level','Level & Ränge öffnen'],['pass','Event-Pass öffnen']];
-const ACTS=[['fwd','Vorwärts laufen'],['back','Rückwärts laufen'],['left','Nach links'],['right','Nach rechts'],['jump','Springen'],['view','Ansicht wechseln (Ego / 3. Person)'],['pick','Münze aufheben'],['index','Index öffnen'],['inv','Tasche öffnen'],['skills','Skilltree öffnen'],['rebirth','Wiedergeburt öffnen'],['menu','Seitenmenü ein-/ausklappen'],['robux','Robux-Shop öffnen'],['worlds','Welten öffnen'],['level','Level & Ränge öffnen'],['pass','Event-Pass öffnen'],['settings','Optionen öffnen'],['close','Fenster schließen']];
-const KEY_DEF={fwd:['KeyW','W'],back:['KeyS','S'],left:['KeyA','A'],right:['KeyD','D'],jump:['Space','Leertaste'],view:['KeyV','V'],pick:['KeyF','F'],index:['KeyX','X'],inv:['KeyI','I'],skills:['KeyK','K'],rebirth:['KeyB','B'],menu:['KeyM','M'],robux:['KeyR','R'],worlds:['KeyT','T'],level:['KeyL','L'],pass:['KeyP','P'],settings:['KeyO','O'],close:['Escape','Esc']};
+const ACTS=[['fwd','Vorwärts laufen'],['back','Rückwärts laufen'],['left','Nach links'],['right','Nach rechts'],['jump','Springen'],['view','Ansicht wechseln (Ego / 3. Person)'],['pick','Münze aufheben'],['index','Index öffnen'],['inv','Tasche öffnen'],['skills','Skilltree öffnen'],['rebirth','Wiedergeburt öffnen'],['menu','Seitenmenü ein-/ausklappen'],['robux','Robux-Shop öffnen'],['worlds','Welten öffnen'],['abenteuer','Abenteuer öffnen'],['level','Level & Ränge öffnen'],['pass','Event-Pass öffnen'],['settings','Optionen öffnen'],['close','Fenster schließen']];
+const KEY_DEF={fwd:['KeyW','W'],back:['KeyS','S'],left:['KeyA','A'],right:['KeyD','D'],jump:['Space','Leertaste'],view:['KeyV','V'],pick:['KeyF','F'],index:['KeyX','X'],inv:['KeyI','I'],skills:['KeyK','K'],rebirth:['KeyB','B'],menu:['KeyM','M'],robux:['KeyR','R'],worlds:['KeyT','T'],abenteuer:['KeyG','G'],level:['KeyL','L'],pass:['KeyP','P'],settings:['KeyO','O'],close:['Escape','Esc']};
 const PAD_DEF={jump:0,view:11,pick:13,close:1,inv:2,index:3,skills:4,rebirth:14,menu:8,robux:5,worlds:12,settings:9};
 const PAD_NAMES=['A','B','X','Y','LB','RB','LT','RT','Zurück','Start','Linker Stick','Rechter Stick','Steuerkreuz hoch','Steuerkreuz runter','Steuerkreuz links','Steuerkreuz rechts','Home'];
 const MOUSE_NAMES={Mouse1:'Mittlere Maustaste',Mouse3:'Maustaste 4',Mouse4:'Maustaste 5'};
@@ -2233,7 +2268,7 @@ function ctrlHtml(){
   `<div class="foot"><button class="btn" id="keys-reset" type="button">${ctab==='key'?'Tastatur zurücksetzen':'Controller zurücksetzen'}</button></div>`;
 }
 function doAct(a){
- if(!S)return;
+ if(!S||ABT&&ABT.offen())return;
  if(a==='close'){if(!$('reveal').hidden)$('reveal').hidden=true;else if(!$('skt').hidden)closeSkills();else close();return}
  if(!S.started){if(a==='pick'&&$('modal').hidden&&$('loading').hidden)$('play').click();else if(a==='settings')open('settings');return}
  if(a==='skills'&&!$('skt').hidden){closeSkills();return}
@@ -2490,6 +2525,7 @@ async function travel(id){
 /* Portal im Spawn berührt: gekauft = losreisen, sonst Kaufen-Fenster */
 let portalId=null;
 function portalTouch(id){
+ if(id==='abenteuer'){if(document.pointerLockElement)document.exitPointerLock();open(id);return}
  const w=WM.worldById[id];if(!w||w.hub)return;
  if(isOwned(id)){travel(id);return}
  portalId=id;if(document.pointerLockElement)document.exitPointerLock();open('portal');
@@ -2509,9 +2545,12 @@ async function startGame(){
 function toStart(){spawnTimers.forEach(clearTimeout);spawnTimers=[];spawning=false;ISL.anim=false;ISL.camF=null;document.querySelectorAll('.fx').forEach(e=>e.remove());closeSkills();if(W.on)walkStop();clearCoins();S.started=false;S.world='spawn';close();show();logoIntro();save()}
 const start=d=>{
  boot(()=>{logoIntro();$('play').focus();if(S&&S.refund){toast(`Neuer Skilltree: ${big(S.refund)} Moneten für alte Skills zurück`,'#7dffc0');delete S.refund;save()}});
- Promise.all([import('../welten/js/worlds.js'),import('../spiel/js/skills.js'),import('../edelsteine/js/gems.js')]).then(([a,b,c])=>{WM=a;SKM=b;GMM=c;
+ Promise.all([import('../welten/js/worlds.js'),import('../spiel/js/skills.js'),import('../edelsteine/js/gems.js'),import('./js/abenteuer.js')]).then(([a,b,c,ab])=>{WM=a;SKM=b;GMM=c;ABT=ab;
+  /* Abenteuer: alle Bereiche und Events im Spiel (lobby/js/abenteuer.js) */
+  ab.starte({stand:()=>S,sichern:save,zeichnen:render,neu:refresh,schilder:drawTags,schliessen:()=>{close();closeSkills();W.keys.clear();if(document.pointerLockElement)document.exitPointerLock()},preis:showPrize,hinweis:toast,esc,big,fenster:VIEWS,
+   pause:an=>{ISL.pause=an;if(an){clearInterval(fadeT);bgm.pause()}else musicSync()},jedesBild:f=>ISL.fxs.push(f),ruhig:()=>!!(S&&S.gfx&&S.gfx.calm)||matchMedia('(prefers-reduced-motion: reduce)').matches});
   load(d);migrate();setTimeout(drawTags,0);try{const pend=JSON.parse(localStorage.getItem('cma-pending')||'[]');pend.forEach(secretReward);if(pend.length)localStorage.removeItem('cma-pending')}catch(e){}save();
-  S.gfx=Object.assign({q:'hoch',shadows:true,res:100,fx:true,calm:false,fps:false},S.gfx||{});applyGfx();wrapLetters();buildBackdrop();show();
+  S.gfx=Object.assign({q:'hoch',shadows:true,res:100,fx:true,calm:false,fps:false},S.gfx||{});applyGfx();wrapLetters();buildBackdrop();show();ab.nachladen();
   islInit().catch(e=>{console.error(e);ISL.failed=true});
  }).catch(e=>{console.error(e);bootErr=true;const s=$('loading').querySelector('.load-st');if(s)s.textContent='Das Spiel konnte nicht geladen werden. Bitte lade die Seite neu.'});
 };

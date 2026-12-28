@@ -34,7 +34,10 @@ das Spiel weiter mit der Roblox-Engine.
 | Eierhalle | `eier/` | Vorschau |
 | Münzrollen | `rollen/` | Vorschau |
 | Münzbaumgarten | `garten/` | Vorschau |
-| Haustiere | `haustiere/` | Liste mit 3D-Bildern |
+| Gartenwelt | `gartenwelt/` | Vorschau, 3D-Editor (aus dem Artifact) |
+| Haustiere | `haustiere/` | Liste mit 3D-Bildern, weitere Modelle in `Blender/` |
+| Pet-Werkstatt | `haustiere/werkstatt/` | Vorschau (aus dem Artifact), Modelle und Bilder der 99 Pets |
+| Voxel-Pets | `haustiere/voxel/` | Vorschau (aus dem Artifact) |
 | Taschen | `taschen/` | Vorschau |
 | Edelsteine | `edelsteine/` | Vorschau |
 | Edelstein-Schleiferei | `schleiferei/` | Vorschau |
@@ -46,6 +49,10 @@ das Spiel weiter mit der Roblox-Engine.
 | Event-Läden | `eventlaeden/` | Vorschau, Zeiträume in Supabase (`eventlaeden/supabase.sql`) |
 | Event-Shops | `eventshops/` | Vorschau (aus dem Artifact), Spawn-Test auf der Event-Baufläche |
 | Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
+| Portal-Event | `portalevent/` | Vorschau, spielbar (Teil 1 und 2, Bosskampf Stufe 1–3 mit Zwischensequenzen, Finale mit der Wächterin, Das Nichts mit Abstimmung über vier Säulen, Münzfalter und Rückkehr auf die Insel), Waffen-Vorschau `portalevent/waffe.html` |
+| Jadefest | `jadefest/` | Vorschau (auch als Artifact), Roblox-Paket direkt auf der Seite |
+| Münzlabor der Feste | `muenzlabor/` | Vorschau, spielbar (aus dem Artifact) |
+| Der Ursprung (Film) | `prolog/` | Vorschau |
 | Nach Roblox Studio übertragen | `roblox/` | nur mit Code |
 
 **Startseite und „In Roblox übertragen“:** Auf der Startseite stehen nur die Bereiche, die noch nach Roblox
@@ -66,6 +73,24 @@ GitHub Pages braucht ein öffentliches Repo oder GitHub Pro. Die Seite selbst is
 
 1. Ordner anlegen, z. B. `karte/index.html`. Gemeinsame Farben und Schriften kommen aus `../css/theme.css`.
 2. In `js/bereiche.js` einen Eintrag mit `gruppe`, `titel`, `href`, `status: 'vorschau'`, `kurz`, `eckdaten` (und optional `alias` für die Suche) ergänzen.
+
+## Abenteuer: alles im Hauptspiel
+
+Jeder Bereich aus `js/bereiche.js` ist in der Lobby erreichbar: über das Portal „Abenteuer“ auf der Event-Baufläche im
+Spawn, den Menüknopf „Abenteuer“ (Taste G) und die News. Der Bereich öffnet sich über dem Spiel, „Zurück ins Spiel“
+schließt ihn. Der Code steht in `lobby/js/abenteuer.js`, ein neuer Eintrag in `js/bereiche.js` erscheint dort von selbst.
+
+Events öffnen in der Lobby nur in ihrem Zeitraum (`js/eventzeiten.js`, gemeinsam mit den Event-Läden). Das Münzlabor folgt
+den Festen. Das Jadefest läuft vom 5. bis 14. Februar 2027, Admin gegen Admin am 10. April 2027 (deutsche Zeit). Für das
+Portal-Event steht noch „Termin folgt“. Admins können alle Zeiträume auf der Seite „Event-Läden“ unter „Wann kommt welcher Laden?“ ändern. Auf der Webseite bleiben alle Seiten zum Testen offen.
+
+Fortschritt aus den Events kommt in den Spielstand, jede Belohnung einmal:
+
+| Event | Schlüssel im Browser | Im Hauptspiel |
+| --- | --- | --- |
+| Jadefest | `jadefest-stand-1` | limitierte Münzen in der Sammlung, Moneten (Wert ×10) und Essenz |
+| Portal-Event | `portalevent-stand-1` | 5M Moneten und 100 Essenz beim ersten Sieg, gewählte Säule |
+| Münzlabor | `muenzlabor-pets-1`, `oster-titles`, `oster-title-info` | Event-Haustiere und Titel zum Anlegen |
 
 ## Münzkabinett
 
@@ -1217,6 +1242,38 @@ weder Knopf noch Fenster. Jede Aktion prüft der Server; das Panel schickt nur W
 - **Icon:** neues Icon `shield`. Wer das Icon-Bild schon hochgeladen hat, lädt es neu hoch (sonst bleibt der
   Admin-Knopf ohne Bild).
 
+## Münze suchen in Roblox
+
+„Münze suchen“ (Knopf im HUD, Taste **F**) fragt den Server über `ShopRemote` mit der Aktion `"find"`. Der Server
+würfelt den Fund selbst, mit denselben Regeln wie die Vorschau (`findCoin` und `findGem` in `spiel/js/state.js`):
+Stufe mit Glück (Skills, Aura, Glückstrank auch als Server-Boost, Welt), Münze nach Gewicht, Mystery- und
+Glitch-Münze, Mutationen aus Haupt- und Nebenwetter (auch erzwungenes Wetter vom Admin Panel), Doppelfund, EP,
+Federn und Wert (Skills, Aura, Welt, Wiedergeburten, Supernovas). Im Juwelnebel kommen Edelsteine in die Tasche.
+Gutgeschrieben wird über `PlayerData.AddCoins` und die EP als `XP` (den Level-Aufstieg rechnet `PlayerData`).
+
+- Höchstens ein Fund alle 0,5 Sekunden, im Spawn keine Münzen, bei vollem Inventar oder voller Tasche keiner.
+- Es zählt nur eine Welt, die der Spieler besitzt; das Attribut `World` setzt nur der Server beim Teleport.
+- Der Client zeigt nur das Ergebnis (`GameUI.Found`, `GameUI.FoundGem`) und schickt keine zweite Anfrage,
+  solange eine läuft.
+
+## Sicherheit der Server-Skripte
+
+Jede RemoteFunction prüft auf dem Server: Spielstand geladen, Aufruf-Limit pro Spieler, Typ und Länge jeder
+Eingabe, Preise und Bestände nur aus den Server-Daten. Zahlen vom Client gehen durch `wholeCount` (ganze Zahl ab 1),
+damit `NaN`, unendlich oder Text wie `"nan"` keinen Spielstand kaputt machen. `InventoryEvent` beantwortet
+„ganzes Inventar“ höchstens alle 2 Sekunden, `QuestRemote` antwortet erst nach dem Laden des Spielstands (sonst
+würden die Tagesquests bei 0 starten und gälten sofort als geschafft).
+
+**Tests:** `tools/servertests` übersetzt alle Module und Skripte des Exports als Lua und lässt die Server-Skripte
+mit nachgebauten Roblox-Objekten laufen: Funde, Wartezeit, volles Inventar, fremde Welten, Edelsteine, Tagesgeschenk,
+Quests, Garten, Auras, Admin-Rechte und hunderte böswillige Eingaben (NaN, unendlich, Tabellen, sehr lange Texte).
+
+```bash
+cd tools/servertests && npm install && npm test
+```
+
+Die Nachbildung ist Lua 5.3 (fengari), nicht Luau, und ersetzt keinen Test in Roblox Studio.
+
 ## Speichern in Roblox
 
 Das Modul `PlayerData` (ServerScriptService > CoinmasterServer, gestartet vom Skript `CoinmasterData`)
@@ -1380,6 +1437,7 @@ Dann <http://localhost:8000> öffnen.
 - `galerie/` – Roblox Vorschau-Galerie: `js/galerie.js` (Zäune, Tore, Bäume, Früchte, Pet-Labor, Spieler-Hand, Ernte-Simulator als 3D-Kacheln auf einem gemeinsamen Canvas; Früchte mit echten Formen in `FR`, Effekte in `FX2`)
 - `js/bereiche.js` – Liste der Bereiche; `roblox: true` heißt schon in Roblox übertragen
 - `uebertragen/` – „In Roblox übertragen“: alle Bereiche mit `roblox: true` (gleiches Skript wie die Startseite, `js/start.js`)
+- `js/shader.js` – WebGL-Ebene über allen Seiten: Lichtstrahlen, Schimmer, Goldstaub, Lichtschein an der Maus, Vignette und Filmkorn (halbe Auflösung, 30 Bilder/s; Grafik „niedrig“ = nur Vignette, „Weniger Partikel“ = ohne Staub, „Animationen überspringen“ = stilles Bild)
 - `css/theme.css` – gemeinsame Farben, Schriften und Grundlayout
 - `eier/` – Eierhalle: `js/eggs.js` (Daten, Preise), `js/eggRoblox.js` (Eier und Schlüpfen über Luau), `js/hatch.js` (Schlüpf-Ansicht); Luau in `roblox/js/eggLuau.js`
 - `muenzindex/` – Münzindex: `js/main.js` (Fächer, Ziehen, Spielstand), `js/discovery.js` (Animation)
@@ -1587,6 +1645,330 @@ Gold-Form, Weltraum-Finale mit explodierendem Ringplaneten und Siegerfeier mit d
 - Unter dem Film: Gewinner wählbar, Drehbuch mit Sprungmarken, Dialog, Kampfstile, Admin-Befehle.
 - **Die Skins** in einer drehbaren 3D-Vorschau (Posen, Waffen, Gold-Form), darunter die Vorlagen `fluke.png` und `axsel.png`.
 - Die Bildqualität passt sich automatisch an die Leistung des Geräts an.
+
+## Portal-Event (`portalevent/`)
+
+Live-Event, Teil 1 und 2, auf der Insel „Normal“ in Originalgröße (dieselben Teile und Modelle wie in der Lobby). Über der Insel
+läuft ein Countdown (20 s, 1 Min., 3 Min. oder „3 Tage“ im Zeitraffer: 45 s, die letzten 20 in Echtzeit) in einem Banner oben in der Mitte des Bildschirms: ein dunkles, gerissenes Band mit violettem Nebel, „Unbekanntes Signal“ mit pulsierendem Punkt, „Etwas will herein“, ein Hinweis zum Stand, eine zackige Fortschrittslinie und rechts die Restzeit als Tage : Stunden : Minuten : Sekunden („Es kommt in“). Glitch-Schrift flackert gelegentlich. In den letzten 10 Sekunden glüht das Banner rot; bei null steht dort „Es ist hier.“, dann verschwindet es (in Roblox eine `ScreenGui`). Über dem Portal schwebt nur noch ein schwacher Ring mit Kristallsplittern, keine Tafel mehr. Je weniger Zeit übrig ist, desto weiter baut sich
+am Himmel ein großes Portal auf: erst feine Risse, dann brechen 75 Scherben einzeln heraus, zuletzt schließt sich ein
+Energiering, Blitze zucken am Rand und Licht wird ins Zentrum gesogen. Zwei Runenringe drehen sich gegenläufig um das Portal, und durch die Öffnung sieht man einen spiralförmigen Tunnel in die Tiefe (nur durch das Loch sichtbar, von der Seite bleibt das Portal flach). Kurz vor null wird es still, das Portal zieht sich
+zusammen und springt mit grellem Kern, Lichtstrahlen, vier Druckwellen und Blitzen auf die Insel auf. Bei null:
+
+| ab | Was passiert |
+|---|---|
+| 0 s | Öffnung, Botschaft einer unbekannten Gestalt: „Hahaha … endlich hab ich die Münzenwelt erreicht!“ |
+| 5,5 s | Sog: Münzen, Fässer, Kisten, Steine, Pflanzen, Bäume und Erdbrocken fliegen ins Portal, Wind zieht am Spieler |
+| 14 s | Kinobalken, Kamera verfolgt den Spieler, er wird vom Boden gerissen und ins Portal gezogen |
+| 21 s | Portalflug, 12 s, ganz im offenen Raum zwischen den Welten (keine Tunnelwände mehr): eine riesige Spiralgalaxie, Nebel, Sterne, 13 große schwebende Inselbrocken und ein riesiger Münzplanet mit Münzring ziehen vorbei, Geschwindigkeitslinien am Bildrand, dort die Fassrolle an einer Riesenmünze vorbei. Ab 6,5 s färbt sich der Nebel blutrot, die verhüllte Gestalt starrt und lacht, ihre Schattenhand greift nach dem Spieler, der mit einem Salto entkommt. Griff nach einer Münze, Superman-Pose ins Licht |
+| 33 s | Schwarze Plattform im Nichts: Heldenlandung, drei andere Spieler landen daneben, einer stolpert und fällt hin |
+| 40,6 s | Steuerung zurück, dann 10 s Stille (nur leiser Wind), die Plattform hat eine unsichtbare Rand-Sperre |
+| 50,6 s | Das Beben: die Plattform rüttelt, tiefes Grollen, die Spieler taumeln. Acht Obsidian-Platten steigen nacheinander aus der Tiefe und erweitern die Plattform (Radius 30 → 60), mit großer Rune in der Mitte |
+| 53,5 s | Der Drache: in der Ferne zieht ein riesiger Drache (Körper und Schwanz folgen der Flugbahn, Flügelschlag mit kräftigem Abschlag, Gleiten, Schräglage) als schwarze Silhouette vor dem Nebelleuchten vorbei, Brüllen, Blitze; sein Schatten wandert über die Plattform und das Licht wird dunkler. Die Kamera hilft kurz beim Hinsehen. Danach bleibt er: er kreist weit draußen um die Plattform, gleitet, steigt mit Flügelschlägen und kommt immer näher, bis er in Stufe 2 stirbt (in Zwischensequenz 1 → 2 fliegt er direkt aus seiner Kreisbahn an) |
+| 62,5 s | Die Waffe: über jedem Spieler fällt eine Lichtsäule herab, der *Siegelbrecher* setzt sich aus seinen Teilen zusammen und landet in der Hand (Meldung „Neue Waffe“) |
+| 65 s | Die Stimme: „Ihr seid mir tatsächlich gefolgt … wie niedlich. Dann seht mir ins Gesicht!“ |
+| 68,2 s | Kampfmusik (146 BPM, d-Moll, mit Web Audio erzeugt) |
+| 69 s | Das Gesicht: ein Portal reißt in der Ferne auf, das riesige verhüllte Gesicht schiebt sich heraus (Kapuze mit Falten und Goldsaum, Schlitzpupillen, die den Spielern folgen, Brauen, Zähne, Runenring) und zwei Hände mit Ärmeln greifen den Portalrand, Augen zünden, das Grinsen öffnet sich |
+| 74,5 s | Bosskampf, Stufe 1: Lebensbalken oben, Fadenkreuz, eigene Lebensanzeige |
+
+**Bosskampf, Stufe 1:**
+
+- Lebensbalken „Der Unbekannte · Das Gesicht aus dem Riss“: goldener Rahmen, violette Füllung mit laufenden Streifen,
+  goldene Nachlaufspur bei Schaden, Edelsteine bei den Stufengrenzen (III/II/I), zittert bei Treffern. 3000 Leben, Stufe 1 endet bei 2000.
+- Laser: das Gesicht zielt auf einen Spieler, ein roter Kreis am Boden warnt 1 s vorher, dann schlägt der Strahl ein
+  (22 Schaden, Rückstoß, Brandfleck). Wer bei 0 Leben ist, ist 3 s k. o. und erscheint in der Mitte neu.
+- Alle 7–9 s zieht sich das Gesicht rückwärts in ein Portal hinter sich zurück und taucht an einer anderen Stelle durch
+  ein neues Portal wieder auf (Schnitt an der Portalebene).
+- Schießen: Klick, F oder E (Handy: Feuer-Knopf). Antippen: ein Münzschuss, 4 Schaden. Halten: Dauerfeuer ohne Aufladen – die
+  Trommel dreht hoch und die Schussrate steigt in 1,1 s von 6 auf 13 Schuss pro Sekunde, die Streuung wächst etwas. Mit der Maus
+  fällt der erste Schuss nach 0,12 s, wer vorher zieht, sieht sich nur um. Das Fadenkreuz zeigt, wie schnell die Trommel läuft.
+  Leichte Zielhilfe auf das Gesicht, Schadenszahlen. Die drei anderen Spieler weichen Lasern aus und schießen mit.
+- Hände: beim Reden gestikuliert die rechte Hand, vor dem Laser zeigt eine Hand auf das Ziel, beim Wanken zittern beide, beim Rückzug greifen sie den Portalrand.
+- Bei 2000 Leben bricht das Gesicht ein (Risse, Wanken), der Balken springt auf Stufe II.
+- Das Gesicht bewegt sich mit Federphysik (Überschwingen beim Auftauchen): beim Reden nickt und neigt es den Kopf,
+  vor dem Laser holt es Schwung nach hinten und stößt beim Schuss vor, bei Treffern zuckt es zurück. Trifft ein Laser,
+  lacht es manchmal mit zurückgeworfenem Kopf. Rauchschwaden lösen sich von der Kapuze, der Umhang schwingt nach.
+
+**Zwischensequenz Stufe 1 → 2** (11,6 s, Steuerung gesperrt): Das Gesicht schreit, die Kamera fährt zurück, es zieht sich
+in sein Portal zurück, das zuschnappt. Am Himmel öffnen sich zwei Augen: „Ihr glaubt, ihr habt gewonnen? Nachtschwinge … KOMM!“
+Die Kamera folgt dem Drachen im Anflug, er bäumt sich brüllend mit Feuer auf, überfliegt die Plattform und sein Lebensbalken
+erscheint („Darf ich vorstellen …“). Danach gleitet die Kamera zurück zum Spieler.
+
+**Bosskampf, Stufe 2 – Nachtschwinge** (Sprungmarke „Bosskampf · Stufe 2“):
+
+- Das Gesicht flieht durch sein Portal und bleibt weg, sein Balken wird blasser („Er hat seinen Drachen geschickt“).
+  Die Stimme bleibt: der Unbekannte redet die ganze Stufe über, und wenn er spricht, leuchten zwei Augen am Himmel auf.
+- Aus der Ferne kommt der Drache, zieht brüllend tief über die Plattform und bekommt einen eigenen, kleineren und kürzeren
+  Lebensbalken unter dem des Unbekannten („Nachtschwinge · Der Drache des Unbekannten“, 1500 Leben, feuriger Verlauf, Flügelenden).
+- Er kreist um die Insel und spuckt Feuerbälle (roter Warnkreis am Boden, Explosion, 14 Schaden).
+- Immer wieder setzt er zum Feuerflug an: ein glühender Streifen mit laufenden Pfeilen zeigt die Bahn, dann fliegt er tief
+  darüber und speit Feuer, auf der Bahn lodern einige Sekunden Flammen (9 Schaden pro Treffer). Die anderen Spieler weichen aus.
+- Unter 30 % wird er rasend: schneller, mehr Feuerbälle, rote Füllung. Bei 0 stürzt er brennend ab, der Unbekannte schreit
+  „NEIN! Nachtschwinge!“, „Stufe II gebrochen“, sein Balken springt auf Stufe III (1000 Leben).
+- Der Drache hat leuchtende Adern in den Flügelhäuten, Kammflossen am Kopf, die sich bei Wut aufstellen, Glut aus den Nüstern,
+  Funkenspuren an den Flügelspitzen, und vor jedem Feuer glüht sein Hals von innen. Sein Feuer ist ein durchgehender, flackernder
+  Flammenstrahl mit Glut und Funken (statt einzelner Partikel), durch den Bauch schimmert ein pochendes Feuerherz, und die
+  Schwanzklinge glüht violett (rasend rot) und zieht eine Funkenspur.
+
+**Zwischensequenz Stufe 2 → 3** (12,6 s): Über der Plattform reißt ein Portal auf („Genug! Wenn man etwas richtig machen
+will …“), der Unbekannte fällt heraus und landet mit Blitz, Druckwelle und Beben, die Spieler werden weggeschleudert. Er kniet,
+steht langsam auf („… muss man es eben selbst tun.“), hinter ihm lodert der Nullpunkt auf: „Willkommen am Nullpunkt.
+Hier endet eure Münzenwelt!“
+
+**Bosskampf, Stufe 3 – der Unbekannte** (Sprungmarke „Bosskampf · Stufe 3“): eine Roblox-Figur, doppelt so groß wie die
+Spieler, mit Kapuze und Leerengesicht, Plattenrüstung (Brustplatte mit ∞-Zeichen, mehrlagige Schulterstücke, Armschienen, Knieschützer,
+Stiefel, Beintaschen, Halsberge), sechs kreisenden Kristallen und einem zerrissenen Umhang, der bei Drehungen nachschwingt.
+Er hat echte Knie und Ellbogen: die Füße bleiben beim Laufen auf dem Boden (Bein-IK), die Schrittfrequenz folgt der
+Geschwindigkeit, jeder Schritt wirbelt Staub auf und lässt den Boden beben. Er beschleunigt und bremst weich, dreht sich
+mit Schwung und zuckt bei Treffern. **Sein Gesicht lebt**: Er blinzelt, die leuchtenden Augen folgen dir, wenn sein Kopf nicht
+weiter drehen kann, sie verengen sich zornig beim Angriff und in der Wut-Phase (dann rötlich), kneifen sich bei harten Treffern
+zu Schlitzen zusammen; der Kiefer bewegt sich mit jedem Satz (untere Zahnreihe, glühender Rachen), dazu nickt er beim Reden.
+Nach dem Stampfer brüllt er, beim Münzregen grinst er mit offenem Maul, beim letzten Schrei reißt er Augen und Maul auf.
+Er läuft auf sein Ziel zu und wechselt zwischen vier Moves:
+
+- *Stampfer*: geht in die Hocke, springt hoch (Zielkreis am Boden) und landet mit 24 Schaden; eine Druckwelle läuft nach
+  außen, über die man springen muss (14 Schaden).
+- *Schattensprint*: eine violette Warnbahn mit laufenden Pfeilen, dann rast er sie entlang (22 Schaden).
+- *Münzregen*: reißt die Arme hoch, der Nullpunkt flammt auf und 9 Münzen (rasend 12) stürzen auf markierte Stellen (16 Schaden).
+- *Wirbelschlag*: verschwindet, taucht neben einem Spieler auf (Ring am Boden) und dreht sich mit ausgestreckten Armen (18 Schaden).
+- Unter 35 % wird er rasend („Ihr wagt es?! Ich bin der UNBEKANNTE!“): kürzere Warnzeiten, mehr Münzen. Bei 0 stirbt er: er
+  taumelt zurück, bricht mit einem Aufprall in die Knie, schreit „Nein … nein … NEEEIN!“, während Licht und weiße Adern aus ihm
+  brechen, und zerspringt in einem Blitz zu Scherben mit einem Ring aus Licht; Asche steigt auf. (Er wird nicht mehr in den Nullpunkt gezogen.)
+- Die anderen Spieler weichen Zielkreis, Warnbahn, Ring und Münzen aus und springen über die Druckwelle.
+- Hände: Panzerhandschuhe mit Handfläche, vier Fingern mit je zwei Gelenken und goldenen Krallen und einem Daumen. Beim Gehen
+  und Spotten macht er Gesten (zeigt auf einen Spieler, winkt heran „Kommt her. Alle.“, öffnet die Hand, ballt die Faust), rasend
+  ballt er beide Fäuste, jeder Angriff hat eigene Handhaltungen. In der Zwischensequenz hebt er die rechte Hand neben das Gesicht,
+  öffnet sie und ballt sie mit einem Lichtblitz zur Faust. Er atmet sichtbar (Oberkörper hebt und senkt sich).
+- Epischere Attacken: glühende Adern an Armen, Beinen und Brust, ein Runenkreis unter seinen Füßen, Funken von den Schultern.
+  Vor dem Stampfer saugt er Energie an, im Sprung zieht er eine Spur, die Landung reißt Risse in den Boden, schleudert
+  Felsbrocken hoch und lässt eine Lichtsäule aufsteigen (starkes Beben). Beim Sprint hinterlässt er Nachbilder und eine
+  Bodenspur, am Ende ein Einschlag. Der Wirbelschlag erzeugt einen violetten Tornado, beim Münzregen fallen goldene Lichtstrahlen
+  vom Himmel und jede Münze hinterlässt einen Riss.
+
+**Finale – die Wächterin** (Sprungmarke „Finale · Die Wächterin“, 35 s, Steuerung gesperrt): gut 4 s nach dem Sieg schießt
+aus dem Nullpunkt ein Licht heran: eine Ritterin in weiß-goldener Rüstung (nur etwas größer als die Spieler) mit geschlossenem
+Topfhelm – ihr Gesicht sieht man nie, nur einen leuchtenden Sehschlitz, der beim Sprechen pulsiert –, Helmbusch und Flügeln,
+Halsberge, doppelten Schulterstücken, Panzerhandschuhen, Beinschienen, Schwert an der Hüfte, Umhang, Schlüssel-Emblem auf der Brust und eigenem Jetpack. Sie bremst ab, landet in
+Heldenpose und richtet sich auf. Ihre Sätze stehen in einer eigenen, blau-goldenen Sprechblase mit Porträt („Wächterin ·
+Hüterin des Nullpunkts“): „Ihr habt es geschafft. Der Unbekannte ist fort – für immer.“, „Ich bin die Wächterin des Nullpunkts.
+Er hält alle Realitäten der Münzen zusammen – jede Münzenwelt, die es gibt.“, „Doch seine Macht ist zu groß. Der Unbekannte
+hat sie gespürt … und andere werden kommen.“, „Wir müssen den Nullpunkt verschließen, damit ihn niemand mehr missbrauchen kann!“,
+„Nehmt diese Jetpacks. Wir fliegen hinein – gemeinsam!“ Dabei gestikuliert sie: breitet die Arme aus, legt die Hand auf die Brust,
+wendet sich mit erhobenen Armen dem Nullpunkt zu, ballt die Faust und zeigt hinein. Über jedem Spieler
+fällt eine Lichtsäule, ein Jetpack setzt sich auf den Rücken. Dann heben alle ab, und eine
+Kamerafahrt begleitet die Formation an der Wächterin vorbei bis in den Nullpunkt, der immer heller aufflammt. Im Inneren wird
+das Bild weiß – und geht nahtlos ins Nichts über.
+
+**Das Nichts** (Sprungmarke „Das Nichts · Hinter dem Nullpunkt“): Aus dem Weiß öffnet sich ein Riss im Himmel, alle sinken
+nacheinander mit den Jetpacks herab und landen in eigenen Posen (Knie am Boden, Hand aufgestützt), die Wächterin zuletzt in einer
+Heldenlandung; danach dreht sie sich um und zeigt den Weg. Die Kamera fährt von oben herab, geht auf Bodenhöhe und steigt als Kran
+über Weg, Säulen und Thron. Wächterin: „Wir sind durch … Das hier liegt hinter dem Nullpunkt.“ Der Ort ist dunkler und filmischer als vorher: Himmelskuppel, zwei riesige Ringe in der Ferne, ferne Lichtschächte,
+schwebende Felsen, drei Nebelschichten, Staub in der Luft. Der Weg besteht aus schwach sichtbaren Steinplatten mit goldenen
+Kanten, über die in Abständen eine Lichtwelle läuft.
+
+- **Im Entstehen**: Das Nichts ist nie still. Schwebende Inseln zeichnen sich aus goldenen Lichtlinien, Funken ziehen sich
+  zusammen, die Insel wird mit einem Aufblitzen fest (mit Kristallen, einem Bäumchen oder Münzen obendrauf) und zerfällt nach
+  einer Weile wieder in Licht. Münzen verdichten sich aus Funken und treiben langsam zum Thron. Am Horizont drehen sich vier
+  Wolkenwirbel mit warmem Kern, aus dem Funken steigen. Alle Partikel und Leuchteffekte sind weiß und gold, nichts Buntes.
+- **Freie Zeit**: Nach der Landung kann man sich frei umsehen, so lange man will. Die Wächterin wartet auf dem Weg; erst
+  wenn man zu ihr geht (oder nach zwei Minuten), beginnt ihre Rede.
+
+- **Säulen** (vier, riesig): Schaft mit wandernden Runenbändern, Fresnel-Leuchten und einer goldenen Rinne zur Wegseite; Sockel
+  aus Steinstufen mit leuchtendem Runenband und Goldrändern, oben eine Kristallkrone mit Lichtstrahl in den Himmel, zwei Runenringe
+  kreisen. Die Kammer mit dem eingeschlossenen Inhalt sitzt jetzt tiefer (Höhe 17–53 statt hoch oben) und ist aus zehn Lamellen
+  gebaut, dahinter ein Kern. Der Inhalt steckt in einem rauen, sechseckigen **Eisblock** (Raureif, feine Risse, Fresnel-Glanz).
+- **Grau, bis abgestimmt wird**: Inhalt, Thema, Kern, Leuchten und Strahl jeder Säule sind grau. Je mehr Stimmen eine Säule hat,
+  desto mehr Farbe kehrt zurück (Sättigung folgt dem Füllstand); die Gewinner-Säule leuchtet am Ende in voller Farbe.
+- **Eigenes Thema je Säule**, das beim Reveal aus dem Nichts wächst: I · Neue Welt – drei kleine Planeten (einer mit Ring, einer
+  mit Mond) kreisen auf leuchtenden Bahnen; II · Uraltes Ei – ein Brustkorb aus Knochenrippen und eine Wirbelsäule umklammern den
+  Schaft und glühen im Herzschlag des Eis, Eierschalen-Splitter schweben herum; III · Die Klinge – sieben Schwerter stecken in
+  den Stufen, ein Ring aus Klingen dreht sich um den Schaft, Eiskristalle kreisen; IV · Die Krone – ein Kronenreif mit Zacken
+  und Edelsteinen sitzt über der Kammer, drei Goldringe drehen sich darüber, Edelsteinfunken kreisen. Auf dem Sockel jeder Säule
+  sitzt zur Wegseite eine runde Symbolplatte (Weltkugel, Ei, Schwert, Krone).
+- **Thron** (größer, 1,3-fach): Stufen aus Münzen mit violettem Teppich, Goldborte an jeder Stufenkante. Abgerundeter Goldsitz mit
+  gepolstertem Samtkissen und acht Polsterknöpfen, eine Münzreihe an der Sitzfront. Armlehnen mit Goldwange, Münzstapel-Auflage und
+  einer Schnecke (Volute) mit Münze vorne, oben ein heller Kristall. Gewölbte Goldlehne mit eingelassenem Samtfeld, eingefasst von
+  Goldperlen, darin eine kleine Münze; zwei Säulen mit leuchtenden Kugeln, obendrauf die Zackenkrone, darüber die ∞-Münze.
+  Hinter dem Thron zwei **Flügel aus großen Münzen** in Federreihen, die langsam atmen und sich beim Aufflammen weiter öffnen.
+  Dazu Münzhaufen, kreisende Münzen, vier Münzkaskaden, zwei Feuerschalen und eine Lichtsäule auf dem Sitz.
+- **Secret – der Funkspruch**: Es gibt keine Sprechblase und keine Szene mehr. Wer selbst zum Thron läuft, hört im Hintergrund
+  immer deutlicher eine leise, verrauschte Stimme (Platzhalter aus Synthesizer-Formanten und Rauschen); im Takt der Silben flackert
+  die ∞-Münze. Wer nicht hingeht, bekommt ihn nicht mit.
+- **Die Wächterin** (27 s, Steuerung gesperrt): Die Wächterin führt die Gruppe den Weg entlang; sobald man weit genug gegangen ist,
+  erklärt sie den Ort mit Gesten und eigenen Kameraeinstellungen (Nahaufnahme, Thron, Schwenk über die Säulen): „Seht euch um. Kein Wind,
+  kein Laut … nur Licht.“, „Das hier ist das Nichts …“, „Es ist das Nichts … und die Entstehung …“, „Diese vier Säulen …“, „Ihr entscheidet …“.
+- **Reveal** (30 s): Für jede Säule steigt ein Lichtband den Schaft hoch, dann fahren die Lamellen auseinander, abwechselnd in den Boden
+  und in den oberen Ring (Lichtblitz, Schockwelle über den Boden, Funken, Beben, Akkord, die Spieler schirmen die Augen ab). Dahinter
+  steht der Eisblock; er **taut von oben nach unten** auf (nasse, glänzende Schmelzkante, Tropfen fallen, Dampf steigt), ein Rest
+  Eis bleibt unten liegen. Der Inhalt wird sichtbar, bleibt aber grau und bewegt sich erst, wenn er frei ist: I · Neue Welt,
+  II · Uraltes Ei, III · Die Klinge, IV · Die Krone (Platzhalter). Die Kamera beginnt tief unten
+  und kreist dann auf Kammerhöhe; die Wächterin hebt die Hand zur jeweiligen Säule. Zum Schluss steigt ein Kran über alles.
+- **Erkundung vor der Abstimmung** (40 s): Man kann frei zu den Säulen laufen und sich die Inhalte ansehen. Die anderen
+  Spieler wandern von Säule zu Säule. Dann öffnet die Abstimmung – Gong, ein Lichtband läuft alle Säulen hoch, der Thron
+  flammt auf, Wächterin: „Jetzt! Legt die Hand an eure Säule.“
+- **Abstimmung** (Sprungmarke „Abstimmung · Die vier Säulen“): zu einer Säule laufen, E drücken oder den Hand-Knopf antippen (nach der Stimme wird er zum Haken).
+  Die Figur läuft die Stufen hoch und legt die Hand auf die Symbolplatte: Die Platte und die Runen leuchten auf, Funken sprühen,
+  ein tiefer Ton. Goldene Energie windet sich in einer Spirale um die Kammer bis in die goldene Rinne, der Inhalt in der Kammer
+  pulsiert. Danach tritt die Figur die Stufen wieder herunter. Die anderen Spieler machen es genauso an ihren
+  Säulen. Keine Schilder und kein Panel: Den Stand zeigen nur die goldenen Rinnen an den Säulen. Die Stimmen der anderen Server sind in der Vorschau simuliert, die Gewichte der Säulen sind in jedem Durchlauf
+  zufällig, damit mal die eine, mal die andere gewinnt.
+- **Balken und Ströme**: In der goldenen Rinne steigen ständig Goldperlen zum Füllstand hoch – je mehr Stimmen gerade aus allen
+  Servern kommen, desto dichter. Bei 25, 50 und 75 % läuft ein Goldring um die Säule und es klingt ein Ton. Auf den goldenen
+  Strömen treiben Münzen zum Thron; erreicht ein Strom den Thron, flammt er mit Funken und einem Akkord auf.
+- **Entscheidung** (Sprungmarke „Entscheidung · Der Münzfalter“): Es gewinnt die Säule, die zuerst **5.000 Stimmen** hat
+  (Rinne voll); ist nach **45 Sekunden** keine so weit, gewinnt die höchste. Läuft gerade noch deine eigene Berührung, wartet die
+  Entscheidung, bis deine Stimme gezählt ist. Die Gewinner-Säule flammt auf und bekommt ihre volle Farbe zurück. Die anderen drei **zerfallen nacheinander
+  von oben nach unten**: Der Schaft löst sich in kleine Würfel mit glühender Kante auf, Stein- und Goldwürfel brechen ab, wirbeln
+  nach außen und treiben nach oben weg, dazu Lichtstaub; Strahl, Leuchten und Ströme verblassen.
+- **Der Münzfalter**: Farbige Lichtfunken strömen aus der Kammer der Gewinner-Säule und formen davor eine **Kristallpuppe** –
+  ein facettierter Eistropfen mit einem Band aus Goldpunkten an einem goldenen Faden. Sie pulsiert dreimal wie ein Herzschlag,
+  immer schneller und heller, zittert und **zerspringt in Zeitlupe** (Splitter, Münzen, Glitzer, Lichtstrahlen, Schockring). Der
+  Falter hängt zuerst mit zusammengeklappten Flügeln da und **entfaltet sie langsam**, während ein Lichtimpuls von der Wurzel bis
+  in die Spitzen durch die Adern läuft; die Kamera fährt dabei von der Seite um ihn herum auf seinen Rücken und zieht sich zurück.
+  Mit ein paar kräftigen Schlägen hebt er ab. Vorder- und Hinterflügel sind gemalt: weiß-eisblau an der Wurzel, nach außen
+  Kobaltblau und Violett, kristallene Facetten zwischen weißen Adern mit Goldkern, ein dunkler Rand mit weißen Punkten, je Flügel
+  eine Goldmünze als Augenfleck, am Rand Kristallsplitter. Die Flügel schimmern je nach Blickwinkel in Regenbogenfarben, ein
+  Lichtschein wandert über sie, einzelne Funkeln blitzen auf, die Spitzen biegen sich beim Schlag, Vorder- und Hinterflügel
+  schlagen leicht versetzt. Der Körper: Brust aus facettiertem Kristall, Kopf mit dunkel glänzenden Augen, ein Hinterleib aus
+  Münzen und Lichtperlen, der im Flügelschlag mitschwingt, ein goldener Rollrüssel, sechs Beine (im Flug angelegt, beim Schlüpfen
+  und Landen ausgestreckt) und geschwungene goldene Fühler mit Münzspitzen, die mitwippen. Er wechselt zwischen Flatterschlägen und
+  kurzen Gleitphasen mit ruhig gehaltenen Flügeln und fliegt in einer **Spirale** zu dir, legt sich in die
+  Kurven (die Kamera neigt sich mit), hinter den Flügelspitzen ziehen **Lichtschweife**, er schüttelt blauen, violetten und goldenen
+  Glitzer ab und verliert eine Spur kleiner Goldmünzen. Die Kamera bleibt erst bei der Säule, folgt ihm dann und schwenkt in einem
+  Bogen über deine Schulter, zuletzt seitlich auf die Hand. Die anderen Spieler treten zurück und schauen zu, die Wächterin kniet
+  schweigend. Er setzt sich auf deinen erhobenen Finger und öffnet und schließt langsam die Flügel. Die Kamera zoomt heran, die
+  Zeit wird langsam, dein Finger berührt ihn, er klappt die Flügel zu und zerspringt in Kristallsplitter, Münzen und Glitzer, ein
+  Schockring läuft über den Boden – Lichtblitz, Klang, und alles wird **weiß**. Während Entscheidung und Münzfalter sagt die
+  Wächterin nichts.
+- **Rückkehr** (Sprungmarke „Rückkehr · Zurück auf der Insel“): Aus dem Weiß tauchen alle hoch über dem Startpunkt der Insel auf
+  und sinken an ihren Jetpacks langsam herunter (Gleitpose mit ausgebreiteten Armen, man kann schon lenken). Wer landet, wirbelt
+  Staub auf und jubelt kurz, dann verschwinden die Jetpacks.
+  Danach läuft man frei auf der Insel herum.
+- Die filmischen Kamerafahrten sieht man in der Kamera „Fokus“ (Taste C); in „Frei“ bleibt die Kamera bei der Figur.
+
+**Der Nullpunkt** (ab der Plattform weit entfernt im Hintergrund): eine riesige Kugel aus wirbelndem Plasma mit Strahlenkranz, Halo,
+pulsierendem Herzschlag-Ring und Staubscheibe. 190 Münzen kreisen auf einer leuchtenden Bahn in Form einer liegenden Acht
+(Lemniskate) um ihn, dazu 360 Funken. Beim Münzregen und in den Zwischensequenzen flammt er auf.
+
+**Waffen-Vorschau** (`waffe.html`, Modell und Effekte in `waffe.js`, Klänge in `klang.js`, von beiden Seiten genutzt): der
+*Siegelbrecher* auf einem Drehsockel mit Explosionsansicht und beschrifteten Teilen, „In der Hand“ an einer Figur, eine
+Projektil-Teststrecke mit Zeitlupe und ein Bereich „Klang“ zum Anhören der einzelnen Töne.
+- Modell: geschwungener Griff mit Rippen und beweglichem Abzug, Obsidian-Gehäuse mit gravierten Goldplatten, durch deren Runen Licht
+  zur Mündung läuft, Kristallkern im runden Fenster, offene Trommel mit sechs Münzen, Lichtrohr im Goldkäfig, drei gravierte
+  Runenringe, drei gebogene Klauen mit Kristallspitzen und Blitzen dazwischen, Energiezelle am Vordergriff.
+- Schuss: Lauf gleitet zurück, Waffe kippt über eine Feder, Mündungsfeuer aus Stern, drei Flammen und Ring, Münze fliegt heraus.
+  Dauerfeuer steigert die Rate von 6 auf 13 Schuss pro Sekunde; bei Hitze öffnen sich Kühlklappen, danach steigt Rauch auf.
+  Bei voller Drehzahl ist jede achte Münze größer, heller und tiefer im Klang (gleicher Schaden).
+- Treffer: Blitz, zwei Ringe, Funken zurück zum Schützen, die Münze zerspringt in goldene Splitter.
+- Feste Teile gleichen Materials werden zu einem Netz verschmolzen (90 Zeichenaufrufe statt 93, bei 2,5-mal so vielen Dreiecken).
+
+**Klang** (`klang.js`): alle Töne werden berechnet, es gibt keine Audiodateien. Rezepte (`KLANG.make`) mit mehreren Varianten je
+Klang, dazu ein Mischpult (`KLANG.create`) mit Gruppen für Effekte, Waffe, Umgebung und Musik, eigenem Hall je Welt, Kompressor
+und Begrenzer. Drache, Riese, Einschläge und Schüsse der anderen kommen aus ihrer Richtung und werden mit der Entfernung leiser
+und dumpfer. Dazu Schritte, Sprung, Landung, Vögel (verstummen, wenn das Portal wächst), Herzschlag bei wenig Leben, Jetpack,
+Flügelschläge und Silben unter den Dialogen. Die Kampfmusik (146 BPM, d-Moll, 16 Takte) hat vier Stufen: Zwischensequenz, Gesicht,
+Drache, Riese; bei großen Explosionen tritt sie kurz zurück.
+
+- **Nur Dialoge als Text**: Im Bild stehen keine großen Titel-Einblendungen mehr, kein Ladetext (nur ein Kreisel), keine
+  Schilder an Säulen und Thron und keine Tafel über dem Portal. Geblieben sind die Dialoge, der Countdown-Banner, die Namen von
+  Boss und Drache an ihren Lebensbalken, Steuerungs-Hinweise, Schadenszahlen, kleine Meldungen und die Namensschilder über den
+  Spielern. Alle Knöpfe sind nur noch Symbole: Kamera, Ton, Vollbild, Springen, Feuer, Hand anlegen, Start (Play) und Neu
+  starten; die Kapitel unter dem Bild sind Punkte (die Namen stehen im Ablauf darunter). Das Start-Panel hat keinen Text und
+  keine Timer-Auswahl mehr.
+- Laufen mit WASD, Maus ziehen zum Umsehen, Leertaste springen; auf dem Handy Joystick links und Umsehen rechts.
+- Kamera im ganzen Event: standardmäßig frei (auch in Zwischensequenzen und Kamerafahrten: Maus ziehen kreist um die eigene Figur,
+  Mausrad zoomt; wer nichts tut, wird langsam in Blickrichtung der Szene gedreht). Mit Taste C oder dem Kamera-Knopf oben rechts
+  wechselt man auf Fokus, die Kinokamera; im Kampf richtet Fokus den Blick weich auf den Boss. Ein Hinweis „C Fokus: Kinokamera“
+  erscheint zu Beginn jeder Sequenz.
+- Die Figur bewegt sich mit: sie beschleunigt und bremst weich, beim Anlaufen lehnt sie sich nach vorn, beim Abbremsen kurz zurück und
+  fängt sich mit den Armen, die Schrittweite wächst mit dem Tempo, in Kurven legt sie sich schräg,
+  beim Sprung zieht sie im Steigen die Beine an und rudert im Fallen, bei der Landung federt sie in die Knie. Wippen und Vorlehnen beim Laufen, Arme hoch beim Sprung, Atmen im Stand, der Kopf folgt dem
+  Portal. Bei der Öffnung schützt sie das Gesicht, im Sog stemmt sie sich dagegen und rudert mit den Armen.
+- Die anderen Spieler beschleunigen und bremsen ebenfalls weich und laufen mit Schrittanimation zu ihren Plätzen, statt zu gleiten.
+- Alle Bewegungen in den Zwischensequenzen sind langsam und schwer: Drehungen beschleunigen und bremsen weich, Arme und Beine
+  folgen der Pose mit Verzögerung und flattern im Wind.
+- Unter der Vorschau Sprungmarken zu jedem Abschnitt. Alle Töne sind mit Web Audio erzeugt (keine Dateien).
+- Die Insel lädt `normal-teile.txt`, `normal-modelle.txt` und `sky/normal/` aus `lobby/` (im Artifact liegen sie unter `insel/`).
+
+### Bildqualität
+
+- **Bildkette (`POST`)**: Jede Szene wird mit Kantenglättung in ein HDR-Bild gerendert, danach folgen Umgebungsverdeckung, Leuchten in 6 Stufen, Lichtstrahlen, Tiefenunschärfe (nur in Sequenzen, nur der Hintergrund), Farbstimmung, Vignette und feines Korn. Die Werte je Welt stehen in `LOOK`.
+- **Qualitätsstufen**: 2 (voll), 1 (Startwert auf dem Handy), 0 (sparsam). Läuft es zu langsam, geht die Stufe von selbst herunter, zuletzt sinkt die Auflösung auf 0,8. Ein auf 30 Bilder begrenztes Display zählt nicht als langsam. `window.__q` (0–2, vor dem Laden gesetzt) legt die Stufe zum Testen fest. Ohne Halbfloat-Unterstützung wird direkt gerendert, wie früher.
+- **Umgebungslicht**: `envFor(welt)` malt je Welt einen kleinen Himmel und beleuchtet damit alle Materialien (Spiegelungen auf Münzen, Gold und Rüstung).
+- **Himmel**: Die Nebel von Weltraum und Tunnel werden einmal in eine Würfeltextur gemalt (`bakeSky`), nur die Sterne laufen live. Neue Rauschhimmel ebenso einbacken, sonst kosten sie jedes Bild.
+- **Figuren und Kulisse**: Figuren mit Haaren (`HAIR`), Gesicht, Ärmeln, Gürtel und Schuhen, Kanten über `rbox` gerundet. Geprägte Münzen, Felsen mit glühenden Adern (auch bei den Brocken des Riesen), schwebende Inselstücke mit Tannen im Tunnel, Marmorweg mit Goldadern im Nichts.
+- **Zufall**: `rnd()` ist gemeinsam und gesetzt. Zusätzliche Aufrufe müssen `seed` sichern und zurücksetzen, sonst verschiebt sich die ganze Kulisse.
+
+## Jadefest (`jadefest/`)
+
+Event in einer eigenen Welt: Ein Torii-Portal führt in ein japanisches Dorf über den Wolken. Fünf Stände geben je drei
+Quests (Suche, Rätsel, Prüfung), drei Hüter in Bambuswald, Quellenberg und Shogunburg je eine weitere (freiwillig, für
+den Tempel nicht nötig). Jede Quest bringt Jademünzen für den Jade-Laden, jeder fertige Stand eine limitierte
+Münze. Sind alle fünf Stände fertig, öffnet sich der Tempel: fünf Gaben finden, das Drachenritual rufen, die geheime
+Münze „drache“ bekommen und eine eigene Münze wählen, die vielleicht die Mutation Drachenseele erhält.
+
+| Regel | Wert | Wo ändern |
+|---|---|---|
+| Chance auf Drachenseele | 3 % je Ritual | `MutationsChance` in `Einstellungen` |
+| Wert mit Drachenseele | ×25 | `MutationsFaktor` in `Einstellungen` |
+| Rituale | 1 am Tag | `RitualeProTag` in `Einstellungen` |
+| Geheime Münze | sicher beim ersten Ritual | `js/kern/regeln.js` |
+| Neuer Ort entdeckt | 25 Jademünzen, einmal je Ort | `EVENT.entdeckerLohn` in `js/daten.js` |
+| Sterne je Quest | 1 bis 3, nur Zierde | `sterne` in `js/daten.js` |
+
+**Welt:** rund 44.000 Teile. In Roblox lädt das Modell „Dorf“ für jeden Gast ganz (`PersistentPerPlayer`), die Modelle
+„Bambuswald“, „Quellenberg“ und „Burg“ kommen und gehen mit der Entfernung. Dafür muss `StreamingEnabled` an sein.
+Tasten: K Weltkarte mit Schnellreise, Umschalt sprinten, J Questbuch, M Sammlung.
+
+Die **Werkstatt** (Knopf mit den Reglern, nur in der Vorschau) springt zu Stand, Tempel und Laden, nimmt Name, Preis und
+Text der acht Waren auf und lädt das Paket. Waren ohne Namen bleiben verhüllt und sind nicht zu kaufen.
+
+**Nach Roblox:** Paket laden, entpacken, `Jadefest.rbxmx` im Workspace einfügen und in der Command Bar
+`require(workspace.Jadefest.Installieren)()` ausführen. Die Schritte stehen auch in `LIES MICH.txt` im Paket.
+
+| Ordner | Inhalt |
+|---|---|
+| `js/welt/`, `js/bau.js` | Welt als eine Liste von Roblox-Bauteilen, für Vorschau und Paket dieselbe |
+| `js/kern/` | Spiellogik und Oberfläche, einmal geschrieben und nach Luau übersetzt |
+| `js/spiel/`, `js/rendern/` | Nur Vorschau: Figur, Kamera, Klang, Zeichnen |
+| `luau/` | Handgeschriebene Luau-Teile: Server, Speichern, Plattform |
+| `js/export/` | Baut `.rbxmx` und `.zip` im Browser. `skripte.js` ist erzeugt, nicht von Hand ändern |
+| `werkzeug/` | `baue-skripte.mjs` (nach jeder Änderung an `js/kern/`, `js/daten.js`, `js/effekte.js`, `js/klang.js`, `js/stoffe.js` oder `luau/`) und `baue-artifact.mjs` (eine Datei für das Artifact) |
+
+## Der Ursprung (`prolog/`)
+
+Film zur Vorgeschichte (2:41 min, 1600 × 680, 24 Bilder/s, 29 Einstellungen, ohne Text bis auf den Titel am Ende): Ein
+vermummter Wanderer mit Maske und leuchtenden Gläsern zieht durch eine riesige Welt, über eine alte Hängebrücke und durch
+einen Sturm, bis er eine Münze in Form einer Unendlichkeit findet. In seinem Turmlabor untersucht er sie mit Lupe, Feder,
+Feuer, Wasser und Strahlen. Ein Versuch gerät außer Kontrolle, die Münze zerspringt in Millionen kleiner Münzen und fliegt
+ins All.
+
+- `ursprung.mp4` ist der fertige Film (`bilder/` = Szenenbilder, benannt nach der Startsekunde), `index.html` zeigt ihn mit
+  Sprungmarken zu den Szenen.
+- `quelle/` enthält alles, woraus der Film entsteht (three.js 0.170). Drehbuch, Schnitt und Kamera stehen in `film.js`.
+  - Der Mann: `figur.js` (Körper, Gang, Nachbewegungen), `gewand.js` (Ärmel, Hose, Kapuze, Schal), `form.js` (Handschuhe mit
+    beweglichen Fingern, Stiefel, Tasche), `stoff.js` (Stoffsimulation für Umhang, Mantel und Schal).
+  - Die Reise: `welt.js`, `schlucht.js` (Hängebrücke), `wetter.js` (Nebelmeer, Wolken, Regen, Blitze), `wesen.js` (Himmelsrochen
+    und die mechanische Eule).
+  - Das Labor: `labor.js` (Maschine), `einrichtung.js` (Raum), `tisch.js` (Arbeitstisch mit Zeichnung, Brenner und Wasserglas).
+  - Das Finale: `muenze.js`, `knall.js`, `all.js`. Himmel, Materialien und Nachbearbeitung: `kern.js`.
+  - Jedes Bild hängt nur von der Filmzeit ab, auch der Stoff rechnet in festen Schritten. Die Bewegungsunschärfe entsteht aus 2
+    bis 16 Zwischenbildern (`UNSCHARF` in `film.js`), am meisten beim Zerspringen und beim Flug durchs All.
+  - `quelle/film.html?live` spielt den Film direkt im Browser (braucht eine starke Grafikkarte), `film.html?t=42` zeigt ein
+    einzelnes Bild.
+  - Ton: `ton.py` (Partitur, Geräusche, Mischung) mit den Klängen aus `klang.py` (Orchester, Chor, Trommeln). Alles ist
+    errechnet (numpy, scipy), ohne fremde Aufnahmen.
+- Neu rendern (Node mit Playwright, `THREE_DIR` = entpacktes npm-Paket `three@0.170.0`), aus `prolog/quelle/`:
+
+  ```bash
+  for i in 1 2 3 4; do node render.mjs bilder 0 3870 1 1600 & done; wait   # die Prozesse teilen sich die Einstellungen auf
+  node render.mjs . --marken
+  python3 ton.py marken.json ton.wav
+  V="-c:v libx264 -preset veryslow -b:v 1466k -maxrate 6500k -bufsize 13000k -aq-mode 3 -level:v 4.0 -vf hqdn3d=2.5:2:5:4,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709"
+  ffmpeg -framerate 24 -i bilder/%05d.jpg $V -pass 1 -an -f null -
+  ffmpeg -framerate 24 -i bilder/%05d.jpg -i ton.wav $V -pass 2 -af "volume=-1.5dB,aresample=192000,alimiter=limit=0.74:attack=3:release=60:level=false,aresample=44100" -c:a aac -b:a 160k -movflags +faststart ../ursprung.mp4
+  ```
+
+  Schnelle Vorschau ohne Bewegungsunschärfe: `RUHIG=1 node render.mjs vorschau 0 3870 3 480` rechnet jedes dritte Bild in klein.
 
 ## Lobby & Spiel (`lobby/`)
 

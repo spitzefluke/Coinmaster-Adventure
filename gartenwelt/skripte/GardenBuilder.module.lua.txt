@@ -1,0 +1,2028 @@
+-- Coinmaster Adventure · Münzbaumgarten bauen
+-- Automatisch erzeugt von der Coinmaster-Webseite. Änderungen besser dort machen
+-- und neu übertragen, sonst gehen sie beim nächsten Import verloren.
+-- Angepasst im Insel-Editor (Trapez-Gärten, Beetabstand passt sich an, Zaun in Spielergröße, Zaun-Upgrade, Gartenarten,
+-- Beetformen, Zauberwirbel). Beim nächsten Import
+-- von der Coinmaster-Webseite wird diese Datei überschrieben: die Änderungen dort übernehmen.
+
+-- GardenBuilder.Build(garden) baut den Garten als Model: Boden mit Zaun, Tor und Schild, darauf nur die Beete
+-- in Reihen. garden = { Beds = Anzahl, Fence = Zaun-Id, Plots = { [i] = { Tree = id, Stage = 1–3, Ripe = n, Progress = 0–1, Golden = bool, Wilted = bool } oder false } }
+-- Wilted (Gartenregeln, GardenData.Wilts): der Baum passt nicht zur Gartenart. Er wird braun (LootBuilder.Wilt), hängt etwas,
+-- verliert braune Blätter, ohne Leuchten und Timer; ein Schild „🥀 Welk“ sagt, wo er wächst.
+-- (Stage und Ripe aus GardenData.Stage/Ripe; aus Progress folgt die Phase, GardenData.PhaseOf). Beet 1 liegt vorne links (von der Kamera vor dem Tor aus).
+-- Über wachsenden Bäumen schwebt ein Timer; GardenBuilder.SetTimer(model, i, text, fortschritt) zählt ihn weiter.
+-- Animation: GardenBuilder.Animate(model, zeit, dt) jedes Bild aufrufen. Bäume wachsen dann stufenlos mit dem
+-- Fortschritt (Plot.Progress bzw. SetTimer), wiegen sich im Wind, wachsende atmen leicht und lassen Blättchen
+-- aufsteigen. Plot.Fresh = true: Das Beet hat gerade eine neue Stufe erreicht, der Baum ploppt mit Funken auf.
+-- Tag und Nacht: Animate liest Lighting.ClockTime. Nachts leuchten Früchte (bei Legendär+ auch die Laubspitzen),
+-- ein Licht in der Krone geht an und Glühwürmchen kommen heraus.
+-- Zaun (Effekte laufen über StepFx): garden.FenceFrom = alter Zaun → Wechsel, der alte wird abgebaut, der neue folgt dicht
+-- dahinter; garden.FenceLevelFrom = alte Stufe → der Zaun wächst auf die neue Höhe; garden.Intro = true → neuer Garten,
+-- der Zaun wird rundherum aufgebaut. GardenBuilder.Teardown(model) baut den Zaun ab, blendet den Rest aus und räumt weg.
+-- Gewöhnlich/Selten: Handwerker (Pfosten rammen sich mit Staub ein, Felder fliegen heran), ab Episch Magie (zwei
+-- Lichtkugeln laufen vom Tor um den Garten, der Zaun setzt sich aus Licht zusammen; je seltener, desto mehr Funken).
+-- Gartenart-Wechsel: garden.StyleFrom = alte Art → Zauberwirbel: der neue Boden breitet sich in Platten von der Mitte aus,
+-- die alten Beete versinken mit Staubwolke, die neuen wachsen mit Funken-Puff hoch.
+-- Reife Früchte hüpfen ab und zu kurz hoch und blitzen auf (Teile mit FruchtReif/FruchtNr aus LootBuilder.Tree).
+-- Effekte (jedes Bild GardenBuilder.StepFx(os.clock()) aufrufen):
+--   GardenBuilder.HarvestFx(altesModel, beet, ziel, text, farbe): Ernte – die reifen Früchte springen aus dem Baum und
+--     fliegen in einem Bogen zum Ziel (Position oder Funktion), dort funkeln sie; darüber steigt der Text auf ("+6 …").
+--     Vor dem Zerstören des alten Garten-Models aufrufen.
+--   GardenBuilder.PlantFx(model, beet, baum): Säen – die Samentüte schwebt über das Beet, reißt mit Papierfetzen auf, der
+--     Samen fällt in einem Lichtstrahl in die Erde (Staub, Lichtring), dann ploppt der Keimling auf.
+-- Jeder Baum trägt das Attribut Beet (Nummer).
+-- GardenBuilder.BedPosition(i, beds, shape) gibt die Mitte eines Beets zurück.
+-- Trapez-Bereiche: garden.Shape = { Front = Breite vorne (Tor), Back = Breite hinten, Depth = Tiefe }. Der Garten füllt
+-- dann den ganzen Bereich, die Beete liegen in Reihen von vorne nach hinten, so viele wie in die Breite passen.
+-- In großen Bereichen rücken die Beete auseinander (GardenBuilder.ShapeLayout: Abstand 7 bis 12 Studs), die erste Reihe
+-- liegt GardenBuilder.FrontGap (12) Studs hinter dem Torzaun; passt es sonst nicht, rückt sie bis auf 5 nach vorne.
+-- garden.FenceLevel = 1 (Zaun so hoch wie ein Spieler) oder 2 (doppelt so hoch), Höhen in GardenData.FenceHeights.
+-- garden.Style = Gartenart (GardenData.Gardens): Boden, Beetform (LootBuilder.Bed), Weg und ein Luft-Effekt.
+-- Bis zu GardenData.Garden.MaxBeds (16) Beete; Teile, die zur Gartenart gehören, tragen das Attribut "Gartenart".
+
+local GardenData = require(script.Parent.GardenData)
+local LootBuilder = require(script.Parent.LootBuilder)
+
+local GardenBuilder = {}
+
+-- Animations-Daten je gebautem Garten (schwache Schlüssel: verschwindet mit dem Model)
+local animated = setmetatable({}, { __mode = "k" })
+local modelBase = setmetatable({}, { __mode = "k" }) -- Ort jedes Gartens (Build: am Ursprung, GardenBuilder.Move verschiebt)
+local fenceInfo = setmetatable({}, { __mode = "k" }) -- Zaun je Garten: Id, Stufe, Höhe, Pfad (für die Zaun-Effekte)
+local startFenceFx -- Zaun-Effekte (unten bei den Effekten)
+local gateAnim = setmetatable({}, { __mode = "k" }) -- Tor
+local styleAnim = setmetatable({}, { __mode = "k" }) -- Gartenart-Wechsel (Zauberwirbel)
+
+-- Teile eines Baums relativ zu seinem Fußpunkt merken; gibt eine Funktion zum Setzen (Ort, Größe) zurück.
+-- Früchte schaukeln, reife pulsieren. Größen werden nur gesetzt, wenn sich die Größe ändert (spart Arbeit je Bild).
+-- Laub, das im Wind flattert (kleine eigene Drehung je Teil, oben mehr als unten)
+local FLUTTER = { Laub = true, Crown = true, Bluete = true, Knospe = true, Rankenblatt = true, Wedel = true, Zweig = true, Blatt = true, Aehre = true, Halm = true, Moos = true, Schleier = true }
+local function easeBack(k) k = math.clamp(k, 0, 1) return 1 + 2.7 * (k - 1) ^ 3 + 1.7 * (k - 1) ^ 2 end
+-- place(cf, k, t, bend, grow): bend = Auslenkung (Vector3, je Stud Höhe) – die Krone biegt sich, der Fuß bleibt stehen;
+-- grow 0–1 = der Baum entfaltet sich von unten nach oben (neue Phase), nil = fertig.
+-- Schmetterlinge (Falter) fliegen im Kreis um die Krone und schlagen mit den Flügeln, Teile mit Orbit kreisen.
+local function rigTree(tree, base)
+	local parts = {}
+	local H = math.max(1, tree:GetAttribute("Height") or 3)
+	for n, p in ipairs(tree:GetDescendants()) do
+		if p:IsA("BasePart") then
+			local fruit = p.Name == "Frucht"
+			-- reife Frucht: alle ihre Teile hüpfen gemeinsam (FruchtNr), der Glanzpunkt blitzt auf
+			local hop = p:GetAttribute("FruchtReif") and p:GetAttribute("FruchtNr") or nil
+			local off = base:ToObjectSpace(p.CFrame)
+			local e = { Part = p, Offset = off, Size = p.Size, Spin = fruit and n * 0.7 or nil, Pulse = fruit and p:GetAttribute("Reif") and n or nil, Hop = hop, Glint = hop and p.Name == "Glanz" and p.Transparency or nil, F = math.clamp(off.Position.Y / H, 0, 1.3), Flutter = FLUTTER[p.Name] and n or nil }
+			if p:GetAttribute("OrbitY") then
+				e.C = Vector3.new(p:GetAttribute("OrbitX") or 0, p:GetAttribute("OrbitY") or 0, p:GetAttribute("OrbitZ") or 0)
+				e.Orbit = p:GetAttribute("Orbit")
+				e.Bob = p:GetAttribute("OrbitHub")
+				local fa = p:GetAttribute("Falter")
+				if fa then
+					e.Falter = fa
+					e.Side = p:GetAttribute("Seite") or 0
+					e.R = p:GetAttribute("OrbitR") or 2
+					e.A = p:GetAttribute("FalterA") or 0
+				end
+			end
+			table.insert(parts, e)
+		end
+	end
+	local lastK, lastG = nil, nil
+	return function(cf, k, t, bend, grow)
+		local resize = lastK == nil or math.abs(k - lastK) > 0.0005 or grow ~= lastG
+		lastK, lastG = k, grow
+		local kk = math.max(k, 0.01)
+		for _, e in ipairs(parts) do
+			local o = e.Offset
+			local sk = kk
+			if grow then sk = kk * math.max(0.01, easeBack((grow - e.F * 0.45) / 0.55)) end
+			if e.Pulse and t then
+				e.Part.Size = e.Size * sk * (1 + math.sin(t * 3.2 + e.Pulse) * 0.09)
+			elseif resize then
+				e.Part.Size = e.Size * sk
+			end
+			if e.Falter and t then
+				-- Schmetterling: Kreis um die Krone, auf und ab, Flügel schlagen
+				local dir = e.Falter % 2 == 0 and -1 or 1
+				local a = e.A + t * (0.55 + (e.Falter % 3) * 0.12) * dir
+				local r = e.R * (1 + 0.1 * math.sin(t * 0.9 + e.Falter))
+				local pos = Vector3.new(e.C.X + math.cos(a) * r, e.C.Y + math.sin(t * 1.7 + e.Falter * 2) * 0.4, e.C.Z + math.sin(a) * r) * k
+				local tan = Vector3.new(-math.sin(a), 0.15 * math.cos(t * 1.7 + e.Falter * 2), math.cos(a)) * dir
+				local body = CFrame.lookAt(pos, pos + tan)
+				if e.Side ~= 0 then
+					local flap = 0.25 + 0.65 * math.abs(math.sin(t * 12 + e.Falter * 1.7))
+					body = body * CFrame.Angles(0, 0, -e.Side * flap) * CFrame.new(e.Side * 0.17 * k, 0, 0.02 * k)
+				end
+				e.Part.CFrame = cf * body
+				continue
+			end
+			local at = o.Position * k
+			local rot = o.Rotation
+			if e.Orbit and t then
+				-- kreist um die Mitte der Bahn (Irrlichter schweben dabei auf und ab)
+				local rel = o.Position - e.C
+				local ang = t * e.Orbit
+				local c, s = math.cos(ang), math.sin(ang)
+				local bob = e.Bob and math.sin(t * 1.3 + rel.X * 2) * e.Bob or 0
+				at = (e.C + Vector3.new(rel.X * c - rel.Z * s, rel.Y + bob, rel.X * s + rel.Z * c)) * k
+				rot = CFrame.Angles(0, -ang, 0) * rot
+			end
+			if bend then
+				at = at + bend * (e.F * e.F * H * k)
+			end
+			if e.Hop and t then
+				-- kurzer Hüpfer, jede Frucht zu ihrer Zeit
+				at = at + Vector3.new(0, math.max(0, math.sin(t * 2.6 + e.Hop * 1.9)) ^ 6 * 0.22 * k, 0)
+				if e.Glint then
+					local flash = math.max(0, math.sin(t * 1.1 + e.Hop * 2.3)) ^ 16
+					e.Part.Transparency = e.Glint * (1 - flash)
+				end
+			end
+			if e.Spin and t then
+				e.Part.CFrame = cf * CFrame.new(at) * CFrame.Angles(math.sin(t * 2.1 + e.Spin) * 0.18, 0, math.cos(t * 1.7 + e.Spin) * 0.18) * rot
+			elseif e.Flutter and t and bend then
+				local fl = 0.07 * e.F
+				e.Part.CFrame = cf * CFrame.new(at) * CFrame.Angles(math.sin(t * 4.3 + e.Flutter) * fl, 0, math.cos(t * 3.7 + e.Flutter * 1.3) * fl) * rot
+			else
+				e.Part.CFrame = cf * CFrame.new(at) * rot
+			end
+		end
+	end
+end
+
+-- Nacht 0–1 aus der Uhrzeit (Lighting.ClockTime): ab 17 Uhr dunkler, 20–5 Uhr ganz Nacht, bis 7 Uhr wieder Tag
+local Lighting = game:GetService("Lighting")
+local function nightFactor()
+	local h = Lighting.ClockTime % 24
+	if h >= 20 or h < 5 then return 1 end
+	if h >= 17 then return (h - 17) / 3 end
+	if h < 7 then return 1 - (h - 5) / 2 end
+	return 0
+end
+GardenBuilder.NightFactor = nightFactor
+
+-- Zielgröße eines Baums aus Phase (1–5) und Fortschritt (0–1 bis ausgewachsen)
+local function growScale(phase, progress)
+	if phase <= 1 then
+		return 0.55 + 0.75 * math.clamp(progress / 0.15, 0, 1) -- Keimling wird größer
+	elseif phase == 2 then
+		return 0.7 + 0.5 * math.clamp((progress - 0.15) / 0.19, 0, 1) -- Schössling
+	elseif phase == 3 then
+		return 0.42 + 0.48 * math.clamp((progress - 0.34) / 0.46, 0, 1) -- Jungbaum
+	elseif phase == 4 then
+		return 0.9 + 0.1 * math.clamp((progress - 0.8) / 0.2, 0, 1) -- Knospen, fast ausgewachsen
+	end
+	return 1
+end
+
+GardenBuilder.Columns = 4
+GardenBuilder.Spacing = 7
+
+local function part(className, props, parent)
+	local p = Instance.new(className)
+	p.Anchored = true
+	p.CanCollide = false
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for key, value in pairs(props) do
+		p[key] = value
+	end
+	p.Parent = parent
+	return p
+end
+
+local UP = CFrame.Angles(0, 0, math.rad(90)) -- Zylinder aufrecht
+local FRONT = CFrame.Angles(0, math.rad(90), 0) -- Zylinder zeigt nach vorne (−Z)
+
+local function ball(parent, name, size, pos, color, material, transparency)
+	return part("Part", { Name = name, Shape = Enum.PartType.Ball, Size = Vector3.new(size, size, size), CFrame = CFrame.new(pos), Color = color, Material = material or Enum.Material.SmoothPlastic, Transparency = transparency or 0 }, parent)
+end
+
+-- Seltenheits-Effekte am Beet (wachsen nicht mit): ab Episch Lichtpunkte, ab Legendär Aura und Licht,
+-- ab Göttlich ein Leuchtring im Beet; ??? schillert in allen Farben (Farbe setzt Animate)
+local function rarityFx(model, tree, base, height, entry)
+	local rarity = GardenData.RarityById[tree.Rarity]
+	local rank = rarity.Index
+	if rank < 2 then return end
+	local color = rarity.Color
+	local function emitter(parent, props)
+		local e = Instance.new("ParticleEmitter")
+		e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		e.LightEmission = 1
+		for key, value in pairs(props) do e[key] = value end
+		e.Parent = parent
+		return e
+	end
+	-- Glühwürmchen schwirren um alle Bäume ab Selten (seltener = mehr)
+	local swarm = part("Part", { Name = "Gluehwuermchen", Size = Vector3.new(4, height * 0.8, 4), Transparency = 1, CFrame = base * CFrame.new(0, height * 0.5, 0) }, model)
+	emitter(swarm, { Color = ColorSequence.new(Color3.fromRGB(230, 255, 140), color), Lifetime = NumberRange.new(3, 5), Speed = NumberRange.new(0.3, 0.8), SpreadAngle = Vector2.new(180, 180), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.22), NumberSequenceKeypoint.new(0.7, 0.18), NumberSequenceKeypoint.new(1, 0) }), Rate = 0.6 + rank * 0.35, RotSpeed = NumberRange.new(-40, 40), Acceleration = Vector3.new(0, 0.15, 0) })
+	if rank < 3 then return end
+	local holder = part("Part", { Name = "Aura", Size = Vector3.new(3, height * 0.6, 3), Transparency = 1, CFrame = base * CFrame.new(0, height * 0.55, 0) }, model)
+	local motes = emitter(holder, { Color = ColorSequence.new(color, Color3.new(1, 1, 1)), Lifetime = NumberRange.new(2, 3.2), Speed = NumberRange.new(0.2, 0.7), SpreadAngle = Vector2.new(180, 180), Size = NumberSequence.new(0.28, 0), Rate = 2 + rank, Acceleration = Vector3.new(0, 0.4, 0) })
+	entry.Fx = { motes }
+	if rank >= 4 then
+		local glow = emitter(holder, { Color = ColorSequence.new(color), Lifetime = NumberRange.new(1.5, 2.5), Speed = NumberRange.new(0, 0.2), SpreadAngle = Vector2.new(180, 180), Size = NumberSequence.new(1.4, 0), Transparency = NumberSequence.new(0.7, 1), Rate = 2 + rank * 0.5 })
+		table.insert(entry.Fx, glow)
+		local l = Instance.new("PointLight")
+		l.Color = color
+		l.Brightness = 1 + (rank - 4) * 0.4
+		l.Range = 9 + rank
+		l.Parent = holder
+		entry.Light = l
+	end
+	if rank >= 6 then
+		-- Leuchtring: Neon-Scheibe, deren Mitte von Erde verdeckt wird
+		local ringCf = base * CFrame.new(0, 0.03, 0) * CFrame.Angles(0, 0, math.rad(90))
+		local ring = part("Part", { Name = "Leuchtring", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.06, 4.7, 4.7), CFrame = ringCf, Color = color, Material = Enum.Material.Neon, Transparency = 0.25 }, model)
+		part("Part", { Name = "RingMitte", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.07, 4.1, 4.1), CFrame = ringCf, Color = Color3.fromRGB(96, 64, 40), Material = Enum.Material.Pebble }, model)
+		entry.Ring = ring
+	end
+	entry.Rainbow = rarity.Rainbow
+end
+
+-- Kronen ohne Laub: dort fallen keine Blätter
+local NO_LEAFFALL = { crystal = true, crystalpear = true, prism = true, void = true, coral = true, star = true, planet = true, rainbow = true, aurora = true, firework = true, balloon = true, confetti = true, ghost = true, lighttree = true }
+
+local function moveModel(model, offset)
+	for _, p in ipairs(model:GetDescendants()) do
+		if p:IsA("BasePart") then
+			p.CFrame = offset * p.CFrame
+		end
+	end
+end
+
+-- Plätze für Beete in einem Trapez (vorne = −Z, Breite vorne front, hinten back, Tiefe depth), Reihe 1 vorne
+-- gap = Abstand der ersten Reihe (Mitte) vom Torzaun
+GardenBuilder.FrontGap = 12
+function GardenBuilder.Slots(front, back, depth, spacing, gap)
+	local s = spacing or GardenBuilder.Spacing
+	local out, hz = {}, depth / 2
+	local function width(z)
+		return front + (back - front) * (z + hz) / depth
+	end
+	local z = -hz + (gap or GardenBuilder.FrontGap)
+	while z + 2.7 <= hz - 1.2 + 1e-6 do
+		local half = math.min(width(z - 2.7), width(z + 2.7)) / 2 - 1.5 - 2.7
+		if half >= 0 then
+			local cnt = math.floor(2 * half / s + 1e-6) + 1
+			for i = 0, cnt - 1 do
+				table.insert(out, Vector3.new(((cnt - 1) / 2 - i) * s, 0, z))
+			end
+		end
+		z = z + s
+	end
+	return out
+end
+
+-- Großer Bereich: die Beete rücken auseinander (größter Abstand von 7 bis 12, bei dem alle MaxBeds Beete passen)
+GardenBuilder.MaxBeds = GardenData.Garden.MaxBeds
+-- Abstand und Torabstand für einen Trapez-Bereich: möglichst weit hinten (FrontGap), dann möglichst weit auseinander
+function GardenBuilder.ShapeLayout(shape)
+	for gap = GardenBuilder.FrontGap, 5, -1 do
+		local s = 12
+		while s >= GardenBuilder.Spacing do
+			if #GardenBuilder.Slots(shape.Front, shape.Back, shape.Depth, s, gap) >= GardenBuilder.MaxBeds then
+				return s, gap
+			end
+			s = s - 0.5
+		end
+	end
+	return GardenBuilder.Spacing, 5
+end
+function GardenBuilder.ShapeSpacing(shape)
+	return (GardenBuilder.ShapeLayout(shape))
+end
+function GardenBuilder.ShapeSlots(shape)
+	local s, gap = GardenBuilder.ShapeLayout(shape)
+	return GardenBuilder.Slots(shape.Front, shape.Back, shape.Depth, s, gap)
+end
+
+function GardenBuilder.BedPosition(i, beds, shape)
+	if shape then
+		local slots = GardenBuilder.ShapeSlots(shape)
+		if slots[i] then
+			return slots[i]
+		end
+	end
+	local cols = GardenBuilder.Columns
+	local rows = math.ceil(beds / cols)
+	local row = math.floor((i - 1) / cols)
+	local col = (i - 1) % cols
+	local s = GardenBuilder.Spacing
+	-- die Kamera schaut von vorne (−Z): +X liegt links, Reihe 1 vorne
+	return Vector3.new(((cols - 1) / 2 - col) * s, 0, (row - (rows - 1) / 2) * s)
+end
+
+-- Luft-Effekt je Gartenart (GardenData.Gardens … Look.Fx): Höhe des Emitters über der Wiese, Richtung, Aussehen
+local FX = {
+	snow = { Y = 11, Dir = Enum.NormalId.Bottom, Color = Color3.fromRGB(255, 255, 255), Size = 0.35, Speed = { 2, 3 }, Life = { 4, 6 }, Rate = 18, Tex = "rbxasset://textures/particles/smoke_main.dds", Light = 0.3, Accel = Vector3.new(0.6, 0, 0.3), Spread = 25 },
+	petals = { Y = 10, Dir = Enum.NormalId.Bottom, Color = Color3.fromRGB(255, 170, 205), Size = 0.4, Speed = { 1.4, 2.4 }, Life = { 5, 7 }, Rate = 7, Tex = "rbxasset://textures/particles/smoke_main.dds", Light = 0.2, Accel = Vector3.new(1.2, 0, 0.5), Spread = 35, Rot = 120 },
+	dust = { Y = 1.2, Dir = Enum.NormalId.Top, Color = Color3.fromRGB(240, 214, 160), Size = 0.3, Speed = { 0.3, 0.8 }, Life = { 3, 5 }, Rate = 6, Tex = "rbxasset://textures/particles/smoke_main.dds", Light = 0.4, Accel = Vector3.new(0.8, 0, 0), Spread = 60 },
+	glitter = { Y = 0.8, Dir = Enum.NormalId.Top, Color = Color3.fromRGB(255, 200, 235), Size = 0.45, Speed = { 0.5, 1.5 }, Life = { 1.5, 2.5 }, Rate = 8, Tex = "rbxasset://textures/particles/sparkles_main.dds", Light = 1, Spread = 30 },
+	bubbles = { Y = 0.05, Dir = Enum.NormalId.Top, Color = Color3.fromRGB(220, 245, 255), Size = 0.35, Speed = { 1.5, 3 }, Life = { 1.5, 2.5 }, Rate = 10, Tex = "rbxasset://textures/particles/smoke_main.dds", Light = 0.5, Spread = 15 },
+	-- Event-Gartenarten (Runde 8); Colors = Farbverlauf über die Lebenszeit
+	confetti = { Y = 10, Dir = Enum.NormalId.Bottom, Color = Color3.fromRGB(255, 214, 60), Colors = { Color3.fromRGB(255, 90, 160), Color3.fromRGB(255, 214, 60), Color3.fromRGB(90, 200, 255), Color3.fromRGB(120, 230, 120), Color3.fromRGB(180, 120, 255) }, Size = 0.3, Speed = { 1.2, 2 }, Life = { 5, 7 }, Rate = 10, Tex = "rbxasset://textures/particles/smoke_main.dds", Light = 0.4, Accel = Vector3.new(0.4, 0, 0.3), Spread = 40, Rot = 200 },
+	hearts = { Y = 0.6, Dir = Enum.NormalId.Top, Color = Color3.fromRGB(255, 110, 150), Size = 0.4, Speed = { 0.6, 1.2 }, Life = { 3, 5 }, Rate = 6, Tex = "rbxasset://textures/particles/sparkles_main.dds", Light = 0.6, Spread = 25 },
+	pollen = { Y = 1.5, Dir = Enum.NormalId.Top, Color = Color3.fromRGB(255, 230, 120), Size = 0.22, Speed = { 0.2, 0.6 }, Life = { 4, 6 }, Rate = 10, Tex = "rbxasset://textures/particles/smoke_main.dds", Light = 0.8, Accel = Vector3.new(0.5, 0, 0.3), Spread = 80 },
+	sun = { Y = 0.4, Dir = Enum.NormalId.Top, Color = Color3.fromRGB(255, 220, 120), Size = 0.35, Speed = { 0.4, 1 }, Life = { 1.5, 3 }, Rate = 8, Tex = "rbxasset://textures/particles/sparkles_main.dds", Light = 1, Spread = 40 },
+	leaves = { Y = 10, Dir = Enum.NormalId.Bottom, Color = Color3.fromRGB(232, 112, 42), Colors = { Color3.fromRGB(232, 112, 42), Color3.fromRGB(200, 60, 40), Color3.fromRGB(240, 180, 60) }, Size = 0.42, Speed = { 1.2, 2 }, Life = { 5, 7 }, Rate = 8, Tex = "rbxasset://textures/particles/smoke_main.dds", Light = 0.1, Accel = Vector3.new(1.4, 0, 0.6), Spread = 35, Rot = 160 },
+	wisps = { Y = 0.6, Dir = Enum.NormalId.Top, Color = Color3.fromRGB(125, 255, 154), Size = 0.5, Speed = { 0.2, 0.5 }, Life = { 3, 5 }, Rate = 5, Tex = "rbxasset://textures/particles/sparkles_main.dds", Light = 1, Accel = Vector3.new(0.4, 0, 0.2), Spread = 70 },
+}
+
+local function sign(parent, text, cf, size, bg, fg)
+	local board = part("Part", { Name = "Schild", Size = size, CFrame = cf, Color = bg, Material = Enum.Material.WoodPlanks }, parent)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.CanvasSize = Vector2.new(size.X * 50, size.Y * 50)
+	gui.Parent = board
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.Font = Enum.Font.GothamBlack
+	label.TextScaled = true
+	label.TextColor3 = fg
+	label.Text = text
+	label.Parent = gui
+	return board
+end
+
+function GardenBuilder.Build(garden)
+	local anim = {}
+	local beds = garden.Beds
+	local cols = GardenBuilder.Columns
+	local rows = math.max(1, math.ceil(beds / cols))
+	local s = GardenBuilder.Spacing
+	local width, depth = cols * s + 3, rows * s + 3
+	-- Trapez-Bereich: Garten füllt den Bereich; passen nicht alle Beete hinein, bleibt es beim Rechteck
+	local shape = garden.Shape
+	if shape and #GardenBuilder.ShapeSlots(shape) < beds then
+		shape = nil
+	end
+	local hf, hb = width / 2, width / 2
+	if shape then
+		hf, hb, depth = shape.Front / 2, shape.Back / 2, shape.Depth
+		width = math.max(shape.Front, shape.Back)
+	end
+	local model = Instance.new("Model")
+	model.Name = "Muenzbaumgarten"
+
+	local wood = Color3.fromRGB(150, 104, 62)
+	-- Gartenart (garden.Style): Boden, Beete, Weg und Luft-Effekt
+	local look = GardenData.GardenLook(garden.Style)
+	local function lk(e)
+		return Color3.fromHex(e[1]), Enum.Material[e[2]], e[3] or 0
+	end
+	-- Bodenschicht (y = Mitte, h = Dicke); Trapez: schräge Seiten als flach liegende Keile (B = rechter Winkel)
+	local function slab(name, y, h, e, into)
+		into = into or model
+		local color, material, transparency = lk(e)
+		local main = part("Part", { Name = name, Size = Vector3.new(math.min(hf, hb) * 2, h, depth), CFrame = CFrame.new(0, y, 0), Color = color, Material = material, Transparency = transparency }, into)
+		main:SetAttribute("Gartenart", true)
+		if math.abs(hf - hb) > 0.05 then
+			local function tri(a, b, c)
+				local z, yv = b - a, c - b
+				local d, l = z.Magnitude, yv.Magnitude
+				z, yv = z.Unit, yv.Unit
+				local x = yv:Cross(z)
+				local size = Vector3.new(h, l, d)
+				if x.Y < 0 then
+					z, yv = -yv, -z
+					x = yv:Cross(z)
+					size = Vector3.new(h, d, l)
+				end
+				part("WedgePart", { Name = name, Size = size, CFrame = CFrame.fromMatrix((a + c) / 2 + Vector3.new(0, y, 0), x, yv, z), Color = color, Material = material, Transparency = transparency }, into):SetAttribute("Gartenart", true)
+			end
+			local wide, narrow = math.max(hf, hb), math.min(hf, hb)
+			local zw = hf > hb and -depth / 2 or depth / 2
+			for _, side in ipairs({ -1, 1 }) do
+				tri(Vector3.new(side * wide, 0, zw), Vector3.new(side * narrow, 0, zw), Vector3.new(side * narrow, 0, -zw))
+			end
+		end
+		return main
+	end
+	local ground
+	if look.Bottom then
+		-- Wassergarten: Seegrund unten, darüber klares Wasser
+		slab("Seegrund", -0.9, 0.2, look.Bottom)
+		ground = slab("Wiese", -0.4, 0.8, look.Ground)
+	else
+		ground = slab("Wiese", -0.5, 1, look.Ground)
+	end
+	model.PrimaryPart = ground
+	-- Weg vom Tor
+	do
+		local color, material = lk(look.Path)
+		part("Part", { Name = "Weg", Size = Vector3.new(2.6, 1, 4), CFrame = CFrame.new(0, -0.48, -depth / 2 - 1.5), Color = color, Material = material }, model):SetAttribute("Gartenart", true)
+	end
+	-- Luft-Effekt über dem ganzen Garten
+	local air = look.Fx and FX[look.Fx]
+	if air then
+		local holder = part("Part", { Name = "Gartenluft", Size = Vector3.new(math.max(2, math.min(hf, hb) * 2 - 2), 0.2, math.max(2, depth - 2)), CFrame = CFrame.new(0, air.Y, 0), Transparency = 1, CanTouch = false, CanQuery = false, CastShadow = false }, model)
+		holder:SetAttribute("Gartenart", true)
+		local em = Instance.new("ParticleEmitter")
+		em.Name = "Effekt"
+		em.Texture = air.Tex
+		em.EmissionDirection = air.Dir
+		if air.Colors then
+			local keys = {}
+			for i, c in ipairs(air.Colors) do
+				table.insert(keys, ColorSequenceKeypoint.new((i - 1) / (#air.Colors - 1), c))
+			end
+			em.Color = ColorSequence.new(keys)
+		else
+			em.Color = ColorSequence.new(air.Color)
+		end
+		em.LightEmission = air.Light
+		em.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, air.Size), NumberSequenceKeypoint.new(1, air.Size * 0.6) })
+		em.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.15), NumberSequenceKeypoint.new(0.8, 0.3), NumberSequenceKeypoint.new(1, 1) })
+		em.Speed = NumberRange.new(air.Speed[1], air.Speed[2])
+		em.Lifetime = NumberRange.new(air.Life[1], air.Life[2])
+		em.Rate = air.Rate
+		em.SpreadAngle = Vector2.new(air.Spread, air.Spread)
+		em.Acceleration = air.Accel or Vector3.zero
+		if air.Rot then
+			em.Rotation = NumberRange.new(0, 360)
+			em.RotSpeed = NumberRange.new(-air.Rot, air.Rot)
+		end
+		em.Parent = holder
+	end
+
+	-- Zaun rundherum im gewählten Stil (garden.Fence), vorne mit Tor in der Mitte. Eigenes Model „Zaun“,
+	-- damit ein Wechsel animiert werden kann (garden.FenceFrom = vorheriger Zaun).
+	-- Zaun so hoch wie ein Spieler (Stufe 1) oder doppelt so hoch (Stufe 2); das Tor bleibt so breit wie bei Stufe 1
+	local fenceId = garden.Fence or "holzzaun"
+	local level = garden.FenceLevel or 1
+	local function scaleOf(id)
+		return LootBuilder.FenceScale(id, GardenData.FenceHeight(level))
+	end
+	local hz = depth / 2
+	local gate = 1.6 * LootBuilder.FenceScale(fenceId, GardenData.FenceHeight(1))
+	local function buildFence(id, name)
+		local f = Instance.new("Model")
+		f.Name = name
+		local k = scaleOf(id)
+		-- jedes Stück (Pfosten, Feld) als eigenes Model: so kann der Zaun Stück für Stück auf- und abgebaut werden
+		LootBuilder.FenceRun(f, id, Vector3.new(-hb, 0, hz), Vector3.new(hb, 0, hz), nil, k, true)
+		LootBuilder.FenceRun(f, id, Vector3.new(-hf, 0, -hz), Vector3.new(-hb, 0, hz), nil, k, true)
+		LootBuilder.FenceRun(f, id, Vector3.new(hf, 0, -hz), Vector3.new(hb, 0, hz), nil, k, true)
+		LootBuilder.FenceRun(f, id, Vector3.new(-hf, 0, -hz), Vector3.new(-gate, 0, -hz), nil, k, true)
+		LootBuilder.FenceRun(f, id, Vector3.new(gate, 0, -hz), Vector3.new(hf, 0, -hz), nil, k, true)
+		for i, x in ipairs({ -gate, gate }) do
+			LootBuilder.FencePost(f, id, Vector3.new(x, 0, -hz), 3.2, i, k, true)
+		end
+		f.Parent = model
+		return f
+	end
+	local fenceK = scaleOf(fenceId)
+	local fence = buildFence(fenceId, "Zaun")
+	-- Tor: zwei Flügel im Stil des Zauns, die aufgehen, wenn jemand in den Garten will (Attribut TorOffen
+	-- oder ein Spieler nah am Eingang); jeder Zaun hat seine eigene Art aufzugehen (GateStyle)
+	do
+		local leaves = {}
+		for _, side in ipairs({ -1, 1 }) do
+			local holder = Instance.new("Model")
+			holder.Name = "Torfluegel"
+			local hinge = Vector3.new(side * gate, 0, -hz)
+			LootBuilder.GateLeaf(holder, fenceId, hinge, Vector3.new(0, 0, -hz), fenceK)
+			holder:SetAttribute("Stueck", "leaf")
+			holder:SetAttribute("Fuss", CFrame.new(side * gate / 2, 0, -hz))
+			holder.Parent = model
+			local hcf = CFrame.new(hinge)
+			local list = {}
+			for _, p in ipairs(holder:GetDescendants()) do
+				if p:IsA("BasePart") then
+					table.insert(list, { Part = p, Rel = hcf:Inverse() * p.CFrame, T = p.Transparency })
+				end
+			end
+			table.insert(leaves, { Side = side, Hinge = hcf, Parts = list })
+		end
+		gateAnim[model] = { Leaves = leaves, Open = 0, Style = LootBuilder.GateStyle(fenceId), Gate = gate, Scale = fenceK }
+	end
+	local signBoard = sign(model, "Münzbaumgarten", CFrame.new(0, 3.2 * fenceK + 0.7, -hz), Vector3.new(math.max(4.4, 2 * gate + 1.2), 1.2, 0.2), wood, Color3.fromRGB(255, 222, 120))
+	signBoard.Name = "Torschild"
+	modelBase[model] = CFrame.new()
+
+	for i = 1, beds do
+		local pos = GardenBuilder.BedPosition(i, beds, shape)
+		-- Beet in der Form der Gartenart (Holzkasten, Sandsteinring, Eisrand, Steinkreis, Keks, schwimmende Insel)
+		local _, signAt = LootBuilder.Bed(model, CFrame.new(pos), look, "Beet" .. i)
+		local num = sign(model, tostring(i), CFrame.new(pos + signAt), Vector3.new(0.7, 0.6, 0.12), Color3.fromRGB(240, 226, 196), Color3.fromRGB(70, 46, 28))
+		num:SetAttribute("Gartenart", true)
+		-- Pfahl unter dem Nummernschild
+		part("Part", { Name = "Schildpfahl", Size = Vector3.new(0.12, signAt.Y - 0.3, 0.12), CFrame = CFrame.new(pos + Vector3.new(signAt.X, (signAt.Y - 0.3) / 2, signAt.Z + 0.12)), Color = Color3.fromRGB(120, 84, 52), Material = Enum.Material.Wood }, model):SetAttribute("Gartenart", true)
+		local plot = garden.Plots and garden.Plots[i]
+		if plot and plot.Tree then
+			local tree = GardenData.ById[plot.Tree]
+			local stage = plot.Stage or 1
+			local progress = plot.Progress or (stage >= 3 and 1 or 0)
+			local phase = stage >= 3 and 5 or math.min(4, GardenData.PhaseOf(progress))
+			local t = LootBuilder.Tree(tree, stage, plot.Ripe or 0, true, { Phase = phase, Golden = plot.Golden, Level = plot.Level })
+			-- welk (Gartenregeln: passt nicht zur Gartenart): braune Blätter, kein Leuchten, wächst nicht weiter
+			local wilted = plot.Wilted == true
+			if wilted then LootBuilder.Wilt(t) end
+			local base = CFrame.new(pos + Vector3.new(0, 0.4, 0))
+			moveModel(t, base)
+			t:SetAttribute("Beet", i)
+			t.Parent = model
+			-- für die Animation merken
+			local entry = { Place = rigTree(t, base), Base = base, Stage = stage, Look = phase, Progress = progress, Shown = growScale(phase, progress), Phase = i * 1.7, Fresh = plot.Fresh, Born = nil, Height = t:GetAttribute("Height") or 2, Wilted = wilted }
+			entry.Place(base, entry.Shown)
+			anim[i] = entry
+			if not wilted then rarityFx(model, tree, base, entry.Height, entry) end
+			-- Dünger wirkt (plot.Boost vom Client): Riesenwuchs macht die Pflanze 35 % größer und lässt sie leuchten,
+			-- Wachstum lässt grüne Funken aufsteigen, Goldchance goldene, mehr Ernte violette
+			local boost = not wilted and type(plot.Boost) == "table" and plot.Boost or nil
+			if boost then
+				local cols = {}
+				if boost.Grow then table.insert(cols, Color3.fromRGB(120, 255, 140)) end
+				if boost.Gold then table.insert(cols, Color3.fromRGB(255, 214, 80)) end
+				if boost.Mult then table.insert(cols, Color3.fromRGB(200, 140, 255)) end
+				if boost.Giant then table.insert(cols, Color3.fromRGB(120, 255, 200)) end
+				if #cols == 0 then table.insert(cols, Color3.fromRGB(200, 255, 160)) end
+				local holder = part("Part", { Name = "Duenger" .. i, Size = Vector3.new(2.4, 0.3, 2.4), Transparency = 1, CFrame = base * CFrame.new(0, 0.5, 0) }, model)
+				local fx = Instance.new("ParticleEmitter")
+				fx.Name = "Duengerfunken"
+				fx.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+				fx.Color = ColorSequence.new(cols[1], cols[#cols])
+				fx.LightEmission = 1
+				fx.Lifetime = NumberRange.new(1.2, 2.2)
+				fx.Speed = NumberRange.new(1.2, 2.4)
+				fx.SpreadAngle = Vector2.new(25, 25)
+				fx.Acceleration = Vector3.new(0, 0.6, 0)
+				fx.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 0) })
+				fx.Rate = boost.Giant and 9 or 5
+				fx.Parent = holder
+				if boost.Giant then
+					entry.Giant = 1.35
+					local light = Instance.new("PointLight")
+					light.Name = "Riesenlicht"
+					light.Color = Color3.fromRGB(150, 255, 190)
+					light.Brightness = 1.6
+					light.Range = 12
+					light.Parent = holder
+					entry.GiantLight = light
+					local hl = Instance.new("Highlight")
+					hl.Name = "Riesenwuchs"
+					hl.FillTransparency = 1
+					hl.OutlineColor = Color3.fromRGB(150, 255, 190)
+					hl.OutlineTransparency = 0.35
+					hl.DepthMode = Enum.HighlightDepthMode.Occluded
+					hl.Adornee = t
+					hl.Parent = t
+				end
+				t:SetAttribute("Duenger", true)
+			end
+			-- Nacht: Früchte (und bei Legendär+ die hellen Laubspitzen) leuchten, ein Licht in der Krone, Glühwürmchen
+			if not wilted then
+				local rank = GardenData.RarityById[tree.Rarity].Index
+				local glow = {}
+				for _, p in ipairs(t:GetDescendants()) do
+					if p:IsA("BasePart") and (p.Name == "Frucht" or (rank >= 4 and p:GetAttribute("Spitze"))) then
+						table.insert(glow, { Part = p, Material = p.Material })
+					end
+				end
+				local holder = part("Part", { Name = "Nacht", Size = Vector3.new(3.4, entry.Height * 0.7, 3.4), Transparency = 1, CFrame = base * CFrame.new(0, entry.Height * 0.6, 0) }, model)
+				local light = Instance.new("PointLight")
+				light.Color = rank >= 4 and GardenData.RarityById[tree.Rarity].Color or tree.Fruit
+				light.Brightness = 0
+				light.Range = 9 + rank
+				light.Parent = holder
+				local flies = Instance.new("ParticleEmitter")
+				flies.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+				flies.Color = ColorSequence.new(Color3.fromRGB(220, 255, 120), Color3.fromRGB(255, 236, 140))
+				flies.LightEmission = 1
+				flies.Lifetime = NumberRange.new(3, 6)
+				flies.Speed = NumberRange.new(0.2, 0.7)
+				flies.SpreadAngle = Vector2.new(180, 180)
+				flies.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.25, 0.2), NumberSequenceKeypoint.new(0.75, 0.16), NumberSequenceKeypoint.new(1, 0) })
+				flies.Rate = 0
+				flies.Parent = holder
+				entry.Night = { Glow = glow, Light = light, Flies = flies, MaxRate = 1.5 + rank * 0.4, Power = 1 + rank * 0.18 + ((plot.Ripe or 0) > 0 and 0.6 or 0), Lit = false }
+			end
+			-- schillernde (goldene ???) Bäume: Laub läuft durch alle Farben
+			if plot.Golden and GardenData.RarityById[tree.Rarity].Rainbow and not wilted then
+				entry.Shimmer = {}
+				for _, p in ipairs(t:GetDescendants()) do
+					if p:IsA("BasePart") and p:GetAttribute("Schillern") then table.insert(entry.Shimmer, p) end
+				end
+			end
+			-- ab Jungbaum fallen ab und zu Blätter und treiben im Wind davon (der Ahorn im Herbst mehr); welke Bäume verlieren
+			-- braune Blätter. Ohne Blattfall: Pflanzen (zu klein) und Kronen ohne Laub (Kristall, Sterne, Ballons, Feuerwerk …)
+			if phase >= 3 and not tree.Plant and not NO_LEAFFALL[tree.Crown] then
+				local crownAt = part("Part", { Name = "Blattfall", Size = Vector3.new(3, 0.5, 3), Transparency = 1, CFrame = base * CFrame.new(0, entry.Height * 0.62, 0) }, model)
+				local fall = Instance.new("ParticleEmitter")
+				fall.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+				local lc = wilted and Color3.fromRGB(150, 118, 72) or plot.Golden and Color3.fromRGB(255, 208, 64) or tree.Leaf
+				fall.Color = ColorSequence.new(lc, lc:Lerp(Color3.fromRGB(150, 90, 40), 0.35))
+				fall.LightEmission = 0.1
+				fall.Lifetime = NumberRange.new(3, 5)
+				fall.Speed = NumberRange.new(0.2, 0.6)
+				fall.SpreadAngle = Vector2.new(180, 180)
+				fall.Acceleration = Vector3.new(0.9, -1.1, 0.3)
+				fall.RotSpeed = NumberRange.new(-120, 120)
+				fall.Rotation = NumberRange.new(0, 360)
+				fall.Size = NumberSequence.new(0.26, 0.18)
+				fall.Rate = wilted and 0.9 or tree.Crown == "maple" and 1.6 or 0.5
+				fall.Parent = crownAt
+			end
+			-- reif: Funkeln fällt aus der Krone und ein paar Früchte liegen schon im Beet
+			if (plot.Ripe or 0) > 0 and not wilted then
+				local rain = part("Part", { Name = "Muenzregen", Size = Vector3.new(2.6, 0.2, 2.6), Transparency = 1, CFrame = base * CFrame.new(0, entry.Height * 0.6, 0) }, model)
+				local drop = Instance.new("ParticleEmitter")
+				drop.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+				drop.Color = ColorSequence.new(tree.Fruit, Color3.fromRGB(255, 240, 180))
+				drop.LightEmission = 0.8
+				drop.Lifetime = NumberRange.new(1, 1.5)
+				drop.Speed = NumberRange.new(0, 0.6)
+				drop.SpreadAngle = Vector2.new(20, 20)
+				drop.Acceleration = Vector3.new(0, -9, 0)
+				drop.Size = NumberSequence.new(0.34, 0.2)
+				drop.Rate = 1.5 + plot.Ripe * 1.5
+				drop.Parent = rain
+				local rng = Random.new(i * 13)
+				for c = 1, plot.Ripe * 2 do
+					local a = rng:NextNumber(0, math.pi * 2)
+					local r = rng:NextNumber(0.9, 1.9)
+					part("Part", { Name = "Bodenfrucht", Shape = Enum.PartType.Ball, Size = Vector3.new(0.42, 0.42, 0.42), CFrame = base * CFrame.new(math.cos(a) * r, 0.2, math.sin(a) * r), Color = plot.Golden and Color3.fromRGB(255, 208, 64) or tree.Fruit, Material = Enum.Material.Neon }, model)
+				end
+			end
+			local fx = part("Part", { Name = "Wachsen" .. i, Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 1, CFrame = base * CFrame.new(0, 0.3, 0) }, model)
+			if stage < 3 and not wilted then
+				-- Blättchen steigen auf, solange der Baum wächst
+				local leaves = Instance.new("ParticleEmitter")
+				leaves.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+				leaves.Color = ColorSequence.new(tree.Leaf, tree.Leaf:Lerp(Color3.new(1, 1, 1), 0.5))
+				leaves.LightEmission = 0.5
+				leaves.Lifetime = NumberRange.new(1.2, 2)
+				leaves.Speed = NumberRange.new(0.8, 1.8)
+				leaves.SpreadAngle = Vector2.new(30, 30)
+				leaves.Size = NumberSequence.new(0.22, 0)
+				leaves.Rate = 3
+				leaves.Parent = fx
+			end
+			if plot.Fresh then
+				-- neue Stufe erreicht: Funken
+				local pop = Instance.new("ParticleEmitter")
+				pop.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+				pop.Color = ColorSequence.new(tree.Fruit, Color3.new(1, 1, 1))
+				pop.LightEmission = 1
+				pop.Lifetime = NumberRange.new(0.5, 1)
+				pop.Speed = NumberRange.new(4, 8)
+				pop.SpreadAngle = Vector2.new(180, 180)
+				pop.Drag = 3
+				pop.Size = NumberSequence.new(0.35, 0)
+				pop.Rate = 0
+				pop.Parent = fx
+				pop:Emit(stage >= 3 and 40 or 20)
+				-- Blätter wirbeln hoch, ein Lichtring läuft über die Erde (Animate lässt ihn wachsen und ausblenden)
+				local burst = Instance.new("ParticleEmitter")
+				burst.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+				burst.Color = ColorSequence.new(tree.Leaf, tree.Leaf:Lerp(Color3.new(1, 1, 1), 0.5))
+				burst.LightEmission = 0.4
+				burst.Lifetime = NumberRange.new(0.8, 1.4)
+				burst.Speed = NumberRange.new(2, 5)
+				burst.SpreadAngle = Vector2.new(35, 35)
+				burst.Acceleration = Vector3.new(0, -3, 0)
+				burst.RotSpeed = NumberRange.new(-180, 180)
+				burst.Size = NumberSequence.new(0.3, 0.05)
+				burst.Rate = 0
+				burst.Parent = fx
+				burst:Emit(16 + phase * 4)
+				entry.GrowRing = part("Part", { Name = "Wachstumsring", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.06, 0.5, 0.5), CFrame = base * CFrame.new(0, 0.08, 0) * CFrame.Angles(0, 0, math.rad(90)), Color = GardenData.RarityById[tree.Rarity].Color:Lerp(Color3.new(1, 1, 1), 0.3), Material = Enum.Material.Neon, Transparency = 0.2 }, model)
+			end
+			-- Wachstums-Timer über dem Beet, solange der Baum wächst (Text setzt GardenBuilder.SetTimer)
+			if wilted then
+				-- Schild über dem welken Baum: warum er welkt und wo er wächst (folgt der Spitze wie der Timer)
+				local holder = part("Part", { Name = "Welk" .. i, Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 1, CFrame = base * CFrame.new(0, entry.Height * entry.Shown + 1, 0) }, model)
+				entry.Timer = holder
+				local gui = Instance.new("BillboardGui")
+				gui.Name = "Welk"
+				gui.Size = UDim2.new(4.6, 0, 1.3, 0)
+				gui.MaxDistance = 70
+				gui.Parent = holder
+				local bg = Instance.new("Frame")
+				bg.Size = UDim2.fromScale(1, 1)
+				bg.BackgroundColor3 = Color3.fromRGB(46, 32, 22)
+				bg.BackgroundTransparency = 0.12
+				bg.Parent = gui
+				local corner = Instance.new("UICorner")
+				corner.CornerRadius = UDim.new(0.3, 0)
+				corner.Parent = bg
+				local stroke = Instance.new("UIStroke")
+				stroke.Color = Color3.fromRGB(201, 162, 106)
+				stroke.Thickness = 2
+				stroke.Parent = bg
+				local head = Instance.new("TextLabel")
+				head.BackgroundTransparency = 1
+				head.Position = UDim2.new(0.05, 0, 0.06, 0)
+				head.Size = UDim2.new(0.9, 0, 0.5, 0)
+				head.Font = Enum.Font.GothamBlack
+				head.TextScaled = true
+				head.TextColor3 = Color3.fromRGB(255, 216, 160)
+				head.Text = "🥀 Welk"
+				head.Parent = bg
+				local why = Instance.new("TextLabel")
+				why.BackgroundTransparency = 1
+				why.Position = UDim2.new(0.05, 0, 0.56, 0)
+				why.Size = UDim2.new(0.9, 0, 0.36, 0)
+				why.Font = Enum.Font.GothamBold
+				why.TextScaled = true
+				why.TextColor3 = Color3.new(1, 1, 1)
+				why.Text = GardenData.FitText(tree)
+				why.Parent = bg
+			elseif (plot.Stage or 1) < 3 then
+				local holder = part("Part", { Name = "Timer" .. i, Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 1, CFrame = base * CFrame.new(0, entry.Height * entry.Shown + 1, 0) }, model)
+				entry.Timer = holder
+				local gui = Instance.new("BillboardGui")
+				gui.Name = "Timer"
+				gui.Size = UDim2.new(3.4, 0, 1.15, 0)
+				gui.AlwaysOnTop = true
+				gui.Parent = holder
+				local bg = Instance.new("Frame")
+				bg.Size = UDim2.fromScale(1, 1)
+				bg.BackgroundColor3 = Color3.fromRGB(24, 21, 31)
+				bg.BackgroundTransparency = 0.15
+				bg.Parent = gui
+				local corner = Instance.new("UICorner")
+				corner.CornerRadius = UDim.new(0.3, 0)
+				corner.Parent = bg
+				local stroke = Instance.new("UIStroke")
+				stroke.Color = GardenData.RarityById[tree.Rarity].Color
+				stroke.Thickness = 2
+				stroke.Parent = bg
+				local text = Instance.new("TextLabel")
+				text.Name = "Zeit"
+				text.BackgroundTransparency = 1
+				text.Size = UDim2.new(1, 0, 0.62, 0)
+				text.Font = Enum.Font.GothamBlack
+				text.TextScaled = true
+				text.TextColor3 = Color3.new(1, 1, 1)
+				text.Text = plot.Timer or ""
+				text.Parent = bg
+				local bar = Instance.new("Frame")
+				bar.Name = "Balken"
+				bar.Position = UDim2.new(0.08, 0, 0.7, 0)
+				bar.Size = UDim2.new(0.84, 0, 0.16, 0)
+				bar.BackgroundColor3 = Color3.fromRGB(60, 52, 74)
+				bar.Parent = bg
+				local fill = Instance.new("Frame")
+				fill.Name = "Fuellung"
+				fill.Size = UDim2.new(plot.Progress or 0, 0, 1, 0)
+				fill.BackgroundColor3 = Color3.fromRGB(111, 191, 74)
+				fill.Parent = bar
+			end
+		end
+	end
+	-- Gartenart-Wechsel (garden.StyleFrom = vorherige Art): ein Zauberwirbel aus Funken dreht sich über dem Garten,
+	-- Boden und Beete der alten Art versinken, die neuen wachsen von der Mitte nach außen aus dem Boden (in Animate)
+	if garden.StyleFrom and garden.StyleFrom ~= garden.Style then
+		local oldLook = GardenData.GardenLook(garden.StyleFrom)
+		local old = Instance.new("Model")
+		old.Name = "AlteGartenart"
+		old.Parent = model
+		if oldLook.Bottom then
+			slab("Seegrund", -0.9, 0.2, oldLook.Bottom, old)
+			slab("Wiese", -0.4, 0.8, oldLook.Ground, old)
+		else
+			slab("Wiese", -0.5, 1, oldLook.Ground, old)
+		end
+		for i = 1, beds do
+			LootBuilder.Bed(old, CFrame.new(GardenBuilder.BedPosition(i, beds, shape)), oldLook, "AltesBeet")
+		end
+		local reach = math.max(hf, hb, depth / 2, 1)
+		local function list(parts, rising)
+			local out = {}
+			for _, p in ipairs(parts) do
+				if p:IsA("BasePart") then
+					local d = math.min(1, Vector3.new(p.Position.X, 0, p.Position.Z).Magnitude / reach)
+					table.insert(out, { Part = p, CF = p.CFrame, T = p.Transparency, Delay = d * (rising and 1.1 or 0.7) })
+					if rising then
+						p.CFrame = p.CFrame * CFrame.new(0, -1.6, 0)
+						p.Transparency = 1
+					end
+				end
+			end
+			return out
+		end
+		-- Boden (Wiese, Seegrund) wird nicht bewegt: der alte bleibt liegen, bis die Bodenplatten der neuen Art ihn ganz
+		-- bedecken, der neue ist so lange unsichtbar
+		local function isGround(p)
+			return p.Name == "Wiese" or p.Name == "Seegrund"
+		end
+		local oldParts, newGround = {}, {}
+		for _, p in ipairs(old:GetDescendants()) do
+			if not isGround(p) then table.insert(oldParts, p) end
+		end
+		local fresh, airFx = {}, {}
+		for _, p in ipairs(model:GetChildren()) do
+			if p:IsA("BasePart") and p:GetAttribute("Gartenart") and isGround(p) then
+				table.insert(newGround, { Part = p, T = p.Transparency })
+				p.Transparency = 1
+			elseif p:IsA("BasePart") and p:GetAttribute("Gartenart") then
+				table.insert(fresh, p)
+				for _, c in ipairs(p:GetChildren()) do
+					if c:IsA("ParticleEmitter") then
+						c.Enabled = false
+						table.insert(airFx, c)
+					end
+				end
+			end
+		end
+		local function emitter(parent, props)
+			local em = Instance.new("ParticleEmitter")
+			em.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+			em.LightEmission = 1
+			for key, value in pairs(props) do em[key] = value end
+			em.Parent = parent
+			return em
+		end
+		local col = Color3.fromHex(look.Ground[1]):Lerp(Color3.new(1, 1, 1), 0.35)
+		local vortex = part("Part", { Name = "Zauberwirbel", Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 1, CFrame = CFrame.new(0, 0.6, 0), CanTouch = false, CanQuery = false, CastShadow = false }, model)
+		local arms = {}
+		for k = 1, 3 do
+			local at = Instance.new("Attachment")
+			at.Name = "Arm"
+			at.Position = Vector3.new(0, 0.2, 0)
+			at.Parent = vortex
+			local em = emitter(at, { Color = ColorSequence.new(col, Color3.fromRGB(255, 236, 160)), Lifetime = NumberRange.new(1.2, 1.8), Speed = NumberRange.new(1.5, 3), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(12, 12), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.1), NumberSequenceKeypoint.new(1, 0) }), Rate = 55, Acceleration = Vector3.new(0, 2.5, 0), Drag = 1 })
+			table.insert(arms, { At = at, Em = em, A = k * math.pi * 2 / 3 })
+		end
+		-- Funkenring zum Schluss und ein Leuchten in der Mitte
+		-- der Ring sprüht nach vorne (−Z) aus einem Attachment, das beim Auslösen einmal im Kreis gedreht wird
+		local ringAt = Instance.new("Attachment")
+		ringAt.Name = "Ring"
+		ringAt.Parent = vortex
+		local ring = emitter(ringAt, { Color = ColorSequence.new(col, Color3.new(1, 1, 1)), Lifetime = NumberRange.new(1, 1.4), Speed = NumberRange.new(reach * 1.2, reach * 1.8), SpreadAngle = Vector2.new(10, 10), EmissionDirection = Enum.NormalId.Front, Size = NumberSequence.new(1.2, 0), Drag = 2, Rate = 0 })
+		local glow = Instance.new("PointLight")
+		glow.Color = col
+		glow.Brightness = 0
+		glow.Range = reach + 6
+		glow.Parent = vortex
+		-- Bodenplatten der neuen Art: Reihen von etwa 4,5 Studs, außen Keile für die schrägen Seiten des Trapezes.
+		-- Sie tauchen von der Mitte nach außen auf, erst leuchtend, dann in Farbe und Material des neuen Bodens.
+		local tiles = Instance.new("Model")
+		tiles.Name = "Bodenwelle"
+		tiles.Parent = model
+		local gColor, gMat = lk(look.Ground)
+		if look.Bottom then
+			gColor = gColor:Lerp(Color3.fromHex(look.Bottom[1]), 0.4) -- Wasser: Farbe aus Wasser und Seegrund, nicht durchsichtig
+		end
+		local glowColor = gColor:Lerp(Color3.new(1, 1, 1), 0.45)
+		local tileList = {}
+		local TH = 0.09
+		local function addTile(p, center, axis)
+			local d = math.min(1, Vector3.new(center.X, 0, center.Z).Magnitude / reach)
+			table.insert(tileList, { Part = p, CF = p.CFrame, Size = p.Size, Axis = axis, Delay = 0.4 + d * 1.4 })
+			p.Transparency = 1
+		end
+		local function tileWedge(a, b, c, center)
+			local z, yv = b - a, c - b
+			local dz, l = z.Magnitude, yv.Magnitude
+			z, yv = z.Unit, yv.Unit
+			local x = yv:Cross(z)
+			local size = Vector3.new(TH, l, dz)
+			if x.Y < 0 then
+				z, yv = -yv, -z
+				x = yv:Cross(z)
+				size = Vector3.new(TH, dz, l)
+			end
+			local w = part("WedgePart", { Name = "Bodenplatte", Size = size, CFrame = CFrame.fromMatrix((a + c) / 2 + Vector3.new(0, TH / 2, 0), x, yv, z), Color = glowColor, Material = Enum.Material.Neon }, tiles)
+			addTile(w, center, Vector3.new(0, 1, 1)) -- X ist hier die Höhe
+		end
+		local function halfAt(z)
+			return hf + (hb - hf) * (z + depth / 2) / depth
+		end
+		local nb = math.max(1, math.floor(depth / 4.5 + 0.5))
+		local bh = depth / nb
+		for j = 0, nb - 1 do
+			local za, zb = -depth / 2 + j * bh, -depth / 2 + (j + 1) * bh
+			local ha, hb2 = halfAt(za), halfAt(zb)
+			local hin = math.min(ha, hb2)
+			local m = math.max(1, math.floor(2 * hin / 4.5 + 0.5))
+			local tw = 2 * hin / m
+			for i = 0, m - 1 do
+				local center = Vector3.new(-hin + (i + 0.5) * tw, TH / 2, (za + zb) / 2)
+				local p = part("Part", { Name = "Bodenplatte", Size = Vector3.new(tw, TH, bh), CFrame = CFrame.new(center), Color = glowColor, Material = Enum.Material.Neon }, tiles)
+				addTile(p, center, Vector3.new(1, 0, 1))
+				if math.abs(ha - hb2) > 0.02 then
+					local zw, zn = ha > hb2 and za or zb, ha > hb2 and zb or za
+					for _, side in ipairs({ -1, 1 }) do
+						if (side < 0 and i == 0) or (side > 0 and i == m - 1) then
+							tileWedge(Vector3.new(side * math.max(ha, hb2), 0, zw), Vector3.new(side * hin, 0, zw), Vector3.new(side * hin, 0, zn), center)
+						end
+					end
+				end
+			end
+		end
+		-- Puff je Beet: Staubwolke, wenn das alte Beet versinkt, Funken, wenn das neue auftaucht (ein Attachment wird zu
+		-- jedem Beet geschoben und sprüht dort einmal; der Staub kommt rund um den Beetrand hoch, damit ihn der
+		-- versinkende Baum nicht verdeckt)
+		local puffAt = Instance.new("Attachment")
+		puffAt.Name = "Puff"
+		puffAt.Parent = vortex
+		local oldSoil = Color3.fromHex(oldLook.Soil[1]):Lerp(Color3.fromRGB(235, 220, 190), 0.45)
+		local dust = emitter(puffAt, { Texture = "rbxasset://textures/particles/smoke_main.dds", LightEmission = 0, Color = ColorSequence.new(oldSoil), Lifetime = NumberRange.new(1, 1.5), Speed = NumberRange.new(2, 4), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(55, 55), Size = NumberSequence.new(1.8, 3.6), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(0.15, 0.2), NumberSequenceKeypoint.new(1, 1) }), Drag = 2, Acceleration = Vector3.new(0, 1.2, 0), Rate = 0 })
+		local pop = emitter(puffAt, { Color = ColorSequence.new(col, Color3.new(1, 1, 1)), Lifetime = NumberRange.new(0.5, 0.8), Speed = NumberRange.new(7, 11), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(60, 60), Size = NumberSequence.new(1, 0), Drag = 3, Rate = 0 })
+		local puffs = {}
+		for i = 1, beds do
+			local pos = GardenBuilder.BedPosition(i, beds, shape)
+			local d = math.min(1, Vector3.new(pos.X, 0, pos.Z).Magnitude / reach)
+			table.insert(puffs, { Pos = Vector3.new(pos.X, -0.1, pos.Z), Dust = 0.3 + d * 0.7, Pop = 1.3 + d * 1.1 })
+		end
+		styleAnim[model] = { Old = list(oldParts, false), New = list(fresh, true), Ground = newGround, Tiles = tileList, TileModel = tiles, TileColor = gColor, TileMat = gMat, TileGlow = glowColor, Puffs = puffs, PuffAt = puffAt, Dust = dust, Pop = pop, OldModel = old, Vortex = vortex, Arms = arms, Ring = ring, RingAt = ringAt, Glow = glow, Air = airFx, Reach = reach, Start = nil }
+	end
+	-- Zaun-Effekte: Wechsel (FenceFrom), Aufstocken (FenceLevelFrom) oder Aufbau eines neuen Gartens (Intro)
+	fenceInfo[model] = { Fence = fenceId, Level = level, Height = GardenData.FenceHeight(level), HF = hf, HB = hb, HZ = hz, Gate = gate }
+	if garden.FenceFrom and garden.FenceFrom ~= fenceId then
+		startFenceFx(model, "swap", { Old = buildFence(garden.FenceFrom, "AlterZaun"), From = garden.FenceFrom })
+	elseif garden.FenceLevelFrom and garden.FenceLevelFrom ~= level then
+		startFenceFx(model, "raise", { From = garden.FenceLevelFrom })
+	elseif garden.Intro then
+		startFenceFx(model, "build", { Intro = true })
+	end
+	model:SetAttribute("Width", width)
+	model:SetAttribute("Depth", depth)
+	model:SetAttribute("FenceLevel", level)
+	model:SetAttribute("Fence", fenceId)
+	animated[model] = anim
+	return model
+end
+
+-- Ganzen Garten an einen Ort setzen (cf * jetziger Ort); die Animation zieht mit
+function GardenBuilder.Move(model, cf)
+	moveModel(model, cf)
+	local anim = animated[model]
+	if anim then
+		for _, e in pairs(anim) do
+			e.Base = cf * e.Base
+		end
+	end
+	local ga = gateAnim[model]
+	if ga then
+		for _, L in ipairs(ga.Leaves) do L.Hinge = cf * L.Hinge end
+		ga.Last = nil
+	end
+	modelBase[model] = cf * (modelBase[model] or CFrame.new())
+	local sa = styleAnim[model]
+	if sa then
+		for _, list in ipairs({ sa.New, sa.Old, sa.Tiles }) do
+			for _, e in ipairs(list) do
+				e.CF = cf * e.CF
+			end
+		end
+	end
+end
+
+-- Gartenart-Wechsel abspielen (Zauberwirbel): Wirbel dreht sich immer schneller und wird weiter, der neue Boden breitet
+-- sich in leuchtenden Platten von der Mitte aus, die alten Beete versinken mit Staubwolke, die neuen wachsen mit
+-- Überschwingen und Funken-Puff, zum Schluss ein Funkenring; dann ersetzt der echte neue Boden die Platten
+local function animateStyle(model, t, dt)
+	local sa = styleAnim[model]
+	if not sa then return end
+	if not sa.Vortex.Parent then
+		styleAnim[model] = nil
+		return
+	end
+	sa.Start = sa.Start or t
+	local age = t - sa.Start
+	local r = 1.2 + (sa.Reach - 1.2) * math.clamp(age / 2.2, 0, 1)
+	for _, a in ipairs(sa.Arms) do
+		a.A = a.A + (2.5 + age * 4) * (dt or 0.03)
+		a.At.Position = Vector3.new(math.cos(a.A) * r, 0.2 + age * 0.5, math.sin(a.A) * r)
+		a.Em.Enabled = age < 2.4
+	end
+	sa.Glow.Brightness = 2.5 * math.clamp(math.min(age / 0.6, (3 - age) / 0.8), 0, 1)
+	if not sa.Finished then
+		for _, e in ipairs(sa.Old) do
+			local k = math.clamp((age - 0.3 - e.Delay) / 0.6, 0, 1)
+			e.Part.CFrame = e.CF * CFrame.new(0, -1.6 * k * k, 0)
+			e.Part.Transparency = e.T + (1 - e.T) * k
+		end
+		local done = true
+		for _, e in ipairs(sa.New) do
+			local k = math.clamp((age - 1 - e.Delay) / 0.5, 0, 1)
+			if k < 1 then done = false end
+			local back = 1 + 2.7 * (k - 1) ^ 3 + 1.7 * (k - 1) ^ 2
+			e.Part.CFrame = e.CF * CFrame.new(0, -1.6 * (1 - back), 0)
+			e.Part.Transparency = e.T + (1 - e.T) * (1 - math.min(1, k * 2))
+		end
+		-- Bodenplatten: wachsen in 0,3 s mit Überschwingen auf, leuchten kurz und nehmen dann Farbe und Material an
+		for _, e in ipairs(sa.Tiles) do
+			if not e.Done then
+				local k = math.clamp((age - e.Delay) / 0.3, 0, 1)
+				local g = math.clamp((age - e.Delay - 0.15) / 0.3, 0, 1)
+				if k <= 0 then
+					done = false
+				else
+					local s = math.max(0.05, 1 + 2.7 * (k - 1) ^ 3 + 1.7 * (k - 1) ^ 2)
+					local A, S = e.Axis, e.Size
+					e.Part.Size = Vector3.new(A.X > 0 and S.X * s or S.X, A.Y > 0 and S.Y * s or S.Y, A.Z > 0 and S.Z * s or S.Z)
+					e.Part.CFrame = e.CF
+					e.Part.Transparency = 0
+					e.Part.Color = sa.TileGlow:Lerp(sa.TileColor, g)
+					if g >= 0.5 and not e.Settled then
+						e.Settled = true
+						e.Part.Material = sa.TileMat
+					end
+					if g >= 1 then
+						e.Done = true
+					else
+						done = false
+					end
+				end
+			end
+		end
+		-- Puff je Beet
+		for _, b in ipairs(sa.Puffs) do
+			if not b.DustDone and age >= b.Dust then
+				b.DustDone = true
+				for k = 0, 5 do
+					local a = k * math.pi / 3
+					sa.PuffAt.Position = b.Pos + Vector3.new(math.cos(a) * 2.6, 0.5, math.sin(a) * 2.6)
+					sa.Dust:Emit(2)
+				end
+			end
+			if not b.PopDone and age >= b.Pop then
+				b.PopDone = true
+				sa.PuffAt.Position = b.Pos
+				sa.Pop:Emit(14)
+			end
+		end
+		if age > 2.1 and not sa.Popped then
+			sa.Popped = true
+			for k = 0, 17 do
+				sa.RingAt.CFrame = CFrame.Angles(0, k * math.pi / 9, 0)
+				sa.Ring:Emit(5)
+			end
+			for _, c in ipairs(sa.Air) do c.Enabled = true end
+		end
+		if done and age > 2.6 then
+			sa.Finished = true
+			for _, e in ipairs(sa.New) do
+				e.Part.CFrame = e.CF
+				e.Part.Transparency = e.T
+			end
+			-- echter Boden statt der Platten
+			for _, e in ipairs(sa.Ground) do
+				e.Part.Transparency = e.T
+			end
+			for _, c in ipairs(sa.Air) do c.Enabled = true end
+			if sa.TileModel.Parent then sa.TileModel:Destroy() end
+			if sa.OldModel.Parent then sa.OldModel:Destroy() end
+		end
+	end
+	-- Wirbel erst wegräumen, wenn die letzten Funken verglüht sind
+	if sa.Finished and age > 4.6 then
+		sa.Vortex:Destroy()
+		styleAnim[model] = nil
+	end
+end
+
+-- Tor auf- und zumachen: swing (Flügel schwingen nach innen), slide (gleiten zur Seite), sink (versinken),
+-- rise (schweben hoch und verblassen), fade (verblassen)
+local function animateGate(model, t, dt)
+	local ga = gateAnim[model]
+	if not ga or ga.Freeze then return end
+	local want = model:GetAttribute("TorOffen") and 1 or 0
+	if want == 0 then
+		-- im Spiel: ein Spieler nah am Eingang öffnet das Tor
+		local ok, near = pcall(function()
+			local plr = game:GetService("Players").LocalPlayer
+			local root = plr and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+			return root and (root.Position - ga.Leaves[1].Hinge.Position).Magnitude < 10 + (ga.Gate or 1.6)
+		end)
+		if ok and near then want = 1 end
+	end
+	ga.Open = ga.Open + (want - ga.Open) * math.min(1, (dt or 0.03) * 3.5)
+	local k = ga.Open
+	if ga.Last and math.abs(k - ga.Last) < 0.002 then return end
+	ga.Last = k
+	local e = k < 0.5 and 4 * k * k * k or 1 - (-2 * k + 2) ^ 3 / 2 -- weich rein und raus
+	for _, L in ipairs(ga.Leaves) do
+		local move, fade = CFrame.new(), 0
+		if ga.Style == "slide" then
+			move = CFrame.new(L.Side * ((ga.Gate or 1.6) + 0.15) * e, 0, 0.6 * (ga.Scale or 1) * math.min(1, e * 3))
+		elseif ga.Style == "sink" then
+			move = CFrame.new(0, -2.3 * (ga.Scale or 1) * e, 0)
+		elseif ga.Style == "rise" then
+			move = CFrame.new(0, 2.6 * (ga.Scale or 1) * e, 0.3 * e)
+			fade = math.max(0, e - 0.4) / 0.6
+		elseif ga.Style == "fade" then
+			fade = e
+		else
+			move = CFrame.Angles(0, L.Side * 1.65 * e, 0)
+		end
+		for _, p in ipairs(L.Parts) do
+			p.Part.CFrame = L.Hinge * move * p.Rel
+			p.Part.Transparency = p.T + (1 - p.T) * fade
+		end
+	end
+end
+
+-- Fortschritt eines Beets (0–1) setzen; der Baum wächst in Animate sanft auf die neue Größe
+function GardenBuilder.SetProgress(model, i, progress)
+	local anim = animated[model]
+	if anim and anim[i] then
+		anim[i].Progress = progress
+	end
+end
+
+-- Nachtlicht eines Baums setzen (night 0–1)
+local function applyNight(e, night, t)
+	local nt = e.Night
+	if not nt then return end
+	nt.Light.Brightness = night * nt.Power * (1 + math.sin(t * 1.5 + e.Phase) * 0.12)
+	nt.Flies.Rate = night * nt.MaxRate
+	local lit = night > 0.5
+	if lit ~= nt.Lit then
+		nt.Lit = lit
+		for _, g in ipairs(nt.Glow) do
+			g.Part.Material = lit and Enum.Material.Neon or g.Material
+		end
+	end
+end
+
+-- Nur Tag und Nacht anwenden, ohne Bewegung (für „weniger Bewegung“)
+function GardenBuilder.UpdateNight(model)
+	local anim = animated[model]
+	if not anim then return end
+	local night = nightFactor()
+	for _, e in pairs(anim) do applyNight(e, night, 0) end
+end
+
+-- Jedes Bild aufrufen: Bäume wachsen sanft, wiegen sich, wachsende atmen; neue Stufen ploppen auf
+function GardenBuilder.Animate(model, t, dt)
+	animateStyle(model, t, dt)
+	animateGate(model, t, dt)
+	local anim = animated[model]
+	if not anim then return end
+	local night = nightFactor()
+	for _, e in pairs(anim) do
+		applyNight(e, night, t)
+		local target = growScale(e.Look, e.Progress)
+		e.Shown = e.Shown + (target - e.Shown) * math.min(1, (dt or 0.03) * 3)
+		local k = e.Shown
+		if e.Hold then
+			-- Säen läuft noch: der Keimling wartet unsichtbar, bis der Samen in der Erde ist
+			if t < e.Hold then
+				k = 0.001
+			else
+				e.Hold = nil
+				e.Fresh = true
+				e.Born = t
+			end
+		end
+		local grow = nil
+		if e.Fresh then
+			-- neue Phase: der Baum entfaltet sich von unten nach oben (1,2 s), dazu ein kleines Überschwingen
+			e.Born = e.Born or t
+			local age = (t - e.Born) / 1.2
+			if age < 1 then
+				grow = age
+				k = k * (0.85 + 0.15 * easeBack(age * 2))
+			else
+				e.Fresh = false
+			end
+		end
+		if e.GrowRing then
+			local age = e.Born and (t - e.Born) / 0.9 or 0
+			if age >= 1 then
+				e.GrowRing:Destroy()
+				e.GrowRing = nil
+			else
+				local d = 0.5 + 5.5 * (1 - (1 - age) ^ 2)
+				e.GrowRing.Size = Vector3.new(0.06, d, d)
+				e.GrowRing.Transparency = 0.2 + 0.8 * age
+			end
+		end
+		if e.Giant then
+			-- Riesenwuchs: 35 % größer, das Licht atmet
+			k = k * e.Giant
+			if e.GiantLight then e.GiantLight.Brightness = 1.3 + math.sin(t * 2 + e.Phase) * 0.5 end
+		end
+		local growing = e.Stage < 3 and not e.Wilted
+		local sway = e.Wilted and 0.35 or growing and 1.5 or 1
+		if growing then
+			k = k * (1 + math.sin(t * 2.2 + e.Phase) * 0.02)
+		end
+		-- Wind: sanftes Wiegen, dazu ab und zu eine Böe, die über den Garten zieht
+		local gust = math.max(0, math.sin(t * 0.35 + e.Base.Position.X * 0.08)) ^ 3
+		local lean = gust * 0.06
+		local droop = e.Wilted and 0.11 or 0
+		-- der Stamm wiegt sich nur leicht, die Krone biegt sich mehr (bend: oben stärker als unten) und das Laub flattert
+		local rot = CFrame.Angles(math.sin(t * 1.3 + e.Phase) * 0.015 * sway + droop, 0, math.cos(t * 1.1 + e.Phase) * 0.02 * sway - lean * 0.5 * (e.Wilted and 0.4 or 1) - droop * 0.6)
+		local bx = math.cos(t * 1.1 + e.Phase) * 0.02 * sway - lean * 0.35 * (e.Wilted and 0.4 or 1) - math.sin(t * 6 + e.Phase) * 0.006 * gust
+		local bz = math.sin(t * 1.3 + e.Phase) * 0.014 * sway
+		e.Place(e.Base * rot, k, t, Vector3.new(-bx, 0, bz), grow)
+		if e.Shimmer then
+			for n, p in ipairs(e.Shimmer) do
+				p.Color = Color3.fromHSV((t * 0.2 + n * 0.07) % 1, 0.55, 1)
+			end
+		end
+		-- ???: Ring, Lichtpunkte und Licht laufen durch alle Farben
+		if e.Rainbow then
+			local hue = Color3.fromHSV((t * 0.25 + e.Phase) % 1, 0.7, 1)
+			if e.Ring then e.Ring.Color = hue end
+			if e.Light then e.Light.Color = hue end
+			if e.Fx and math.floor(t * 10) % 3 == 0 then
+				for _, f in ipairs(e.Fx) do f.Color = ColorSequence.new(hue, Color3.new(1, 1, 1)) end
+			end
+		end
+		if e.Timer then
+			-- der Timer schwebt über der Spitze und wächst mit
+			e.Timer.CFrame = e.Base * CFrame.new(0, e.Height * e.Shown * (e.Giant or 1) + 1, 0)
+		end
+	end
+end
+
+-- Timer eines Beets setzen (Text wie "2 min 5 s", Fortschritt 0–1), ohne den Garten neu zu bauen
+function GardenBuilder.SetTimer(model, i, text, progress)
+	local holder = model:FindFirstChild("Timer" .. i)
+	local gui = holder and holder:FindFirstChild("Timer")
+	if not gui then return end
+	local bg = gui:FindFirstChildOfClass("Frame")
+	bg.Zeit.Text = "⏳ " .. text
+	bg.Balken.Fuellung.Size = UDim2.new(math.clamp(progress, 0, 1), 0, 1, 0)
+	GardenBuilder.SetProgress(model, i, progress)
+end
+
+-- ── Effekte: Ernte und Säen ──
+local effects = {} -- { Step = function(now) → true, wenn fertig; Clean = function() }
+local SPARK = "rbxasset://textures/particles/sparkles_main.dds"
+local function fxFolder()
+	local f = workspace:FindFirstChild("GartenEffekte")
+	if not f then
+		f = Instance.new("Folder")
+		f.Name = "GartenEffekte"
+		f.Parent = workspace
+	end
+	return f
+end
+local function fxEmitter(parent, props)
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = SPARK
+	e.Rate = 0
+	e.LightEmission = 1
+	for k, v in pairs(props) do
+		e[k] = v
+	end
+	e.Parent = parent
+	return e
+end
+local function fxAnchor(name, pos)
+	return part("Part", { Name = name, Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 1, CFrame = CFrame.new(pos), CanQuery = false, CastShadow = false }, fxFolder())
+end
+local function fxLabel(holder, text, color)
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "ErnteText"
+	gui.Size = UDim2.fromOffset(260, 56)
+	gui.AlwaysOnTop = true
+	gui.LightInfluence = 0
+	gui.MaxDistance = 120
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Size = UDim2.fromScale(1, 1)
+	l.Font = Enum.Font.FredokaOne
+	l.TextScaled = true
+	l.Text = text
+	l.TextColor3 = color
+	l.TextStrokeColor3 = Color3.fromRGB(40, 24, 10)
+	l.TextStrokeTransparency = 0.2
+	l.Parent = gui
+	gui.Parent = holder
+	return l
+end
+local function smooth(k) return k * k * (3 - 2 * k) end
+
+-- Ernte: reife Früchte fliegen aus dem alten Baum zum Ziel
+function GardenBuilder.HarvestFx(oldGarden, bed, target, label, color)
+	local tree = nil
+	for _, c in ipairs(oldGarden:GetChildren()) do
+		if c:IsA("Model") and c:GetAttribute("Beet") == bed then
+			tree = c
+			break
+		end
+	end
+	if not tree then return end
+	color = color or Color3.fromRGB(255, 226, 120)
+	local groups, order = {}, {}
+	local anyPos, top = nil, -math.huge
+	for _, p in ipairs(tree:GetDescendants()) do
+		if p:IsA("BasePart") then
+			anyPos = anyPos or p.Position
+			top = math.max(top, p.Position.Y)
+			if p:GetAttribute("FruchtReif") then
+				local nr = p:GetAttribute("FruchtNr") or 0
+				if not groups[nr] then
+					groups[nr] = {}
+					table.insert(order, nr)
+				end
+				table.insert(groups[nr], p)
+			end
+		end
+	end
+	if not anyPos then return end
+	local folder = fxFolder()
+	local flyers = {}
+	local sum, cnt = Vector3.new(0, 0, 0), 0
+	for n, nr in ipairs(order) do
+		local center = Vector3.new(0, 0, 0)
+		for _, p in ipairs(groups[nr]) do center = center + p.Position end
+		center = center / #groups[nr]
+		sum, cnt = sum + center, cnt + 1
+		local m = Instance.new("Model")
+		m.Name = "Erntefrucht"
+		local list = {}
+		for _, p in ipairs(groups[nr]) do
+			local c = p:Clone()
+			c.Anchored = true
+			c.CanCollide = false
+			c.CastShadow = false
+			c.Parent = m
+			table.insert(list, { Part = c, Rel = CFrame.new(center):ToObjectSpace(p.CFrame), Size = p.Size })
+		end
+		m.Parent = folder
+		table.insert(flyers, { Model = m, Parts = list, From = center, Delay = (n - 1) * 0.05, Side = (n % 2 == 0) and 1 or -1, Done = false })
+	end
+	local mid = cnt > 0 and sum / cnt or anyPos
+	local textAt = Vector3.new(mid.X, math.max(top, mid.Y) + 1.5, mid.Z)
+	local spark = fxAnchor("ErnteFunken", mid)
+	local burst = fxEmitter(spark, { Color = ColorSequence.new(color, Color3.new(1, 1, 1)), Lifetime = NumberRange.new(0.4, 0.8), Speed = NumberRange.new(4, 8), SpreadAngle = Vector2.new(180, 180), Size = NumberSequence.new(0.45, 0), Drag = 3 })
+	burst:Emit(16)
+	local labelHolder = fxAnchor("ErnteText", textAt)
+	local text = label and fxLabel(labelHolder, label, color) or nil
+	local start = os.clock()
+	local function goalNow()
+		local g = nil
+		if typeof(target) == "function" then
+			local ok, v = pcall(target)
+			g = ok and v or nil
+		elseif typeof(target) == "Vector3" then
+			g = target
+		end
+		return g or (mid + Vector3.new(0, 7, 0))
+	end
+	table.insert(effects, {
+		Step = function(now)
+			local age = now - start
+			local goal = goalNow()
+			for _, f in ipairs(flyers) do
+				if not f.Done then
+					local a = age - f.Delay
+					local pos, scale = f.From, 1
+					if a >= 0 and a < 0.25 then
+						local k = a / 0.25
+						pos = f.From + Vector3.new(0, 0.9 * math.sin(k * math.pi / 2), 0)
+						scale = 1 + 0.3 * k
+					elseif a >= 0.25 and a < 1 then
+						local e = smooth((a - 0.25) / 0.75)
+						local p0 = f.From + Vector3.new(0, 0.9, 0)
+						local p1 = (p0 + goal) / 2 + Vector3.new(f.Side * 1.5, 4, 0)
+						pos = p0:Lerp(p1, e):Lerp(p1:Lerp(goal, e), e)
+						scale = 1.3 - 0.8 * e
+					elseif a >= 1 then
+						f.Done = true
+						spark.CFrame = CFrame.new(goal)
+						burst:Emit(6)
+						f.Model:Destroy()
+					end
+					if not f.Done then
+						local spin = CFrame.Angles(0, math.max(0, a) * 6, 0)
+						for _, p in ipairs(f.Parts) do
+							p.Part.Size = p.Size * scale
+							p.Part.CFrame = CFrame.new(pos) * spin * CFrame.new(p.Rel.Position * scale) * p.Rel.Rotation
+						end
+					end
+				end
+			end
+			if text then
+				local k = math.clamp(age / 1.8, 0, 1)
+				labelHolder.CFrame = CFrame.new(textAt + Vector3.new(0, 2.6 * smooth(k), 0))
+				text.TextTransparency = math.clamp((age - 1.2) / 0.6, 0, 1)
+				text.TextStrokeTransparency = 0.2 + 0.8 * text.TextTransparency
+				local pop = age < 0.2 and (0.6 + 2 * age) or 1
+				text.Size = UDim2.fromScale(pop, pop)
+			end
+			return age > 2
+		end,
+		Clean = function()
+			for _, f in ipairs(flyers) do f.Model:Destroy() end
+			spark:Destroy()
+			labelHolder:Destroy()
+		end,
+	})
+end
+
+-- Säen: Samentüte über dem Beet reißt auf, der Samen fällt im Lichtstrahl in die Erde, danach ploppt der Keimling auf
+function GardenBuilder.PlantFx(garden, bed, tree)
+	local anim = animated[garden]
+	local e = anim and anim[bed]
+	if not e or not tree then return end
+	local start = os.clock()
+	e.Hold = start + 1.9
+	local base = e.Base
+	local soil = base.Position
+	local bag = LootBuilder.Seed(tree)
+	local bagParts = {}
+	for _, p in ipairs(bag:GetDescendants()) do
+		if p:IsA("BasePart") then
+			p.CastShadow = false
+			table.insert(bagParts, { Part = p, Rel = p.CFrame, Size = p.Size, T = p.Transparency })
+		end
+	end
+	for _, d in ipairs(bag:GetDescendants()) do
+		if d:IsA("SurfaceGui") then d.Enabled = true end
+	end
+	local folder = fxFolder()
+	bag.Parent = folder
+	local accent = GardenData.RarityById[tree.Rarity].Color
+	local seedColor = tree.Fruit
+	local seed = part("Part", { Name = "Samenkorn", Shape = Enum.PartType.Ball, Size = Vector3.new(0.45, 0.45, 0.45), CFrame = CFrame.new(soil + Vector3.new(0, 30, 0)), Color = seedColor, Material = Enum.Material.Neon, CastShadow = false }, folder)
+	local light = Instance.new("PointLight")
+	light.Color = seedColor
+	light.Brightness = 3
+	light.Range = 10
+	light.Parent = seed
+	local beam = part("Part", { Name = "Lichtstrahl", Shape = Enum.PartType.Cylinder, Size = Vector3.new(14, 1, 1), CFrame = CFrame.new(soil + Vector3.new(0, 7, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = accent:Lerp(Color3.new(1, 1, 1), 0.5), Material = Enum.Material.Neon, Transparency = 1, CastShadow = false }, folder)
+	local ring = part("Part", { Name = "Lichtring", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.08, 0.5, 0.5), CFrame = CFrame.new(soil + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = accent, Material = Enum.Material.Neon, Transparency = 1, CastShadow = false }, folder)
+	local tear = fxAnchor("Papierfetzen", soil + Vector3.new(0, 4.6, 0))
+	local paper = fxEmitter(tear, { Texture = "rbxasset://textures/particles/sparkles_main.dds", LightEmission = 0.2, Color = ColorSequence.new(tree.Leaf:Lerp(Color3.new(1, 1, 1), 0.35), accent), Lifetime = NumberRange.new(0.6, 1.1), Speed = NumberRange.new(5, 9), SpreadAngle = Vector2.new(180, 180), Size = NumberSequence.new(0.35, 0.1), Drag = 2.5, Acceleration = Vector3.new(0, -8, 0), RotSpeed = NumberRange.new(-300, 300), Rotation = NumberRange.new(0, 360) })
+	local ground = fxAnchor("Saatstaub", soil + Vector3.new(0, 0.2, 0))
+	local dust = fxEmitter(ground, { Texture = "rbxasset://textures/particles/smoke_main.dds", LightEmission = 0, Color = ColorSequence.new(Color3.fromRGB(150, 116, 84)), Lifetime = NumberRange.new(0.7, 1.1), Speed = NumberRange.new(2, 4), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(80, 80), Size = NumberSequence.new(1, 2.2), Transparency = NumberSequence.new(0.35, 1), Drag = 3 })
+	local glit = fxEmitter(ground, { Color = ColorSequence.new(accent, Color3.new(1, 1, 1)), Lifetime = NumberRange.new(0.5, 1), Speed = NumberRange.new(4, 9), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(70, 70), Size = NumberSequence.new(0.4, 0), Drag = 2.5 })
+	local torn, landed = false, false
+	local function placeBag(cf, scale, fade)
+		for _, p in ipairs(bagParts) do
+			p.Part.Size = p.Size * scale
+			p.Part.CFrame = cf * CFrame.new(p.Rel.Position * scale) * p.Rel.Rotation
+			p.Part.Transparency = p.T + (1 - p.T) * fade
+		end
+	end
+	local hover = soil + Vector3.new(0, 3.2, 0)
+	table.insert(effects, {
+		Step = function(now)
+			local age = now - start
+			-- Tüte: fällt von oben herein (Überschwingen), wackelt, kippt und reißt bei 0,9 s auf
+			if age < 1.25 then
+				local y, tilt, scale, fade = 0, 0, 1.3, 0
+				if age < 0.45 then
+					local k = age / 0.45
+					local back = 1 + 2.7 * (k - 1) ^ 3 + 1.7 * (k - 1) ^ 2
+					y = 6 * (1 - back)
+				elseif age < 0.9 then
+					local k = (age - 0.45) / 0.45
+					tilt = 0.75 * smooth(k) + math.sin(age * 42) * 0.07 * k
+				else
+					local k = (age - 0.9) / 0.35
+					tilt = 0.75
+					scale = 1.3 + 0.25 * math.sin(math.min(1, k * 3) * math.pi / 2) - 0.3 * k
+					fade = smooth(math.min(1, k * 1.4))
+				end
+				placeBag(CFrame.new(hover + Vector3.new(0, y, 0)) * CFrame.Angles(-tilt, 0, 0) * CFrame.new(0, -1.1, 0), scale, fade)
+			elseif bag.Parent then
+				bag:Destroy()
+			end
+			if age >= 0.9 and not torn then
+				torn = true
+				paper:Emit(26)
+				glit:Emit(10)
+			end
+			-- Samen fällt im Lichtstrahl
+			local mouth = hover + Vector3.new(0, 0.6, -0.9)
+			if age >= 0.9 and age < 1.5 then
+				local k = (age - 0.9) / 0.6
+				seed.CFrame = CFrame.new(mouth:Lerp(soil + Vector3.new(0, 0.15, 0), k * k))
+				seed.Size = Vector3.new(0.45, 0.45, 0.45) * (1 + 0.3 * math.sin(age * 30))
+			elseif age >= 1.5 then
+				seed.CFrame = CFrame.new(soil + Vector3.new(0, -0.3, 0))
+				light.Brightness = math.max(0, 3 * (1 - (age - 1.5) / 0.6))
+			end
+			local beamK = age < 0.85 and 0 or (age < 1.1 and (age - 0.85) / 0.25 or math.max(0, 1 - (age - 1.6) / 0.4))
+			beam.Transparency = 1 - 0.6 * beamK
+			beam.Size = Vector3.new(14, 0.4 + 0.8 * beamK, 0.4 + 0.8 * beamK)
+			if age >= 1.5 and not landed then
+				landed = true
+				dust:Emit(14)
+				glit:Emit(22)
+			end
+			if age >= 1.5 then
+				local k = math.min(1, (age - 1.5) / 0.55)
+				local d = 0.5 + 5 * smooth(k)
+				ring.Size = Vector3.new(0.08, d, d)
+				ring.Transparency = 0.2 + 0.8 * k
+			end
+			return age > 2.4
+		end,
+		Clean = function()
+			bag:Destroy()
+			seed:Destroy()
+			beam:Destroy()
+			ring:Destroy()
+			tear:Destroy()
+			ground:Destroy()
+		end,
+	})
+end
+
+-- ── Zaun: Aufbau, Abbau, Aufstocken, Wechsel ──
+-- Gewöhnliche und seltene Zäune bauen Handwerker: Pfosten fallen herab und rammen sich mit Staub in den Boden, die
+-- Felder fliegen heran und rasten ein. Beim Abbau kippen die Felder nach außen weg und die Pfosten versinken, beim
+-- Aufstocken wächst der Zaun in drei Rucken nach oben. Ab Episch ist es Magie: zwei Lichtkugeln laufen vom Tor aus
+-- um den Garten, hinter ihnen setzt sich der Zaun aus Licht zusammen; beim Abbau zerfällt er in Funken und steigt
+-- auf, beim Aufstocken wächst er im Lichtschein. Je seltener der Zaun, desto mehr Licht und Funken.
+-- Wechsel: der alte Zaun wird in seinem Stil abgebaut, der neue folgt dicht dahinter in seinem.
+local function backOut(k)
+	k = math.clamp(k, 0, 1)
+	return 1 + 2.7 * (k - 1) ^ 3 + 1.7 * (k - 1) ^ 2
+end
+local function fenceTier(id)
+	local item = GardenData.ById[id]
+	local r = item and GardenData.RarityById[item.Rarity]
+	return r and r.Index or 1
+end
+-- Lichtfarbe der Magie: Farbe der Seltenheit, aufgehellt
+local function fenceGlow(id)
+	local item = GardenData.ById[id]
+	local r = item and GardenData.RarityById[item.Rarity]
+	local c = r and r.Color or Color3.fromRGB(255, 230, 160)
+	return c:Lerp(Color3.new(1, 1, 1), 0.35)
+end
+-- Pfad einer Seite (Punkte am Boden, Y = 0): vom Tor nach außen, dann nach hinten bis zur Mitte (die andere Seite gespiegelt)
+local function fencePath(info)
+	return { Vector3.new(info.Gate, 0, -info.HZ), Vector3.new(info.HF, 0, -info.HZ), Vector3.new(info.HB, 0, info.HZ), Vector3.new(0, 0, info.HZ) }
+end
+local function pathLength(path)
+	local total = 0
+	for i = 2, #path do
+		total = total + (path[i] - path[i - 1]).Magnitude
+	end
+	return total
+end
+-- 0 am Tor bis 1 hinten in der Mitte
+local function alongOf(path, total, x, z)
+	local p = Vector3.new(math.abs(x), 0, z)
+	local best, bestD, run = 0, math.huge, 0
+	for i = 2, #path do
+		local a, b = path[i - 1], path[i]
+		local ab = b - a
+		local len = ab.Magnitude
+		local t = len > 0 and math.clamp((p - a):Dot(ab) / (len * len), 0, 1) or 0
+		local d = (a + ab * t - p).Magnitude
+		if d < bestD then
+			bestD, best = d, run + t * len
+		end
+		run = run + len
+	end
+	return total > 0 and math.clamp(best / total, 0, 1) or 0
+end
+local function pointAt(path, total, f, side)
+	local want, run = math.clamp(f, 0, 1) * total, 0
+	for i = 2, #path do
+		local a, b = path[i - 1], path[i]
+		local len = (b - a).Magnitude
+		if run + len >= want or i == #path then
+			local t = len > 0 and math.clamp((want - run) / len, 0, 1) or 0
+			local q = a + (b - a) * t
+			return Vector3.new(q.X * side, 0, q.Z)
+		end
+		run = run + len
+	end
+	return Vector3.zero
+end
+local FX_CLASSES = { "Fire", "Sparkles", "ParticleEmitter", "PointLight", "SpotLight", "SurfaceLight", "Smoke", "SurfaceGui", "BillboardGui", "Beam", "Trail" }
+local function fxChildren(p)
+	local list = {}
+	for _, c in ipairs(p:GetChildren()) do
+		for _, cls in ipairs(FX_CLASSES) do
+			if c:IsA(cls) then
+				table.insert(list, { Obj = c, On = c.Enabled })
+				break
+			end
+		end
+	end
+	return list
+end
+-- Zaunstücke eines Gartens sammeln: Pfosten und Felder (aus LootBuilder.FenceRun mit grouped), Torflügel, Torschild
+local function piecesOf(model, holders, info, withSign)
+	local path = fencePath(info)
+	local total = pathLength(path)
+	local inv = (modelBase[model] or CFrame.new()):Inverse()
+	local list, seen = {}, {}
+	local function add(kind, foot, obj)
+		local parts = {}
+		local items = obj:IsA("BasePart") and { obj } or obj:GetDescendants()
+		for _, p in ipairs(items) do
+			if p:IsA("BasePart") and not seen[p] then
+				seen[p] = true
+				local L = inv * p.CFrame
+				-- Achse, die am meisten nach oben zeigt (fürs Strecken beim Aufstocken)
+				local ys = { math.abs(L.RightVector.Y), math.abs(L.UpVector.Y), math.abs(L.LookVector.Y) }
+				local axis = 2
+				if ys[1] > ys[axis] then axis = 1 end
+				if ys[3] > ys[axis] then axis = 3 end
+				local ball = false
+				pcall(function()
+					ball = p.Shape == Enum.PartType.Ball
+				end)
+				table.insert(parts, { Part = p, L = L, Size = p.Size, T = p.Transparency, Color = p.Color, Fx = fxChildren(p), Axis = axis, Ball = ball })
+			end
+		end
+		if #parts == 0 then return end
+		local fp = foot.Position
+		local out = Vector3.new(fp.X, 0, fp.Z)
+		out = out.Magnitude > 0.01 and out.Unit or Vector3.new(0, 0, -1)
+		local along = 0
+		if kind ~= "leaf" and kind ~= "sign" then
+			along = alongOf(path, total, fp.X, fp.Z)
+		end
+		table.insert(list, { Kind = kind, Foot = foot, Along = along, Out = out, Parts = parts })
+	end
+	for _, holder in ipairs(holders) do
+		for _, c in ipairs(holder:GetChildren()) do
+			local kind, foot = c:GetAttribute("Stueck"), c:GetAttribute("Fuss")
+			if kind and typeof(foot) == "CFrame" then
+				add(kind, foot, c)
+			elseif c:IsA("BasePart") then
+				local p = inv * c.CFrame
+				add("field", CFrame.new(p.X, 0, p.Z), c)
+			end
+		end
+	end
+	for _, c in ipairs(model:GetChildren()) do
+		if c.Name == "Torfluegel" and typeof(c:GetAttribute("Fuss")) == "CFrame" then
+			add("leaf", c:GetAttribute("Fuss"), c)
+		end
+	end
+	if withSign then
+		local board = model:FindFirstChild("Torschild")
+		if board and board:IsA("BasePart") then
+			local p = inv * board.CFrame
+			add("sign", CFrame.new(p.X, 0, p.Z), board)
+		end
+	end
+	return list, path, total
+end
+-- Stück setzen: X verschiebt/dreht im Garten, alpha 0 sichtbar … 1 weg, tint = { Farbe, Anteil }, stretch = Höhe
+local function poseFence(base, pc, X, alpha, tint, stretch)
+	for _, e in ipairs(pc.Parts) do
+		local L = e.L
+		if stretch then
+			if pc.Kind == "sign" then
+				L = CFrame.new(0, L.Y * (stretch - 1), 0) * L
+			else
+				L = CFrame.new(L.X, L.Y * stretch, L.Z) * L.Rotation
+				if not e.Ball then
+					local s = e.Size
+					e.Part.Size = e.Axis == 1 and Vector3.new(s.X * stretch, s.Y, s.Z) or e.Axis == 3 and Vector3.new(s.X, s.Y, s.Z * stretch) or Vector3.new(s.X, s.Y * stretch, s.Z)
+				end
+			end
+		end
+		e.Part.CFrame = base * X * L
+		e.Part.Transparency = e.T + (1 - e.T) * alpha
+		if tint and tint[2] > 0 then
+			e.Part.Color = e.Color:Lerp(tint[1], tint[2])
+		elseif tint then
+			e.Part.Color = e.Color
+		end
+		local on = alpha < 0.5
+		if e.FxOn ~= on then
+			e.FxOn = on
+			for _, f in ipairs(e.Fx) do
+				f.Obj.Enabled = on and f.On or false
+			end
+		end
+	end
+end
+local function restoreFence(base, pc)
+	for _, e in ipairs(pc.Parts) do
+		e.Part.Size = e.Size
+		e.Part.CFrame = base * e.L
+		e.Part.Transparency = e.T
+		e.Part.Color = e.Color
+		for _, f in ipairs(e.Fx) do
+			f.Obj.Enabled = f.On
+		end
+	end
+end
+local function tiltAbout(pc, angle, shift)
+	local fp = pc.Foot.Position
+	return CFrame.new(shift) * CFrame.new(fp) * CFrame.fromAxisAngle(Vector3.yAxis:Cross(pc.Out), angle) * CFrame.new(-fp)
+end
+-- Handwerker: Aufbau
+local function craftBuild(pc, t, W, H, emit)
+	local isPost = pc.Kind == "post"
+	local s = pc.Along * W + (isPost and 0 or 0.22)
+	if isPost then
+		local u = (t - s) / 0.32
+		if u <= 0 then return CFrame.new(), 1, false end
+		if u < 1 then return CFrame.new(0, 6 * (1 - u * u), 0), 0, false end
+		if not pc.Hit then
+			pc.Hit = true
+			emit("dust", pc.Foot.Position, 6)
+		end
+		local v = math.clamp((t - s - 0.32) / 0.18, 0, 1)
+		return CFrame.new(0, -0.22 * math.sin(math.pi * v), 0), 0, v >= 1
+	end
+	local u = (t - s) / 0.42
+	if u <= 0 then return CFrame.new(), 1, false end
+	local e = backOut(u)
+	if u >= 1 and not pc.Hit then
+		pc.Hit = true
+		emit("chips", pc.Foot.Position + Vector3.new(0, H * 0.5, 0), 4)
+	end
+	return tiltAbout(pc, 0.9 * (1 - e), pc.Out * 2.6 * (1 - e) + Vector3.new(0, 1.8 * (1 - e), 0)), 0, u >= 1
+end
+-- Handwerker: Abbau
+local function craftDown(pc, t, W, H, emit)
+	local s = pc.Along * W
+	if pc.Kind == "post" or pc.Kind == "sign" then
+		local u = (t - s - 0.25) / 0.5
+		if u <= 0 then return CFrame.new(), 0, false end
+		if not pc.Hit then
+			pc.Hit = true
+			emit("dust", pc.Foot.Position, 5)
+		end
+		return CFrame.new(0, -H * 1.1 * math.min(1, u) ^ 2, 0), math.clamp((u - 0.5) / 0.5, 0, 1), u >= 1
+	end
+	local u = (t - s) / 0.55
+	if u <= 0 then return CFrame.new(), 0, false end
+	if u > 0.75 and not pc.Hit then
+		pc.Hit = true
+		emit("dust", pc.Foot.Position + pc.Out * H * 0.8, 3)
+	end
+	local k = math.min(1, u)
+	return tiltAbout(pc, 1.45 * math.min(1, k * 1.2) ^ 2, pc.Out * 0.8 * k + Vector3.new(0, -1.4 * k * k, 0)), math.clamp((u - 0.55) / 0.45, 0, 1), u >= 1
+end
+-- Magie: Aufbau (Stück taucht hinter der Lichtkugel auf, erst in der Lichtfarbe)
+local function magicBuild(pc, t, W, emit)
+	local u = (t - pc.Along * W + 0.05) / 0.5
+	if u <= 0 then return CFrame.new(), 1, false, 0 end
+	if not pc.Hit then
+		pc.Hit = true
+		emit("spark", pc.Foot.Position + Vector3.new(0, 1, 0), 3)
+	end
+	local e = backOut(u)
+	return CFrame.new(0, -1.2 * (1 - e), 0), 1 - math.min(1, u * 2), u >= 1, 1 - math.clamp(u, 0, 1)
+end
+-- Magie: Abbau (Stück leuchtet auf, steigt hoch und zerfällt in Funken)
+local function magicDown(pc, t, W, emit)
+	local u = (t - pc.Along * W) / 0.6
+	if u <= 0 then return CFrame.new(), 0, false, 0 end
+	if not pc.Hit then
+		pc.Hit = true
+		emit("spark", pc.Foot.Position + Vector3.new(0, 1.2, 0), 4)
+	end
+	local k = math.min(1, u)
+	return CFrame.new(0, 1.8 * k * k, 0), k, u >= 1, math.min(1, k * 2)
+end
+-- Aufstocken: Anteil 0 … 1 (Handwerker in drei Rucken, Magie in einem weichen Zug)
+local function raiseStep(pc, t, W, magic)
+	local u = math.clamp((t - pc.Along * W) / 0.8, 0, 1)
+	if magic then return backOut(u), u end
+	local x = u * 3
+	local i = math.min(2, math.floor(x))
+	return (i + backOut(math.clamp((x - i) / 0.8, 0, 1))) / 3, u, i
+end
+
+startFenceFx = function(model, kind, opts)
+	local info = fenceInfo[model]
+	if not info then return end
+	opts = opts or {}
+	local newId = info.Fence
+	local fenceModel = model:FindFirstChild("Zaun")
+	local newList, path, total = piecesOf(model, fenceModel and { fenceModel } or {}, info, kind ~= "build" and kind ~= "swap")
+	local oldList = {}
+	local oldId = opts.From or newId
+	if kind == "swap" and opts.Old then
+		oldList = piecesOf(model, { opts.Old }, info, false)
+	elseif kind == "teardown" then
+		oldList, newList = newList, {}
+	end
+	local H = info.Height or 5
+	local newMagic, oldMagic = fenceTier(newId) >= 3, fenceTier(oldId) >= 3
+	local tier = math.max(kind == "teardown" and 0 or fenceTier(newId), (kind == "swap" or kind == "teardown") and fenceTier(oldId) or 0)
+	local base0 = modelBase[model] or CFrame.new()
+	local r0 = 1
+	if kind == "raise" then
+		r0 = GardenData.FenceHeight(opts.From) / math.max(0.1, H)
+	end
+	-- Anfangszustand sofort setzen (noch bevor das erste Bild gezeichnet wird)
+	for _, pc in ipairs(newList) do
+		if kind == "raise" then
+			poseFence(base0, pc, CFrame.new(), 0, nil, r0)
+		else
+			poseFence(base0, pc, CFrame.new(), 1, nil, nil)
+		end
+	end
+	local ga = gateAnim[model]
+	if ga then ga.Freeze = true end
+	-- übriger Garten: beim Aufbau kurz einblenden, beim Abbau ausblenden
+	local rest = {}
+	if opts.Intro or kind == "teardown" then
+		local skip = {}
+		for _, list in ipairs({ newList, oldList }) do
+			for _, pc in ipairs(list) do
+				for _, e in ipairs(pc.Parts) do skip[e.Part] = true end
+			end
+		end
+		for _, p in ipairs(model:GetDescendants()) do
+			if p:IsA("BasePart") and not skip[p] and p.Transparency < 1 then
+				table.insert(rest, { Part = p, T = p.Transparency })
+				if opts.Intro then p.Transparency = 1 end
+			end
+		end
+	end
+	local Wb = newMagic and 1.8 or 1.5
+	local Wd = 1.2
+	local Wr = 1.2
+	local delay = kind == "swap" and 0.45 or 0
+	local length = ({ build = Wb + 0.9, swap = math.max(Wd + 0.8, delay + Wb + 0.9), raise = Wr + 1.0, teardown = Wd + 1.4 })[kind] or 3
+	-- Effekt-Halter (Staub, Späne, Funken, Lichtkugeln)
+	local glowNew, glowOld = fenceGlow(newId), fenceGlow(oldId)
+	local anchor = fxAnchor("Zaunbau", base0.Position)
+	local emitters = {
+		dust = fxEmitter(anchor, { Texture = "rbxasset://textures/particles/smoke_main.dds", LightEmission = 0, Color = ColorSequence.new(Color3.fromRGB(196, 170, 128)), Lifetime = NumberRange.new(0.7, 1.2), Speed = NumberRange.new(2, 4), SpreadAngle = Vector2.new(80, 80), Size = NumberSequence.new(1.2, 2.6), Transparency = NumberSequence.new(0.35, 1), Drag = 3, Acceleration = Vector3.new(0, 1, 0) }),
+		chips = fxEmitter(anchor, { LightEmission = 0, Color = ColorSequence.new(Color3.fromRGB(170, 120, 70)), Lifetime = NumberRange.new(0.5, 0.8), Speed = NumberRange.new(4, 7), SpreadAngle = Vector2.new(60, 60), Size = NumberSequence.new(0.35, 0.1), Acceleration = Vector3.new(0, -30, 0) }),
+		spark = fxEmitter(anchor, { Color = ColorSequence.new(glowNew, Color3.new(1, 1, 1)), Lifetime = NumberRange.new(0.5, 1), Speed = NumberRange.new(2, 5), SpreadAngle = Vector2.new(180, 180), Size = NumberSequence.new(0.5 + tier * 0.05, 0), Drag = 2 }),
+		sparkOld = fxEmitter(anchor, { Color = ColorSequence.new(glowOld, Color3.new(1, 1, 1)), Lifetime = NumberRange.new(0.6, 1.2), Speed = NumberRange.new(1, 3), SpreadAngle = Vector2.new(180, 180), Size = NumberSequence.new(0.5, 0), Acceleration = Vector3.new(0, 4, 0), Drag = 1 }),
+	}
+	local flash = Instance.new("PointLight")
+	flash.Range = 26
+	flash.Brightness = 0
+	flash.Color = glowNew
+	flash.Parent = anchor
+	local function emit(which, pos, n)
+		local em = emitters[which]
+		if not em then return end
+		anchor.CFrame = (modelBase[model] or base0) * CFrame.new(pos)
+		em:Emit(math.max(1, math.floor(n * (which == "spark" and 1 + tier * 0.25 or 1) + 0.5)))
+	end
+	local function emitOld(which, pos, n)
+		emit(which == "spark" and "sparkOld" or which, pos, n)
+	end
+	-- Lichtkugeln (Magie): laufen vom Tor nach hinten
+	local orbs = {}
+	local function orbFor(color)
+		local list = {}
+		for _, side in ipairs({ -1, 1 }) do
+			local o = ball(fxFolder(), "Zaunlicht", 0.8 + tier * 0.08, base0.Position, color, Enum.Material.Neon, 1)
+			o.CastShadow = false
+			local light = Instance.new("PointLight")
+			light.Color = color
+			light.Range = 8 + tier
+			light.Brightness = 0
+			light.Parent = o
+			local trail = fxEmitter(o, { Color = ColorSequence.new(color, Color3.new(1, 1, 1)), Lifetime = NumberRange.new(0.4, 0.8), Speed = NumberRange.new(0.5, 1.5), SpreadAngle = Vector2.new(180, 180), Size = NumberSequence.new(0.45, 0), Rate = 0 })
+			table.insert(list, { Part = o, Light = light, Trail = trail, Side = side })
+		end
+		return list
+	end
+	if (kind == "build" or kind == "swap" or kind == "raise") and newMagic then
+		orbs.New = orbFor(glowNew)
+	end
+	if (kind == "swap" or kind == "teardown") and oldMagic then
+		orbs.Old = orbFor(glowOld)
+	end
+	local function moveOrbs(list, t, W, y)
+		if not list then return end
+		local base = modelBase[model] or base0
+		local live = t > 0 and t < W + 0.15
+		for _, o in ipairs(list) do
+			local p = pointAt(path, total, t / W, o.Side)
+			o.Part.CFrame = base * CFrame.new(p + Vector3.new(0, y + math.sin(t * 9 + o.Side) * 0.15, 0))
+			o.Part.Transparency = live and 0 or 1
+			o.Light.Brightness = live and (1.5 + tier * 0.3) or 0
+			o.Trail.Rate = live and (18 + tier * 8) or 0
+		end
+	end
+	local start, seenParent, burst = nil, false, false
+	local fx
+	fx = {
+		Step = function(now)
+			if model.Parent then
+				seenParent = true
+			elseif seenParent or (start and now - start > 10) then
+				return true
+			end
+			start = start or now
+			local age = now - start
+			local base = modelBase[model] or base0
+			-- alter Zaun (Wechsel) oder ganzer Zaun (Abbau)
+			for _, pc in ipairs(oldList) do
+				local X, a, _, tint
+				if oldMagic then
+					X, a, _, tint = magicDown(pc, age, Wd, emitOld)
+					poseFence(base, pc, X, a, { glowOld, tint }, nil)
+				else
+					X, a = craftDown(pc, age, Wd, H, emitOld)
+					poseFence(base, pc, X, a, nil, nil)
+				end
+			end
+			if #oldList > 0 then
+				moveOrbs(orbs.Old, age, Wd, H * 0.55)
+			end
+			-- neuer Zaun
+			local t = age - delay
+			if kind == "raise" then
+				for _, pc in ipairs(newList) do
+					local k, u, step = raiseStep(pc, t, Wr, newMagic)
+					if not newMagic and pc.Kind == "post" and step and step ~= pc.Step and u > 0 then
+						pc.Step = step
+						emit("dust", pc.Foot.Position, 3)
+					end
+					local shimmer = newMagic and math.sin(math.clamp(u, 0, 1) * math.pi) * 0.6 or 0
+					poseFence(base, pc, CFrame.new(), 0, { glowNew, shimmer }, r0 + (1 - r0) * k)
+				end
+				moveOrbs(orbs.New, t, Wr, H * (r0 + (1 - r0) * math.clamp(t / Wr, 0, 1)) + 0.4)
+			elseif kind == "build" or kind == "swap" then
+				for _, pc in ipairs(newList) do
+					if newMagic then
+						local X, a, _, tint = magicBuild(pc, t, Wb, emit)
+						poseFence(base, pc, X, a, { glowNew, tint }, nil)
+					else
+						local X, a = craftBuild(pc, t, Wb, H, emit)
+						poseFence(base, pc, X, a, nil, nil)
+					end
+				end
+				moveOrbs(orbs.New, t, Wb, H * 0.55)
+				-- die Kugeln treffen sich hinten: Lichtblitz und Funkenregen
+				if newMagic and not burst and t >= Wb then
+					burst = true
+					emit("spark", pointAt(path, total, 1, 1) + Vector3.new(0, H * 0.6, 0), 12 + tier * 4)
+				end
+				if burst then
+					flash.Brightness = tier >= 4 and math.max(0, 3 * (1 - (t - Wb) / 0.8)) or 0
+				end
+				if ga and t > 0.35 and ga.Freeze then
+					-- Torflügel stehen: das Tor darf wieder aufgehen
+					ga.Freeze = nil
+					ga.Last = nil
+				end
+			end
+			-- übriger Garten
+			if #rest > 0 then
+				local a = kind == "teardown" and math.clamp((age - 0.6) / 0.9, 0, 1) or 1 - math.clamp(age / 0.5, 0, 1)
+				for _, e in ipairs(rest) do
+					e.Part.Transparency = e.T + (1 - e.T) * a
+				end
+				if kind ~= "teardown" and a <= 0 then rest = {} end
+			end
+			return age >= length
+		end,
+		Clean = function()
+			local base = modelBase[model] or base0
+			if kind == "teardown" then
+				model:Destroy()
+			else
+				for _, pc in ipairs(newList) do
+					restoreFence(base, pc)
+				end
+				for _, e in ipairs(rest) do
+					e.Part.Transparency = e.T
+				end
+				if opts.Old then opts.Old:Destroy() end
+				if ga then
+					ga.Freeze = nil
+					ga.Last = nil
+				end
+			end
+			for _, list in pairs(orbs) do
+				for _, o in ipairs(list) do o.Part:Destroy() end
+			end
+			anchor:Destroy()
+		end,
+	}
+	table.insert(effects, fx)
+	return fx
+end
+
+-- Garten abbauen (Spieler geht, Bereich frei, anderer Bereich): der Zaun wird abgebaut, der Rest verblasst, dann ist
+-- das Model weg. Ohne Zaun-Daten (nicht von Build) sofort zerstören.
+function GardenBuilder.Teardown(model)
+	if not fenceInfo[model] then
+		model:Destroy()
+		return
+	end
+	startFenceFx(model, "teardown", { From = fenceInfo[model].Fence })
+end
+
+-- Effekte weiterlaufen lassen (jedes Bild); fertige räumen sich selbst weg
+function GardenBuilder.StepFx(now)
+	now = now or os.clock()
+	for i = #effects, 1, -1 do
+		local fx = effects[i]
+		local ok, done = pcall(fx.Step, now)
+		if not ok then
+			warn("Garten-Effekt: " .. tostring(done))
+		end
+		if not ok or done then
+			table.remove(effects, i)
+			pcall(fx.Clean)
+		end
+	end
+end
+-- Anzahl laufender Effekte (für Tests)
+function GardenBuilder.FxCount()
+	return #effects
+end
+
+return GardenBuilder

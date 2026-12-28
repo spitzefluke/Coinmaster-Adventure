@@ -1,0 +1,280 @@
+-- Eventshop · Leben auf der Baustelle. Neu aus dem Insel-Editor.
+-- Als LocalScript in StarterPlayer > StarterPlayerScripts legen. Läuft nur auf deinem Bildschirm (flüssig, ohne Netzwerk):
+--   der Kran schwenkt hin und her, die Laufkatze fährt mit Haken und Last am Ausleger entlang,
+--   Bauarbeiter hämmern, winken und schweißen (Funken und Lichtblitze),
+--   Warnlichter, Kranlicht und Lichterkette blinken, die Strahler leuchten nachts die Baustelle an.
+-- Welche Teile zu sehen sind, entscheidet weiter EventBaustelle.server.lua (Bauphase); hier bewegt sich nur, was sichtbar ist.
+-- Die Teile und ihre Attribute (Kran, Schwung, Blinken, Lauf, Funken, Strahler) baut der Editor mit „Für Roblox“,
+-- die Grundlage der beweglichen Teile (Attribut Basis) setzt EventBaustelle.server.lua.
+-- Gleiche Bewegungen wie die Vorschau im Editor.
+
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+
+local welt = workspace:WaitForChild("Welt_Garten")
+
+local function finde()
+	for _, d in ipairs(welt:GetDescendants()) do
+		if d:IsA("Model") and d.Name == "EventShop" and d:GetAttribute("Bereich") == "EventShop" then
+			return d
+		end
+	end
+	return nil
+end
+
+local shop = finde()
+while not shop do
+	task.wait(2)
+	shop = finde()
+end
+local baustelle = shop:WaitForChild("Baustelle", 60)
+if not baustelle then
+	return
+end
+
+-- Bewegungen (Zeit t in Sekunden)
+local function kranWinkel(t)
+	return 0.55 * math.sin(t * 2 * math.pi / 26)
+end
+local function katze(t)
+	return 3.5 * math.sin(t * 2 * math.pi / 17)
+end
+-- langsam ausholen, schnell zuschlagen
+local function hammer(t)
+	local u = (t % 0.9) / 0.9
+	if u < 0.7 then
+		return 0.4 + 1.1 * math.sin(u / 0.7 * math.pi / 2)
+	end
+	return 1.5 - 1.1 * ((u - 0.7) / 0.3) ^ 2
+end
+-- alle 7 Sekunden 3 Sekunden lang winken
+local function winken(t)
+	local k = t % 7
+	local e = 0
+	if k < 3 then
+		e = math.clamp(math.min(k / 0.5, (3 - k) / 0.5), 0, 1)
+	end
+	return e * (2.5 + 0.35 * math.sin(t * 8))
+end
+local function schweisst(t)
+	return t % 3.6 < 2.2
+end
+local function blinkAn(p, t)
+	local art = p:GetAttribute("Blinken")
+	if art == "Warn" then
+		return math.floor(t * 2 + (p:GetAttribute("Takt") or 0)) % 2 == 0
+	elseif art == "Kran" then
+		return t % 1.6 < 0.35
+	end
+	return ((p:GetAttribute("Lauf") or 0) + math.floor(t * 3)) % 3 ~= 0
+end
+
+-- Teile einsammeln (neu, wenn Teile dazukommen oder wegfallen, z. B. durch Streaming)
+local beweg, schulterVon, blink, funken, strahler = {}, {}, {}, {}, {}
+local drehkranz, ausleger = nil, nil
+local function scan()
+	beweg, schulterVon, blink, funken, strahler = {}, {}, {}, {}, {}
+	drehkranz, ausleger = nil, nil
+	for _, d in ipairs(baustelle:GetDescendants()) do
+		if d:IsA("BasePart") then
+			local kran = d:GetAttribute("Kran")
+			if kran ~= nil then
+				table.insert(beweg, d)
+				if d.Name == "Drehkranz" then
+					drehkranz = d
+				elseif d.Name == "Ausleger" then
+					ausleger = d
+				end
+			elseif d:GetAttribute("Schwung") ~= nil then
+				local sch = d.Parent and d.Parent:FindFirstChild("Schulter")
+				if sch then
+					table.insert(beweg, d)
+					schulterVon[d] = sch
+				end
+			end
+			if d:GetAttribute("Blinken") ~= nil or d:GetAttribute("Lauf") ~= nil then
+				table.insert(blink, d)
+			end
+			if d:GetAttribute("Funken") then
+				table.insert(funken, d)
+			end
+			if d:GetAttribute("Strahler") then
+				table.insert(strahler, d)
+			end
+		end
+	end
+end
+local neu = true
+baustelle.DescendantAdded:Connect(function()
+	neu = true
+end)
+baustelle.DescendantRemoving:Connect(function()
+	neu = true
+end)
+
+local function sichtbar(p)
+	return p.Parent ~= nil and p.Transparency < 0.99
+end
+local function nah()
+	local cam = workspace.CurrentCamera
+	if not cam or not shop.Parent then
+		return false
+	end
+	return (cam.CFrame.Position - shop:GetPivot().Position).Magnitude < 500
+end
+
+local t0 = os.clock()
+
+-- jedes Bild: Kran und Arme
+RunService.Heartbeat:Connect(function()
+	if neu then
+		neu = false
+		scan()
+	end
+	if #beweg == 0 or not nah() then
+		return
+	end
+	local t = os.clock() - t0
+	local kranRot, dir, off = nil, nil, 0
+	local db = drehkranz and drehkranz:GetAttribute("Basis")
+	local ab = ausleger and ausleger:GetAttribute("Basis")
+	if typeof(db) == "CFrame" and typeof(ab) == "CFrame" then
+		local p = db.Position
+		kranRot = CFrame.new(p) * CFrame.Angles(0, kranWinkel(t), 0) * CFrame.new(-p)
+		dir = ab.RightVector
+		off = katze(t)
+	end
+	for _, teil in ipairs(beweg) do
+		local basis = teil:GetAttribute("Basis")
+		if typeof(basis) == "CFrame" and sichtbar(teil) then
+			local cf = nil
+			local kran = teil:GetAttribute("Kran")
+			if kran ~= nil then
+				if kranRot then
+					if kran == "Katze" then
+						basis = basis + dir * off
+					end
+					cf = kranRot * basis
+				end
+			else
+				local sch = schulterVon[teil]
+				local sb = sch and sch.Parent and sch:GetAttribute("Basis")
+				if typeof(sb) == "CFrame" then
+					local art = teil:GetAttribute("Schwung")
+					local w, achse
+					if art == "Hammer" then
+						w, achse = hammer(t), sb.RightVector
+					elseif art == "Winken" then
+						w, achse = winken(t), sb:VectorToWorldSpace(Vector3.new(0, 0, 1))
+					else
+						w, achse = (schweisst(t) and 0.03 * math.sin(t * 17) or 0), sb.RightVector
+					end
+					local p = sb.Position
+					cf = CFrame.new(p) * CFrame.fromAxisAngle(achse, w) * CFrame.new(-p) * basis
+				end
+			end
+			if cf then
+				teil.CFrame = cf
+			end
+		end
+	end
+end)
+
+-- Lichter und Funken (zehnmal pro Sekunde)
+local function blinkLicht(p)
+	local l = p:FindFirstChild("BlinkLicht")
+	if not l and p:GetAttribute("Blinken") ~= nil then
+		l = Instance.new("PointLight")
+		l.Name = "BlinkLicht"
+		l.Color = p.Color
+		l.Range = 12
+		l.Brightness = 2
+		l.Parent = p
+	end
+	return l
+end
+local function schweissZeug(p)
+	local e = p:FindFirstChild("Funken")
+	if not e then
+		e = Instance.new("ParticleEmitter")
+		e.Name = "Funken"
+		e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		e.Color = ColorSequence.new(Color3.fromRGB(255, 240, 170), Color3.fromRGB(255, 140, 40))
+		e.LightEmission = 1
+		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 0) })
+		e.Lifetime = NumberRange.new(0.3, 0.6)
+		e.Speed = NumberRange.new(5, 10)
+		e.SpreadAngle = Vector2.new(70, 70)
+		e.Acceleration = Vector3.new(0, -40, 0)
+		e.Drag = 1
+		e.Rate = 0
+		e.Parent = p
+		local l = Instance.new("PointLight")
+		l.Name = "Schweisslicht"
+		l.Color = Color3.fromRGB(170, 215, 255)
+		l.Range = 9
+		l.Brightness = 0
+		l.Parent = p
+	end
+	return e, p:FindFirstChild("Schweisslicht")
+end
+local function strahlerLicht(p)
+	local l = p:FindFirstChild("Strahlerlicht")
+	if not l then
+		l = Instance.new("SpotLight")
+		l.Name = "Strahlerlicht"
+		l.Face = Enum.NormalId.Back -- die Leuchtfläche zeigt zur Baustelle (lokal +Z)
+		l.Angle = 75
+		l.Range = 45
+		l.Brightness = 3
+		l.Color = Color3.fromRGB(255, 243, 205)
+		l.Parent = p
+	end
+	return l
+end
+
+while baustelle.Parent do
+	if nah() then
+		local t = os.clock() - t0
+		for _, p in ipairs(blink) do
+			if p.Parent then
+				local an = sichtbar(p) and blinkAn(p, t)
+				local m = an and Enum.Material.Neon or Enum.Material.SmoothPlastic
+				if p.Material ~= m then
+					p.Material = m
+				end
+				local l = blinkLicht(p)
+				if l then
+					l.Enabled = an
+				end
+			end
+		end
+		local an = schweisst(t)
+		for _, p in ipairs(funken) do
+			if p.Parent then
+				local e, l = schweissZeug(p)
+				if sichtbar(p) and an then
+					e:Emit(4)
+					if l then
+						l.Brightness = 1.5 + math.random() * 2.5
+					end
+				elseif l then
+					l.Brightness = 0
+				end
+			end
+		end
+		local nacht = Lighting.ClockTime >= 18 or Lighting.ClockTime < 6.5
+		for _, p in ipairs(strahler) do
+			if p.Parent then
+				local l = strahlerLicht(p)
+				local leuchtet = nacht and sichtbar(p)
+				l.Enabled = leuchtet
+				local m = leuchtet and Enum.Material.Neon or Enum.Material.SmoothPlastic
+				if p.Material ~= m then
+					p.Material = m
+				end
+			end
+		end
+	end
+	task.wait(0.1)
+end
