@@ -9,7 +9,7 @@
 //   Vector2 → [x, y]   UDim2 → [xs, xo, ys, yo]   UDim → [s, o]   Enum → Name als Text
 // Instanzen entstehen ohne Welt (wie Instance.new) und erscheinen, sobald sie unter workspace hängen.
 
-import { addModels } from './models.js';
+import { addModels, MESHES } from './models.js';
 import * as THREE from 'three';
 import { partMaterial, neonColor, FORCEFIELD_TIME } from './materials.js';
 import { particleTexture } from './textures.js';
@@ -414,7 +414,8 @@ export class RbxWorld {
       const d = Math.min(sy, sz);
       sy = sz = d;
     }
-    m.geometry = GEO[shape];
+    const eigen = inst.ClassName === 'MeshPart' && MESHES.get(P.MeshId);
+    m.geometry = eigen ? eigen.geometry : GEO[shape];
     m.matrix.copy(P.CFrame);
     const off = special?.props.Offset;
     if (off && (off.x || off.y || off.z)) m.matrix.multiply(tmpM.makeTranslation(off.x, off.y, off.z));
@@ -424,7 +425,11 @@ export class RbxWorld {
     m.visible = transparency < 0.999;
     if (look) {
       m.material?.dispose();
-      m.material = partMaterial(P.Material, { color: P.Color.color, transparency, reflectance: P.Reflectance });
+      if (eigen) {
+        m.material = eigen.material.clone();
+        m.material.transparent = transparency > 0;
+        m.material.opacity = 1 - transparency;
+      } else m.material = partMaterial(P.Material, { color: P.Color.color, transparency, reflectance: P.Reflectance });
       m.castShadow = P.CastShadow && P.Material !== 'Neon' && P.Material !== 'ForceField' && transparency < 0.5;
       m.receiveShadow = P.Material !== 'Neon' && P.Material !== 'ForceField';
       this.refreshDecals(inst);

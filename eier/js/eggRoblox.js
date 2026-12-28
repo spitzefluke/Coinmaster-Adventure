@@ -1,10 +1,11 @@
 // Eier, Schlüpfen und Haustiere 1:1 wie in Roblox: Die Seite führt EggBuilder, PetBuilder und HatchFx aus
-// dem Installer aus. Die Pets haben noch keine Modelle: PetBuilder zeigt eine leuchtende Kugel in der Farbe
-// der Seltenheit.
+// dem Installer aus. Tiere ohne Modell in haustiere.glb zeigt PetBuilder als leuchtende Kugel in der Farbe der
+// Seltenheit.
 
 import * as THREE from 'three';
 import { createLua } from '../../js/rbx/lua.js';
 import { RbxWorld } from '../../js/rbx/engine.js';
+import { installPetModels } from '../../js/rbx/models.js';
 import { eggDataSource, EGG_BUILDER } from '../../roblox/js/luau.js';
 import { petDataSource, PET_BUILDER, HATCH_FX } from '../../roblox/js/petLuau.js';
 import { EGGS } from './eggs.js';
@@ -54,6 +55,7 @@ export function eggLua() {
     lua.call('__addModule', 'EggBuilder', EGG_BUILDER);
     lua.call('__addModule', 'PetBuilder', PET_BUILDER);
     lua.call('__addModule', 'HatchFx', HATCH_FX);
+    await installPetModels(lua);
     lua.run(PREVIEW, 'Ei-Vorschau');
     return lua;
   })();

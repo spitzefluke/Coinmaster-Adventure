@@ -813,7 +813,7 @@ do
 		end
 		-- Urheber der CC-BY-Modelle: Die Lizenz verlangt die Nennung im Spiel, bitte nicht entfernen
 		heading(list, 12, "Mitwirkende")
-		label({ Size = UDim2.new(1, 0, 0, 76), LayoutOrder = 13, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextSize = T.Small, TextColor3 = C.muted, Text = "3D-Modelle: „Magic crystals“ von Enn Shtyka, „Stylized Crystal“ von LowlyPoly, „Torii Japanese Gate Low Poly“ von konomori, „Pagoda Small“ von BenjiToddArtist (Sketchfab, CC BY 4.0, angepasst). Weitere Modelle: KayKit von Kay Lousberg (CC0)." }).Parent = list
+		label({ Size = UDim2.new(1, 0, 0, 176), LayoutOrder = 13, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextSize = T.Small, TextColor3 = C.muted, Text = "3D-Modelle: „Magic crystals“ von Enn Shtyka, „Stylized Crystal“ von LowlyPoly, „Torii Japanese Gate Low Poly“ von konomori, „Pagoda Small“ von BenjiToddArtist. Haustiere: „Low Poly Dog“ von Rodesqa, „Low poly rabbit“ von Tin3D, „Low poly fox by PixelMannen (Animated)“ von tomkranis (Modell: PixelMannen), „Panda“ von RubiKeys, „Unicorn - LowPoly“ von Daringcuteseal, „Low poly deer“ von Tin3D, „Cartoon Owl - Low Poly Game“ von Theo Kain, „Low Poly Penguin“ von Noah Hahn, „Low-poly Seal“ von Zafflex, „Basic Polar Bear“ von KDS Development (alle Sketchfab, CC BY 4.0, angepasst). Weitere Modelle: KayKit von Kay Lousberg (CC0)." }).Parent = list
 	end
 
 	-- ── Wetter ──

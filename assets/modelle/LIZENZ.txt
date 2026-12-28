@@ -20,3 +20,22 @@ Geändert: Größe angepasst, Farben in ein Bild zusammengefasst, Bilder verklei
 
 Farbvarianten (@eis, @lava, @hoehle, @candy, @mond, @neptun, @saturn, @alien, @sonne, @meer): umgefärbter Farbatlas aus tools/modelle/atlanten.py.
 Gebaut mit tools/modelle/build.mjs (Auswahl: tools/modelle/auswahl.json).
+
+
+Modelle in haustiere.glb
+
+Alle Haustiere stammen von Sketchfab und stehen unter Creative Commons Attribution (CC BY 4.0),
+https://creativecommons.org/licenses/by/4.0/ – die Urheber MÜSSEN im Spiel genannt werden:
+  normal-hund     "Low Poly Dog" von Rodesqa   https://sketchfab.com/3d-models/335f2250195c407bac91695fbdd193e1
+  normal-hase     "Low poly rabbit" von Tin3D   https://sketchfab.com/3d-models/284412021a4c42879b894271c0bcc634
+  normal-fuchs    "Low poly fox by PixelMannen (Animated)" von tomkranis (Modell: PixelMannen)   https://sketchfab.com/3d-models/371dea88d7e04a76af5763f2a36866bc
+  normal-panda    "Panda" von RubiKeys   https://sketchfab.com/3d-models/388c3230515848cb9c07724f2230af43
+  normal-einhorn  "Unicorn - LowPoly" von Daringcuteseal   https://sketchfab.com/3d-models/1d2e7dfce37048ab941447fabd8b4627
+  wald-reh        "Low poly deer" von Tin3D   https://sketchfab.com/3d-models/b1282c04dffd4a44a8d755171337e143
+  wald-eule       "Cartoon Owl - Low Poly Game" von Theo Kain   https://sketchfab.com/3d-models/d328f509d988499bbef58b769b7efe43
+  eis-pinguin     "Low Poly Penguin" von Noah Hahn   https://sketchfab.com/3d-models/2447f7535657403f8b99256638d011e5
+  eis-robbe       "Low-poly Seal" von Zafflex   https://sketchfab.com/3d-models/349887b87b9540319ef502edfc998412
+  eis-eisbaer     "Basic Polar Bear" von KDS Development   https://sketchfab.com/3d-models/822dcd1a5bfd4fb3abe3217e7fd38f3e
+Geändert: ein Mesh in Ruhehaltung ohne Skelett, Größe und Blickrichtung angepasst, Bilder verkleinert; Fuchs und
+Einhorn sind breiter, das Einhorn hat neue Farben.
+Gebaut mit tools/modelle/haustiere.mjs (Auswahl: tools/modelle/haustiere.json).

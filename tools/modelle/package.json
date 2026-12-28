@@ -5,7 +5,8 @@
   "description": "Baut assets/modelle/bibliothek.glb und welten/js/modelCatalog.js aus den CC0-Paketen (KayKit) und Modellen von Sketchfab",
   "scripts": {
     "build": "node build.mjs",
-    "sketchfab": "node sketchfab.mjs"
+    "sketchfab": "node sketchfab.mjs",
+    "haustiere": "node haustiere.mjs"
   },
   "dependencies": {
     "@gltf-transform/core": "^4.0.0",

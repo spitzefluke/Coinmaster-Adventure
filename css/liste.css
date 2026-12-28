@@ -56,6 +56,10 @@ h1 { margin: 0; font: 700 var(--step-4)/0.95 var(--font-display); text-wrap: bal
 .pill { justify-self: start; margin: 0; padding: 2px 8px; border: 1px solid var(--c); border-radius: 999px; color: var(--c); font: 600 0.6875rem/1.3 var(--font-data); letter-spacing: 0.08em; text-transform: uppercase; }
 .card h3 { margin: 0; font: 600 1.125rem/1.25 var(--font-body); text-wrap: balance; }
 .card p { margin: 0; color: var(--muted); font-size: 0.9375rem; line-height: 1.45; }
+/* 3D-Bild eines Haustiers und sein Urheber */
+.pet-bild { width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 10px; background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--c) 34%, var(--velvet)), transparent 68%); }
+.card .pet-urheber { font-size: 0.75rem; overflow-wrap: anywhere; }
+.pet-urheber a { color: inherit; }
 .facts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 0 0; }
 .facts div { display: grid; }
 .facts dt { color: var(--muted); font: 500 0.6875rem/1.3 var(--font-data); text-transform: uppercase; letter-spacing: 0.08em; }

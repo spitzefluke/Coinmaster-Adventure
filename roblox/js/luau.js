@@ -2009,8 +2009,8 @@ export function installerSource(data) {
 --     Admins: Besitzer des Spiels, ADMIN_IDS oben im Skript, IntValues in ServerStorage > CoinmasterAdmins
 --   ServerScriptService > CoinmasterData      lädt und speichert den Spielstand (Modul CoinmasterServer > PlayerData)
 --     Zum Speichern in Studio: Game Settings > Security > „Enable Studio Access to API Services“${data.AURAS ? `
---   Haustiere: PetData mit allen Pets; bis Modelle im Ordner „Haustiere“ liegen, zeigen PetBuilder und
---   HatchFx (Schlüpf-Animation) eine leuchtende Kugel in der Farbe der Seltenheit.
+--   Haustiere: PetData mit allen Pets. 3D-Modelle: haustiere.glb mit „Import 3D“ einfügen und als
+--   ReplicatedStorage > CoinmasterHaustiere ablegen. Tiere ohne Modell zeigt PetBuilder als leuchtende Kugel.
 --   Workspace > CoinmasterAuraShowcase        alle ${data.AURAS.length} Auras an Figuren
 --   ServerScriptService > CoinmasterAuras     Auras kaufen und anlegen (RemoteFunction AuraRemote)
 --   StarterPlayerScripts > CoinmasterAuraClient   zeichnet die Aura jedes Spielers
