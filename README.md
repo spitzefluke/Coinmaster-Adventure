@@ -34,7 +34,7 @@ das Spiel weiter mit der Roblox-Engine.
 | Eierhalle | `eier/` | Vorschau |
 | Münzrollen | `rollen/` | Vorschau |
 | Münzbaumgarten | `garten/` | Vorschau |
-| Haustiere | `haustiere/` | Liste |
+| Haustiere | `haustiere/` | Liste, 3D-Modelle in `Blender/` |
 | Taschen | `taschen/` | Vorschau |
 | Edelsteine | `edelsteine/` | Vorschau |
 | Edelstein-Schleiferei | `schleiferei/` | Vorschau |
