@@ -1018,7 +1018,7 @@ button.slot:hover{border-color:#4a4170}
 }
 @media (max-height:460px){.side{top:calc(env(safe-area-inset-top,0px) + 10px);transform:none;gap:5px}.side .btn{width:44px;height:44px;font-size:0;gap:0;border-radius:14px}.side .btn .ico{width:24px;height:24px}.wx-chip{right:calc(max(12px,env(safe-area-inset-right,0px)) + 98px)}.gift{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:88px}.gift svg{width:36px;height:36px}.badge{width:58px;height:58px}.badge b{font-size:22px}.world-tag{display:none}}
 </style>
-
+<link rel="stylesheet" href="css/effekte.css">
 </head>
 <body>
 <div class="stage" id="stage">
@@ -1140,8 +1140,10 @@ button.slot:hover{border-color:#4a4170}
 <script type="module">import { petCredits } from '../haustiere/js/petModels.js'; window.PET_CREDITS = petCredits();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="js/effekte.js"></script>
 <script>
 {
+const FX=window.Effekte; /* Animationen: js/effekte.js */
 const TIERS=[
  {id:'normal',n:'Normal',c:'#c27a4a',p:35,v:1,xp:1,coins:['Glutfunke','Rostanker','Hufeisen-Heller','Laternentaler','Pfeilschuss','Keimling','Würfelglück','Federkiel','Pilzprinz']},
  {id:'selten',n:'Selten',c:'#c9d1d9',p:25,v:3,xp:2,coins:['Sturmfalke','Frostzahn','Nachtschwinge','Schattenfuchs','Silberkompass','Runenschild','Mondsplitter','Wellenbrecher']},
@@ -1284,15 +1286,16 @@ function pick(b){
  const a=$('avatar');a.style.left=b.style.left;a.style.top=`calc(${b.style.top} - 40px)`;a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop');
  $('hint').hidden=true;if(world().gems)findGemNow();else find();
 }
+const bagBtn=()=>document.querySelector('.side [data-open="inv"],#side-nav [data-open="inv"],.mbtn[data-open="inv"]');
 function find(){
  const c=roll(),n=(active('double')?2:1)*(Math.random()<eff('crit')?2:1),isNew=!S.found.includes(c.n),w=curWx();
  const mut=w&&Math.random()*100<w[3]+(eff('mutch')+eff('weather'))*100?w:null,key=mut?c.n+'#'+mut[0]:c.n;
  S.inv[key]=(S.inv[key]||0)+n;if(isNew)S.found.push(c.n);
  addXp(c.t.xp*n*(active('xp')?3:1));beep(c.ti);if(eventOn()){const ps=passState(),t0=passTier();ps.xp+=n;if(passTier()>t0)toast(`${PASS.n}: Stufe ${passTier()} erreicht!`,'#ffb02e')}
- if(mut||c.ti>=3||(isNew&&c.ti>=1))showReveal(c,n,isNew,key,mut);else toast(`${c.n}${n>1?' ×'+n:''} in die Tasche`,c.t.c);
+ if(mut||c.ti>=3||(isNew&&c.ti>=1))showReveal(c,n,isNew,key,mut);else{toast(`${c.n}${n>1?' ×'+n:''} in die Tasche`,c.t.c);FX.fliegZu(bagBtn(),coinSvg(c.n),c.t.c)}
  /* Federn (Himmelstempel): selten zusätzlich zur Münze */
  if(Math.random()<SKM.REWARDS.featherChance){const f=Math.round(SKM.REWARDS.feathersPerFind(S.skills));S.federn+=f;setTimeout(()=>toast(`+${fmt(f)} Feder${f>1?'n':''} gefunden`,'#9fd3ff'),900)}
- render();save();
+ render();save();return c;
 }
 /* Edelsteine (Juwelnebel, erst nach der Supernova): Stufe würfeln wie bei Münzen, Gramm-Chance hebt sie eine Stufe an */
 function findGemNow(){
@@ -1306,12 +1309,13 @@ function findGemNow(){
  const v=Math.round(GMM.gemBaseValue(g)*(1+eff('coin'))*(1+eff('all'))*world().mult*rbMul()*100)/100;
  const e=S.gems[g.id]||(S.gems[g.id]={n:0,v:0});e.n+=n;e.v=Math.round((e.v+v*n)*100)/100;
  addXp(TIERS[Math.min(ti,TIERS.length-2)].xp*n*(active('xp')?3:1));beep(ti);
- toast(`${g.name}${n>1?' ×'+n:''} gefunden · ${big(v*n)} Diamantstaub`,T[ti].color);
- render();save();
+ toast(`${g.name}${n>1?' ×'+n:''} gefunden · ${big(v*n)} Diamantstaub`,T[ti].color);FX.fliegZu(bagBtn(),gemSvg(g),T[ti].color);
+ render();save();return {ti,t:{c:T[ti].color}};
 }
 function addXp(x){S.xp+=x;let up=false;while(S.xp>=xpFor(S.lv)){S.xp-=xpFor(S.lv);S.lv++;up=true}if(up)levelUp()}
-function levelUp(){const d=document.createElement('div');d.className='levelup';const r=rankOf(S.lv),up=r[0]===S.lv;d.innerHTML=`<p style="color:${r[2]}">${up?'Neuer Rang: '+r[1]+'!':'Level '+S.lv+'!'}</p>`;if(up)setTimeout(()=>toast('Neuer Titel freigeschaltet: '+r[4],r[2]),1200);drawTags();$('stage').append(d);setTimeout(()=>d.remove(),2300)}
+function levelUp(){const d=document.createElement('div');d.className='levelup';const r=rankOf(S.lv),up=r[0]===S.lv;d.style.setProperty('--lc',r[2]);d.innerHTML=`<p style="color:${r[2]}">${FX.buchstaben(up?'Neuer Rang: '+r[1]+'!':'Level '+S.lv+'!')}</p>`;FX.stufe(r[2]);FX.klang('pling',up?9:5);if(up)setTimeout(()=>toast('Neuer Titel freigeschaltet: '+r[4],r[2]),1200);drawTags();$('stage').append(d);FX.knall(d,r[2],up?30:18,up?230:160);setTimeout(()=>d.remove(),2300)}
 function showReveal(c,n,isNew,key,mut){
+ if(FX.fund({name:c.n,stufe:c.ti,anzahl:n,neu:isNew,farben:TIERS.map(t=>t.c),mut:mut&&mut[0],mutFarbe:mut&&mut[7],wert:sellPrice(key),wertText:big,zeile:`${mut?`Mutation ${mut[2]} ×${String(mut[4]).replace('.',',')} · `:''}${isNew?'Neu im Index · ':''}${c.t.n}`}))return;
  const r=$('reveal');r.style.setProperty('--t',mut?mut[7]:c.t.c);
  r.innerHTML=`<div class="rays">${coinSvg(c.n)}</div><span class="tier">${mut?`Mutation ${esc(mut[2])} ×${String(mut[4]).replace('.',',')} · `:''}${isNew?'Neu im Index · ':''}${esc(c.t.n)}</span><p class="name">${esc(c.n)}${n>1?' ×'+n:''}</p><span class="val">Wert ${big(sellPrice(key))} Moneten</span><button class="btn gold" id="rv-ok" type="button">Weiter</button>`;
  r.hidden=false;$('rv-ok').focus();$('rv-ok').onclick=()=>{r.hidden=true};
@@ -1691,6 +1695,7 @@ function islMount(host,mode){
 }
 function islFrame(dt){
  const {R,cam,sc}=ISL,el=R.domElement,w=el.clientWidth,h=el.clientHeight;if(!w||!h||document.hidden||ISL.pause)return;
+ if(FX.offen&&(ISL.takt=(ISL.takt|0)+1)%8)return; // unter einer großen Szene zeichnet die Welt nur selten
  if(el.width!==Math.round(w*R.getPixelRatio())||el.height!==Math.round(h*R.getPixelRatio())){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;ISL.t+=still?0:dt;
  const game=ISL.mode==='game',port=w<h?1.35:1,rs=Math.max(1,((ISL.curW&&ISL.curW.radius)||150)/150);
@@ -1703,6 +1708,7 @@ function islFrame(dt){
  if(ISL.blend){const b=ISL.blend;let e=Math.min(1,(performance.now()-b.t0)/b.dur);const kk=e;e=e<.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2;P.lerpVectors(b.p,P,e);Lk.lerpVectors(b.l,Lk,e);if(kk>=1)ISL.blend=null}
  cam.position.copy(P);cam.lookAt(Lk);ISL.lastLook=Lk;{const nt=$('ntag3d'),show=game&&W.on&&ISL.av&&ISL.av.visible&&!spawning;nt.hidden=!show;if(show){cam.updateMatrixWorld();const v=new THREE.Vector3(W.pos.x,W.pos.y+6.6,W.pos.z).project(cam);nt.hidden=v.z>1;nt.style.left=((v.x+1)/2*w)+'px';nt.style.top=((1-v.y)/2*h)+'px'}}$('stage').classList.toggle('ego',W.on&&W.cam&&W.view==='ego'&&!ISL.blend&&!ISL.camF);
  for(let i=ISL.fxs.length-1;i>=0;i--)if(ISL.fxs[i](dt)===false)ISL.fxs.splice(i,1);
+ FX.weltBild(dt);
  if(ISL.curW&&ISL.curW.anims.length)animWorld(ISL.curW,ISL.t);
  const tg=ISL.sun.target.position;if(game&&W.on&&W.pos)tg.copy(W.pos);else tg.set(0,0,0);ISL.sun.position.set(tg.x+140,tg.y+260,tg.z+90);
  ISL.pollen.rotation.y=ISL.t*.03;ISL.pollen.position.y=Math.sin(ISL.t*.6)*1.5;
@@ -1854,7 +1860,7 @@ function walkUi(){
  if(on)$('hint').textContent=hub?(coarse?'Links laufen · rechts umsehen · lauf durch ein Portal':`${kl('fwd')}${kl('left')}${kl('back')}${kl('right')} laufen · ${kl('jump')} springen · lauf durch ein Portal in eine Welt`):coarse?'Links laufen · rechts umsehen · Münzen einsammeln':`${kl('fwd')}${kl('left')}${kl('back')}${kl('right')} laufen · ${kl('jump')} springen · Klick und Maus: umsehen · ${kl('view')} oder Mausrad: Ansicht`;
  else $('hint').textContent='Tippe auf Münzen, um sie aufzuheben';
 }
-function controlsLive(){return W.on&&W.cam&&S&&S.started&&!spawning&&!ISL.anim&&$('modal').hidden&&$('reveal').hidden&&$('skt').hidden}
+function controlsLive(){return W.on&&W.cam&&S&&S.started&&!spawning&&!ISL.anim&&$('modal').hidden&&$('reveal').hidden&&$('skt').hidden&&!FX.offen}
 function walkStep(dt){
  let mx=0,mz=0;
  if(controlsLive()){
@@ -1873,9 +1879,9 @@ function walkStep(dt){
  if(W.jumpReq){const v=50*Math.sqrt(1+eff('height'));if(W.ground){W.vy=v;W.air=0}else if(W.air<Math.round(eff('jump'))){W.vy=v;W.air++}}W.jumpReq=false;
  W.vy-=196.2*dt;W.pos.y+=W.vy*dt;const g=groundAt(W.pos.x,W.pos.z);if(W.pos.y<=g){W.pos.y=g;W.vy=0;W.ground=true;W.air=0}else W.ground=W.pos.y-g<.2;
  if(W.pos.y<-200){const p=landPt();W.pos.set(p[0],p[1],p[2]);W.vy=0}
- const av=ISL.av,u=av.userData;av.position.copy(W.pos);
+ const av=ISL.av;av.position.copy(W.pos);
  const face=W.view==='ego'?W.yaw:(len>.05?Math.atan2(-vx,-vz):av.rotation.y);let d=face-av.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));av.rotation.y+=d*Math.min(1,dt*12);
- W.t+=dt*(len>.05?10:0);const sw=len>.05&&W.ground?Math.sin(W.t)*.8:(W.ground?0:.5);u.legL.rotation.x=sw;u.legR.rotation.x=-sw;u.armL.rotation.x=-sw;u.armR.rotation.x=sw;
+ FX.figur(av,dt,{lauf:len,tempo:Math.hypot(vx,vz),boden:W.ground,vy:W.vy,air:W.air,dreh:d});
  /* Münzen: drehen sich, schweben; Magnet vergrößert den Sammelradius */
  const R=3.4*(1+eff('radius'));
  for(let i=ISL.coins3d.length-1;i>=0;i--){const co=ISL.coins3d[i];co.m.rotation.y+=dt*2.6;co.m.position.y=co.y+Math.sin(ISL.t*2+i)*.35;
@@ -1886,7 +1892,7 @@ function walkStep(dt){
    if(Math.abs(dx*p.nx+dz*p.nz)<2.4&&Math.abs(-dx*p.nz+dz*p.nx)<p.hh*.85&&W.pos.y>p.y-p.hh-6&&W.pos.y<p.y+p.hh){hit=p;break}}
   if(hit&&ISL.inPortal!==hit.id){ISL.inPortal=hit.id;portalTouch(hit.id)}else if(!hit)ISL.inPortal=null}
 }
-function collect3D(i){const co=ISL.coins3d[i];if(co.m.parent)co.m.parent.remove(co.m);ISL.coins3d.splice(i,1);drops--;if(co.gem)findGemNow();else find();if(!$('reveal').hidden&&document.pointerLockElement)document.exitPointerLock()}
+function collect3D(i){const co=ISL.coins3d[i];ISL.coins3d.splice(i,1);drops--;const c=co.gem?findGemNow():find();if(c)FX.sammeln(co.m,c.t.c,c.ti===10?4:c.ti);else if(co.m.parent)co.m.parent.remove(co.m);if((!$('reveal').hidden||FX.offen)&&document.pointerLockElement)document.exitPointerLock()}
 /* neue Münze an einem zufälligen freien Platz der Insel, mit kurzem Aufploppen */
 function spawn3D(){
  const G=ISL.G;if(!G||ISL.cur==='spawn'||ISL.cur!==S.world)return;
@@ -2188,7 +2194,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.lock){const n=b.dataset.lock;S.locked=S.locked.includes(n)?S.locked.filter(x=>x!==n):[...S.locked,n];return refresh()}
  if(b.dataset.pet){const i=+b.dataset.pet;if(S.eq.includes(i))S.eq=S.eq.filter(x=>x!==i);else if(S.eq.length<slots())S.eq.push(i);else toast('Alle Plätze belegt');return refresh()}
  if(b.dataset.rbx){const id=b.dataset.rbx;if(confirmId!==id){confirmId=id;return refresh()}confirmId=null;toast(buyRobux(id),'#7dffc0');beep(6);return refresh()}
-  if(b.dataset.world){buyWorld(b.dataset.world);return refresh()}
+  if(b.dataset.world){buyWorld(b.dataset.world);if(cur)refresh();else render();return}
   if(b.dataset.tp){travel(b.dataset.tp);return}
   if(b.dataset.gembag){const nr=+b.dataset.gembag,bag=GMM.GEM_BAGS[nr-1];if(!bag||nr!==S.gemBag+1||(S.staub||0)<bag.price)return;S.staub=Math.round((S.staub-bag.price)*100)/100;S.gemBag=nr;beep(7);toast(bag.name+' gekauft: Platz für '+fmt(bag.capacity)+' Steine','#7ad8ff');return refresh()}
   if(b.dataset.skt){SKT.tree=b.dataset.skt;SKT.sel=null;sktRender(true);return}
@@ -2220,14 +2226,17 @@ document.addEventListener('click',e=>{
    case 'sell':{sellAll(false);refresh();break}
    case 'sell-gems':{const t=Object.values(S.gems).reduce((a,g)=>a+g.v,0);if(!t)break;S.staub=Math.round(((S.staub||0)+t)*100)/100;S.gems={};bump('p-staub');beep(6);toast(`+${big(t)} Diamantstaub`,'#7ad8ff');refresh();break}
    case 'rb-go':{const n=S.rb||0,c=RB_COST(n);if(S.mon<c||ALL.filter(x=>S.found.includes(x)).length<RB_IDX(n))return;if(!rbSure){rbSure=true;beep(4);return refresh()}
-    rbSure=false;const tok=SKM.REWARDS.rebirthTokens(n,S.skills),st=Math.round(eff('start')+S.mon*Math.min(.5,eff('keepcoin')));
-    S.tokens+=tok;S.skills=SKM.afterRebirth(S.skills);S.mon=st;S.rb=n+1;S.eq=S.eq.slice(0,slots());close();save();render();bump('p-mon');[0,3,6,9].forEach((t,i)=>setTimeout(()=>beep(t),i*110));
+    rbSure=false;const alt=rbMul(),tok=SKM.REWARDS.rebirthTokens(n,S.skills),st=Math.round(eff('start')+S.mon*Math.min(.5,eff('keepcoin')));
+    S.tokens+=tok;S.skills=SKM.afterRebirth(S.skills);S.mon=st;S.rb=n+1;S.eq=S.eq.slice(0,slots());close();save();render();bump('p-mon');
+    if(FX.wiedergeburt({nr:S.rb,vorher:pcx(alt),jetzt:pcx(rbMul()),zusatz:`+${fmt(tok)} Tokens für den Rebirth-Zweig`}))break;
+    [0,3,6,9].forEach((t,i)=>setTimeout(()=>beep(t),i*110));
     const ov=document.createElement('div');ov.className='rb-fx';ov.innerHTML='<b>Wiedergeburt '+S.rb+'!</b>';document.body.appendChild(ov);setTimeout(()=>ov.remove(),2300);
     setTimeout(()=>toast(`Münzen jetzt ×${pcx(rbMul())} wert · +${fmt(tok)} Tokens`,'#ffd84a'),1500);break}
    case 'sn-go':{const n=S.rb||0,SN=WM.SUPERNOVA;if(n<SN.rebirths||(S.sn||0)>=SN.max)return;if(!snSure){snSure=true;beep(4);return refresh()}
     snSure=false;const dust=SKM.REWARDS.supernovaDust(n,S.skills),keep=Math.min(n,Math.round(eff('keeprb')));
     S.sternenstaub+=dust;S.skills=SKM.afterSupernova(S.skills);S.ess=0;S.tokens=S.sporen=S.schuppen=S.federn=0;S.mon=0;S.rb=keep;S.sn=(S.sn||0)+1;S.eq=S.eq.slice(0,slots());
-    close();save();refreshPortals();render();[0,4,8,12,16].forEach((t,i)=>setTimeout(()=>beep(t),i*120));
+    close();save();refreshPortals();render();if(FX.supernova({zusatz:`+${big(dust)} Sternenstaub · alles ist ×${SN.bonus} wert`}))break;
+    [0,4,8,12,16].forEach((t,i)=>setTimeout(()=>beep(t),i*120));
     const ov=document.createElement('div');ov.className='rb-fx sn';ov.innerHTML='<div><b>Supernova!</b><small>Der Juwelnebel ist offen</small></div>';document.body.appendChild(ov);setTimeout(()=>ov.remove(),2300);
     setTimeout(()=>toast(`+${big(dust)} Sternenstaub · Edelsteine sind da`,'#ff5fd2'),1700);break}
   case 'side-tog':{S.sideOff=!S.sideOff;sideState();save();break}
@@ -2269,6 +2278,7 @@ function ctrlHtml(){
 }
 function doAct(a){
  if(!S||ABT&&ABT.offen())return;
+ if(FX.offen){if(a==='close'||a==='pick'||a==='jump')FX.weiter();return}
  if(a==='close'){if(!$('reveal').hidden)$('reveal').hidden=true;else if(!$('skt').hidden)closeSkills();else close();return}
  if(!S.started){if(a==='pick'&&$('modal').hidden&&$('loading').hidden)$('play').click();else if(a==='settings')open('settings');return}
  if(a==='skills'&&!$('skt').hidden){closeSkills();return}
@@ -2326,8 +2336,11 @@ function buyWhy(id){
 }
 function buyWorld(id){
  const why=buyWhy(id);if(why){toast(why,'#ef4d5a');return false}
- const w=WM.worldById[id],c=WM.currencyOfWorld(w);payCur(c.id,w.price);S.owned.push(id);save();refreshPortals();beep(7);
- toast(`Portal zu ${w.name} ist offen!`,'#7dffc0');bump(c.id==='staub'?'p-staub':'p-mon');return true;
+ const w=WM.worldById[id],c=WM.currencyOfWorld(w);payCur(c.id,w.price);S.owned.push(id);save();
+ const po=cur==='portal'&&ISL.cur==='spawn'&&ISL.curW&&ISL.curW.portals.find(p=>p.id===id),pl=WM.planetById[w.planet],offen=()=>{refreshPortals();toast(`Portal zu ${w.name} ist offen!`,'#7dffc0')};
+ bump(c.id==='staub'?'p-staub':'p-mon');
+ if(po&&FX.portalAuf(po,(pl&&pl.color)||'#b46bff',offen,()=>{if(S.started&&!spawning&&!cur){portalId=id;open('portal')}})){close();return true}
+ offen();beep(7);return true;
 }
 const skyImg=id=>id==='normal'?'sky/normal/seite.jpg':'../assets/himmel/'+id+'/seite.jpg';
 const LOCK_SVG='<span class="wlock"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2" fill="#ffc83d" stroke="#0d0a1a" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="#0d0a1a" stroke-width="2.4"/></svg></span>';
@@ -2340,7 +2353,9 @@ function hatchOne(minR){
  const p={n:(Math.random()<.5?PET_N:PET_W)[i],r:i};S.pets.push(p);
  S.ess+=Math.round(50*(1+eff('ess')+eff('res')));S.schuppen+=SKM.REWARDS.hatchScales(i);return p;
 }
-function hatch(minR){const p=hatchOne(minR);if(eff('eggs')>=1){const q=hatchOne(minR);setTimeout(()=>toast(`Doppel-Egg: auch ${q.n} ist geschlüpft!`,PET_R[q.r][1]),1800)}bump('p-ess');return p}
+function hatch(minR){const p=hatchOne(minR),q=eff('eggs')>=1?hatchOne(minR):null,R=PET_R[p.r];
+ const gross=FX.schluepfen({name:p.n,seltenheit:p.r,farben:PET_R.map(r=>r[1]),stufeName:R[0],chance:String(R[2]).replace('.',','),zweites:q&&`${q.n} (${PET_R[q.r][0]})`});
+ if(q&&!gross){setTimeout(()=>toast(`Doppel-Egg: auch ${q.n} ist geschlüpft!`,PET_R[q.r][1]),1800)}bump('p-ess');return p}
 /* Münzen verkaufen (Knopf und Autosell): Sporen für mutierte Münzen */
 function sellAll(quiet){
  let t=0,sp=0;for(const [n,k] of Object.entries(S.inv)){if(S.locked.includes(n)||!(k>0))continue;t+=sellPrice(n)*k;if(P(n).m)sp+=SKM.REWARDS.sporesPerCoin(1,S.skills)*k;delete S.inv[n]}
@@ -2395,7 +2410,7 @@ function learn(id){
  const why=SKM.canLearn(S.skills,S.rb,wal,id);if(why){toast(why,'#ef4d5a');return}
  const s=SKM.skillById[id],cost=SKM.skillCost(S.skills,id);payCur(s.currency,cost);S.skills[id]=SKM.skillLevel(S.skills,id)+1;
  beep(7);toast(s.portal?`Portal offen: ${SKM.treeById[s.portal].name}!`:`${s.name}${s.max>1?' Stufe '+S.skills[id]:''} gelernt!`,'#7dffc0');
- save();render();sktRender();
+ save();render();sktRender();FX.knall([...document.querySelectorAll('#skt [data-skn]')].find(e=>e.dataset.skn===id),s.portal?'#b46bff':'#ffd666',s.portal?26:16,s.portal?150:95);if(s.portal)FX.klang('knall',4);
 }
 (()=>{const sv=$('skt-view');
  sv.addEventListener('pointerdown',e=>{if(e.button!==0)return;SKT.drag={x:e.clientX,y:e.clientY,ox:SKT.x,oy:SKT.y,moved:false,id:e.pointerId}});
@@ -2511,7 +2526,7 @@ async function travel(id){
  if(traveling||spawning||!S.started||id===S.world&&ISL.cur===id)return;
  if(!isOwned(id))return;
  traveling=true;close();closeSkills();if(document.pointerLockElement)document.exitPointerLock();
- const ov=$('tpov'),[title]=worldTitle(id);$('tpov-n').textContent=title;ov.hidden=false;ov.classList.remove('out');
+ const ov=$('tpov'),[title]=worldTitle(id);$('tpov-n').textContent=title;ov.hidden=false;ov.classList.remove('out');{const p=WM.planetById[(WM.worldById[id]||{}).planet];FX.warp(ov,[(p&&p.color)||'#b46bff','#ffffff','#5ff3ff','#c9a2ff'])}
  const t0=Date.now();
  try{
   if(ISL.ready&&!ISL.failed){await ensureWorld(id);await new Promise(r=>setTimeout(r,Math.max(0,700-(Date.now()-t0))))}
@@ -2542,7 +2557,8 @@ async function startGame(){
  if(ISL.ready&&W3[S.world])useWorld(S.world);
  spawnIn('start');save();
 }
-function toStart(){spawnTimers.forEach(clearTimeout);spawnTimers=[];spawning=false;ISL.anim=false;ISL.camF=null;document.querySelectorAll('.fx').forEach(e=>e.remove());closeSkills();if(W.on)walkStop();clearCoins();S.started=false;S.world='spawn';close();show();logoIntro();save()}
+function toStart(){FX.leeren();spawnTimers.forEach(clearTimeout);spawnTimers=[];spawning=false;ISL.anim=false;ISL.camF=null;document.querySelectorAll('.fx').forEach(e=>e.remove());closeSkills();if(W.on)walkStop();clearCoins();S.started=false;S.world='spawn';close();show();logoIntro();save()}
+FX.init({S:()=>S,stage:$('stage'),ISL,W});
 const start=d=>{
  boot(()=>{logoIntro();$('play').focus();if(S&&S.refund){toast(`Neuer Skilltree: ${big(S.refund)} Moneten für alte Skills zurück`,'#7dffc0');delete S.refund;save()}});
  Promise.all([import('../welten/js/worlds.js'),import('../spiel/js/skills.js'),import('../edelsteine/js/gems.js'),import('./js/abenteuer.js')]).then(([a,b,c,ab])=>{WM=a;SKM=b;GMM=c;ABT=ab;
