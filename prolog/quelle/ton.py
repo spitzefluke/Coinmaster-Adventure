@@ -260,12 +260,20 @@ def danach():
     muenzen(149.2, 159.5, [(0, 50), (6, 22), (10, 6)], [(0, 0.016), (6, 0.010), (10, 0.006)], 1.1); d = 2.6; z = zeit(d); e = np.exp(-((z - 1.75) / 0.55) ** 2); dazu(schwenk((np.sin(6.2832 * np.cumsum(1480 * (1 - 0.05 * np.tanh((z - 1.75) * 4))) / SR) * (0.55 + 0.45 * np.sin(z * 24)) * 0.5 + offen(rausch(d), 200 + 2600 * e) * 0.8) * e, -0.8, 0.9), 149.9, 0.24, 0, 0.6)
     for k in range(3): muenze(159.35 + k * 0.045, 0.095 - 0.02 * k, 0.8, 0.0, 1.0)
 
-TEILE = [(welt1, 0, 20.5, 'm'), (welt2, 20.5, 44.5, 'm'), (welt3, 44.5, 65, 'm'), (labor1, 65, 87, 'm'), (labor2, 87, 105, 'm'), (labor3, 105, 130.25, 'm'), (finale, 130.25, ENDE, 'm'), (draussen, 0, 65, 'g'), (drinnen, 65, 118, 'g'), (danach, 118, ENDE, 'g')]
+def zauber():  # die Münze regt sich: Glöckchen steigen auf, wenn Licht durch die Schleife schießt, Luftzug bei jeder Drehung mit Schwung
+    def glitzer(t, noten, g, schritt=0.075, pan=0.0): [glocke(m, t + i * schritt, g * (1 - 0.05 * i), 1.6, pan + 0.12 * (-1) ** i, 1.0) for i, m in enumerate(noten)]
+    glitzer(47.85, (86, 93, 98), 0.016, 0.10, 0.1); ton(47.85, 1.0, 0.007, 587, 880, 0.3, 0.5, 0.1, 1.0)  # hebt sich vor seinen Stiefeln
+    glitzer(50.05, (93, 98, 101), 0.014, 0.12, 0.1); schwinge(50.05, 1.0, 0.022, 0.0, 0.2, 2400); glitzer(51.32, (105, 101, 98), 0.013, 0.06, 0.1)  # steigt der Hand entgegen, erschrickt
+    schwinge(55.45, 1.1, 0.045, -0.4, 0.2, 2600); schwinge(56.05, 1.0, 0.028, 0.2, -0.3, 2200); glitzer(55.45, (86, 93, 98, 101, 105, 110), 0.017, 0.085, -0.1)  # wirbelt vor seinem Gesicht
+    schwinge(74.45, 0.9, 0.030, 0.2, -0.2, 2400); glitzer(74.06, (93, 98, 101, 105), 0.015, 0.08, 0.0); schwinge(93.9, 1.0, 0.030, 0.1, -0.1, 2100); glitzer(95.12, (98, 105, 110), 0.015, 0.07, 0.0)  # Fingerzeig, Schraubenflug in die Maschine
+    glitzer(99.2, (86, 93, 98, 101), 0.012, 0.22, -0.2); glitzer(100.35, (93, 98, 105, 110), 0.012, 0.13, 0.2)  # das Licht in der Schleife wird schneller
+
+TEILE = [(welt1, 0, 20.5, 'm'), (welt2, 20.5, 44.5, 'm'), (welt3, 44.5, 65, 'm'), (labor1, 65, 87, 'm'), (labor2, 87, 105, 'm'), (labor3, 105, 130.25, 'm'), (finale, 130.25, ENDE, 'm'), (draussen, 0, 65, 'g'), (drinnen, 65, 118, 'g'), (danach, 118, ENDE, 'g'), (zauber, 44.5, 110, 'g')]
 def rechne(i): f, a, b, art = TEILE[i]; K.anfang(a, b, 100 + i); f(); return i, [x.astype(np.float32) for x in K.P['bus']]
 if __name__ == '__main__':
     bus = {k: [np.zeros((N, 2)), np.zeros((N, 2))] for k in 'mg'}
     with Pool(4) as p:
-        for i, x in p.imap_unordered(rechne, [6, 7, 8, 9, 5, 1, 0, 2, 3, 4]):
+        for i, x in p.imap_unordered(rechne, [6, 7, 8, 9, 5, 1, 0, 2, 3, 4, 10]):
             a = int(TEILE[i][1] * SR); n = min(len(x[0]), N - a)
             for ziel, y in zip(bus[TEILE[i][3]], x): ziel[a:a + n] += y[:n]
     z = np.arange(N) / SR; verl = lambda *p: np.interp(z, [q[0] for q in p], [q[1] for q in p])[:, None]
