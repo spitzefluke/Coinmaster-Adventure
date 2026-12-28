@@ -2,12 +2,12 @@
 // (lobby/js/abenteuer.js).
 //
 // Feste haben einen automatischen Zeitraum (WHEN). Admins können ihn auf der Seite „Event-Läden“ fest setzen oder das
-// Event ausschalten; das liegt in Supabase (eventlaeden/supabase.sql). Jadefest und „Admin gegen
-// Admin“ haben einen einmaligen Termin (WHEN). Das Portal-Event hat noch keinen und ist bis dahin im Spiel geschlossen.
+// Event ausschalten; das liegt in Supabase (eventlaeden/supabase.sql). Jadefest, Portal-Event und
+// „Admin gegen Admin“ haben einen einmaligen Termin (WHEN), davor und danach sind sie im Spiel geschlossen.
 // Alle Tage gelten nach deutscher Zeit, vom ersten Tag 0 Uhr bis zum letzten Tag 24 Uhr.
 
 /** Events ohne eigenen Laden, deren Zeitraum Admins setzen. */
-export const ABENTEUER_EVENTS=[{id:'jadefest',name:'Jadefest',termin:'5. bis 14.2.2027'},{id:'portalevent',name:'Portal-Event'},{id:'adminevent',name:'Admin gegen Admin',termin:'10.4.2027'}];
+export const ABENTEUER_EVENTS=[{id:'jadefest',name:'Jadefest',termin:'5. bis 14.2.2027'},{id:'portalevent',name:'Portal-Event',termin:'2. bis 4.7.2027'},{id:'adminevent',name:'Admin gegen Admin',termin:'10.4.2027'}];
 
 const D=(y,m,d)=>new Date(y,m-1,d);
 const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
@@ -16,6 +16,7 @@ const CNY={2025:[1,29],2026:[2,17],2027:[2,6],2028:[1,26],2029:[2,13],2030:[2,3]
 const HOLI={2025:[3,14],2026:[3,4],2027:[3,22],2028:[3,11],2029:[3,1],2030:[3,20]};
 export const WHEN={
  adminevent:y=>y===2027?[D(2027,4,10),D(2027,4,10)]:null,
+ portalevent:y=>y===2027?[D(2027,7,2),D(2027,7,4)]:null,
  jadefest:y=>y===2027?[D(2027,2,5),D(2027,2,14)]:null,
  silvester:y=>[D(y,12,31),D(y+1,1,1)],
  cny:y=>CNY[y]&&[D(y,...CNY[y]),addD(D(y,...CNY[y]),14)],
