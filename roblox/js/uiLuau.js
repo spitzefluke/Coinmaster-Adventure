@@ -4415,7 +4415,34 @@ local function defaultQuery(kind, arg)
 	if remote then return remote:InvokeServer(kind, arg) end
 	return nil
 end
+-- „Münze suchen“: der Server würfelt (ShopRemote "find"), hier wird nur das Ergebnis gezeigt.
+-- Solange eine Anfrage läuft, geht keine zweite raus (kein Doppelklick-Spam).
+local finding = false
+local function requestFind()
+	if finding then return end
+	finding = true
+	local ok, success, text, info = pcall(defaultInvoke, "find")
+	finding = false
+	if not ok then return end
+	if success == true and type(info) == "table" then
+		if info.Kind == "gem" then
+			GameUI.FoundGem(info)
+		else
+			GameUI.Found(info)
+			local coin = CoinData.Coins[info.CoinId]
+			if info.Mystery and coin then GameUI.Toast("Mystery-Münze! Darin steckte: " .. coin.Name, Color3.fromHex("#b450ff")) end
+			if (info.Feathers or 0) > 0 then GameUI.Toast("🪶 +" .. math.floor(info.Feathers + 0.5) .. " Federn gefunden!", Color3.fromHex("#9fd3ff")) end
+		end
+	elseif type(text) == "string" and text ~= "Zu schnell" then
+		GameUI.Toast(text, Color3.fromHex("#ff8a96"))
+	end
+end
+
 local function defaultAction(name, arg)
+	if name == "find" then
+		task.spawn(requestFind)
+		return
+	end
 	local event = root:FindFirstChild("UIAction")
 	if event then
 		event:Fire(name, arg)
@@ -4426,6 +4453,14 @@ function GameUI.Start(opts)
 	opts = opts or {}
 	options.Invoke = opts.Invoke or defaultInvoke
 	options.OnAction = opts.OnAction or defaultAction
+	-- Taste F: Münze suchen (nur im Spiel; die Vorschau hat eigene Tasten)
+	if not opts.OnAction then
+		local UserInputService = game:GetService("UserInputService")
+		UserInputService.InputBegan:Connect(function(input, processed)
+			if processed or UserInputService:GetFocusedTextBox() then return end
+			if input.KeyCode == Enum.KeyCode.F then task.spawn(requestFind) end
+		end)
+	end
 	options.DevTools = opts.DevTools == true
 	options.Query = opts.Query or defaultQuery
 	options.CodeHint = opts.CodeHint
@@ -4539,6 +4574,15 @@ end
 
 local lastCall = {}
 local teleport, sellCoins
+-- Anzahl aus einer Client-Eingabe: ganze Zahl ab 1. NaN, unendlich, Text wie "nan" oder "inf" und alles andere
+-- wird zu fallback (Clients können jeden Wert schicken, auch solche, die math.clamp und Vergleiche überlisten).
+local function wholeCount(x, fallback)
+	local n = tonumber(x)
+	if type(n) ~= "number" or n ~= n or n == math.huge or n == -math.huge then return fallback end
+	n = math.floor(n)
+	if n < 1 then return fallback end
+	return n
+end
 local function talerOf(player)
 	local stats = player:FindFirstChild("leaderstats")
 	local taler = stats and stats:FindFirstChild("Moneten")
@@ -4594,6 +4638,7 @@ gemFound.Event:Connect(addGems)
 local function takeGems(player, gemId, count)
 	local have = player:GetAttribute("Gem_" .. gemId) or 0
 	if not GemData.ById[gemId] or have <= 0 then return 0, 0 end
+	if count ~= count then return 0, 0 end -- NaN
 	local n = math.clamp(math.floor(count), 1, have)
 	local total = player:GetAttribute("GemValue_" .. gemId) or 0
 	local value = n == have and total or total / have * n
@@ -4628,7 +4673,7 @@ sellCoins = function(player, action, key, count)
 			if coin and CoinData.TierById[coin.Tier].Index == 1 and not st.m then picks[k] = st.n end
 		end
 	else
-		picks[key] = math.max(1, math.floor(tonumber(count) or 1))
+		picks[key] = wholeCount(count, 1)
 	end
 	local levels = SkillData.Parse(player:GetAttribute("Skills") or "kern:1")
 	local coins = PlayerData.Coins(player)
@@ -4655,6 +4700,145 @@ sellCoins = function(player, action, key, count)
 	return true, n .. " Münze" .. (n > 1 and "n" or "") .. " für " .. math.floor(total + 0.5) .. " Moneten verkauft" .. (spores > 0 and (" · +" .. math.floor(spores) .. " Sporen") or "")
 end
 
+-- ── Münze suchen (Knopf „Münze suchen“, Taste F) ──
+-- Der Client fragt nur. Der Server würfelt alles selbst, mit denselben Regeln wie findCoin und findGem in
+-- spiel/js/state.js: Skills, eigene Boosts und Server-Boosts, Aura, Welt, Wiedergeburten und Supernovas.
+-- Danach schreibt er den Fund gut (Münz-Stapel über PlayerData, Edelsteine als Gem_/GemValue_, EP als XP;
+-- den Level-Aufstieg rechnet PlayerData). Zurück an den Client geht nur, was die Fund-Anzeige braucht.
+local Gacha = require(root:WaitForChild("Gacha"))
+local AuraData = require(root:WaitForChild("AuraData"))
+local AdminData = require(root:WaitForChild("AdminData"))
+local FIND_COOLDOWN = 0.5 -- Sekunden zwischen zwei Funden (gegen Auto-Klicker und Spam)
+local lastFind = {}
+local findRng = Random.new()
+
+-- Stufe würfeln: Glück macht alle Stufen außer der ersten (Normal) wahrscheinlicher. Gibt Stufe und Position zurück.
+local function rollTier(tiers, luck)
+	local function weight(i, t) return i == 1 and t.Chance or t.Chance * (1 + luck) end
+	local total = 0
+	for i, t in ipairs(tiers) do total = total + weight(i, t) end
+	local r = findRng:NextNumber() * total
+	for i, t in ipairs(tiers) do
+		r = r - weight(i, t)
+		if r <= 0 then return t, i end
+	end
+	return tiers[1], 1
+end
+
+local function findContext(player)
+	local levels = SkillData.Parse(player:GetAttribute("Skills") or "kern:1")
+	local state = stateOf(player)
+	local world = WorldData.ById[player:GetAttribute("World") or "spawn"]
+	-- nur eine eigene Welt zählt (das Attribut setzt sonst nur der Teleport); sonst wie im Spawn
+	if not world or not WorldData.Owns(state, world.Id) then world = WorldData.ById.spawn end
+	local aura = player:GetAttribute("Aura")
+	if aura and not AuraData.ParseOwned(player:GetAttribute("OwnedAuras"))[aura] then aura = nil end
+	local function eff(key) return SkillData.Effect(levels, key) end
+	local function auraBonus(kind) return AuraData.Bonus(aura, kind) end
+	local prestige = (1 + (WorldData.RebirthMultiplier(state.Rebirths) - 1) * (1 + eff("rbmul"))) * WorldData.SupernovaMultiplier(state.Supernovas)
+	local findBonus = (1 + eff("coin")) * (1 + eff("all")) * (1 + auraBonus("wert") / 100) * (world and world.Value or 1) * prestige
+	local luck = auraBonus("glueck") / 100 + (AdminData.BoostActive(player, "glueck") and 1 or 0) + (world and world.Luck or 0)
+	local xpMul = (AdminData.BoostActive(player, "xp") and 2 or 1) * (1 + auraBonus("ep") / 100)
+	return { Levels = levels, World = world, Eff = eff, FindBonus = findBonus, Luck = luck, XpMul = xpMul }
+end
+
+local function findCoin(player, ctx)
+	local slots = player:GetAttribute("Slots") or 30
+	local space = slots - PlayerData.CoinCount(player)
+	if space <= 0 then return false, "Inventar voll. Verkaufe Münzen oder lerne Taschen-Skills im Skilltree." end
+	local eff = ctx.Eff
+	local tier = rollTier(CoinData.Tiers, eff("rare") + ctx.Luck)
+	-- innerhalb der Stufe nach Gewicht (Premium-Münzen sind unterschiedlich häufig)
+	local pool, weights = {}, 0
+	for _, c in ipairs(CoinData.Coins) do
+		if c.Tier == tier.Id then
+			table.insert(pool, c)
+			weights = weights + (c.Weight or 1)
+		end
+	end
+	if #pool == 0 then return false, "Keine Münze gefunden" end
+	local w = findRng:NextNumber() * weights
+	local coin = pool[#pool]
+	for _, c in ipairs(pool) do
+		w = w - (c.Weight or 1)
+		if w <= 0 then coin = c break end
+	end
+	-- Mystery-Münze: verwandelt sich in eine zufällige andere Münze
+	local mystery = false
+	if coin.Special == "mystery" then
+		mystery = true
+		coin = Gacha.RollCoin(findRng, false)
+		tier = CoinData.TierById[coin.Tier]
+	end
+	local glitch = coin.Special == "glitch" and Gacha.GlitchValue(findRng) or nil
+	-- Mutation: jedes laufende Wetter kann seine geben; Skills in Prozentpunkten, Wetterglocke verdoppelt
+	local mutBonus = (eff("mutch") + eff("weather")) * 100 * (AdminData.BoostActive(player, "wetter") and 2 or 1)
+	local mutation = Gacha.RollMutations(Gacha.WeathersAt(os.time()), findRng, mutBonus)
+	local count = findRng:NextNumber() < eff("crit") and 2 or 1
+	count = math.min(count, space)
+	local rank = (tier.Rank or tier.Index) - 1
+	local xp = math.floor((5 + rank * rank * 4) * count * ctx.XpMul + 0.5)
+	local bonus = ctx.FindBonus * (mutation and (1 + eff("mutmul")) * (1 + eff("mutval")) or 1)
+	bonus = math.floor(bonus * 1000 + 0.5) / 1000
+	local value = CoinData.EntryValue(coin.Id, MutationData.Multiplier(mutation), bonus, glitch)
+	if not PlayerData.AddCoins(player, coin.Id, mutation, value, count) then return false, "Spielstand lädt noch" end
+	player:SetAttribute("XP", (player:GetAttribute("XP") or 0) + xp)
+	-- Federn (Himmelstempel): selten zusätzlich zur Münze
+	local feathers = 0
+	if findRng:NextNumber() < SkillData.FeatherChance then
+		feathers = SkillData.FeathersPerFind(ctx.Levels)
+		SkillData.Give(player, "federn", feathers)
+	end
+	local text = coin.Name .. " gefunden" .. (mystery and " (aus einer Mystery-Münze)" or "") .. (feathers > 0 and (" · 🪶 +" .. math.floor(feathers + 0.5) .. " Federn") or "")
+	return true, text, { Kind = "coin", CoinId = coin.Id, Mutation = mutation, Count = count, Value = value, Xp = xp, Mystery = mystery, Feathers = feathers }
+end
+
+local function findGem(player, ctx)
+	local have = 0
+	for _, g in ipairs(GemData.Gems) do have = have + (player:GetAttribute("Gem_" .. g.Id) or 0) end
+	local space = GemData.Bag(player:GetAttribute("GemBag") or 1).Capacity - have
+	if space <= 0 then return false, "Edelstein-Tasche voll. Verkaufe Edelsteine oder kaufe im Shop eine größere Tasche." end
+	local eff = ctx.Eff
+	local tier, index = rollTier(GemData.Tiers, eff("gem") + eff("stone") + ctx.Luck)
+	-- Gramm-Chance: der Stein ist eine Stufe größer
+	local upgraded = false
+	if findRng:NextNumber() < eff("gramm") and index < #GemData.Tiers then
+		index = index + 1
+		tier = GemData.Tiers[index]
+		upgraded = true
+	end
+	-- Stein aus der Stufe; gibt es dort keinen, die nächstniedrigere
+	local pool = {}
+	while index >= 1 do
+		for _, g in ipairs(GemData.Gems) do
+			if g.Tier == GemData.Tiers[index].Id then table.insert(pool, g) end
+		end
+		if #pool > 0 then break end
+		index = index - 1
+	end
+	if #pool == 0 then return false, "Kein Edelstein gefunden" end
+	local gem = pool[findRng:NextInteger(1, #pool)]
+	local count = (findRng:NextNumber() < eff("crit") and 2 or 1) + math.floor(eff("gemn") + 0.5)
+	count = math.min(count, space)
+	local xp = math.floor((5 + (index - 1) * (index - 1) * 4) * count * ctx.XpMul + 0.5)
+	local value = math.floor(GemData.BaseValue(gem) * ctx.FindBonus * 100 + 0.5) / 100
+	addGems(player, gem.Id, count, value)
+	player:SetAttribute("XP", (player:GetAttribute("XP") or 0) + xp)
+	return true, gem.Name .. " gefunden", { Kind = "gem", GemId = gem.Id, Count = count, Value = value, Xp = xp, Upgraded = upgraded }
+end
+
+local function find(player)
+	local now = os.clock()
+	if lastFind[player] and now - lastFind[player] < FIND_COOLDOWN then return false, "Zu schnell" end
+	lastFind[player] = now
+	local ctx = findContext(player)
+	if ctx.World.Planet == "hub" then
+		return false, "Im Spawn gibt es keine Münzen. Öffne „Welten“ und reise durch ein Portal."
+	end
+	if WorldData.FindsGems(ctx.World.Id) then return findGem(player, ctx) end
+	return findCoin(player, ctx)
+end
+
 remote.OnServerInvoke = function(player, action, id, extra)
 	if not PlayerData.IsReady(player) then return false, "Spielstand lädt noch" end
 	local now = os.clock()
@@ -4666,7 +4850,9 @@ remote.OnServerInvoke = function(player, action, id, extra)
 		return false, "Ungültig"
 	end
 	id = id or ""
-	if action == "buyEgg" then
+	if action == "find" then
+		return find(player)
+	elseif action == "buyEgg" then
 		local egg = EggData.ById[id]
 		if not egg or not egg.Price or egg.Price.Currency ~= "Coins" then
 			return false, "Dieses Ei gibt es nicht für Moneten"
@@ -4738,7 +4924,7 @@ remote.OnServerInvoke = function(player, action, id, extra)
 		local n, total = 0, 0
 		for _, gem in ipairs(GemData.Gems) do
 			if action == "sellGems" or gem.Id == id then
-				local took, value = takeGems(player, gem.Id, action == "sellGems" and math.huge or (tonumber(extra) or 1))
+				local took, value = takeGems(player, gem.Id, action == "sellGems" and math.huge or wholeCount(extra, 1))
 				n, total = n + took, total + value
 			end
 		end
@@ -4793,7 +4979,7 @@ remote.OnServerInvoke = function(player, action, id, extra)
 		garden.Fruits = garden.Fruits or {}
 		local have = garden.Fruits[treeId] or 0
 		if have <= 0 then return false, "Keine solche Frucht im Inventar" end
-		local n = math.clamp(tonumber(count) or 1, 1, have)
+		local n = math.clamp(wholeCount(count, 1), 1, have)
 		garden.Fruits[treeId] = have - n > 0 and have - n or nil
 		local xp = (PetData.FruitXp[tree.Rarity] or 1) * n
 		local ups = PetData.AddXp(pet, xp)
@@ -4852,6 +5038,7 @@ end
 
 Players.PlayerRemoving:Connect(function(player)
 	lastCall[player] = nil
+	lastFind[player] = nil
 end)
 `;
 

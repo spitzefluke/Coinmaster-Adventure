@@ -330,6 +330,7 @@ local ShopData = require(root:WaitForChild("ShopData"))
 local EggData = require(root:WaitForChild("EggData"))
 local serverFolder = game:GetService("ServerScriptService"):WaitForChild("CoinmasterServer")
 local Receipts = require(serverFolder:WaitForChild("Receipts"))
+local PlayerData = require(serverFolder:WaitForChild("PlayerData"))
 
 -- ── Tasche am Rücken: die aktuelle Edelstein-Tasche (GemBag) hängt verkleinert am Oberkörper ──
 local function attachBag(player)
@@ -463,7 +464,14 @@ local function reward(p, amount)
 	if m then m.Value = m.Value + amount end
 end
 
+local questCalls = {}
+Players.PlayerRemoving:Connect(function(p) questCalls[p] = nil end)
 remote.OnServerInvoke = function(p, action, kind, nr)
+	-- erst nach dem Laden: sonst würden die Tagesquests mit Startwert 0 beginnen und sofort als geschafft gelten
+	if not PlayerData.IsReady(p) then return false, "Spielstand lädt noch" end
+	local now = os.clock()
+	if questCalls[p] and now - questCalls[p] < 0.2 then return false, "Zu schnell" end
+	questCalls[p] = now
 	if action == "state" then return state(p) end
 	if action ~= "claim" then return false, "Unbekannt" end
 	local q = load(p)
@@ -700,8 +708,8 @@ GameUI.OnSold = function(n) coinsToChest(math.clamp(n or 6, 4, 16)) end
 
 -- ── Quest-Geber: Dialog mit Tages- und Story-Quests ──
 local function questGiver()
-	local st = questRemote and questRemote:InvokeServer("state")
-	if not st then return end
+	local ok, st = pcall(function() return questRemote and questRemote:InvokeServer("state") end)
+	if not ok or type(st) ~= "table" then return end
 	GameUI.Quests(st, function(kind, nr)
 		local ok, text = questRemote:InvokeServer("claim", kind, nr)
 		GameUI.Toast(text, ok and Color3.fromRGB(125, 255, 138) or Color3.fromRGB(255, 90, 90))
@@ -712,7 +720,7 @@ end
 task.spawn(function()
 	while questRemote do
 		local ok, st = pcall(function() return questRemote:InvokeServer("state") end)
-		if ok and st then GameUI.QuestTracker(st) end
+		if ok and type(st) == "table" then GameUI.QuestTracker(st) end
 		task.wait(5)
 	end
 end)

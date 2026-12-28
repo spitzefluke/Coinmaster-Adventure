@@ -65,7 +65,7 @@ GitHub Pages braucht ein öffentliches Repo oder GitHub Pro. Die Seite selbst is
 ## Neuen Bereich hinzufügen
 
 1. Ordner anlegen, z. B. `karte/index.html`. Gemeinsame Farben und Schriften kommen aus `../css/theme.css`.
-2. In `js/bereiche.js` einen Eintrag mit `gruppe`, `titel`, `href`, `status: 'vorschau'`, `kurz`, `eckdaten` (und optional `alias` für die Suche) ergänzen.
+2. In `js/bereiche.js` einen Eintrag mit `gruppe`, `titel`, `href`, `status: 'vorschau'`, `kurz`, `eckdaten` (und optional `alias` für die Suche, `nav` für einen kürzeren Namen in der Navigation und `teile` für mehrere Seiten unter einer Kachel) ergänzen. Navigation und Startseite lesen beide diese Liste.
 
 ## Münzkabinett
 
@@ -1195,6 +1195,38 @@ weder Knopf noch Fenster. Jede Aktion prüft der Server; das Panel schickt nur W
 - **Icon:** neues Icon `shield`. Wer das Icon-Bild schon hochgeladen hat, lädt es neu hoch (sonst bleibt der
   Admin-Knopf ohne Bild).
 
+## Münze suchen in Roblox
+
+„Münze suchen“ (Knopf im HUD, Taste **F**) fragt den Server über `ShopRemote` mit der Aktion `"find"`. Der Server
+würfelt den Fund selbst, mit denselben Regeln wie die Vorschau (`findCoin` und `findGem` in `spiel/js/state.js`):
+Stufe mit Glück (Skills, Aura, Glückstrank auch als Server-Boost, Welt), Münze nach Gewicht, Mystery- und
+Glitch-Münze, Mutationen aus Haupt- und Nebenwetter (auch erzwungenes Wetter vom Admin Panel), Doppelfund, EP,
+Federn und Wert (Skills, Aura, Welt, Wiedergeburten, Supernovas). Im Juwelnebel kommen Edelsteine in die Tasche.
+Gutgeschrieben wird über `PlayerData.AddCoins` und die EP als `XP` (den Level-Aufstieg rechnet `PlayerData`).
+
+- Höchstens ein Fund alle 0,5 Sekunden, im Spawn keine Münzen, bei vollem Inventar oder voller Tasche keiner.
+- Es zählt nur eine Welt, die der Spieler besitzt; das Attribut `World` setzt nur der Server beim Teleport.
+- Der Client zeigt nur das Ergebnis (`GameUI.Found`, `GameUI.FoundGem`) und schickt keine zweite Anfrage,
+  solange eine läuft.
+
+## Sicherheit der Server-Skripte
+
+Jede RemoteFunction prüft auf dem Server: Spielstand geladen, Aufruf-Limit pro Spieler, Typ und Länge jeder
+Eingabe, Preise und Bestände nur aus den Server-Daten. Zahlen vom Client gehen durch `wholeCount` (ganze Zahl ab 1),
+damit `NaN`, unendlich oder Text wie `"nan"` keinen Spielstand kaputt machen. `InventoryEvent` beantwortet
+„ganzes Inventar“ höchstens alle 2 Sekunden, `QuestRemote` antwortet erst nach dem Laden des Spielstands (sonst
+würden die Tagesquests bei 0 starten und gälten sofort als geschafft).
+
+**Tests:** `tools/servertests` übersetzt alle Module und Skripte des Exports als Lua und lässt die Server-Skripte
+mit nachgebauten Roblox-Objekten laufen: Funde, Wartezeit, volles Inventar, fremde Welten, Edelsteine, Tagesgeschenk,
+Quests, Garten, Auras, Admin-Rechte und hunderte böswillige Eingaben (NaN, unendlich, Tabellen, sehr lange Texte).
+
+```bash
+cd tools/servertests && npm install && npm test
+```
+
+Die Nachbildung ist Lua 5.3 (fengari), nicht Luau, und ersetzt keinen Test in Roblox Studio.
+
 ## Speichern in Roblox
 
 Das Modul `PlayerData` (ServerScriptService > CoinmasterServer, gestartet vom Skript `CoinmasterData`)
@@ -1358,6 +1390,7 @@ Dann <http://localhost:8000> öffnen.
 - `galerie/` – Roblox Vorschau-Galerie: `js/galerie.js` (Zäune, Tore, Bäume, Früchte, Pet-Labor, Spieler-Hand, Ernte-Simulator als 3D-Kacheln auf einem gemeinsamen Canvas; Früchte mit echten Formen in `FR`, Effekte in `FX2`)
 - `js/bereiche.js` – Liste der Bereiche; `roblox: true` heißt schon in Roblox übertragen
 - `uebertragen/` – „In Roblox übertragen“: alle Bereiche mit `roblox: true` (gleiches Skript wie die Startseite, `js/start.js`)
+- `js/shader.js` – WebGL-Ebene über allen Seiten: Lichtstrahlen, Schimmer, Goldstaub, Lichtschein an der Maus, Vignette und Filmkorn (halbe Auflösung, 30 Bilder/s; Grafik „niedrig“ = nur Vignette, „Weniger Partikel“ = ohne Staub, „Animationen überspringen“ = stilles Bild)
 - `css/theme.css` – gemeinsame Farben, Schriften und Grundlayout
 - `eier/` – Eierhalle: `js/eggs.js` (Daten, Preise), `js/eggRoblox.js` (Eier und Schlüpfen über Luau), `js/hatch.js` (Schlüpf-Ansicht); Luau in `roblox/js/eggLuau.js`
 - `muenzindex/` – Münzindex: `js/main.js` (Fächer, Ziehen, Spielstand), `js/discovery.js` (Animation)
