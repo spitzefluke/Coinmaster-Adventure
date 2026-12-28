@@ -3740,7 +3740,7 @@ function frame(){
  if(mode==='event'&&cross(T_FREE)){setFreeVoid();blend={p:cam.position.clone(),l:lastLook.clone(),t:0}}
  if(mode==='event'&&cross(T_FACE))faceYaw();if(mode==='event'&&cross(T_MUS))musicStart();if(mode==='event'&&cross(T_FIGHT)){bossStart();blend={p:cam.position.clone(),l:lastLook.clone(),t:0}}
  autoUpd(dt);
- if(NX.goHome){const w=NX.win;NX.goHome=false;homeStart(w)}
+ if(NX.goHome){const w=NX.win;NX.goHome=false;/* für das Hauptspiel (lobby/js/abenteuer.js): Sieg und gewählte Säule merken */try{const st=JSON.parse(localStorage.getItem('portalevent-stand-1')||'{}');localStorage.setItem('portalevent-stand-1',JSON.stringify({siege:(st.siege||0)+1,wahl:NX_OPT[w]?NX_OPT[w].n:'',am:Date.now()}))}catch(e){}homeStart(w)}
  const prog=mode==='idle'||mode==='home'?0:mode==='count'?cl(1-tLeft/TT,0,1):1;
  const W=NX.on?'nichts':mode!=='event'||E<T_TUN?'island':E<T_VOID?'tunnel':'void';setWorld(W);
  let cp,cl2;fovAdd=0;camRoll=0;

@@ -3,6 +3,8 @@
 // eventlaeden/supabase.sql). Münzen, Käufe und geöffnete Türchen liegen nur im localStorage dieses Browsers.
 // Three.js r128 kommt als globales THREE aus index.html.
 import { pixelRatio } from '../../js/settings.js';
+import * as EZ from '../../js/eventzeiten.js';
+const { TODAY, WHEN, fmt, fmtRange, rpc, ABENTEUER_EVENTS } = EZ;
 
 const T = THREE;
 const PY = 1.2;                 // Höhe der Podest-Oberfläche
@@ -176,35 +178,9 @@ function normalize(e){const b=BUILTIN.find(x=>x.id===e.id)||FALLBACK;for(const k
   if(!Array.isArray(e.shop.extras))e.shop.extras=[];if(e.vendorOn===undefined)e.vendorOn=true;if(!Array.isArray(e.items))e.items=[];e.items=e.items.map(({shape,color})=>({shape,color}));if(!Array.isArray(e.decor))e.decor=[];if(!Array.isArray(e.pool))e.pool=clone(b.pool||(e.items||[]).map(it=>({name:SHAPES[it.shape]||it.shape,shape:it.shape,color:it.color,rarity:'gewoehnlich'})));if(!Array.isArray(e.palette)||!e.palette.length)e.palette=['#ffffff'];e.pool.forEach(it=>{if(!it.type)it.type='item';if(it.price==null||it.price==='')it.price=PRICE[it.rarity]||25;});if(e.shop.calEarly===undefined)e.shop.calEarly=true;return e;}
 
 /* ---------- Datumslogik ---------- */
-const D=(y,m,d)=>new Date(y,m-1,d);
-const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
-function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return D(y,mo,da);}
-const CNY={2025:[1,29],2026:[2,17],2027:[2,6],2028:[1,26],2029:[2,13],2030:[2,3]};
-const HOLI={2025:[3,14],2026:[3,4],2027:[3,22],2028:[3,11],2029:[3,1],2030:[3,20]};
-const WHEN={
- silvester:y=>[D(y,12,31),D(y+1,1,1)],
- cny:y=>CNY[y]&&[D(y,...CNY[y]),addD(D(y,...CNY[y]),14)],
- valentin:y=>[D(y,2,14),D(y,2,14)],
- karneval:y=>{const e=easter(y);return[addD(e,-52),addD(e,-46)];},
- stpatrick:y=>[D(y,3,17),D(y,3,17)],
- ostern:y=>{const e=easter(y);return[addD(e,-2),addD(e,1)];},
- holi:y=>HOLI[y]&&[addD(D(y,...HOLI[y]),-1),D(y,...HOLI[y])],
- geburtstag:y=>[D(y,6,1),D(y,6,7)],
- sommer:y=>[D(y,6,21),D(y,9,15)],
- einheit:y=>[D(y,10,3),D(y,10,3)],
- oktoberfest:y=>{let s=D(y,10,1);while(s.getDay()!==0)s=addD(s,1);const end=s<D(y,10,3)?D(y,10,3):s;return[addD(s,-15),end];},
- halloween:y=>[D(y,10,31),D(y,10,31)],
- thanksgiving:y=>{let d=D(y,11,1);while(d.getDay()!==4)d=addD(d,1);d=addD(d,21);return[d,d];},
- advent:y=>{let a4=D(y,12,24);while(a4.getDay()!==0)a4=addD(a4,-1);return[addD(a4,-21),D(y,12,23)];},
- weihnachten:y=>[D(y,12,24),D(y,12,26)],
-};
-const now=new Date(); const TODAY=D(now.getFullYear(),now.getMonth()+1,now.getDate());
 let ZEIT={};
-function rangeFor(id,y){const z=ZEIT[id];if(z&&z.modus==='aus')return null;if(z&&z.modus==='fest'&&/^\d{2}-\d{2}$/.test(z.start)&&/^\d{2}-\d{2}$/.test(z.ende)){const [sm,sd]=z.start.split('-').map(Number),[em,ed]=z.ende.split('-').map(Number);const a=D(y,sm,sd);let b=D(y,em,ed);if(b<a)b=D(y+1,em,ed);return[a,b];}const f=WHEN[id];return f?f(y):null;}
-function nextOcc(id){const Y=TODAY.getFullYear();for(const y of [Y-1,Y,Y+1,Y+2]){const r=rangeFor(id,y);if(r&&r[1]>=TODAY)return r;}return null;}
+const nextOcc=id=>EZ.nextOcc(id,ZEIT);
 const pad=n=>String(n).padStart(2,'0');
-const fmt=d=>`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`;
-function fmtRange([a,b]){if(+a===+b)return fmt(a);if(a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth())return `${a.getDate()}.–${fmt(b)}`;if(a.getFullYear()===b.getFullYear())return `${a.getDate()}.${a.getMonth()+1}.–${fmt(b)}`;return `${fmt(a)} – ${fmt(b)}`;}
 function status(r){if(!r)return null;if(r[0]<=TODAY&&TODAY<=r[1])return{cls:'live',txt:'Läuft gerade',days:0};const d=Math.round((r[0]-TODAY)/864e5);return{cls:d<=14?'soon':'',txt:d===1?'morgen':`in ${d} Tagen`,days:d};}
 $('#todayLbl').textContent='Heute '+`${pad(TODAY.getDate())}.${pad(TODAY.getMonth()+1)}.${TODAY.getFullYear()}`;
 
@@ -964,7 +940,7 @@ function loop(){const dt=Math.min(.05,clock.getDelta());const t=clock.elapsedTim
 
 /* ---------- Eventliste und Anzeige auf der Bühne ---------- */
 const ddmm=s=>{const [m,d]=String(s||'').split('-');return d&&m?`${d}.${m}.`:'';};
-function ruleText(id){const z=ZEIT[id];const e=BUILTIN.find(x=>x.id===id);if(z&&z.modus==='aus')return'Ausgeschaltet';if(z&&z.modus==='fest'&&z.start&&z.ende)return`Fest: ${ddmm(z.start)} bis ${ddmm(z.ende)}`;return e?e.dateText:'';}
+function ruleText(id){const z=ZEIT[id];const e=BUILTIN.find(x=>x.id===id);if(z&&z.modus==='aus')return'Ausgeschaltet';if(z&&z.modus==='fest'&&z.start&&z.ende)return`Fest: ${ddmm(z.start)} bis ${ddmm(z.ende)}`;return e?e.dateText:'Im Spiel geschlossen';}
 function evDates(e){const r=nextOcc(e.id);return{r,st:status(r)};}
 function renderList(){
   const L=$('#eventList');L.innerHTML='';
@@ -1197,17 +1173,9 @@ $('#shopBtn').onclick=()=>{say('click');openShop();};
 document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(!$('#calui').hidden){$('#calui').hidden=true;return;}if(!$('#suDetail').hidden)closeDetail();else closeShop();});
 
 /* ---------- Zeiträume: für alle sichtbar, ändern nur Admins (Code wie in der Checkliste) ---------- */
-const ZKEY='coinmaster.eventlaeden.zeit';
-try{ZEIT=JSON.parse(localStorage.getItem(ZKEY)||'{}')||{};}catch(e){ZEIT={};}
-let zeitInfo={status:'laden',text:'Zeiträume werden geladen …'},admin=null,zcfgP=null;const zmsg={};
-function zcfg(){zcfgP??=import(`../../checkliste/js/config.js?v=${Date.now()}`).then(m=>({url:(m.SUPABASE_URL||'').replace(/\/+$/,''),key:m.SUPABASE_KEY||''}),()=>{zcfgP=null;return{url:'',key:''};});return zcfgP;}
-async function rpc(name,args){const c=await zcfg();if(!c.url||!c.key){const e=new Error('Supabase ist noch nicht eingerichtet (checkliste/js/config.js).');e.missing=true;throw e;}
-  const headers={apikey:c.key,'Content-Type':'application/json',Accept:'application/json'};if(c.key.startsWith('eyJ'))headers.Authorization=`Bearer ${c.key}`;
-  let r;try{r=await fetch(`${c.url}/rest/v1/rpc/${name}`,{method:'POST',headers,body:JSON.stringify(args||{}),cache:'no-store'});}catch(e){throw new Error('Keine Verbindung zu Supabase.');}
-  let j=null;try{j=await r.json();}catch(e){}
-  if(!r.ok){if(r.status===404||(j&&j.code==='PGRST202')){const e=new Error('Die Zeiträume sind in Supabase noch nicht eingerichtet: einmalig eventlaeden/supabase.sql im SQL Editor ausführen.');e.missing=true;throw e;}throw new Error((j&&j.message)||`Supabase-Fehler ${r.status}`);}
-  if(j&&j.fehler)throw new Error(j.fehler);return j;}
-function takeZeit(list){const z={};(list||[]).forEach(x=>{if(x&&x.id)z[x.id]={modus:x.modus,start:x.start,ende:x.ende,geaendert:x.geaendert,von:x.von};});ZEIT=z;try{localStorage.setItem(ZKEY,JSON.stringify(ZEIT));}catch(e){}renderList();renderHud();renderZeit();}
+ZEIT=EZ.gemerkteZeiten();
+let zeitInfo={status:'laden',text:'Zeiträume werden geladen …'},admin=null;const zmsg={};
+function takeZeit(list){ZEIT=EZ.merkeZeiten(list);renderList();renderHud();renderZeit();}
 async function loadZeit(){try{const j=await rpc('eventlaeden_laden',{});takeZeit(Array.isArray(j)?j:[]);zeitInfo={status:'ok',text:''};}catch(e){zeitInfo={status:e.missing?'fehlt':'fehler',text:e.message};}renderZeit();}
 const LOGIN_KEY='coinmaster.checkliste';
 function savedLogin(){try{const v=JSON.parse(localStorage.getItem(LOGIN_KEY)||'{}');return v.code?v:null;}catch(e){return null;}}
@@ -1219,12 +1187,13 @@ function renderZeit(){const box=$('#zeitList');if(!box)return;box.innerHTML='';
   if(admin){const p=document.createElement('p');p.className='z-who';p.textContent=`Angemeldet als ${admin.name}. Du kannst die Zeiträume ändern.`;const out=document.createElement('button');out.type='button';out.className='btn';out.textContent='Abmelden';out.onclick=()=>{admin=null;renderZeit();};lg.append(p,out);}
   else if(zeitInfo.status!=='fehlt'){const f=document.createElement('form');f.className='z-form';f.innerHTML='<label for="zCode">Admin-Code</label><input id="zCode" type="password" autocomplete="current-password" minlength="8" required placeholder="Dein Code aus der Checkliste"><button class="btn" type="submit">Anmelden</button>';
     f.onsubmit=ev=>{ev.preventDefault();tryLogin(f.querySelector('input').value,false);};lg.appendChild(f);if(zeitInfo.loginErr){const e=document.createElement('p');e.className='z-status err';e.textContent=zeitInfo.loginErr;lg.appendChild(e);}}
-  BUILTIN.forEach(b=>{const z=ZEIT[b.id]||{modus:'auto'};const r=nextOcc(b.id);const s=status(r);const row=document.createElement('div');row.className='z-row'+(cur&&cur.id===b.id?' is-cur':'');
-    const nm=document.createElement('button');nm.type='button';nm.className='z-name';nm.textContent=b.name;nm.onclick=()=>{select(b.id);$('#stage').scrollIntoView({behavior:'smooth',block:'center'});};
-    const rule=document.createElement('div');rule.className='z-rule';const rl=document.createElement('span');rl.className='z-mode z-'+(z.modus||'auto');rl.textContent={auto:'Automatisch',fest:'Fester Zeitraum',aus:'Ausgeschaltet'}[z.modus||'auto'];const rt=document.createElement('span');rt.textContent=z.modus==='aus'?'Kommt nicht':ruleText(b.id);rule.append(rl,rt);
+  // Unter den Läden stehen die Events der Lobby: Sie haben keinen Laden und ohne festen Zeitraum keinen Termin
+  [...BUILTIN,...ABENTEUER_EVENTS].forEach(b=>{const ab=ABENTEUER_EVENTS.includes(b);const z=ZEIT[b.id]||{modus:'auto'};const r=nextOcc(b.id);const s=status(r);const row=document.createElement('div');row.className='z-row'+(cur&&cur.id===b.id?' is-cur':'');
+    const nm=document.createElement('button');nm.type='button';nm.className='z-name';nm.textContent=b.name;nm.onclick=()=>{if(ab){location.href=`../${b.id}/`;return;}select(b.id);$('#stage').scrollIntoView({behavior:'smooth',block:'center'});};
+    const rule=document.createElement('div');rule.className='z-rule';const rl=document.createElement('span');rl.className='z-mode z-'+(z.modus||'auto');rl.textContent={auto:ab?'Noch kein Termin':'Automatisch',fest:'Fester Zeitraum',aus:'Ausgeschaltet'}[z.modus||'auto'];const rt=document.createElement('span');rt.textContent=z.modus==='aus'?'Kommt nicht':ruleText(b.id);rule.append(rl,rt);
     const nx=document.createElement('div');nx.className='z-next';nx.textContent=z.modus==='aus'?'–':r?fmtRange(r):'–';if(s&&z.modus!=='aus'){const c=document.createElement('span');c.className='chip '+(s.cls||'');c.textContent=s.txt;nx.appendChild(c);}
     row.append(nm,rule,nx);
-    if(admin){const ed=document.createElement('div');ed.className='z-edit';const sel=document.createElement('select');sel.setAttribute('aria-label',`Zeitraum für ${b.name}`);[['auto','Automatisch'],['fest','Fester Zeitraum'],['aus','Ausgeschaltet']].forEach(([v,l])=>{const o=new Option(l,v);if((z.modus||'auto')===v)o.selected=true;sel.add(o);});
+    if(admin){const ed=document.createElement('div');ed.className='z-edit';const sel=document.createElement('select');sel.setAttribute('aria-label',`Zeitraum für ${b.name}`);[['auto',ab?'Noch kein Termin':'Automatisch'],['fest','Fester Zeitraum'],['aus','Ausgeschaltet']].forEach(([v,l])=>{const o=new Option(l,v);if((z.modus||'auto')===v)o.selected=true;sel.add(o);});
       const a=document.createElement('input');a.placeholder='TT.MM.';a.inputMode='numeric';a.setAttribute('aria-label',`Start für ${b.name}`);a.value=z.modus==='fest'?ddmm(z.start):'';const bb=document.createElement('input');bb.placeholder='TT.MM.';bb.inputMode='numeric';bb.setAttribute('aria-label',`Ende für ${b.name}`);bb.value=z.modus==='fest'?ddmm(z.ende):'';
       const dash=document.createElement('span');dash.textContent='bis';const sync=()=>{const f=sel.value==='fest';a.hidden=bb.hidden=dash.hidden=!f;};sync();sel.onchange=sync;
       const sv=document.createElement('button');sv.type='button';sv.className='btn';sv.textContent='Speichern';

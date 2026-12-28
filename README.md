@@ -34,7 +34,10 @@ das Spiel weiter mit der Roblox-Engine.
 | Eierhalle | `eier/` | Vorschau |
 | Münzrollen | `rollen/` | Vorschau |
 | Münzbaumgarten | `garten/` | Vorschau |
+| Gartenwelt | `gartenwelt/` | Vorschau, 3D-Editor (aus dem Artifact) |
 | Haustiere | `haustiere/` | Liste, 3D-Modelle in `Blender/` |
+| Pet-Werkstatt | `haustiere/werkstatt/` | Vorschau (aus dem Artifact), Modelle und Bilder der 99 Pets |
+| Voxel-Pets | `haustiere/voxel/` | Vorschau (aus dem Artifact) |
 | Taschen | `taschen/` | Vorschau |
 | Edelsteine | `edelsteine/` | Vorschau |
 | Edelstein-Schleiferei | `schleiferei/` | Vorschau |
@@ -48,6 +51,7 @@ das Spiel weiter mit der Roblox-Engine.
 | Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
 | Portal-Event | `portalevent/` | Vorschau, spielbar (Teil 1 und 2, Bosskampf Stufe 1–3 mit Zwischensequenzen, Finale mit der Wächterin, Das Nichts mit Abstimmung über vier Säulen, Münzfalter und Rückkehr auf die Insel), Waffen-Vorschau `portalevent/waffe.html` |
 | Jadefest | `jadefest/` | Vorschau (auch als Artifact), Roblox-Paket direkt auf der Seite |
+| Münzlabor der Feste | `muenzlabor/` | Vorschau, spielbar (aus dem Artifact) |
 | Der Ursprung (Film) | `prolog/` | Vorschau |
 | Nach Roblox Studio übertragen | `roblox/` | nur mit Code |
 
@@ -69,6 +73,24 @@ GitHub Pages braucht ein öffentliches Repo oder GitHub Pro. Die Seite selbst is
 
 1. Ordner anlegen, z. B. `karte/index.html`. Gemeinsame Farben und Schriften kommen aus `../css/theme.css`.
 2. In `js/bereiche.js` einen Eintrag mit `gruppe`, `titel`, `href`, `status: 'vorschau'`, `kurz`, `eckdaten` (und optional `alias` für die Suche) ergänzen.
+
+## Abenteuer: alles im Hauptspiel
+
+Jeder Bereich aus `js/bereiche.js` ist in der Lobby erreichbar: über das Portal „Abenteuer“ auf der Event-Baufläche im
+Spawn, den Menüknopf „Abenteuer“ (Taste G) und die News. Der Bereich öffnet sich über dem Spiel, „Zurück ins Spiel“
+schließt ihn. Der Code steht in `lobby/js/abenteuer.js`, ein neuer Eintrag in `js/bereiche.js` erscheint dort von selbst.
+
+Events öffnen in der Lobby nur in ihrem Zeitraum (`js/eventzeiten.js`, gemeinsam mit den Event-Läden). Das Münzlabor folgt
+den Festen. Für Jadefest, Portal-Event und Admin gegen Admin setzen Admins Start und Ende auf der Seite „Event-Läden“
+unter „Wann kommt welcher Laden?“, bis dahin steht dort „Termin folgt“. Auf der Webseite bleiben alle Seiten zum Testen offen.
+
+Fortschritt aus den Events kommt in den Spielstand, jede Belohnung einmal:
+
+| Event | Schlüssel im Browser | Im Hauptspiel |
+| --- | --- | --- |
+| Jadefest | `jadefest-stand-1` | limitierte Münzen in der Sammlung, Moneten (Wert ×10) und Essenz |
+| Portal-Event | `portalevent-stand-1` | 5M Moneten und 100 Essenz beim ersten Sieg, gewählte Säule |
+| Münzlabor | `muenzlabor-pets-1`, `oster-titles`, `oster-title-info` | Event-Haustiere und Titel zum Anlegen |
 
 ## Münzkabinett
 
