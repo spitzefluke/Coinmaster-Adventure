@@ -1,0 +1,100 @@
+Nr;Pet;Ei;Seltenheit;Blender-Datei;FBX-Datei;Dreiecke;Dreiecke vorher;Meshes;Farben;Groesse (Studs B x H x T)
+1;Hund;NormalEgg;Common;Pets/NormalEgg/Hund.blend;Export/NormalEgg/Hund.fbx;7740;16044;4;17;2.15 x 3.16 x 4.05
+2;Hase;NormalEgg;Uncommon;Pets/NormalEgg/Hase.blend;Export/NormalEgg/Hase.fbx;6454;12722;3;16;1.46 x 3.34 x 2.92
+3;Fuchs;NormalEgg;Rare;Pets/NormalEgg/Fuchs.blend;Export/NormalEgg/Fuchs.fbx;6978;14728;5;16;1.59 x 3.50 x 5.01
+4;Panda;NormalEgg;Epic;Pets/NormalEgg/Panda.blend;Export/NormalEgg/Panda.fbx;6438;11808;3;19;2.15 x 4.17 x 4.16
+5;Einhorn;NormalEgg;Legendary;Pets/NormalEgg/Einhorn.blend;Export/NormalEgg/Einhorn.fbx;9214;20380;5;16;1.65 x 3.92 x 4.77
+6;Goldener Drache;NormalEgg;Mythic;Pets/NormalEgg/Goldener Drache.blend;Export/NormalEgg/Goldener Drache.fbx;9250;18976;8;19;5.05 x 4.21 x 6.30
+7;Regenbogen-Phönix;NormalEgg;Divine;Pets/NormalEgg/Regenbogen-Phönix.blend;Export/NormalEgg/Regenbogen-Phönix.fbx;6878;12768;18;13;8.68 x 5.82 x 5.30
+8;Ewiger Weltendrache;NormalEgg;Celestial;Pets/NormalEgg/Ewiger Weltendrache.blend;Export/NormalEgg/Ewiger Weltendrache.fbx;9132;19026;8;19;7.37 x 6.10 x 7.65
+9;Der Urhund;NormalEgg;Secret;Pets/NormalEgg/Der Urhund.blend;Export/NormalEgg/Der Urhund.fbx;6130;13776;6;13;3.98 x 4.97 x 5.13
+10;Igel;WaldEgg;Common;Pets/WaldEgg/Igel.blend;Export/WaldEgg/Igel.fbx;6036;11398;2;17;1.76 x 2.36 x 2.74
+11;Reh;WaldEgg;Uncommon;Pets/WaldEgg/Reh.blend;Export/WaldEgg/Reh.fbx;6768;13948;3;15;1.50 x 3.85 x 3.81
+12;Wolf;WaldEgg;Rare;Pets/WaldEgg/Wolf.blend;Export/WaldEgg/Wolf.fbx;6860;14454;4;17;1.97 x 3.75 x 5.27
+13;Eule;WaldEgg;Epic;Pets/WaldEgg/Eule.blend;Export/WaldEgg/Eule.fbx;6220;11422;6;15;4.54 x 3.63 x 2.53
+14;Bär;WaldEgg;Legendary;Pets/WaldEgg/Bär.blend;Export/WaldEgg/Bär.fbx;6980;12956;3;23;3.70 x 4.63 x 5.13
+15;Waldgeist;WaldEgg;Mythic;Pets/WaldEgg/Waldgeist.blend;Export/WaldEgg/Waldgeist.fbx;2768;4404;5;16;3.01 x 2.87 x 3.17
+16;Uralter Baumwächter;WaldEgg;Divine;Pets/WaldEgg/Uralter Baumwächter.blend;Export/WaldEgg/Uralter Baumwächter.fbx;6954;16068;7;16;4.02 x 6.93 x 2.50
+17;Naturgott Sylvanus;WaldEgg;Celestial;Pets/WaldEgg/Naturgott Sylvanus.blend;Export/WaldEgg/Naturgott Sylvanus.fbx;8666;18944;9;15;5.83 x 5.92 x 3.00
+18;Das Herz des Waldes;WaldEgg;Secret;Pets/WaldEgg/Das Herz des Waldes.blend;Export/WaldEgg/Das Herz des Waldes.fbx;2782;5760;3;8;3.49 x 4.05 x 3.80
+19;Pinguin;EisEgg;Common;Pets/EisEgg/Pinguin.blend;Export/EisEgg/Pinguin.fbx;5678;10182;4;12;3.69 x 3.21 x 2.50
+20;Robbe;EisEgg;Uncommon;Pets/EisEgg/Robbe.blend;Export/EisEgg/Robbe.fbx;3794;6800;2;13;2.73 x 2.61 x 4.59
+21;Eisbär;EisEgg;Rare;Pets/EisEgg/Eisbär.blend;Export/EisEgg/Eisbär.fbx;6460;12484;3;14;3.06 x 4.49 x 4.72
+22;Frostwolf;EisEgg;Epic;Pets/EisEgg/Frostwolf.blend;Export/EisEgg/Frostwolf.fbx;5480;12616;7;12;1.77 x 3.65 x 6.12
+23;Eisdrache;EisEgg;Legendary;Pets/EisEgg/Eisdrache.blend;Export/EisEgg/Eisdrache.fbx;8118;17880;7;12;5.16 x 3.95 x 6.05
+24;Kristall-Yeti;EisEgg;Mythic;Pets/EisEgg/Kristall-Yeti.blend;Export/EisEgg/Kristall-Yeti.fbx;4622;10526;6;12;4.08 x 5.10 x 2.91
+25;Blizzard-Titan;EisEgg;Divine;Pets/EisEgg/Blizzard-Titan.blend;Export/EisEgg/Blizzard-Titan.fbx;5100;12170;6;10;4.64 x 7.11 x 3.10
+26;Polarlicht-Phönix;EisEgg;Celestial;Pets/EisEgg/Polarlicht-Phönix.blend;Export/EisEgg/Polarlicht-Phönix.fbx;6240;11146;12;9;9.19 x 5.82 x 5.30
+27;Der Ewige Winter;EisEgg;Secret;Pets/EisEgg/Der Ewige Winter.blend;Export/EisEgg/Der Ewige Winter.fbx;3486;7462;7;8;3.83 x 6.63 x 1.92
+28;Engelchen;EngelEgg;Common;Pets/EngelEgg/Engelchen.blend;Export/EngelEgg/Engelchen.fbx;8456;17372;9;13;4.01 x 3.52 x 1.84
+29;Himmelstaube;EngelEgg;Uncommon;Pets/EngelEgg/Himmelstaube.blend;Export/EngelEgg/Himmelstaube.fbx;5670;10024;6;17;5.53 x 3.13 x 3.98
+30;Lichtkatze;EngelEgg;Rare;Pets/EngelEgg/Lichtkatze.blend;Export/EngelEgg/Lichtkatze.fbx;7122;14764;7;13;1.81 x 3.17 x 4.57
+31;Seraph;EngelEgg;Epic;Pets/EngelEgg/Seraph.blend;Export/EngelEgg/Seraph.fbx;7844;15148;10;8;5.43 x 3.93 x 3.20
+32;Erzengel;EngelEgg;Legendary;Pets/EngelEgg/Erzengel.blend;Export/EngelEgg/Erzengel.fbx;8544;17560;12;15;6.29 x 4.32 x 3.47
+33;Göttlicher Phönix;EngelEgg;Mythic;Pets/EngelEgg/Göttlicher Phönix.blend;Export/EngelEgg/Göttlicher Phönix.fbx;6674;12102;15;14;8.42 x 5.34 x 4.86
+34;Thron-Wächter;EngelEgg;Divine;Pets/EngelEgg/Thron-Wächter.blend;Export/EngelEgg/Thron-Wächter.fbx;7240;15806;13;12;6.73 x 6.03 x 3.03
+35;Himmelsrichter;EngelEgg;Celestial;Pets/EngelEgg/Himmelsrichter.blend;Export/EngelEgg/Himmelsrichter.fbx;6644;14752;10;10;6.01 x 5.15 x 2.82
+36;Der Erste Engel;EngelEgg;Secret;Pets/EngelEgg/Der Erste Engel.blend;Export/EngelEgg/Der Erste Engel.fbx;5634;11122;9;5;9.62 x 5.33 x 5.05
+37;Mond-Hase;GalaxieEgg;Common;Pets/GalaxieEgg/Mond-Hase.blend;Export/GalaxieEgg/Mond-Hase.fbx;6198;12096;4;14;1.96 x 3.44 x 2.84
+38;Alien-Blob;GalaxieEgg;Uncommon;Pets/GalaxieEgg/Alien-Blob.blend;Export/GalaxieEgg/Alien-Blob.fbx;2336;3500;6;14;2.68 x 3.40 x 2.41
+39;Astro-Hund;GalaxieEgg;Rare;Pets/GalaxieEgg/Astro-Hund.blend;Export/GalaxieEgg/Astro-Hund.fbx;7026;14676;7;19;2.63 x 3.73 x 4.00
+40;Nebel-Fuchs;GalaxieEgg;Epic;Pets/GalaxieEgg/Nebel-Fuchs.blend;Export/GalaxieEgg/Nebel-Fuchs.fbx;6930;14764;5;14;1.49 x 3.57 x 5.21
+41;Schwarzes-Loch-Drache;GalaxieEgg;Legendary;Pets/GalaxieEgg/Schwarzes-Loch-Drache.blend;Export/GalaxieEgg/Schwarzes-Loch-Drache.fbx;9184;20584;9;15;5.05 x 4.21 x 5.95
+42;Kosmischer Wal;GalaxieEgg;Mythic;Pets/GalaxieEgg/Kosmischer Wal.blend;Export/GalaxieEgg/Kosmischer Wal.fbx;4106;7508;5;13;3.69 x 5.63 x 7.30
+43;Supernova-Titan;GalaxieEgg;Divine;Pets/GalaxieEgg/Supernova-Titan.blend;Export/GalaxieEgg/Supernova-Titan.fbx;4892;11166;6;9;4.17 x 6.78 x 2.17
+44;Sternenschmied;GalaxieEgg;Celestial;Pets/GalaxieEgg/Sternenschmied.blend;Export/GalaxieEgg/Sternenschmied.fbx;5246;11984;7;15;4.25 x 5.10 x 2.89
+45;Urknall-Entität;GalaxieEgg;Secret;Pets/GalaxieEgg/Urknall-Entität.blend;Export/GalaxieEgg/Urknall-Entität.fbx;2008;4800;4;6;5.81 x 5.28 x 4.16
+46;Gummibär;CandyEgg;Common;Pets/CandyEgg/Gummibär.blend;Export/CandyEgg/Gummibär.fbx;6106;12580;4;11;2.53 x 3.78 x 1.53
+47;Keks-Hund;CandyEgg;Uncommon;Pets/CandyEgg/Keks-Hund.blend;Export/CandyEgg/Keks-Hund.fbx;6800;13952;3;16;2.53 x 3.08 x 4.13
+48;Donut-Hamster;CandyEgg;Rare;Pets/CandyEgg/Donut-Hamster.blend;Export/CandyEgg/Donut-Hamster.fbx;6354;12372;2;20;2.23 x 3.02 x 2.31
+49;Cupcake-Einhorn;CandyEgg;Epic;Pets/CandyEgg/Cupcake-Einhorn.blend;Export/CandyEgg/Cupcake-Einhorn.fbx;8070;16896;3;20;1.68 x 3.95 x 4.60
+50;Karamell-Drache;CandyEgg;Legendary;Pets/CandyEgg/Karamell-Drache.blend;Export/CandyEgg/Karamell-Drache.fbx;9884;20466;5;20;5.05 x 4.21 x 5.50
+51;Eiscreme-Phönix;CandyEgg;Mythic;Pets/CandyEgg/Eiscreme-Phönix.blend;Export/CandyEgg/Eiscreme-Phönix.fbx;6850;12432;9;19;7.59 x 5.09 x 4.64
+52;Zuckerkönig;CandyEgg;Divine;Pets/CandyEgg/Zuckerkönig.blend;Export/CandyEgg/Zuckerkönig.fbx;6536;13540;6;19;3.58 x 5.56 x 1.89
+53;Regenbogen-Zuckerengel;CandyEgg;Celestial;Pets/CandyEgg/Regenbogen-Zuckerengel.blend;Export/CandyEgg/Regenbogen-Zuckerengel.fbx;8430;17112;7;20;6.01 x 5.18 x 2.54
+54;Der Goldene Lollipop;CandyEgg;Secret;Pets/CandyEgg/Der Goldene Lollipop.blend;Export/CandyEgg/Der Goldene Lollipop.fbx;3400;5562;2;14;3.99 x 3.92 x 1.30
+55;Mod-Katze;AdminEgg;Common;Pets/AdminEgg/Mod-Katze.blend;Export/AdminEgg/Mod-Katze.fbx;6906;14524;5;11;1.51 x 3.17 x 4.49
+56;Debug-Käfer;AdminEgg;Uncommon;Pets/AdminEgg/Debug-Käfer.blend;Export/AdminEgg/Debug-Käfer.fbx;3768;7220;5;12;2.25 x 2.32 x 3.35
+57;Script-Fuchs;AdminEgg;Rare;Pets/AdminEgg/Script-Fuchs.blend;Export/AdminEgg/Script-Fuchs.fbx;5474;12912;9;12;2.67 x 3.53 x 5.02
+58;Glitch-Wolf;AdminEgg;Epic;Pets/AdminEgg/Glitch-Wolf.blend;Export/AdminEgg/Glitch-Wolf.fbx;7192;16504;6;9;2.92 x 3.83 x 4.98
+59;Admin-Dominus;AdminEgg;Legendary;Pets/AdminEgg/Admin-Dominus.blend;Export/AdminEgg/Admin-Dominus.fbx;6270;14624;8;13;2.56 x 4.25 x 1.57
+60;Owner-Krone;AdminEgg;Mythic;Pets/AdminEgg/Owner-Krone.blend;Export/AdminEgg/Owner-Krone.fbx;2494;3584;3;10;2.46 x 2.24 x 2.46
+61;Server-Zerstörer;AdminEgg;Divine;Pets/AdminEgg/Server-Zerstörer.blend;Export/AdminEgg/Server-Zerstörer.fbx;8264;17564;12;11;6.86 x 5.76 x 7.39
+62;Der Code-Gott;AdminEgg;Celestial;Pets/AdminEgg/Der Code-Gott.blend;Export/AdminEgg/Der Code-Gott.fbx;3684;8552;8;8;4.74 x 6.49 x 3.54
+63;Error 404: Pet nicht gefunden;AdminEgg;Secret;Pets/AdminEgg/Error 404 Pet nicht gefunden.blend;Export/AdminEgg/Error 404 Pet nicht gefunden.fbx;1686;3300;3;5;3.83 x 3.91 x 2.54
+64;Partyhut-Hund;ReleaseEgg;Common;Pets/ReleaseEgg/Partyhut-Hund.blend;Export/ReleaseEgg/Partyhut-Hund.fbx;6786;14096;3;18;2.21 x 4.16 x 4.91
+65;Geschenkbox-Pet;ReleaseEgg;Uncommon;Pets/ReleaseEgg/Geschenkbox-Pet.blend;Export/ReleaseEgg/Geschenkbox-Pet.fbx;3362;5564;1;9;1.86 x 2.46 x 1.89
+66;Feuerwerk-Hase;ReleaseEgg;Rare;Pets/ReleaseEgg/Feuerwerk-Hase.blend;Export/ReleaseEgg/Feuerwerk-Hase.fbx;6278;12616;5;17;1.44 x 3.36 x 3.37
+67;Neon-Drache;ReleaseEgg;Epic;Pets/ReleaseEgg/Neon-Drache.blend;Export/ReleaseEgg/Neon-Drache.fbx;9970;20756;10;14;6.26 x 4.21 x 5.50
+68;Goldenes Ticket;ReleaseEgg;Legendary;Pets/ReleaseEgg/Goldenes Ticket.blend;Export/ReleaseEgg/Goldenes Ticket.fbx;1808;1964;4;11;3.10 x 2.58 x 0.81
+69;Founder-Phönix;ReleaseEgg;Mythic;Pets/ReleaseEgg/Founder-Phönix.blend;Export/ReleaseEgg/Founder-Phönix.fbx;5950;10252;12;13;7.66 x 4.85 x 4.42
+70;Release-Titan;ReleaseEgg;Divine;Pets/ReleaseEgg/Release-Titan.blend;Export/ReleaseEgg/Release-Titan.fbx;4632;11026;10;10;4.42 x 6.72 x 3.48
+71;Der Erste Tag;ReleaseEgg;Celestial;Pets/ReleaseEgg/Der Erste Tag.blend;Export/ReleaseEgg/Der Erste Tag.fbx;1714;3400;4;7;4.05 x 3.64 x 1.41
+72;Das Allererste Pet;ReleaseEgg;Secret;Pets/ReleaseEgg/Das Allererste Pet.blend;Export/ReleaseEgg/Das Allererste Pet.fbx;4710;8388;3;20;4.45 x 2.94 x 4.48
+73;Seepferdchen;AtlantisEgg;Common;Pets/AtlantisEgg/Seepferdchen.blend;Export/AtlantisEgg/Seepferdchen.fbx;5132;10436;2;12;1.81 x 4.12 x 1.91
+74;Qualle;AtlantisEgg;Uncommon;Pets/AtlantisEgg/Qualle.blend;Export/AtlantisEgg/Qualle.fbx;3042;6192;8;8;2.76 x 2.67 x 2.63
+75;Delfin;AtlantisEgg;Rare;Pets/AtlantisEgg/Delfin.blend;Export/AtlantisEgg/Delfin.fbx;5056;9688;3;12;2.85 x 2.99 x 5.40
+76;Meerjungfrau-Katze;AtlantisEgg;Epic;Pets/AtlantisEgg/Meerjungfrau-Katze.blend;Export/AtlantisEgg/Meerjungfrau-Katze.fbx;4824;8788;2;14;2.21 x 3.06 x 4.27
+77;Poseidon-Hai;AtlantisEgg;Legendary;Pets/AtlantisEgg/Poseidon-Hai.blend;Export/AtlantisEgg/Poseidon-Hai.fbx;3928;6854;4;15;2.57 x 3.71 x 4.37
+78;Atlantis-Kraken;AtlantisEgg;Mythic;Pets/AtlantisEgg/Atlantis-Kraken.blend;Export/AtlantisEgg/Atlantis-Kraken.fbx;4090;6432;11;13;4.16 x 3.48 x 3.54
+79;Leviathan;AtlantisEgg;Divine;Pets/AtlantisEgg/Leviathan.blend;Export/AtlantisEgg/Leviathan.fbx;5038;11536;5;8;5.46 x 4.70 x 6.35
+80;Tiefsee-Gott Nereus;AtlantisEgg;Celestial;Pets/AtlantisEgg/Tiefsee-Gott Nereus.blend;Export/AtlantisEgg/Tiefsee-Gott Nereus.fbx;5784;13296;12;12;3.94 x 6.26 x 2.50
+81;Das Herz von Atlantis;AtlantisEgg;Secret;Pets/AtlantisEgg/Das Herz von Atlantis.blend;Export/AtlantisEgg/Das Herz von Atlantis.fbx;3578;8008;4;7;3.96 x 3.20 x 3.80
+82;Feuerkäfer;LavaEgg;Common;Pets/LavaEgg/Feuerkäfer.blend;Export/LavaEgg/Feuerkäfer.fbx;3622;6932;6;12;2.47 x 2.32 x 3.32
+83;Glut-Hund;LavaEgg;Uncommon;Pets/LavaEgg/Glut-Hund.blend;Export/LavaEgg/Glut-Hund.fbx;6116;13770;10;15;1.68 x 3.76 x 4.59
+84;Lava-Fuchs;LavaEgg;Rare;Pets/LavaEgg/Lava-Fuchs.blend;Export/LavaEgg/Lava-Fuchs.fbx;6020;12426;9;14;1.49 x 3.57 x 5.98
+85;Inferno-Wolf;LavaEgg;Epic;Pets/LavaEgg/Inferno-Wolf.blend;Export/LavaEgg/Inferno-Wolf.fbx;7274;17132;9;12;2.11 x 3.83 x 4.87
+86;Magma-Drache;LavaEgg;Legendary;Pets/LavaEgg/Magma-Drache.blend;Export/LavaEgg/Magma-Drache.fbx;8556;18180;10;13;5.28 x 4.43 x 5.60
+87;Vulkan-Phönix;LavaEgg;Mythic;Pets/LavaEgg/Vulkan-Phönix.blend;Export/LavaEgg/Vulkan-Phönix.fbx;6530;11614;14;14;8.04 x 5.09 x 4.64
+88;Ifrit der Verbrenner;LavaEgg;Divine;Pets/LavaEgg/Ifrit der Verbrenner.blend;Export/LavaEgg/Ifrit der Verbrenner.fbx;4672;10316;12;12;4.05 x 6.25 x 2.60
+89;Weltenbrand-Titan;LavaEgg;Celestial;Pets/LavaEgg/Weltenbrand-Titan.blend;Export/LavaEgg/Weltenbrand-Titan.fbx;5634;12600;10;14;4.36 x 6.94 x 3.52
+90;Der Erdkern;LavaEgg;Secret;Pets/LavaEgg/Der Erdkern.blend;Export/LavaEgg/Der Erdkern.fbx;2632;6284;6;8;5.05 x 3.99 x 4.88
+91;Kritzel-Hund;CartoonEgg;Common;Pets/CartoonEgg/Kritzel-Hund.blend;Export/CartoonEgg/Kritzel-Hund.fbx;6300;13140;3;12;2.66 x 3.28 x 4.06
+92;Pixel-Hase;CartoonEgg;Uncommon;Pets/CartoonEgg/Pixel-Hase.blend;Export/CartoonEgg/Pixel-Hase.fbx;9554;19772;4;15;2.37 x 3.96 x 3.81
+93;Toon-Fuchs;CartoonEgg;Rare;Pets/CartoonEgg/Toon-Fuchs.blend;Export/CartoonEgg/Toon-Fuchs.fbx;6688;14262;4;13;2.39 x 4.33 x 5.02
+94;Skizzen-Einhorn;CartoonEgg;Epic;Pets/CartoonEgg/Skizzen-Einhorn.blend;Export/CartoonEgg/Skizzen-Einhorn.fbx;6186;15068;3;14;3.00 x 4.10 x 4.60
+95;Neon-Toon-Drache;CartoonEgg;Legendary;Pets/CartoonEgg/Neon-Toon-Drache.blend;Export/CartoonEgg/Neon-Toon-Drache.fbx;9088;18884;7;14;5.05 x 4.22 x 7.20
+96;Cartoon-Dimensionswächter;CartoonEgg;Mythic;Pets/CartoonEgg/Cartoon-Dimensionswächter.blend;Export/CartoonEgg/Cartoon-Dimensionswächter.fbx;6094;13708;7;13;3.40 x 5.54 x 2.54
+97;Radiergummi-Gott;CartoonEgg;Divine;Pets/CartoonEgg/Radiergummi-Gott.blend;Export/CartoonEgg/Radiergummi-Gott.fbx;2726;4400;2;9;4.18 x 2.86 x 3.49
+98;Der Zeichner;CartoonEgg;Celestial;Pets/CartoonEgg/Der Zeichner.blend;Export/CartoonEgg/Der Zeichner.fbx;6190;12432;4;17;4.21 x 4.85 x 2.29
+99;Das Leere Blatt;CartoonEgg;Secret;Pets/CartoonEgg/Das Leere Blatt.blend;Export/CartoonEgg/Das Leere Blatt.fbx;792;1594;6;12;4.20 x 3.71 x 0.71

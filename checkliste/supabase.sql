@@ -199,7 +199,9 @@ declare
 begin
   if n is null or n = '!gesperrt' then return checkliste_fehler(n); end if;
   if length(c) < 8 then return jsonb_build_object('fehler', 'Der Code muss mindestens 8 Zeichen lang sein.'); end if;
+  -- zählt als Fehlversuch: sonst ließe sich hier ohne Sperre raten, ob ein Code einem anderen Admin gehört
   if exists (select 1 from checkliste_admins where name <> n and code_hash is not null and code_hash = crypt(c, code_hash)) then
+    insert into checkliste_fehlversuche default values;
     return jsonb_build_object('fehler', 'Bitte einen anderen Code wählen.');
   end if;
   update checkliste_admins set code_hash = crypt(c, gen_salt('bf')) where name = n;

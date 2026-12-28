@@ -1,0 +1,66 @@
+-- Kirschblüten Event · Kirschbaum lebendig machen (nur auf dem Client, also flüssig und ohne Netzlast)
+-- Neu aus dem Insel-Editor. Als LocalScript in StarterPlayer > StarterPlayerScripts legen.
+-- Die Krone steht still: Kein Kronenteil wird bewegt, das spart sehr viel Leistung.
+-- Lebendig bleibt der Baum durch die Effekte: Lampions flackern sanft, und alle 9 bis 15 Sekunden kommt eine
+-- Windböe, bei der aus der Krone mehr Blüten rieseln und am Boden ein Blütenwirbel hochsteigt.
+-- Ist die Kamera weit weg, ruht alles (spart Leistung).
+
+local RunService = game:GetService("RunService")
+
+local welt = workspace:WaitForChild("Welt_Garten")
+local baum = welt:FindFirstChild("Kirschbaum", true)
+while not baum do
+	task.wait(1)
+	baum = welt:FindFirstChild("Kirschbaum", true)
+end
+
+local basis = baum:GetPivot().Position
+
+local lichter = {}
+for _, l in ipairs(baum:GetDescendants()) do
+	if l:IsA("PointLight") and l.Parent and l.Parent.Name == "Lampion" then
+		table.insert(lichter, { l, l.Brightness })
+	end
+end
+
+local regen = baum:FindFirstChild("Bluetenregen")
+local regenFx = regen and regen:FindFirstChildOfClass("ParticleEmitter")
+local wirbel = baum:FindFirstChild("Wirbel")
+local wirbelFx = wirbel and wirbel:FindFirstChildOfClass("ParticleEmitter")
+local regenRate = regenFx and regenFx.Rate or 0
+local wirbelRate = wirbelFx and wirbelFx.Rate or 0
+local regenAcc = regenFx and regenFx.Acceleration or Vector3.zero
+
+local boeBis, naechsteBoe = 0, os.clock() + 6
+local letzte = 0
+
+RunService.Heartbeat:Connect(function()
+	local t = os.clock()
+	-- 20-mal pro Sekunde reicht für Licht und Partikel
+	if t - letzte < 0.05 then
+		return
+	end
+	letzte = t
+	local cam = workspace.CurrentCamera
+	if not cam or (cam.CFrame.Position - basis).Magnitude > 400 then
+		return
+	end
+	if t >= naechsteBoe then
+		boeBis = t + 3.4
+		naechsteBoe = t + 9 + math.random() * 6
+	end
+	local g = 0
+	if t < boeBis then
+		g = math.sin(math.pi * (1 - (boeBis - t) / 3.4))
+	end
+	for i, l in ipairs(lichter) do
+		l[1].Brightness = l[2] * (0.75 + 0.25 * math.sin(t * 2.2 + i * 1.7) + 0.1 * math.sin(t * 7.3 + i))
+	end
+	if regenFx then
+		regenFx.Rate = regenRate * (1 + 2.5 * g)
+		regenFx.Acceleration = regenAcc + Vector3.new(4 * g, 0.8 * g, 1.5 * g)
+	end
+	if wirbelFx then
+		wirbelFx.Rate = wirbelRate * (1 + 6 * g)
+	end
+end)

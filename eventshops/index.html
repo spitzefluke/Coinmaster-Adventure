@@ -493,6 +493,7 @@ button.prompt:hover{background:rgba(0,0,0,.4)}
 @media(max-width:480px){.spb{min-height:40px;padding:0 11px;font-size:14px}.spi{font-size:12px}}
 /* Webseite: Zurück zur Startseite (im Lobby-Fenster ausgeblendet) */
 .site-back{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;min-height:36px;margin:0 0 10px;padding:0 13px;border:1px solid rgba(255,255,255,.3);border-radius:999px;color:#fff;font:600 14px Fredoka,Nunito,sans-serif;text-decoration:none;background:rgba(0,0,0,.16)}
+.site-backs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.site-backs .site-back{grid-column:auto}
 .site-back:hover{background:rgba(0,0,0,.3)}
 .site-back:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .embed .site-back{display:none}
@@ -502,7 +503,7 @@ button.prompt:hover{background:rgba(0,0,0,.4)}
 <header class="top band" id="top">
  <div class="wrap">
   <div class="head">
-   <a class="site-back" href="../">← Coinmaster Adventure</a>
+   <div class="site-backs"><a class="site-back" href="../">← Coinmaster Adventure</a><a class="site-back" href="../eventlaeden/">Läden &amp; Adventskalender →</a></div>
    <h1>Event-Shops fürs ganze Jahr</h1>
    <p class="lede">Zehn Shops auf vier Inseln: Blüten-, Herbst- und Schnee-Insel tauschen je nach Datum ihren Stand, die Party-Insel kommt zum Spiel-Geburtstag. Jede Szene ist echtes 3D: ziehen zum Drehen, Wetter starten, Dialoge durchklicken. Ein Klick auf den NPC öffnet seinen Shop.</p>
   </div>
@@ -2438,5 +2439,6 @@ fontReady.catch(()=>{}).then(()=>{
 });
 }
 </script>
+<script type="module" src="../js/shader.js"></script>
 </body>
 </html>
