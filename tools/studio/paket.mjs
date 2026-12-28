@@ -1,5 +1,5 @@
 // Baut das Paket für die Übertragung nach Roblox Studio.
-//   THREE=/pfad/zu/node_modules/three node tools/studio/paket.mjs <ausgabe-ordner>
+//   THREE=/pfad/zu/node_modules/three ICONS=/mnt/project-files/icons node tools/studio/paket.mjs <ausgabe-ordner>
 // Braucht Playwright (die Welten entstehen im Browser) und three@0.160.0. Vorher tools/servertests laufen lassen
 // (erzeugt out/installer.lua) und danach node tools/studio/test.mjs.
 import fs from 'node:fs';
@@ -81,6 +81,17 @@ async function images() {
   for (const [name, data] of files) write('spaeter/bilder/' + name, Buffer.from(data, 'base64'));
 }
 
+// 6. Icons aus dem Projektordner (nicht im Repo): ICONS=/pfad/zu/icons
+function icons(dir) {
+  const copy = (from, to) => write(to, fs.readFileSync(path.join(dir, from)));
+  copy('Lademuenze.client.lua', '6-ladebildschirm/Lademuenze.client.lua');
+  copy('lademuenzen/normal.png', '6-ladebildschirm/0-muenze.png');
+  for (const n of ['1-spawn', '2-muenzen-praegen', '3-haustiere', '4-wetter', '5-spielstand']) copy(`ladeicons-animiert/${n}.png`, `6-ladebildschirm/${n}.png`);
+  for (const n of fs.readdirSync(path.join(dir, 'spiel-icons'))) copy('spiel-icons/' + n, '7-spiel-icons/' + n);
+}
+
+write('ANLEITUNG.md', fs.readFileSync(new URL('ANLEITUNG.md', import.meta.url), 'utf8'));
+if (process.env.ICONS) icons(process.env.ICONS);
 await Promise.all([worlds(), jadefest(), images()]);
 await browser.close();
 server.close();

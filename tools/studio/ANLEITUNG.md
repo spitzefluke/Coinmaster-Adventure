@@ -1,6 +1,6 @@
 # Übertragung in dein bestehendes Roblox-Spiel
 
-Paket vom 28.12.2026, gemeinsamer Stand der Änderungen 124, 125 und 126. Die Hauptversion auf GitHub ist unverändert.
+Paket vom 28.12.2026 mit Haustieren, neuen Welten, Animationen und den neuen Icons (Änderungen 124 bis 127).
 **In Roblox Studio ist noch nichts davon getestet.** Deshalb zuerst sichern und erst veröffentlichen, wenn alles läuft.
 
 ## Vorher: Sicherung
@@ -64,7 +64,19 @@ Zuerst `Studio-Paket.zip` entpacken. Die Dateien sind nummeriert.
 - [ ] Einstellungen > Mitwirkende zeigt die Namen der Modell-Urheber (wegen der Lizenz Pflicht).
 - [ ] Garten und Gartenwelt funktionieren wie vorher.
 
-**7. Fertig**
+**7. Ladebildschirm mit den neuen Icons (wenn sie dir gefallen)**
+- Im Ordner `6-ladebildschirm` liegen sechs Bilder und `Lademuenze.client.lua`.
+- Ansicht > Asset-Manager > Bilder importieren: die sechs Bilder hochladen. Danach bei jedem Rechtsklick > ID kopieren.
+- Unter `ReplicatedFirst` ein **LocalScript** anlegen und den Text aus `Lademuenze.client.lua` hineinkopieren.
+- Oben im Skript jede `0` in `rbxassetid://0` durch die passende ID ersetzen: zuerst `0-muenze.png`, dann `1-spawn.png` bis
+  `5-spielstand.png` in dieser Reihenfolge.
+- Play drücken. Der Ladebildschirm läuft gut 9 Sekunden. Wenn Bilder fehlen, stimmt eine ID nicht oder Roblox prüft das Bild noch.
+
+**8. Spiel-Icon**
+- Das Bild `spiel-icon.png` aus dem Ordner `7-spiel-icons` lädst du auf create.roblox.com bei deinem Spiel als Icon hoch.
+- Dort liegen auch die Versionen für Silvester und die anderen Feste. Alle Icons mit Countdown sind in `alle-icons.zip` im Projekt.
+
+**9. Fertig**
 - Erst wenn alles passt: Datei > Auf Roblox veröffentlichen.
 - Später kannst du `CoinmasterAlteWelten` und `CoinmasterSicherung_…` löschen, sie machen die Datei groß.
 
@@ -78,7 +90,7 @@ Zuerst `Studio-Paket.zip` entpacken. Die Dateien sind nummeriert.
 | 3D-Modelle für alle 99 Haustiere | Event-Termine und das Öffnen und Schließen der Events |
 | Schlüpf-Animation vor der Figur | die Szenen für Münzfunde, Wiedergeburt und Supernova |
 | günstigere Wiedergeburten ab der achten, damit die Supernova erreichbar ist | Portal-Event und Admin gegen Admin |
-| besserer Schutz der Server-Skripte gegen Schummeln und Überlastung | Belohnungen aus den Events, Film, Münzlabor, Voxel-Pets |
+| besserer Schutz der Server-Skripte gegen Schummeln und Überlastung | Belohnungen aus den Events, Film, Münzlabor, Voxel-Pets, Generator für Update-Icons |
 
 Portal-Event und Admin gegen Admin gibt es bisher nur als Browser-Vorschau. Für Roblox müssten sie erst gebaut werden.
 
@@ -89,5 +101,5 @@ Portal-Event und Admin gegen Admin gibt es bisher nur als Browser-Vorschau. Für
   Von allein öffnet es nicht.
 - **bilder:** Icons, Skill-Icons und Münz-Motive, nur falls du sie noch nie hochgeladen hast.
 
-Nicht im Paket: die 99 Blender-Pets (die Haustiere aus Schritt 3 ersetzen sie), und die neuen Spiel- und Ladeicons, weil du
-sie noch nicht freigegeben hast.
+Nicht im Paket: die 99 Blender-Pets (die Haustiere aus Schritt 3 ersetzen sie) und die
+neue Seite für Update-Icons, die läuft nur im Browser.
