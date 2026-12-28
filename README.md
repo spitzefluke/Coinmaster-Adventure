@@ -48,6 +48,7 @@ das Spiel weiter mit der Roblox-Engine.
 | Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
 | Portal-Event | `portalevent/` | Vorschau, spielbar (Teil 1 und 2, Bosskampf Stufe 1–3 mit Zwischensequenzen, Finale mit der Wächterin, Das Nichts mit Abstimmung über vier Säulen, Münzfalter und Rückkehr auf die Insel), Waffen-Vorschau `portalevent/waffe.html` |
 | Jadefest | `jadefest/` | Vorschau (auch als Artifact), Roblox-Paket direkt auf der Seite |
+| Der Ursprung (Film) | `prolog/` | Vorschau |
 | Nach Roblox Studio übertragen | `roblox/` | nur mit Code |
 
 **Startseite und „In Roblox übertragen“:** Auf der Startseite stehen nur die Bereiche, die noch nach Roblox
@@ -1888,6 +1889,42 @@ Text der acht Waren auf und lädt das Paket. Waren ohne Namen bleiben verhüllt 
 | `luau/` | Handgeschriebene Luau-Teile: Server, Speichern, Plattform |
 | `js/export/` | Baut `.rbxmx` und `.zip` im Browser. `skripte.js` ist erzeugt, nicht von Hand ändern |
 | `werkzeug/` | `baue-skripte.mjs` (nach jeder Änderung an `js/kern/`, `js/daten.js`, `js/effekte.js`, `js/klang.js`, `js/stoffe.js` oder `luau/`) und `baue-artifact.mjs` (eine Datei für das Artifact) |
+
+## Der Ursprung (`prolog/`)
+
+Film zur Vorgeschichte (2:41 min, 1600 × 680, 24 Bilder/s, 29 Einstellungen, ohne Text bis auf den Titel am Ende): Ein
+vermummter Wanderer mit Maske und leuchtenden Gläsern zieht durch eine riesige Welt, über eine alte Hängebrücke und durch
+einen Sturm, bis er eine Münze in Form einer Unendlichkeit findet. In seinem Turmlabor untersucht er sie mit Lupe, Feder,
+Feuer, Wasser und Strahlen. Ein Versuch gerät außer Kontrolle, die Münze zerspringt in Millionen kleiner Münzen und fliegt
+ins All.
+
+- `ursprung.mp4` ist der fertige Film (`bilder/` = Szenenbilder, benannt nach der Startsekunde), `index.html` zeigt ihn mit
+  Sprungmarken zu den Szenen.
+- `quelle/` enthält alles, woraus der Film entsteht (three.js 0.170). Drehbuch, Schnitt und Kamera stehen in `film.js`.
+  - Der Mann: `figur.js` (Körper, Gang, Nachbewegungen), `gewand.js` (Ärmel, Hose, Kapuze, Schal), `form.js` (Handschuhe mit
+    beweglichen Fingern, Stiefel, Tasche), `stoff.js` (Stoffsimulation für Umhang, Mantel und Schal).
+  - Die Reise: `welt.js`, `schlucht.js` (Hängebrücke), `wetter.js` (Nebelmeer, Wolken, Regen, Blitze), `wesen.js` (Himmelsrochen
+    und die mechanische Eule).
+  - Das Labor: `labor.js` (Maschine), `einrichtung.js` (Raum), `tisch.js` (Arbeitstisch mit Zeichnung, Brenner und Wasserglas).
+  - Das Finale: `muenze.js`, `knall.js`, `all.js`. Himmel, Materialien und Nachbearbeitung: `kern.js`.
+  - Jedes Bild hängt nur von der Filmzeit ab, auch der Stoff rechnet in festen Schritten. Die Bewegungsunschärfe entsteht aus 2
+    bis 16 Zwischenbildern (`UNSCHARF` in `film.js`), am meisten beim Zerspringen und beim Flug durchs All.
+  - `quelle/film.html?live` spielt den Film direkt im Browser (braucht eine starke Grafikkarte), `film.html?t=42` zeigt ein
+    einzelnes Bild.
+  - Ton: `ton.py` (Partitur, Geräusche, Mischung) mit den Klängen aus `klang.py` (Orchester, Chor, Trommeln). Alles ist
+    errechnet (numpy, scipy), ohne fremde Aufnahmen.
+- Neu rendern (Node mit Playwright, `THREE_DIR` = entpacktes npm-Paket `three@0.170.0`), aus `prolog/quelle/`:
+
+  ```bash
+  for i in 1 2 3 4; do node render.mjs bilder 0 3870 1 1600 & done; wait   # die Prozesse teilen sich die Einstellungen auf
+  node render.mjs . --marken
+  python3 ton.py marken.json ton.wav
+  V="-c:v libx264 -preset veryslow -b:v 1466k -maxrate 6500k -bufsize 13000k -aq-mode 3 -level:v 4.0 -vf hqdn3d=2.5:2:5:4,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709"
+  ffmpeg -framerate 24 -i bilder/%05d.jpg $V -pass 1 -an -f null -
+  ffmpeg -framerate 24 -i bilder/%05d.jpg -i ton.wav $V -pass 2 -af "volume=-1.5dB,aresample=192000,alimiter=limit=0.74:attack=3:release=60:level=false,aresample=44100" -c:a aac -b:a 160k -movflags +faststart ../ursprung.mp4
+  ```
+
+  Schnelle Vorschau ohne Bewegungsunschärfe: `RUHIG=1 node render.mjs vorschau 0 3870 3 480` rechnet jedes dritte Bild in klein.
 
 ## Lobby & Spiel (`lobby/`)
 

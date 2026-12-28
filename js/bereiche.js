@@ -50,6 +50,8 @@ export const BEREICHE = [
     kurz: 'Die Waffe aus dem Portal-Event in 3D: Design mit Explosionsansicht, Schussanimation und Projektile auf einer Teststrecke.', eckdaten: ['7 Bauteile', '2 Schussarten', 'Zeitlupe'] },
   { gruppe: 'Spiel', titel: 'Jadefest', href: 'jadefest/', status: 'vorschau', alias: 'event japan japanisch dorf tempel bambuswald vulkan quellen burg shogun samurai weltkarte quest quests jade jademuenzen ritual drache drachenseele mutation muenze limitiert laden portal',
     kurz: 'Spielbares Event in 3D: ein japanisches Dorf über den Wolken mit Bambuswald, Quellenberg und Shogunburg, 18 Quests, Weltkarte, Jade-Laden, Tempelritual und limitierten Münzen. Mit Paket für Roblox Studio.', eckdaten: ['18 Quests', '4 Gebiete', '6 limitierte Münzen', 'Roblox-Paket'] },
+  { gruppe: 'Spiel', titel: 'Der Ursprung', href: 'prolog/', status: 'vorschau', alias: 'prolog film kino cinematic trailer intro animation video geschichte unendlich labor experiment',
+    kurz: 'Der Film zur Vorgeschichte: Ein Wanderer findet die Unendlichkeits-Münze, ein Experiment geht schief und Millionen Münzen fliegen ins All.', eckdaten: ['2:41 min', '29 Einstellungen', 'Mit Ton'] },
   { gruppe: 'Roblox', titel: 'Vorschau-Galerie', href: 'galerie/', status: 'vorschau', alias: 'roblox galerie zaeune tore baeume fruechte pet hand ernte 3d',
     kurz: 'Zäune, Tore, Bäume und Früchte in 3D, dazu Pet-Labor, Spieler-Hand und Ernte-Simulator.', eckdaten: ['11 Früchte', '15 Zäune', '12 Bäume'] },
   { gruppe: 'Export', titel: 'Roblox Studio', href: 'roblox/', status: 'code', alias: 'export luau installer',
