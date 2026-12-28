@@ -254,7 +254,7 @@ class Buehne {
     X.stage.append(this.dom);
     if (ruhig() || (knapp() && o.da)) { this.t = o.da; }
     let last = performance.now();
-    const lauf = (now) => { this.raf = requestAnimationFrame(lauf); this.bild(Math.min(0.1, (now - last) / 1000)); last = now; };
+    const lauf = (now) => { this.raf = requestAnimationFrame(lauf); this.bild(klemm((now - last) / 1000, 0, 0.1)); last = now; };
     this.raf = requestAnimationFrame(lauf);
   }
   welle(c, pos, bis, dauer, { flach = true, deck = 0.9 } = {}) {
@@ -687,7 +687,7 @@ function schluepfen(o) {
 /* Münzen ziehen in einer Spirale in den Kern, alles wird still, dann breiten sich Flügel aus Licht aus */
 function wiedergeburt(o) {
   const da = 3.1, N = 54, gold = farbe('#ffd84a'), rosa = farbe('#ff7aa8'), weiss = new THREE.Color(1, 1, 1), bahn = [];
-  let kern, halo, strahl, ringe, federn = [], bum = false, stille = false, M, dreh = new THREE.Object3D();
+  let kern, halo, strahl, ringe, federn = [], bum = false, stille = false, lade = false, M, dreh = new THREE.Object3D();
   return zeige({
     name: 'Wiedergeburt ' + o.nr, t: '#ff7aa8', da, dauer: da + 4.2, klasse: 'rb',
     text: `${titel('Wiedergeburt ' + o.nr + '!')}<span class="kino-mult"><s>×${esc(o.vorher)}</s><b>×${esc(o.jetzt)}</b><small>Münzwert</small></span><span class="kino-wert">${esc(o.zusatz)}</span>`,
@@ -710,7 +710,7 @@ function wiedergeburt(o) {
     schritt(t, dt, b) {
       const f = b.funken, zu = teil(t, 0, 2.5), still = teil(t, 2.55, 2.75);
       if (t < da) {
-        if (t < 0.1 && dt) klang('lade', 2.4);
+        if (!lade) { lade = true; klang('lade', 2.4); }
         for (let i = 0; i < N; i++) {
           const m = bahn[i], k = teil(t, m.ab, m.ab + 1.55), r = m.r * (1 - rein(k)), a = m.a + t * 1.2 + rein(k) * 9;
           dreh.position.set(Math.cos(a) * r, m.h * (1 - k) + Math.sin(a) * r * 0.25, Math.sin(a) * r); dreh.rotation.set(a, a * 2, 0); dreh.scale.setScalar(m.s * raus(teil(t, 0, 0.3)) * (k < 1 ? 1 : 0.001)); dreh.updateMatrix(); M.setMatrixAt(i, dreh.matrix);
@@ -754,7 +754,7 @@ function wiedergeburt(o) {
    Schockschalen, Nebel und Edelsteine füllen das All */
 function supernova(o) {
   const da = 4.5, F = ['#ff5fd2', '#5ff3ff', '#8a5cf0', '#ffd23f'], fl = F.map(farbe), weiss = new THREE.Color(1, 1, 1);
-  let stern, halo, strahl, linse, nebel = [], steine = [], huellen = [], bum = false, dunkel = false;
+  let stern, halo, strahl, linse, nebel = [], steine = [], huellen = [], bum = false, dunkel = false, lade = false;
   return zeige({
     name: 'Supernova', t: '#ff5fd2', da, dauer: da + 5.4, klasse: 'all nova', hoch: 0.08,
     text: `${titel('Supernova!', 'regenbogen')}<span class="kino-stufe">Der Juwelnebel ist offen</span><span class="kino-wert">${esc(o.zusatz)}</span>`,
@@ -781,7 +781,7 @@ function supernova(o) {
       const f = b.funken, gr = teil(t, 0, 3.1), sturz = teil(t, 3.1, 3.75), still = t > 3.75 && t < da;
       stern.material.uniforms.t.value += dt * (1 + gr * 3);
       if (t < da) {
-        if (t < 0.1 && dt) klang('lade', 3.1);
+        if (!lade) { lade = true; klang('lade', 3.1); }
         const k = still ? 0.05 : (0.55 + weich(gr) * 1.15 + Math.sin(t * (4 + gr * 14)) * 0.03 * (1 + gr * 2)) * (1 - 0.96 * rein(sturz));
         stern.scale.setScalar(k); stern.rotation.y += dt * (0.3 + sturz * 9); stern.material.uniforms.heiss.value = sturz;
         halo.scale.setScalar(k * 4.6 + (still ? 0.7 : 0)); halo.material.color.copy(farbe('#ff7a2f')).lerp(weiss, sturz); halo.material.opacity = still ? 0.9 : 0.5 + gr * 0.3;
