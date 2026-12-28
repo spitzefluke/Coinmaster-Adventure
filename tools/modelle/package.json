@@ -2,10 +2,15 @@
   "name": "coinmaster-modelle",
   "private": true,
   "type": "module",
-  "description": "Baut assets/modelle/bibliothek.glb und welten/js/modelCatalog.js aus den CC0-Paketen (KayKit)",
-  "scripts": { "build": "node build.mjs" },
+  "description": "Baut assets/modelle/bibliothek.glb und welten/js/modelCatalog.js aus den CC0-Paketen (KayKit) und Modellen von Sketchfab",
+  "scripts": {
+    "build": "node build.mjs",
+    "sketchfab": "node sketchfab.mjs"
+  },
   "dependencies": {
     "@gltf-transform/core": "^4.0.0",
-    "@gltf-transform/functions": "^4.0.0"
+    "@gltf-transform/functions": "^4.0.0",
+    "@gltf-transform/extensions": "^4.0.0",
+    "sharp": "^0.34.0"
   }
 }

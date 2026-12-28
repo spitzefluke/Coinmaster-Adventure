@@ -258,6 +258,9 @@ MODELLE (Häuser, Bäume, Felsen, Berge in der Ferne) – einmalig:
      einmal in die Befehlsleiste (Ansicht > Befehlsleiste) schreiben und Enter drücken:
        require(game.ServerScriptService.CoinmasterModelle.Einsetzen)()
   Die Modelle stammen aus den kostenlosen KayKit-Paketen von Kay Lousberg (CC0, www.kaylousberg.com).
+  Vier Modelle sind von Sketchfab (CC BY 4.0), diese Urheber müssen im Spiel genannt werden (steht schon in den
+  Einstellungen unter „Mitwirkende“): Magic crystals von Enn Shtyka, Stylized Crystal von LowlyPoly, Torii Japanese Gate Low Poly
+  von konomori, Pagoda Small von BenjiToddArtist.
 
 HIMMELSBILDER (gemalter Himmel mit Wolken) – je Welt einmal:
   Im Ordner welten/himmel/<welt>/ liegen seite.jpg, oben.jpg und unten.jpg.

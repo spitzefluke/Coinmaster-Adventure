@@ -1,11 +1,15 @@
 // Automatisch erzeugt von tools/modelle/build.mjs, nicht von Hand ändern.
 // Modelle in assets/modelle/bibliothek.glb: Größe und Mitte in Modell-Einheiten, fest = in Roblox begehbar/kollidierend.
-// Quellen (alle CC0):
+// Quellen (Sketchfab-Modelle unter CC BY: Urheber nennen, siehe assets/modelle/LIZENZ.txt):
 //   medieval: https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0 (CC0 1.0, Kay Lousberg (www.kaylousberg.com))
 //   city: https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0 (CC0 1.0, Kay Lousberg (www.kaylousberg.com))
 //   dungeon: https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 (CC0 1.0, Kay Lousberg (www.kaylousberg.com))
 //   halloween: https://github.com/KayKit-Game-Assets/KayKit-Halloween-Bits-1.0 (CC0 1.0, Kay Lousberg (www.kaylousberg.com))
 //   space: https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0 (CC0 1.0, Kay Lousberg (www.kaylousberg.com))
+//   kristall_magisch: „Magic crystals“ von Enn Shtyka (CC BY 4.0, https://sketchfab.com/3d-models/f20b3376ef9a4dff8ad27f1402087c52)
+//   kristall_stil: „Stylized Crystal“ von LowlyPoly (CC BY 4.0, https://sketchfab.com/3d-models/0a0c75dab0844e7fa5b299d4af858bec)
+//   torii: „Torii Japanese Gate Low Poly“ von konomori (CC BY 4.0, https://sketchfab.com/3d-models/45821eb666fb4b5088505fbe31ecd8df)
+//   pagode_klein: „Pagoda Small“ von BenjiToddArtist (CC BY 4.0, https://sketchfab.com/3d-models/e37b73fa04ac4679b270554c7bb78d56)
 export const MODELS = {
   "tree_single_A":{"size":[0.574,1.1964,0.547],"center":[-0.0005,0.4956,-0.0282],"fest":true,"pack":"medieval"},
   "tree_single_B":{"size":[0.6849,1.2127,0.7201],"center":[0,0.5063,0],"fest":true,"pack":"medieval"},
@@ -294,4 +298,8 @@ export const MODELS = {
   "waterplant_C@meer":{"size":[0.1983,0.2472,0.2157],"center":[-0.0229,0.104,-0.0151],"fest":false,"pack":"medieval","variant":"meer"},
   "arch_gate":{"size":[4.2184,4.4139,0.7699],"center":[0,2.207,0],"fest":true,"pack":"halloween"},
   "shrine":{"size":[1.0991,2.4,1.0991],"center":[0,1.2,0],"fest":true,"pack":"halloween"},
+  "kristall_magisch":{"size":[0.6091,1,0.5847],"center":[0,0.5,0],"fest":true,"pack":"sketchfab"},
+  "kristall_stil":{"size":[0.9926,1,0.7197],"center":[0,0.5,0],"fest":true,"pack":"sketchfab"},
+  "torii":{"size":[1,0.9649,0.1455],"center":[0,0.4824,0],"fest":true,"pack":"sketchfab"},
+  "pagode_klein":{"size":[1,0.5767,0.988],"center":[0,0.2884,0],"fest":true,"pack":"sketchfab"},
 };

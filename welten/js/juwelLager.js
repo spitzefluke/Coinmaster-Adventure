@@ -5,10 +5,11 @@
 
 import * as THREE from 'three';
 import { MODELS } from './modelCatalog.js';
-import { model, stand } from './modelWorlds.js';
+import { model, stand, scatterModels } from './modelWorlds.js';
 
 // teile: [Modell, Maßstab, x, z, Drehung?] relativ zur Mitte des Lagers. Ohne Drehung schaut das Modell zur Mitte.
-// platz: Radius, der frei sein muss; boden: Farbe des festgetretenen Bodens; feuer: Lagerfeuer in der Mitte
+// platz: Radius, der frei sein muss; boden: Farbe des festgetretenen Bodens; feuer: Lagerfeuer in der Mitte;
+// streuen: [Modell, Anzahl, Maßstab von, bis] auf freie Plätze der Insel
 const LAGER = {
   // Landeplatz: Hier ist die Expedition nach der Supernova angekommen
   quarzfeld: {
@@ -20,6 +21,7 @@ const LAGER = {
   amethystgrotte: {
     platz: 3.1, boden: '#3c2a58',
     teile: [['building_mine_blue@hoehle', 2.3, 0, -1.3, 0], ['wheelbarrow', 3, 1, 1.5, 0.6], ['crates_stacked', 0.4, -2.2, 0.4], ['torch_lit', 1.5, 1.8, 0.2], ['lantern_standing', 0.9, -1.2, 1.7]],
+    streuen: [['kristall_magisch', 4, 2, 3.2], ['kristall_stil', 3, 1.8, 2.6]],
   },
   // Karawane an einer versunkenen Ruine
   topasduenen: {
@@ -31,10 +33,11 @@ const LAGER = {
     platz: 2.6, boden: '#4a6a3a', feuer: true,
     teile: [['tent', 3, -1.6, -0.9], ['resource_lumber', 2.6, 1.7, -0.8], ['crate_A_big', 3, 0.4, 1.9], ['target', 3.2, 1.9, 0.9], ['lantern_standing', 0.9, -1.4, 1.4]],
   },
-  // Schrein am Weg zum Tempel
+  // Schrein am Weg zum Tempel, davor ein rotes Tor; kleine Pagoden auf der Insel verteilt
   jadetempel: {
-    platz: 2, boden: '#a8b89a',
-    teile: [['shrine', 0.9, 0, -0.9, 0], ['candle_triple', 1.2, -0.8, 0.2], ['candle_triple', 1.2, 0.8, 0.2], ['chest_gold', 0.45, 0, 0.5, 0]],
+    platz: 2.6, boden: '#a8b89a',
+    teile: [['shrine', 0.9, 0, -0.9, 0], ['candle_triple', 1.2, -0.8, 0.2], ['candle_triple', 1.2, 0.8, 0.2], ['chest_gold', 0.45, 0, 0.5, 0], ['torii', 3.2, 0, 2.1, 0]],
+    streuen: [['pagode_klein', 3, 2, 2.6]],
   },
   // Anglerplatz
   saphirsee: {
@@ -73,6 +76,7 @@ export function lager(ctx, kit) {
   const def = LAGER[ctx.world.id];
   if (!def) return null;
   const c = platzSuchen(ctx, def.platz);
+  for (const [id, n, von, bis] of def.streuen || []) scatterModels(ctx, n, [id], von, bis, { rMin: 4, rMax: ctx.R - 2.6 });
   if (!c) return null;
   // Der Eingang (+z im Lager) zeigt zur Inselmitte
   const w = Math.atan2(-c[0], -c[1]), sin = Math.sin(w), cos = Math.cos(w);

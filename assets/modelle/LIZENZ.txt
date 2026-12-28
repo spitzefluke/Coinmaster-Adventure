@@ -1,6 +1,6 @@
 Modelle in bibliothek.glb
 
-Alle Modelle stammen aus kostenlosen KayKit-Paketen von Kay Lousberg (www.kaylousberg.com):
+Fast alle Modelle stammen aus kostenlosen KayKit-Paketen von Kay Lousberg (www.kaylousberg.com):
   KayKit : Medieval Hexagon Pack (1.0)   https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0
   KayKit : City Builder Bits (1.0)       https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
   KayKit : Dungeon Remastered (1.0)      https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0
@@ -9,6 +9,14 @@ Alle Modelle stammen aus kostenlosen KayKit-Paketen von Kay Lousberg (www.kaylou
 Lizenz: Creative Commons Zero (CC0 1.0), http://creativecommons.org/publicdomain/zero/1.0/
 Frei nutzbar in privaten, schulischen und kommerziellen Projekten (auch Roblox-Spielen).
 Eine Nennung ist nicht nötig, aber willkommen.
+
+Vier Modelle stammen von Sketchfab und stehen unter Creative Commons Attribution (CC BY 4.0),
+https://creativecommons.org/licenses/by/4.0/ – die Urheber MÜSSEN im Spiel genannt werden:
+  kristall_magisch  "Magic crystals" von Enn Shtyka            https://sketchfab.com/3d-models/f20b3376ef9a4dff8ad27f1402087c52
+  kristall_stil     "Stylized Crystal" von LowlyPoly           https://sketchfab.com/3d-models/0a0c75dab0844e7fa5b299d4af858bec
+  torii             "Torii Japanese Gate Low Poly" von konomori https://sketchfab.com/3d-models/45821eb666fb4b5088505fbe31ecd8df
+  pagode_klein      "Pagoda Small" von BenjiToddArtist          https://sketchfab.com/3d-models/e37b73fa04ac4679b270554c7bb78d56
+Geändert: Größe angepasst, Farben in ein Bild zusammengefasst, Bilder verkleinert.
 
 Farbvarianten (@eis, @lava, @hoehle, @candy, @mond, @neptun, @saturn, @alien, @sonne, @meer): umgefärbter Farbatlas aus tools/modelle/atlanten.py.
 Gebaut mit tools/modelle/build.mjs (Auswahl: tools/modelle/auswahl.json).

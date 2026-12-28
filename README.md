@@ -635,6 +635,11 @@ Glück steigt von +1.300 % (Quarzfeld) bis +3.200 % (Diamantkern), der Edelstein
   erzählt, wer schon hier war: Landeplatz mit Fähre (Quarzfeld), Stollen (Amethystgrotte), Karawane an einer Ruine
   (Topasdünen), Waldlager (Smaragdwald), Schrein (Jadetempel), Anglerplatz (Saphirsee), Bohrturm (Rubinvulkan),
   Steinbogen (Opalwolken) und Schatzkammer (Diamantkern).
+- **Modelle von Sketchfab:** große Kristallgruppen in der Amethystgrotte, Torii-Tor und kleine Pagoden im Jadetempel. Liste in
+  `tools/modelle/sketchfab.json`; `npm run sketchfab` lädt sie (nur CC0 und CC BY, braucht ein API-Token in
+  `SKETCHFAB_TOKEN`) und legt sie aufbereitet in `tools/modelle/sketchfab/` ab, `npm run build` nimmt sie in die
+  Bibliothek auf. CC BY verlangt die Nennung der Urheber: Sie stehen in `assets/modelle/LIZENZ.txt`, in den Credits der
+  Lobby und in den Einstellungen des Roblox-Spiels unter „Mitwirkende“. **Nach einem Neubau `bibliothek.glb` in Studio neu importieren.**
 - **Balance:** Die ersten sieben Wiedergeburten kosten wie bisher 1 Mio. Moneten × 4ⁿ (1 Mio. bis 4,1 Mrd.). Danach
   steigt der Preis nur noch um 5 % je Wiedergeburt (`REBIRTH.lateFrom`, `lateFactor` in `welten/js/worlds.js`), die
   100. kostet rund 383 Mrd. Mit × 4 bis zum Ende wären es rund 4 × 10⁶⁵ gewesen, die Supernova also unerreichbar.
@@ -784,7 +789,7 @@ Bibliothek. Bei Eis, Lava, Höhle und Candy bleibt das Typische der Welt stehen 
 dazu und werden zuerst gesetzt.
 
 - `tools/modelle/build.mjs` holt die Pakete (git) und legt die Auswahl (`auswahl.json`) in **eine** Datei
-  `assets/modelle/bibliothek.glb` (287 Modelle, 15 Farbatlanten, 6 MB) und schreibt `welten/js/modelCatalog.js`
+  `assets/modelle/bibliothek.glb` (291 Modelle, 6,5 MB) und schreibt `welten/js/modelCatalog.js`
   mit Größe und Mitte jedes Modells. Neu bauen: `cd tools/modelle && npm install && npm run build`.
 - `welten/js/modelWorlds.js` baut die Welten: Normal ist ein Startdorf (Windmühle, fünf Häuser um einen
   Brunnen, Kisten und Fässer, Weizenfeld mit Zaun, Steinbrücke und Wasserpflanzen am Bach, Bäume, Felsen),

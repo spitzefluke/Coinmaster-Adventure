@@ -811,6 +811,9 @@ do
 				result(options.Invoke("resetSave"))
 			end).Size = UDim2.new(1, 0, 1, 0)
 		end
+		-- Urheber der CC-BY-Modelle: Die Lizenz verlangt die Nennung im Spiel, bitte nicht entfernen
+		heading(list, 12, "Mitwirkende")
+		label({ Size = UDim2.new(1, 0, 0, 76), LayoutOrder = 13, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextSize = T.Small, TextColor3 = C.muted, Text = "3D-Modelle: „Magic crystals“ von Enn Shtyka, „Stylized Crystal“ von LowlyPoly, „Torii Japanese Gate Low Poly“ von konomori, „Pagoda Small“ von BenjiToddArtist (Sketchfab, CC BY 4.0, angepasst). Weitere Modelle: KayKit von Kay Lousberg (CC0)." }).Parent = list
 	end
 
 	-- ── Wetter ──

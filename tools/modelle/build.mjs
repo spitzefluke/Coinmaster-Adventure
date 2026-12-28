@@ -7,6 +7,8 @@
 //
 //   cd tools/modelle && npm install && npm run build
 //
+// Dazu kommen die Modelle von Sketchfab (sketchfab.json), die sketchfab.mjs aufbereitet in sketchfab/ ablegt.
+//
 // Die Pakete werden beim ersten Lauf nach tools/modelle/.cache geklont (git, öffentliche Repos).
 
 import { NodeIO, Document, getBounds } from '@gltf-transform/core';
@@ -20,7 +22,11 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
 const CACHE = path.join(HERE, '.cache');
 const quellen = JSON.parse(fs.readFileSync(path.join(HERE, 'quellen.json'), 'utf8'));
-const auswahl = JSON.parse(fs.readFileSync(path.join(HERE, 'auswahl.json'), 'utf8'));
+const sketchfab = JSON.parse(fs.readFileSync(path.join(HERE, 'sketchfab.json'), 'utf8'));
+const auswahl = [
+  ...JSON.parse(fs.readFileSync(path.join(HERE, 'auswahl.json'), 'utf8')),
+  ...sketchfab.map((m) => ({ id: m.id, pack: 'sketchfab', fest: m.fest })),
+];
 
 // Paket holen (einmalig) und alle .gltf-Dateien darin nach Namen finden
 const files = {};
@@ -63,7 +69,7 @@ for (const entry of auswahl) {
   const id = entry.variant ? `${base}@${entry.variant}` : base;
   if (seen.has(id)) throw new Error(`doppelte Id ${id}`);
   seen.add(id);
-  const file = packFiles(entry.pack)[entry.file || base];
+  const file = entry.pack === 'sketchfab' ? path.join(HERE, 'sketchfab', base + '.glb') : packFiles(entry.pack)[entry.file || base];
   if (!file) throw new Error(`${id}: nicht im Paket ${entry.pack}`);
   const src = await io.read(file);
   if (entry.variant)
@@ -97,12 +103,15 @@ const outGlb = path.join(ROOT, 'assets/modelle/bibliothek.glb');
 fs.mkdirSync(path.dirname(outGlb), { recursive: true });
 await io.write(outGlb, doc);
 
-const lizenzen = [...new Set(auswahl.map((e) => e.pack))].map((p) => `//   ${p}: ${quellen[p].repo} (${quellen[p].license})`).join('\n');
+const lizenzen = [
+  ...[...new Set(auswahl.map((e) => e.pack))].filter((p) => quellen[p]).map((p) => `//   ${p}: ${quellen[p].repo} (${quellen[p].license})`),
+  ...sketchfab.map((m) => `//   ${m.id}: „${m.name}“ von ${m.von} (${m.lizenz}, https://sketchfab.com/3d-models/${m.uid})`),
+].join('\n');
 fs.writeFileSync(
   path.join(ROOT, 'welten/js/modelCatalog.js'),
   `// Automatisch erzeugt von tools/modelle/build.mjs, nicht von Hand ändern.
 // Modelle in assets/modelle/bibliothek.glb: Größe und Mitte in Modell-Einheiten, fest = in Roblox begehbar/kollidierend.
-// Quellen (alle CC0):
+// Quellen (Sketchfab-Modelle unter CC BY: Urheber nennen, siehe assets/modelle/LIZENZ.txt):
 ${lizenzen}
 export const MODELS = ${JSON.stringify(catalog, null, 0).replace(/\},"/g, '},\n  "').replace(/^\{/, '{\n  ').replace(/\}\}$/, '},\n}')};
 `,
