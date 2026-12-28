@@ -45,6 +45,7 @@ das Spiel weiter mit der Roblox-Engine.
 | Spiel-Oberfläche | `spiel/` | Vorschau |
 | Event-Läden | `eventlaeden/` | Vorschau, Zeiträume in Supabase (`eventlaeden/supabase.sql`) |
 | Event-Shops | `eventshops/` | Vorschau (aus dem Artifact), Spawn-Test auf der Event-Baufläche |
+| Update-Icons | `updateicons/` | Vorschau, Spiel-Icons mit Sanduhr und Countdown zum Herunterladen |
 | Spawn-Event-Zentrale | `eventzentrale/` | Live für alle, steuern nur Admins, Daten in Supabase (`eventzentrale/supabase.sql`) |
 | Nach Roblox Studio übertragen | `roblox/` | nur mit Code |
 
@@ -1596,8 +1597,8 @@ Kameraflug in die Ego-Perspektive) direkt in den 3D-Spawn.
 Das Seitenmenü lässt sich mit der Lasche rechts daneben oder mit Taste M einklappen; der Zustand bleibt gespeichert.
 
 - `index.html`: die ganze Seite. `ladebildschirm.html`: der Ladebildschirm allein, in Schleife.
-- `js/ladeicons.js` zeigt im Ladebildschirm zu jedem Schritt ein Icon und neben dem Text eine drehende Münze, für beide
-  Seiten. Bilder in `ladeicons/`; `muenze.webp` hat 16 Bilder (4 × 4) einer halben Drehung.
+- `js/ladeicons.js` zeigt im Ladebildschirm zu jedem Schritt ein animiertes Icon und neben dem Text eine drehende
+  Münze, für beide Seiten. Die Bilder in `ladeicons/` sind Tafeln mit je 16 Bildern (4 × 4).
 - `normal-teile.txt`: alle sichtbaren Teile aus `Insel_Normal.rbxmx` als Base64-Binärdaten (Lage, Größe, Drehung, Farbe,
   Form). `normal-modelle.txt`: die 26 Modelle der Insel aus `assets/modelle/bibliothek.glb` (gekürzt, Base64).
 - `sky/`: zugeschnittene Himmelsbilder aus `assets/himmel/`. `startmusik.mp3`: Startmusik (128 kbit/s).

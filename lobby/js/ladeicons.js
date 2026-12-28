@@ -1,33 +1,34 @@
-// Ladeicons im Ladebildschirm: zu jedem Schritt ein Icon, neben dem Text eine drehende Münze.
+// Ladeicons im Ladebildschirm: zu jedem Schritt ein animiertes Icon (Bildtafel, 4 × 4 Bilder), neben dem Text eine drehende Münze.
 // Läuft in lobby/index.html und lobby/ladebildschirm.html direkt nach dem Markup von #loading und folgt nur dem Text
 // in .load-st, der Ladeablauf selbst (runLoader) bleibt unberührt.
 {
   const ordner = 'ladeicons/';
-  // Textanfang des Schritts (L_LOADS in runLoader) → Bild
-  const SCHRITTE = [['Spawn', 'spawn'], ['Münzen', 'praegen'], ['Haustiere', 'haustiere'], ['Wetter', 'wetter'], ['Spielstand', 'spielstand']];
+  // Textanfang des Schritts (L_LOADS in runLoader) → Bildtafel und Sekunden für einen Durchlauf
+  const SCHRITTE = [['Spawn', 'spawn', 1.6], ['Münzen', 'praegen', 1.2], ['Haustiere', 'haustiere', 2.4], ['Wetter', 'wetter', 1.8], ['Spielstand', 'spielstand', 2.2]];
   const box = document.querySelector('#loading .lbox'), text = box && box.querySelector('.load-st');
   if (text) {
     const stil = document.createElement('style');
     stil.textContent = `
 .lade-icon{position:relative;height:clamp(64px,19vh,170px);aspect-ratio:1;margin-bottom:-6px}
-.lade-icon img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform:scale(.6) rotate(-8deg);transition:opacity .25s,transform .45s cubic-bezier(.3,1.7,.5,1)}
-.lade-icon img.an{opacity:1;transform:none}
+.lade-icon i{position:absolute;inset:0;background:0 0/400% 400%;opacity:0;transform:scale(.6) rotate(-8deg);transition:opacity .25s,transform .45s cubic-bezier(.3,1.7,.5,1)}
+.lade-icon i.an{opacity:1;transform:none;animation:lade-bx calc(var(--d)/4) steps(4) infinite,lade-by var(--d) steps(4) infinite}
 .lbox.done .lade-icon{animation:ldone .7s ease-out}
 .lade-zeile{display:flex;align-items:center;justify-content:center;gap:10px;max-width:100%}
 .lade-muenze{--g:44px;flex:none;width:var(--g);height:var(--g);background:url(${ordner}muenze.webp) 0 0/calc(var(--g)*4) calc(var(--g)*4);animation:lade-x .32s steps(4) infinite,lade-y 1.28s steps(4) infinite}
+@keyframes lade-bx{to{background-position-x:133.333%}}
+@keyframes lade-by{to{background-position-y:133.333%}}
 @keyframes lade-x{to{background-position-x:calc(var(--g)*-4)}}
 @keyframes lade-y{to{background-position-y:calc(var(--g)*-4)}}
 @media (max-height:460px){.lade-icon{height:56px;margin-bottom:-8px}.lade-muenze{--g:32px}.loading~.label{display:none}}
-@media (prefers-reduced-motion:reduce){.lade-icon,.lade-icon img,.lade-muenze{animation:none!important;transition:none!important}}`;
+@media (prefers-reduced-motion:reduce){.lade-icon,.lade-icon i,.lade-icon i.an,.lade-muenze{animation:none!important;transition:none!important}}`;
     document.head.append(stil);
 
     const icon = document.createElement('div');
     icon.className = 'lade-icon';
     icon.setAttribute('aria-hidden', 'true');
-    const bilder = SCHRITTE.map(([, name]) => {
-      const b = new Image();
-      b.alt = '';
-      b.src = `${ordner}${name}.webp`;
+    const bilder = SCHRITTE.map(([, name, dauer]) => {
+      const b = document.createElement('i');
+      b.style.cssText = `--d:${dauer}s;background-image:url(${ordner}${name}.webp)`;
       icon.append(b);
       return b;
     });
