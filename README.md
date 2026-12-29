@@ -2015,7 +2015,8 @@ Das Seitenmenü lässt sich mit der Lasche rechts daneben oder mit Taste M einkl
 
 - `index.html`: die ganze Seite. `ladebildschirm.html`: der Ladebildschirm allein, in Schleife.
 - `js/ladeicons.js` zeigt im Ladebildschirm zu jedem Schritt ein animiertes Icon und neben dem Text eine drehende
-  Münze, für beide Seiten. Die Bilder in `ladeicons/` sind Tafeln mit je 16 Bildern (4 × 4).
+  Münze, für beide Seiten. Die Bilder in `ladeicons/` sind Tafeln mit je 16 Bildern (4 × 4). Läuft ein Event
+  (`js/eventzeiten.js`), dreht sich dessen Münze aus `ladeicons/muenzen/`.
 - `normal-teile.txt`: alle sichtbaren Teile aus `Insel_Normal.rbxmx` als Base64-Binärdaten (Lage, Größe, Drehung, Farbe,
   Form). `normal-modelle.txt`: die 26 Modelle der Insel aus `assets/modelle/bibliothek.glb` (gekürzt, Base64).
 - `sky/`: zugeschnittene Himmelsbilder aus `assets/himmel/`. `startmusik.mp3`: Startmusik (128 kbit/s).

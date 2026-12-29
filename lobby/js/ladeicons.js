@@ -1,10 +1,13 @@
 // Ladeicons im Ladebildschirm: zu jedem Schritt ein animiertes Icon (Bildtafel, 4 × 4 Bilder), neben dem Text eine drehende Münze.
 // Läuft in lobby/index.html und lobby/ladebildschirm.html direkt nach dem Markup von #loading und folgt nur dem Text
-// in .load-st, der Ladeablauf selbst (runLoader) bleibt unberührt.
+// in .load-st, der Ladeablauf selbst (runLoader) bleibt unberührt. Läuft gerade ein Event (js/eventzeiten.js), dreht sich
+// dessen Münze aus ladeicons/muenzen/.
 {
   const ordner = 'ladeicons/';
   // Textanfang des Schritts (L_LOADS in runLoader) → Bildtafel und Sekunden für einen Durchlauf
   const SCHRITTE = [['Spawn', 'spawn', 1.6], ['Münzen', 'praegen', 1.2], ['Haustiere', 'haustiere', 2.4], ['Wetter', 'wetter', 1.8], ['Spielstand', 'spielstand', 2.2]];
+  // Events mit eigener Münze. Laufen mehrere, gewinnt das erste: große Events vor Festen, der lange Sommer zuletzt.
+  const EVENTS = ['adminevent', 'portalevent', 'jadefest', 'silvester', 'valentin', 'ostern', 'geburtstag', 'halloween', 'weihnachten', 'sommer'];
   const box = document.querySelector('#loading .lbox'), text = box && box.querySelector('.load-st');
   if (text) {
     const stil = document.createElement('style');
@@ -41,6 +44,23 @@
     muenze.setAttribute('aria-hidden', 'true');
     text.before(zeile);
     zeile.append(muenze, text);
+
+    let gezeigt = null;
+    const eventMuenze = (ez, zeiten) => {
+      const id = EVENTS.find((e) => ez.imZeitraum(e, Date.now(), zeiten)) || null;
+      if (id === gezeigt) return;
+      gezeigt = id;
+      if (!id) { muenze.style.backgroundImage = ''; return; }
+      // Erst tauschen, wenn das Bild da ist, sonst blitzt eine leere Stelle auf
+      const url = `${ordner}muenzen/${id}.webp`, bild = new Image();
+      bild.onload = () => { if (gezeigt === id) muenze.style.backgroundImage = `url(${url})`; };
+      bild.src = url;
+    };
+    // Zuerst mit den gemerkten Zeiträumen, danach mit denen, die Admins zuletzt gesetzt haben. Ohne Netz bleibt es beim ersten.
+    import('../../js/eventzeiten.js').then(async (ez) => {
+      eventMuenze(ez, ez.gemerkteZeiten());
+      eventMuenze(ez, await ez.ladeZeiten());
+    }).catch(() => {});
 
     // Bei „Fertig!“ bleibt das letzte Icon stehen
     const zeige = () => {
