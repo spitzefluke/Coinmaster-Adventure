@@ -757,14 +757,17 @@ function WorldData.OfPlanet(planetId)
 end
 
 WorldData.Rebirth = {
-	BaseCost = ${num(REBIRTH.cost(0))},
-	CostFactor = ${num(REBIRTH.cost(1) / REBIRTH.cost(0))},
+	BaseCost = ${num(REBIRTH.base)},
+	CostFactor = ${num(REBIRTH.factor)},
+	LateFrom = ${num(REBIRTH.lateFrom)}, -- ab so vielen Wiedergeburten steigt der Preis nur noch um LateFactor
+	LateFactor = ${num(REBIRTH.lateFactor)},
 	Bonus = ${num(REBIRTH.bonus)},
 }
 
 -- Kosten der nächsten Wiedergeburt, wenn man schon n hat
 function WorldData.RebirthCost(n)
-	return WorldData.Rebirth.BaseCost * WorldData.Rebirth.CostFactor ^ n
+	local r = WorldData.Rebirth
+	return r.BaseCost * r.CostFactor ^ math.min(n, r.LateFrom) * r.LateFactor ^ math.max(0, n - r.LateFrom)
 end
 
 -- Münzwert-Faktor bei n Wiedergeburten
@@ -2018,10 +2021,10 @@ export function installerSource(data) {
 --     Admins: Besitzer des Spiels, ADMIN_IDS oben im Skript, IntValues in ServerStorage > CoinmasterAdmins
 --   ServerScriptService > CoinmasterData      lädt und speichert den Spielstand (Modul CoinmasterServer > PlayerData)
 --     Zum Speichern in Studio: Game Settings > Security > „Enable Studio Access to API Services“${data.AURAS ? `
---   Haustiere: PetData mit allen Pets. PetBuilder nimmt Modelle aus ReplicatedStorage > Pets > <Ei>Egg (Blender-Pets,
---   eingerichtet mit Blender/Roblox/PetImport.lua) oder aus dem Ordner „Haustiere“; fehlt ein Modell, zeigen PetBuilder
---   und HatchFx (Schlüpf-Animation) eine leuchtende Kugel in der Farbe der Seltenheit. PetAnimate und PetFollow sind
---   bereit (Leerlauf-Animation, Folgen), aber noch nicht angeschlossen: Es gibt noch kein Ausrüsten von Pets.
+--   Haustiere: PetData mit allen Pets. 3D-Modelle: haustiere.glb mit „Import 3D“ einfügen und als
+--   ReplicatedStorage > CoinmasterHaustiere ablegen. PetBuilder nimmt sonst Modelle aus ReplicatedStorage > Pets
+--   (Blender-Pets, eingerichtet mit Blender/Roblox/PetImport.lua); Tiere ohne Modell zeigt er als leuchtende Kugel.
+--   PetAnimate und PetFollow sind bereit, aber noch nicht angeschlossen: Es gibt noch kein Ausrüsten von Pets.
 --   Workspace > CoinmasterAuraShowcase        alle ${data.AURAS.length} Auras an Figuren
 --   ServerScriptService > CoinmasterAuras     Auras kaufen und anlegen (RemoteFunction AuraRemote)
 --   StarterPlayerScripts > CoinmasterAuraClient   zeichnet die Aura jedes Spielers

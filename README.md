@@ -23,7 +23,7 @@ Roblox-Engine (`js/rbx/`):
 
 Umgestellt sind bisher Welten, das Wetter in den Welten, der Spiel-Hintergrund, Münzrollen, der Münzbaumgarten und alle Münzen
 (Münzindex mit Entdeckungs-Animation, Wetter-Seite), Eier mit Schlüpfen
-und die ganze Spiel-Oberfläche: HUD, Menü und alle Fenster. Haustiere sind vorerst eine reine Liste. Die Taschen haben eine
+und die ganze Spiel-Oberfläche: HUD, Menü und alle Fenster. Haustiere sind eine Liste mit 3D-Bildern. Die Taschen haben eine
 eigene 3D-Vorschau mit Three.js (noch nicht mit der Roblox-Engine), ebenso der Aura-Shop. Die Auras selbst zeigt
 das Spiel weiter mit der Roblox-Engine.
 
@@ -35,7 +35,7 @@ das Spiel weiter mit der Roblox-Engine.
 | Münzrollen | `rollen/` | Vorschau |
 | Münzbaumgarten | `garten/` | Vorschau |
 | Gartenwelt | `gartenwelt/` | Vorschau, 3D-Editor (aus dem Artifact) |
-| Haustiere | `haustiere/` | Liste, 3D-Modelle in `Blender/` |
+| Haustiere | `haustiere/` | Liste mit 3D-Bildern, weitere Modelle in `Blender/` |
 | Pet-Werkstatt | `haustiere/werkstatt/` | Vorschau (aus dem Artifact), Modelle und Bilder der 99 Pets |
 | Voxel-Pets | `haustiere/voxel/` | Vorschau (aus dem Artifact) |
 | Taschen | `taschen/` | Vorschau |
@@ -493,9 +493,23 @@ gibt ein paar EP, je seltener der Baum, desto mehr (`FRUIT_XP`: Gewöhnlich 1 bi
 langsam bis Level 50 (`petXpFor(n) = 10 · n^1,5`). In Roblox steht die Liste im Attribut `Pets` (JSON, wird
 gespeichert); `ShopRemote` kennt `hatch` und `feedPet`, die Regeln stehen in `PetData` (`FruitXp`, `XpFor`, `AddXp`).
 
+In Roblox schlüpft das Ei dabei vor dem Spieler (`GameUI.PlayHatch` mit `HatchFx`), die Ansage kommt, wenn die Schale platzt.
+Mit „Animationen überspringen“ kommt nur die Ansage.
+
 `haustiere/` zeigt alle 99 Pets: 11 Eier mit je 9 Pets, eins pro Seltenheit. Als Karten je Ei mit Seltenheit,
 Drop-Chance und kurzer Beschreibung, oben eine Übersicht der Seltenheiten und Filter nach Ei. Die früheren
 49 Voxel-Tiere mit 3D-Modellen, Blender-Export und `Haustiere.rbxmx` sind entfernt.
+
+**3D-Modelle:** Alle 99 Tiere haben ein Modell. Sie erscheinen auf den Karten, beim Schlüpfen und in den Fenstern des
+Spiels. Die meisten sind aus Modellen von Sketchfab (CC BY 4.0) gebaut, umgefärbt oder mit Zubehör ergänzt; einige
+(Engelchen, Pixel-Hase, Goldenes Ticket …) bestehen aus einfachen eigenen Formen.
+- `tools/modelle/haustiere.json` ist die Liste. Die Angaben (Drehung, Farben, Verlauf, Zubehör) stehen oben in
+  `aufbereiten.mjs`. `npm run haustiere -- <id> …` holt und bereitet einzelne Tiere neu auf (Token wie bei
+  `npm run sketchfab`), `npm run haustiere` legt alle zu `assets/modelle/haustiere.glb` zusammen und schreibt
+  `haustiere/js/petModels.js`, `haustierQuellen.json` und den Abschnitt in `LIZENZ.txt`. Lobby-Credits und
+  „Mitwirkende“ in Roblox lesen die Urheber aus `petModels.js`.
+- In Roblox: `haustiere.glb` (liegt im Welten-ZIP) mit **Import 3D** einfügen, das Model in `CoinmasterHaustiere`
+  umbenennen und nach **ReplicatedStorage** legen.
 
 | Seltenheit | Drop-Chance |
 |---|---|
@@ -514,11 +528,11 @@ Galaxie, Candy, Admin, Release, Atlantis, Lava und Cartoon; alle elf stehen in d
 
 - **Daten:** `haustiere/js/pets.js` (`PET_RARITIES`, `EGGS`, `PETS`, `rollPet(eggId)`). Die Beschreibungen sind
   Vorschläge.
-- **Schlüpfen:** Die Eierhalle zieht das Pet nach den Chancen. Weil es noch keine Modelle gibt, wächst eine leuchtende
-  Kugel in der Farbe der Seltenheit heraus; die Ansage zeigt Name, Seltenheit und Chance. Seltenere Pets
+- **Schlüpfen:** Die Eierhalle zieht das Pet nach den Chancen. Das Tier springt aus dem Ei; ohne Modell ist es eine
+  leuchtende Kugel in der Farbe der Seltenheit; die Ansage zeigt Name, Seltenheit und Chance. Seltenere Pets
   schlüpfen größer.
-- **Roblox:** `PetData` (Pets mit `Rarity`, `Chance`, `Roll`), `PetBuilder.Build(petId)` klont ein Modell aus dem
-  Ordner `Haustiere`, wenn dort eins mit der Id liegt, sonst die Kugel.
+- **Roblox:** `PetData` (Pets mit `Rarity`, `Chance`, `Roll`), `PetBuilder.Build(petId)` nimmt ein Modell aus dem
+  Ordner `Haustiere`, sonst aus `CoinmasterHaustiere`, sonst die Kugel. `PetBuilder.Has(petId)` sagt, ob es ein Modell gibt.
 
 ## Taschen
 
@@ -657,9 +671,20 @@ Glück steigt von +1.300 % (Quarzfeld) bis +3.200 % (Diamantkern), der Edelstein
 - **Roblox:** `WorldData.Galaxies`, `PlanetsOf`, `GalaxyOfWorld`, `FindsGems`, `Supernova`, `SupernovaMultiplier`,
   `CanSupernova`, `NextGalaxy`; das Attribut `Supernovas` wird gespeichert. `ShopRemote` kennt die Aktion
   `supernova` (prüft der Server mit `WorldData.CanSupernova`).
-- **Achtung Balance:** Eine Wiedergeburt kostet 1 Mio. Moneten × 4ⁿ. Die 100. kostet damit rund 10⁶⁵ Moneten, also
-  praktisch unerreichbar, solange die Kosten so steigen. Bevor die Supernova im Spiel erreichbar ist, muss die
-  Kostenkurve der Wiedergeburt flacher werden (`REBIRTH.cost` in `welten/js/worlds.js`).
+- **Expeditionslager** (`welten/js/juwelLager.js`): In jeder der neun Welten steht ein kleiner Ort aus Modellen, der
+  erzählt, wer schon hier war: Landeplatz mit Fähre (Quarzfeld), Stollen (Amethystgrotte), Karawane an einer Ruine
+  (Topasdünen), Waldlager (Smaragdwald), Schrein (Jadetempel), Anglerplatz (Saphirsee), Bohrturm (Rubinvulkan),
+  Steinbogen (Opalwolken) und Schatzkammer (Diamantkern).
+- **Modelle von Sketchfab:** große Kristallgruppen in der Amethystgrotte, Torii-Tor und kleine Pagoden im Jadetempel. Liste in
+  `tools/modelle/sketchfab.json`; `npm run sketchfab` lädt sie (nur CC0 und CC BY, braucht ein API-Token in
+  `SKETCHFAB_TOKEN`) und legt sie aufbereitet in `tools/modelle/sketchfab/` ab, `npm run build` nimmt sie in die
+  Bibliothek auf. CC BY verlangt die Nennung der Urheber: Sie stehen in `assets/modelle/LIZENZ.txt`, in den Credits der
+  Lobby und in den Einstellungen des Roblox-Spiels unter „Mitwirkende“. **Nach einem Neubau `bibliothek.glb` in Studio neu importieren.**
+- **Balance:** Die ersten sieben Wiedergeburten kosten wie bisher 1 Mio. Moneten × 4ⁿ (1 Mio. bis 4,1 Mrd.). Danach
+  steigt der Preis nur noch um 5 % je Wiedergeburt (`REBIRTH.lateFrom`, `lateFactor` in `welten/js/worlds.js`), die
+  100. kostet rund 383 Mrd. Mit × 4 bis zum Ende wären es rund 4 × 10⁶⁵ gewesen, die Supernova also unerreichbar.
+  Überschlag für Wiedergeburt 7 bis 100: rund 180 Stunden im Götterthron ohne Skills und Boosts, bei einem Fund alle
+  1,4 Sekunden; Skills verkürzen das deutlich.
 
 **Feinschliff aller Welten (Profi-Überarbeitung):** Nichts Neues gebaut, nur das Bestehende sauberer:
 - **Boden:** statt eines Säulenrasters eine glatte Geländefläche aus Dreiecken (in Roblox je zwei Keile, `triangleWedges`
@@ -804,7 +829,7 @@ Bibliothek. Bei Eis, Lava, Höhle und Candy bleibt das Typische der Welt stehen 
 dazu und werden zuerst gesetzt.
 
 - `tools/modelle/build.mjs` holt die Pakete (git) und legt die Auswahl (`auswahl.json`) in **eine** Datei
-  `assets/modelle/bibliothek.glb` (287 Modelle, 15 Farbatlanten, 6 MB) und schreibt `welten/js/modelCatalog.js`
+  `assets/modelle/bibliothek.glb` (291 Modelle, 6,5 MB) und schreibt `welten/js/modelCatalog.js`
   mit Größe und Mitte jedes Modells. Neu bauen: `cd tools/modelle && npm install && npm run build`.
 - `welten/js/modelWorlds.js` baut die Welten: Normal ist ein Startdorf (Windmühle, fünf Häuser um einen
   Brunnen, Kisten und Fässer, Weizenfeld mit Zaun, Steinbrücke und Wasserpflanzen am Bach, Bäume, Felsen),
@@ -919,7 +944,7 @@ Sturm, Blasen …).
 - In jeder Welt findet man **alle Münzen**. Spätere Welten erhöhen die Chance auf seltene Stufen
   (`luck`) und den Münzwert (`value`).
 - Welten kauft man pro Planet der Reihe nach mit **Moneten**.
-- **Wiedergeburt:** kostet Moneten (1 Mio., danach jeweils ×4), setzt die Moneten auf 0 und macht
+- **Wiedergeburt:** kostet Moneten (1 Mio., danach jeweils ×4, ab der 8. nur noch +5 %), setzt die Moneten auf 0 und macht
   jede Münze dauerhaft 50 % mehr wert. Welten, Münzen, Level und Skills bleiben.
 - **Planet 3 (Tiefsee)** hat Lichtmuster auf dem Meeresboden, Quallen, Schildkröten, einen Mantarochen,
   Anemonen mit Clownfischen, Kelp und Seeigel. Wahrzeichen: Schiffswrack und Korallenbogen
@@ -1970,10 +1995,18 @@ Kameraflug in die Ego-Perspektive) direkt in den 3D-Spawn.
 - **Skilltree** (Knopf „Skills“, Taste K): der große Zauberwald mit allen fünf Bäumen aus `spiel/js/skills.js` im Vollbild
   (Ziehen, Mausrad oder + / − zum Zoomen, Karte mit Preis und „Lernen“). Alte Lobby-Skills wurden beim ersten Start mit
   dem neuen Spielstand erstattet.
-- **Wiedergeburt** (Knopf „Rebirth“, Taste B): möglich ab 1 Mio. Moneten × 4ⁿ (wie `REBIRTH` in `welten/js/worlds.js`) **und**
+- **Wiedergeburt** (Knopf „Rebirth“, Taste B): möglich ab 1 Mio. Moneten × 4ⁿ, ab der 8. Wiedergeburt nur noch + 5 % (wie `REBIRTH` in `welten/js/worlds.js`) **und**
   mindestens min(10 + 5n, alle) Münzen im Index. Das Fenster zeigt beide Balken. Ab 100 Wiedergeburten gibt es die Supernova.
 - **Nach der ersten Supernova:** erst dann erscheinen die Sternentor-Halle (Planet 5), die Edelstein-Taschen im Spawn,
   Diamantstaub und Essenz oben im HUD und der Edelstein-Reiter in der Tasche.
+- **Animationen** (`js/effekte.js`, `css/effekte.css`, eigene Bühne mit three.js über dem Spiel): Beim Münzfund lädt sich eine
+  „?“-Münze Stufe für Stufe auf und platzt zur echten Münze mit ihrem Motiv aus `muenzen/js/emblems.js` auf, je seltener, desto
+  länger (etwa 1 bis 4 s) und mit mehr Effekten; Mutationen bringen eigene Funken mit. Eier fallen herein, reißen in drei Schlägen
+  auf (das Licht verrät die Seltenheit) und platzen, das Tier springt heraus. Dazu eigene Szenen für Wiedergeburt und Supernova,
+  Einsammeln mit Flug zur Figur und zur Tasche, Levelaufstieg, zerspringende Ketten beim Portalkauf, Sterntunnel beim Reisen
+  und weiche Bewegungen der Figur. Tippen, Enter oder Esc überspringt. „Animationen sparen“ lässt den Aufbau weg, „Effekte“
+  aus oder Grafik „Niedrig“ zeigt weniger Funken; bei reduzierter Bewegung im System erscheint gleich das Ergebnis.
+  `Effekte.schluepfen({ …, modell: url })` zeigt statt der Blockfigur ein GLB-Modell.
 - Dazu HUD mit Menü, Wetter und Mutationen, Index, Tasche, Robux-Shop, 13 Ränge mit Titeln, Event-Pass (Schalter „Event
   läuft“ in Optionen → Spiel), tägliche Belohnung, News, Codes und frei belegbare Tasten für Tastatur, Maus und Controller.
   Der Spielstand liegt nur im Browser.

@@ -5,10 +5,11 @@
 import { createLua } from '../../js/rbx/lua.js';
 import { createScreen } from '../../js/rbx/screen.js';
 import { registerImage } from '../../js/rbx/engine.js';
+import { installPetModels } from '../../js/rbx/models.js';
 import { buildIconSheet } from '../../roblox/js/iconSheet.js';
 import { eggDataSource, mutationDataSource, coinDataSource, worldDataSource, gemDataSource, WEATHER_FX, COIN_BUILDER, EGG_BUILDER, MUTATION_FX } from '../../roblox/js/luau.js';
 import { auraDataSource, AURA_FX } from '../../roblox/js/auraLuau.js';
-import { petDataSource } from '../../roblox/js/petLuau.js';
+import { petDataSource, PET_BUILDER } from '../../roblox/js/petLuau.js';
 import { PETS } from '../../haustiere/js/pets.js';
 import { shopDataSource, GAME_UI, UI_THEME } from '../../roblox/js/uiLuau.js';
 import { skillDataSource, rewardDataSource } from '../../roblox/js/uiMoreLuau.js';
@@ -53,6 +54,8 @@ export async function createRobloxUi(host, { onAction, onInvoke, onQuery, onSoun
   lua.call('__addModule', 'CoinBuilder', COIN_BUILDER);
   lua.call('__addModule', 'EggBuilder', EGG_BUILDER);
   lua.call('__addModule', 'MutationFx', MUTATION_FX);
+  lua.call('__addModule', 'PetBuilder', PET_BUILDER);
+  installPetModels(lua); // lädt nebenher; bis dahin zeigen die Fenster Block-Tiere
   lua.call('__addModule', 'UITheme', UI_THEME);
   lua.call('__addModule', 'GardenData', gardenDataSource({ GARDEN_RARITIES, TREES, TOOLS, FENCES, GARDEN }));
   lua.call('__addModule', 'RollData', rollDataSource({ ROLLS }));

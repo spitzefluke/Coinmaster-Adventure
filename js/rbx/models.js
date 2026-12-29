@@ -6,8 +6,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
+const URL_PETS = new URL('../../assets/modelle/haustiere.glb', import.meta.url).href;
 const URL_GLB = new URL('../../assets/modelle/bibliothek.glb', import.meta.url).href;
-let libPromise = null;
+let libPromise = null, petPromise = null;
 
 // Bibliothek einmal laden: je Modell die Liste seiner Meshes (Geometrie in Modell-Koordinaten, Material)
 export function loadModelLibrary() {
@@ -38,6 +39,51 @@ export function loadModelLibrary() {
       return lib;
     });
   return libPromise;
+}
+
+// ── Haustiere (haustiere.glb) ──
+// In Roblox liegt die importierte Datei als ReplicatedStorage > CoinmasterHaustiere, ein MeshPart je Tier. In der
+// Vorschau legt installPetModels denselben Ordner an; engine.js zeichnet MeshParts, deren MeshId hier bekannt ist.
+export const MESHES = new Map(); // MeshId → { geometry (auf 1 × 1 × 1 um die Mitte), material }
+export function loadPetModels() {
+  petPromise ||= new GLTFLoader().loadAsync(URL_PETS).then((gltf) => {
+    const pets = [];
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      const geometry = o.geometry.clone().applyMatrix4(o.matrixWorld);
+      geometry.computeBoundingBox();
+      const size = geometry.boundingBox.getSize(new THREE.Vector3()), c = geometry.boundingBox.getCenter(new THREE.Vector3());
+      geometry.translate(-c.x, -c.y, -c.z).scale(1 / size.x, 1 / size.y, 1 / size.z);
+      const material = o.material.clone();
+      material.roughness = 0.75;
+      material.metalness = 0;
+      const meshId = 'coinmaster://haustiere/' + o.name;
+      MESHES.set(meshId, { geometry, material });
+      pets.push({ id: o.name, meshId, size: size.toArray() });
+    });
+    return pets;
+  });
+  return petPromise;
+}
+// Ordner CoinmasterHaustiere in der Lua-Welt anlegen; ohne Datei bleibt es beim Ersatz (Kugel oder Block-Tier)
+export async function installPetModels(lua) {
+  try {
+    const pets = await loadPetModels();
+    lua.run(
+      `local folder = Instance.new("Folder")
+folder.Name = "CoinmasterHaustiere"
+for _, p in ipairs({ ${pets.map((p) => `{ ${JSON.stringify(p.id)}, ${JSON.stringify(p.meshId)}, Vector3.new(${p.size.join(', ')}) }`).join(', ')} }) do
+	local part = Instance.new("MeshPart")
+	part.Name, part.MeshId, part.Size, part.Anchored = p[1], p[2], p[3], true
+	part.Parent = folder
+end
+folder.Parent = game:GetService("ReplicatedStorage")`,
+      'Haustier-Modelle',
+    );
+  } catch (e) {
+    console.warn('Haustier-Modelle nicht geladen, es bleibt beim Ersatz', e);
+  }
 }
 
 // Platzhalter → Matrix, die das Modell in den Kasten des Platzhalters setzt

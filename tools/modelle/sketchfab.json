@@ -1,0 +1,6 @@
+[
+  { "id": "kristall_magisch", "uid": "f20b3376ef9a4dff8ad27f1402087c52", "name": "Magic crystals", "von": "Enn Shtyka", "lizenz": "CC BY 4.0", "fest": true, "bild": 512 },
+  { "id": "kristall_stil", "uid": "0a0c75dab0844e7fa5b299d4af858bec", "name": "Stylized Crystal", "von": "LowlyPoly", "lizenz": "CC BY 4.0", "fest": true, "bild": 512 },
+  { "id": "torii", "uid": "45821eb666fb4b5088505fbe31ecd8df", "name": "Torii Japanese Gate Low Poly", "von": "konomori", "lizenz": "CC BY 4.0", "fest": true },
+  { "id": "pagode_klein", "uid": "e37b73fa04ac4679b270554c7bb78d56", "name": "Pagoda Small", "von": "BenjiToddArtist", "lizenz": "CC BY 4.0", "fest": true, "bild": 256 }
+]
