@@ -7,6 +7,6 @@
     "test": "node --import ./reg.mjs gen.mjs && node extract.mjs && node check.mjs && node run.mjs test_shop.lua && node run.mjs test_others.lua && node run.mjs test_admin.lua"
   },
   "dependencies": {
-    "fengari": "0.1.4"
+    "fengari": "0.1.5"
   }
 }
