@@ -2355,7 +2355,7 @@ function hatchOne(minR){
  S.ess+=Math.round(50*(1+eff('ess')+eff('res')));S.schuppen+=SKM.REWARDS.hatchScales(i);return p;
 }
 function hatch(minR){const p=hatchOne(minR),q=eff('eggs')>=1?hatchOne(minR):null,R=PET_R[p.r];
- const gross=FX.schluepfen({name:p.n,seltenheit:p.r,farben:PET_R.map(r=>r[1]),stufeName:R[0],chance:String(R[2]).replace('.',','),zweites:q&&`${q.n} (${PET_R[q.r][0]})`});
+ const gross=FX.schluepfen({name:p.n,seltenheit:p.r,farben:PET_R.map(r=>r[1]),stufeName:R[0],chance:String(R[2]).replace('.',','),zweites:q&&`${q.n} (${PET_R[q.r][0]})`,modell:PET_BILD[p.n]&&PET_BILD[p.n].replace('/renders/','/models/').replace('.jpg','.glb')});
  if(q&&!gross){setTimeout(()=>toast(`Doppel-Egg: auch ${q.n} ist geschlüpft!`,PET_R[q.r][1]),1800)}bump('p-ess');return p}
 /* Münzen verkaufen (Knopf und Autosell): Sporen für mutierte Münzen */
 function sellAll(quiet){
