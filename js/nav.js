@@ -7,6 +7,8 @@
 //
 // Jede Seite bindet nur dieses Skript ein; Links werden relativ zu seinem Speicherort gebaut.
 
+import './shader.js';
+
 const root = new URL('..', import.meta.url);
 const here = location.pathname.replace(/index\.html$/, '');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;

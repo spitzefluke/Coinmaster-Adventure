@@ -1,0 +1,66 @@
+-- Coinmaster Adventure · Gartenbereiche (Server)
+-- In der Gartenwelt gibt es Bereiche (Welt_Garten > Gaerten, Schilder „BereichSchild“ mit Attribut Nr).
+-- Wer am Schild „Beanspruchen“ drückt, bekommt den Bereich (einer pro Spieler, ein neuer ersetzt den alten).
+-- Am Spieler steht die Nummer als Attribut GartenBereich; beim Verlassen wird der Bereich wieder frei.
+-- Angepasst im Insel-Editor (Trapez-Gärten, Zaun in Spielergröße, Zaun-Upgrade). Beim nächsten Import
+-- von der Coinmaster-Webseite wird diese Datei überschrieben: die Änderungen dort übernehmen.
+-- Lage und Form der Bereiche (Teile „Bereich“ mit Attribut Nr) kommen als Workspace-Attribute zum Client:
+-- GartenBereich_<Nr> = CFrame der Mitte der Vorderkante (Oberseite), GartenForm_<Nr> = Vector3(Breite vorne,
+-- Breite hinten, Tiefe) bei Trapez-Bereichen aus dem Inselplan (Attribute Form, VorneBreite, HintenBreite, Tiefe).
+local Players = game:GetService("Players")
+
+local gaerten = workspace:WaitForChild("Welt_Garten"):WaitForChild("Gaerten")
+local boards, owner = {}, {} -- [Nr] = Schild, [Nr] = Spieler
+
+local function show(nr)
+	local p = owner[nr]
+	local board = boards[nr]
+	for _, d in ipairs(board:GetDescendants()) do
+		if d:IsA("TextLabel") then
+			d.Text = p and ("Garten von\n" .. p.DisplayName) or ("Bereich " .. nr .. "\nFrei")
+		elseif d:IsA("ProximityPrompt") then
+			d.Enabled = p == nil
+		elseif d.Name == "FreiLeuchte" and d:IsA("BasePart") then
+			-- grüner Leuchtrahmen nur, solange der Bereich frei ist
+			d.Transparency = p and 1 or 0
+		elseif (d.Name == "FreiLicht" and d:IsA("PointLight")) or (d.Name == "FreiGlanz" and d:IsA("ParticleEmitter")) then
+			d.Enabled = p == nil
+		end
+	end
+end
+
+local function release(player)
+	local nr = player:GetAttribute("GartenBereich")
+	if nr and owner[nr] == player then
+		owner[nr] = nil
+		show(nr)
+	end
+end
+
+for _, b in ipairs(gaerten:GetChildren()) do
+	local nr = b:GetAttribute("Nr")
+	if b.Name == "Bereich" and b:IsA("BasePart") and nr then
+		workspace:SetAttribute("GartenBereich_" .. nr, b.CFrame * CFrame.new(0, b.Size.Y / 2, -b.Size.Z / 2))
+		if b:GetAttribute("Form") == "Trapez" then
+			workspace:SetAttribute("GartenForm_" .. nr, Vector3.new(b:GetAttribute("VorneBreite") or b.Size.X, b:GetAttribute("HintenBreite") or b.Size.X, b:GetAttribute("Tiefe") or b.Size.Z))
+		else
+			workspace:SetAttribute("GartenForm_" .. nr, nil)
+		end
+	end
+end
+
+for _, board in ipairs(gaerten:GetChildren()) do
+	if board.Name == "BereichSchild" then
+		local nr = board:GetAttribute("Nr")
+		boards[nr] = board
+		show(nr)
+		board:FindFirstChildOfClass("ProximityPrompt").Triggered:Connect(function(player)
+			if owner[nr] then return end
+			release(player)
+			owner[nr] = player
+			player:SetAttribute("GartenBereich", nr)
+			show(nr)
+		end)
+	end
+end
+Players.PlayerRemoving:Connect(release)

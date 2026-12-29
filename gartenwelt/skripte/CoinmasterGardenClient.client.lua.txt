@@ -1,0 +1,500 @@
+-- Coinmaster Adventure · Münzbaumgärten (Client)
+-- Angepasst im Insel-Editor (Trapez-Gärten, Zaun in Spielergröße, Zaun-Upgrade, Gartenarten, Zauberwirbel). Beim nächsten Import
+-- von der Coinmaster-Webseite wird diese Datei überschrieben: die Änderungen dort übernehmen.
+-- Trapez-Bereiche: Form steht als Attribut GartenForm_<Nr> (Vector3: Breite vorne, Breite hinten, Tiefe) am Workspace.
+-- Am Torschild des eigenen Gartens: „Zaun verdoppeln“ (GardenRemote fenceUp) und, wenn man mehr als eine Gartenart hat,
+-- „Gartenart wechseln“ (Taste F, GardenRemote gardenStyle: nächste freigeschaltete Art). Neue oder doppelt gezogene
+-- Gartenarten aus Münzrollen melden sich mit einem Hinweis. Wechselt die Gartenart, spielt der Garten einen Zauberwirbel
+-- ab (GardenBuilder: garden.StyleFrom), bei allen Spielern, die ihn sehen.
+-- Jeder Spieler kann in der Gartenwelt einen Bereich beanspruchen (Server: CoinmasterGartenBereiche, Attribut
+-- GartenBereich am Spieler). Hier werden die Gärten aller Spieler aus dem Attribut Garden mit GardenBuilder gebaut,
+-- jeder auf seinem Bereich. Die Lage steht als Attribut GartenBereich_<Nr> (CFrame, Mitte der Vorderkante) am
+-- Workspace: die Gartenwelt ist weit weg und beim Start noch nicht eingestreamt, das Attribut ist trotzdem da.
+-- Wachsen und Reifen werden jede Sekunde geprüft; neu gebaut wird nur, wenn sich etwas ändert (neue Phase, reif, geerntet).
+-- Über wachsenden Bäumen zählt ein Timer die Zeit bis „ausgewachsen“ herunter. Die Bäume wachsen animiert
+-- (GardenBuilder.Animate jedes Bild), eine neue Stufe ploppt mit Funken auf.
+-- Ernte: die reifen Früchte springen aus dem Baum und fliegen zum Besitzer, darüber steigt „+6 …“ auf
+-- (GardenBuilder.HarvestFx). Säen: die Samentüte reißt über dem Beet auf, der Samen fällt im Lichtstrahl in die Erde,
+-- dann ploppt der Keimling auf (GardenBuilder.PlantFx). Beides sehen alle Spieler in der Nähe.
+-- „Zum Garten“ im Garten-Fenster teleportiert hierher (UIAction gartenBesuchen), wenn nötig erst in die Gartenwelt.
+-- Gartenregeln: Jedes leere Beet im eigenen Garten hat „Säen“ (Taste E). Die Samenwahl zeigt passende Samen zuerst; Samen,
+-- die in dieser Gartenart nicht wachsen, sind gesperrt (grau, 🔒 „Wächst nur in: …“). Welke Pflanzen (Plot.Paused, nach
+-- einem Gartenart-Wechsel) baut GardenBuilder braun mit Schild; ihr Timer steht, bis die Gartenart wieder passt.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
+local root = ReplicatedStorage:WaitForChild("CoinmasterAdventure")
+local GardenData = require(root:WaitForChild("GardenData"))
+local GardenBuilder = require(root:WaitForChild("GardenBuilder"))
+local GameUI = require(root:WaitForChild("GameUI"))
+local me = Players.LocalPlayer
+
+local function plotOf(p)
+	local nr = p:GetAttribute("GartenBereich")
+	return nr and workspace:GetAttribute("GartenBereich_" .. nr)
+end
+local function shapeOf(p)
+	local nr = p:GetAttribute("GartenBereich")
+	local v = nr and workspace:GetAttribute("GartenForm_" .. nr)
+	if typeof(v) == "Vector3" and v.X > 0 and v.Y > 0 and v.Z > 0 then
+		return { Front = v.X, Back = v.Y, Depth = v.Z }
+	end
+	return nil
+end
+local function gardenOf(p)
+	local ok, g = pcall(function()
+		return HttpService:JSONDecode(p:GetAttribute("Garden") or "null")
+	end)
+	return GardenData.Clean(ok and g or nil)
+end
+
+local gardens = {} -- [Player] = { Model, Signature, Stage (je Beet), Fence, Level, Style, Plot, Snap (je Beet), Fruits }
+-- Spieler, die wir schon einmal gesehen haben: kommt ihr Garten danach erst dazu (gekauft, neuer Bereich, neu im
+-- Spiel), wird der Zaun aufgebaut. Beim ersten Laden steht der Garten einfach da.
+local known = {}
+-- Ziel der Ernte-Früchte: der Spieler selbst (solange er da ist)
+local function targetOf(player)
+	return function()
+		local c = player.Character
+		local r = c and c:FindFirstChild("HumanoidRootPart")
+		return r and r.Position + Vector3.new(0, 1, 0) or nil
+	end
+end
+local function clear(p)
+	local e = gardens[p]
+	if e then
+		-- Zaun wird abgebaut, der Rest verblasst, dann ist der Garten weg
+		local ok, err = pcall(GardenBuilder.Teardown, e.Model)
+		if not ok then
+			warn("Garten-Abbau: " .. tostring(err))
+			e.Model:Destroy()
+		end
+		gardens[p] = nil
+	end
+end
+
+-- ── Samenwahl am Beet ──
+-- Liste der Samen im Inventar; passende (Gartenregeln) zuerst, dann nach Seltenheit. Gesperrte Samen sagen, wo sie wachsen.
+local picker = nil
+local function closePicker()
+	if picker then
+		picker:Destroy()
+		picker = nil
+	end
+end
+local function corner(parent, r)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, r)
+	c.Parent = parent
+	return c
+end
+local function label(parent, text, font, color, size, pos, align)
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Font = font
+	l.Text = text
+	l.TextColor3 = color
+	l.TextScaled = true
+	l.Size = size
+	l.Position = pos or UDim2.new()
+	l.TextXAlignment = align or Enum.TextXAlignment.Center
+	l.Parent = parent
+	return l
+end
+local function openPicker(bed)
+	closePicker()
+	local g = gardenOf(me)
+	local style = GardenData.ById[g.Style or GardenData.StandardGarden]
+	local seeds = {}
+	for id, n in pairs(g.Inv or {}) do
+		local tree = GardenData.ById[id]
+		if tree and tree.Type == "Tree" and (tonumber(n) or 0) > 0 then
+			table.insert(seeds, { Tree = tree, Count = math.floor(n), Fits = GardenData.Fits(tree, g.Style) })
+		end
+	end
+	table.sort(seeds, function(a, b)
+		if a.Fits ~= b.Fits then return a.Fits end
+		local ra, rb = GardenData.RarityById[a.Tree.Rarity].Index, GardenData.RarityById[b.Tree.Rarity].Index
+		if ra ~= rb then return ra > rb end
+		return a.Tree.Name < b.Tree.Name
+	end)
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "Samenwahl"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 20
+	picker = gui
+	local win = Instance.new("Frame")
+	win.AnchorPoint = Vector2.new(0.5, 0.5)
+	win.Position = UDim2.fromScale(0.5, 0.55)
+	win.Size = UDim2.new(0.5, 0, 0.56, 0)
+	win.BackgroundColor3 = Color3.fromRGB(38, 54, 38)
+	win.Parent = gui
+	corner(win, 18)
+	local size = Instance.new("UISizeConstraint")
+	size.MinSize = Vector2.new(320, 280)
+	size.MaxSize = Vector2.new(620, 460)
+	size.Parent = win
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(150, 214, 110)
+	stroke.Thickness = 3
+	stroke.Parent = win
+	label(win, "🌱 Beet " .. bed .. " · Was willst du säen?", Enum.Font.FredokaOne, Color3.new(1, 1, 1), UDim2.new(0.8, 0, 0.09, 0), UDim2.new(0.04, 0, 0.03, 0), Enum.TextXAlignment.Left)
+	label(win, "Dein Garten: " .. (style and style.Name or "Wiesengarten") .. " · passende Samen zuerst", Enum.Font.GothamBold, Color3.fromRGB(200, 230, 190), UDim2.new(0.8, 0, 0.055, 0), UDim2.new(0.04, 0, 0.125, 0), Enum.TextXAlignment.Left)
+	local x = Instance.new("TextButton")
+	x.AnchorPoint = Vector2.new(1, 0)
+	x.Position = UDim2.new(0.97, 0, 0.03, 0)
+	x.Size = UDim2.new(0.08, 0, 0.1, 0)
+	x.BackgroundColor3 = Color3.fromRGB(200, 70, 70)
+	x.Text = "✕"
+	x.Font = Enum.Font.GothamBlack
+	x.TextScaled = true
+	x.TextColor3 = Color3.new(1, 1, 1)
+	x.Parent = win
+	corner(x, 10)
+	x.Activated:Connect(closePicker)
+	local list = Instance.new("ScrollingFrame")
+	list.Position = UDim2.new(0.03, 0, 0.21, 0)
+	list.Size = UDim2.new(0.94, 0, 0.75, 0)
+	list.BackgroundTransparency = 1
+	list.BorderSizePixel = 0
+	list.ScrollBarThickness = 6
+	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	list.CanvasSize = UDim2.new()
+	list.Parent = win
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.new(0.315, 0, 0, 96)
+	grid.CellPadding = UDim2.new(0.02, 0, 0, 8)
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = list
+	if #seeds == 0 then
+		label(list, "Keine Samen im Inventar. Samen gibt es aus Münzrollen, Samenkisten, dem Pflanzenkorb und beim Händler.", Enum.Font.GothamBold, Color3.fromRGB(220, 230, 210), UDim2.new(1, 0, 0, 60))
+		grid:Destroy()
+	end
+	local busy = false
+	for n, s in ipairs(seeds) do
+		local tree, rarity = s.Tree, GardenData.RarityById[s.Tree.Rarity]
+		local card = Instance.new("TextButton")
+		card.LayoutOrder = n
+		card.Text = ""
+		card.AutoButtonColor = s.Fits
+		card.BackgroundColor3 = s.Fits and Color3.fromRGB(58, 80, 54) or Color3.fromRGB(56, 56, 56)
+		card.Parent = list
+		corner(card, 12)
+		local st = Instance.new("UIStroke")
+		st.Color = s.Fits and rarity.Color or Color3.fromRGB(110, 110, 110)
+		st.Thickness = 2
+		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		st.Parent = card
+		label(card, (tree.Plant and "🌷 " or "🌳 ") .. tree.Name, Enum.Font.FredokaOne, s.Fits and Color3.new(1, 1, 1) or Color3.fromRGB(170, 170, 170), UDim2.new(0.9, 0, 0.3, 0), UDim2.new(0.05, 0, 0.06, 0))
+		label(card, rarity.Name .. " · ×" .. s.Count, Enum.Font.GothamBold, s.Fits and rarity.Color or Color3.fromRGB(150, 150, 150), UDim2.new(0.9, 0, 0.2, 0), UDim2.new(0.05, 0, 0.38, 0))
+		label(card, s.Fits and "Tippen zum Säen" or ("🔒 " .. GardenData.FitText(tree)), Enum.Font.GothamBold, s.Fits and Color3.fromRGB(190, 240, 160) or Color3.fromRGB(255, 190, 150), UDim2.new(0.9, 0, 0.26, 0), UDim2.new(0.05, 0, 0.66, 0))
+		card.Activated:Connect(function()
+			if not s.Fits then
+				GameUI.Toast(tree.Name .. " · " .. GardenData.FitText(tree), Color3.fromRGB(255, 170, 120))
+				return
+			end
+			if busy then return end
+			busy = true
+			local remote = root:FindFirstChild("GardenRemote")
+			local ok, text = false, nil
+			if remote then
+				ok, text = remote:InvokeServer("plant", tostring(bed), tree.Id)
+			end
+			busy = false
+			GameUI.Toast(text or (ok and "Gesät" or "Das geht gerade nicht"), ok and Color3.fromRGB(140, 230, 120) or Color3.fromRGB(255, 120, 120))
+			if ok then closePicker() end
+		end)
+	end
+	gui.Parent = me:WaitForChild("PlayerGui")
+end
+
+local function update(player)
+	local plot = plotOf(player)
+	local g = gardenOf(player)
+	if not g.Owned or not plot then
+		clear(player)
+		known[player] = true
+		return
+	end
+	local now = os.time()
+	local shape = shapeOf(player)
+	local plots, parts = {}, { tostring(g.Beds), g.Fence, tostring(g.FenceLevel or 1), g.Style or "", tostring(#g.Gardens), tostring(player:GetAttribute("GartenBereich")), shape and (shape.Front .. "x" .. shape.Back .. "x" .. shape.Depth) or "r" }
+	for i = 1, g.Beds do
+		local p = g.Plots[tostring(i)]
+		if p then
+			local tree = GardenData.ById[p.Tree]
+			local progress = GardenData.Progress(p, now)
+			-- Dünger, der gerade wirkt: Riesenwuchs, Wachstum, Goldchance, mehr Ernte (GardenBuilder zeigt das an)
+			local boost = nil
+			if not p.Paused and GardenData.Boosted(p, now) then
+				boost = { Giant = p.Giant == true, Grow = (tonumber(p.GrowF) or 1) > 1, Gold = (tonumber(p.GoldF) or 0) > 0, Mult = (tonumber(p.Boost) or 1) > 1 }
+			end
+			plots[i] = { Tree = p.Tree, Stage = GardenData.Stage(p, now), Ripe = GardenData.Ripe(p, now), Progress = progress, Golden = p.Golden, Look = GardenData.PhaseOf(progress), Wilted = p.Paused ~= nil, Boost = boost }
+			local bsig = boost and ("b" .. (boost.Giant and "R" or "") .. (boost.Grow and "W" or "") .. (boost.Gold and "G" or "") .. (boost.Mult and "M" or "")) or ""
+			table.insert(parts, p.Tree .. plots[i].Look .. plots[i].Ripe .. (p.Golden and "g" or "") .. (p.Paused and "w" or "") .. bsig)
+		else
+			plots[i] = false
+			table.insert(parts, "-")
+		end
+	end
+	local sig = table.concat(parts, ",")
+	local e = gardens[player]
+	if not e or sig ~= e.Signature then
+		local stage = {}
+		for i = 1, g.Beds do
+			stage[i] = plots[i] and (plots[i].Tree .. plots[i].Look) or "-"
+			if plots[i] and e and e.Stage[i] ~= stage[i] then
+				plots[i].Fresh = true -- neue Stufe: aufploppen
+			end
+		end
+		-- anderer Bereich: alter Garten wird abgebaut, am neuen Ort aufgebaut
+		local nr = player:GetAttribute("GartenBereich")
+		local moved = e and e.Plot ~= nr or false
+		-- neuer Garten (gekauft, umgezogen, Spieler neu da): Zaun wird aufgebaut
+		local intro = (not e and known[player] == true) or moved
+		-- neuer Zaun: alter wird abgebaut, neuer folgt dahinter; höhere Stufe: Zaun wächst nach oben
+		local fenceFrom = (e and not moved and e.Fence ~= g.Fence) and e.Fence or nil
+		local levelFrom = (e and not moved and e.Level ~= (g.FenceLevel or 1)) and e.Level or nil
+		-- neue Gartenart: Zauberwirbel, alte Art versinkt, neue wächst hoch
+		local styleFrom = (e and not moved and e.Style and e.Style ~= g.Style) and e.Style or nil
+		-- Ernte erkennen (Früchte im Inventar mehr geworden und der Baum wurde geerntet oder ist abgeerntet):
+		-- die Früchte fliegen aus dem alten Baum, bevor er abgebaut wird
+		local planted = {}
+		if e and e.Snap then
+			local harvested, perTree = {}, {}
+			for i, old in pairs(e.Snap) do
+				local cur = g.Plots[tostring(i)]
+				local gained = (g.Fruits[old.Tree] or 0) - (e.Fruits[old.Tree] or 0)
+				if gained > 0 and (not cur or cur.Planted ~= old.Planted or (cur.Count or 0) > old.Count) then
+					table.insert(harvested, { Bed = i, Old = old, Gained = gained })
+					perTree[old.Tree] = (perTree[old.Tree] or 0) + 1
+				end
+			end
+			for _, h in ipairs(harvested) do
+				local tree = GardenData.ById[h.Old.Tree]
+				local n = perTree[h.Old.Tree] == 1 and h.Gained or (h.Old.Fruits > 0 and h.Old.Fruits or math.max(1, math.floor(h.Gained / perTree[h.Old.Tree])))
+				local label = "+" .. (GardenData.FruitLabel and GardenData.FruitLabel(tree, n) or (n .. " " .. tree.FruitPlural))
+				local ok, err = pcall(GardenBuilder.HarvestFx, e.Model, h.Bed, targetOf(player), label, GardenData.RarityById[tree.Rarity].Color:Lerp(Color3.new(1, 1, 1), 0.25))
+				if not ok then warn("Ernte-Effekt: " .. tostring(err)) end
+			end
+			-- frisch gesät (nicht beim ersten Bauen, nur wenn es gerade eben passiert ist)
+			for i = 1, g.Beds do
+				local cur = g.Plots[tostring(i)]
+				local old = e.Snap[i]
+				if cur and (not old or old.Planted ~= cur.Planted) and now - (tonumber(cur.Planted) or 0) < 8 then
+					planted[i] = GardenData.ById[cur.Tree]
+				end
+			end
+		end
+		if e then
+			if moved then
+				local ok = pcall(GardenBuilder.Teardown, e.Model)
+				if not ok then e.Model:Destroy() end
+			else
+				e.Model:Destroy()
+			end
+		end
+		local model = GardenBuilder.Build({ Beds = g.Beds, Plots = plots, Fence = g.Fence, FenceFrom = fenceFrom, FenceLevel = g.FenceLevel, FenceLevelFrom = levelFrom, Intro = intro, Shape = shape, Style = g.Style, StyleFrom = styleFrom })
+		model.Name = player == me and "MeinGarten" or "Garten_" .. player.Name
+		if player == me and (g.FenceLevel or 1) < #GardenData.FenceHeights then
+			-- Upgrade am Torschild: Zaun doppelt so hoch
+			local board = model:FindFirstChild("Torschild")
+			if board then
+				local prompt = Instance.new("ProximityPrompt")
+				prompt.ActionText = "Zaun verdoppeln"
+				prompt.ObjectText = GardenData.FormatNumber and (GardenData.FormatNumber(GardenData.FenceUpPrice) .. " Moneten") or (tostring(GardenData.FenceUpPrice) .. " Moneten")
+				prompt.HoldDuration = 0.6
+				prompt.MaxActivationDistance = 14
+				prompt.RequiresLineOfSight = false
+				prompt.Parent = board
+				prompt.Triggered:Connect(function()
+					local remote = root:FindFirstChild("GardenRemote")
+					if not remote then return end
+					local ok, text = remote:InvokeServer("fenceUp")
+					GameUI.Toast(text or (ok and "Zaun verdoppelt" or "Das geht gerade nicht"), ok and Color3.fromRGB(140, 230, 120) or Color3.fromRGB(255, 120, 120))
+				end)
+			end
+		end
+		if player == me and #g.Gardens > 0 then
+			-- Gartenart wechseln am Torschild: der Reihe nach durch alle Arten, die man hat
+			local board = model:FindFirstChild("Torschild")
+			if board then
+				local list = {}
+				for _, item in ipairs(GardenData.Gardens) do
+					if GardenData.HasGarden(g, item.Id) then table.insert(list, item) end
+				end
+				local nextItem = list[1]
+				for k, item in ipairs(list) do
+					if item.Id == g.Style then nextItem = list[k % #list + 1] end
+				end
+				local prompt = Instance.new("ProximityPrompt")
+				prompt.Name = "Gartenart"
+				prompt.ActionText = "Gartenart wechseln"
+				prompt.ObjectText = nextItem.Name
+				prompt.KeyboardKeyCode = Enum.KeyCode.F
+				prompt.GamepadKeyCode = Enum.KeyCode.ButtonY
+				prompt.UIOffset = Vector2.new(0, 72)
+				prompt.HoldDuration = 0.4
+				prompt.MaxActivationDistance = 14
+				prompt.RequiresLineOfSight = false
+				prompt.Parent = board
+				prompt.Triggered:Connect(function()
+					local remote = root:FindFirstChild("GardenRemote")
+					if not remote then return end
+					local ok, text = remote:InvokeServer("gardenStyle", nextItem.Id)
+					GameUI.Toast(text or (ok and "Gartenart gewechselt" or "Das geht gerade nicht"), ok and Color3.fromRGB(140, 230, 120) or Color3.fromRGB(255, 120, 120))
+				end)
+			end
+		end
+		if player == me then
+			-- leere Beete: „Säen“ öffnet die Samenwahl
+			for i = 1, g.Beds do
+				local soil = not plots[i] and model:FindFirstChild("Beet" .. i)
+				if soil and soil:IsA("BasePart") then
+					local prompt = Instance.new("ProximityPrompt")
+					prompt.Name = "Saeen"
+					prompt.ActionText = "Säen"
+					prompt.ObjectText = "Beet " .. i
+					prompt.HoldDuration = 0.2
+					prompt.MaxActivationDistance = 10
+					prompt.RequiresLineOfSight = false
+					prompt.Parent = soil
+					prompt.Triggered:Connect(function()
+						openPicker(i)
+					end)
+				end
+			end
+		end
+		GardenBuilder.Move(model, plot * CFrame.new(0, 0.1, (model:GetAttribute("Depth") or 10) / 2))
+		model.Parent = workspace
+		-- Säen erst hier: der Garten steht jetzt an seinem Platz
+		for i, tree in pairs(planted) do
+			local ok, err = pcall(GardenBuilder.PlantFx, model, i, tree)
+			if not ok then warn("Säen-Effekt: " .. tostring(err)) end
+		end
+		e = { Model = model, Signature = sig, Stage = stage, Fence = g.Fence, Level = g.FenceLevel or 1, Style = g.Style, Plot = nr }
+		gardens[player] = e
+	end
+	-- Stand merken (für Ernte und Säen beim nächsten Mal)
+	e.Snap = {}
+	for i = 1, g.Beds do
+		local p = g.Plots[tostring(i)]
+		if p then
+			e.Snap[i] = { Tree = p.Tree, Planted = p.Planted, Count = p.Count or 0, Fruits = GardenData.HarvestFruits(p, now) }
+		end
+	end
+	e.Fruits = table.clone(g.Fruits)
+	known[player] = true
+	-- Timer über wachsenden Bäumen jede Sekunde weiterzählen
+	for i = 1, g.Beds do
+		local p = g.Plots[tostring(i)]
+		if p and plots[i] and plots[i].Stage < 3 and not p.Paused then
+			local left = GardenData.GrowLeft(p, now)
+			-- Text: echte Restzeit (mit Dünger schneller), Balken: wie weit die Pflanze schon ist
+			GardenBuilder.SetTimer(e.Model, i, GardenData.FormatTime(left) .. (GardenData.Boosted(p, now) and (tonumber(p.GrowF) or 1) > 1 and " ⚡" or ""), GardenData.Progress(p, now))
+		end
+	end
+end
+
+-- jedes Bild: Bäume wachsen sanft und wiegen sich (nur Gärten in der Nähe)
+RunService.Heartbeat:Connect(function(dt)
+	local cam = workspace.CurrentCamera
+	if not cam then return end
+	for p, e in pairs(gardens) do
+		local plot = plotOf(p)
+		if plot and (plot.Position - cam.CFrame.Position).Magnitude < 150 then
+			GardenBuilder.Animate(e.Model, os.clock(), dt)
+		end
+	end
+	-- Ernte- und Säen-Effekte laufen weiter, auch wenn der Garten gerade neu gebaut wurde
+	GardenBuilder.StepFx(os.clock())
+end)
+Players.PlayerRemoving:Connect(function(p)
+	clear(p)
+	known[p] = nil
+end)
+-- wer neu ins Spiel kommt: sein Garten wird aufgebaut, sobald er da ist
+Players.PlayerAdded:Connect(function(p)
+	known[p] = true
+end)
+-- Gartenart aus einer Münzrolle: liegt kurz im Inventar (bis der Server sie freischaltet). Neu oder schon da? Hinweis
+-- nach der Öffnen-Animation.
+local seenGardens = nil
+local function gardenNews()
+	local ok, raw = pcall(function()
+		return HttpService:JSONDecode(me:GetAttribute("Garden") or "null")
+	end)
+	if not ok or type(raw) ~= "table" then return end
+	local inv = type(raw.Inv) == "table" and raw.Inv or {}
+	local owned = {}
+	if type(raw.Gardens) == "table" then
+		for _, id in ipairs(raw.Gardens) do owned[id] = true end
+	end
+	local counts = {}
+	for _, item in ipairs(GardenData.Gardens) do
+		counts[item.Id] = math.floor(tonumber(inv[item.Id]) or 0)
+	end
+	if seenGardens then
+		for _, item in ipairs(GardenData.Gardens) do
+			local before = seenGardens[item.Id] or 0
+			if counts[item.Id] > before then
+				local double = owned[item.Id] or before > 0
+				task.delay(5, function()
+					if double then
+						GameUI.Toast("Den " .. item.Name .. " hast du schon. Er bleibt freigeschaltet.", Color3.fromRGB(255, 226, 120))
+					else
+						GameUI.Toast("Neue Gartenart: " .. item.Name .. "! Wechseln am Torschild deines Gartens (Taste F).", Color3.fromRGB(140, 230, 120))
+					end
+				end)
+			end
+		end
+	end
+	seenGardens = counts
+end
+gardenNews()
+me:GetAttributeChangedSignal("Garden"):Connect(function()
+	gardenNews()
+	update(me)
+end)
+me:GetAttributeChangedSignal("GartenBereich"):Connect(function()
+	update(me)
+	if gardenOf(me).Owned then
+		GameUI.Toast("Das ist jetzt dein Bereich!", Color3.fromRGB(140, 230, 120))
+	else
+		GameUI.Toast("Bereich gehört dir! Kauf in der Gärtnerei einen Garten, dann wächst er hier.", Color3.fromRGB(255, 226, 120))
+	end
+end)
+task.spawn(function()
+	while true do
+		for _, p in ipairs(Players:GetPlayers()) do update(p) end
+		task.wait(1)
+	end
+end)
+
+-- Teleport vor das eigene Gartentor (ohne Bereich: an den Eingang der Gartenwelt)
+local action = root:WaitForChild("UIAction", 10)
+if action then
+	action.Event:Connect(function(name)
+		if name ~= "gartenBesuchen" then return end
+		-- der Server versetzt (Anticheat)
+		local remote = root:FindFirstChild("ShopRemote")
+		if not remote then return end
+		local ok, text = remote:InvokeServer("gardenHome")
+		if not ok then
+			GameUI.Toast(text or "Das geht gerade nicht", Color3.fromRGB(255, 120, 120))
+		elseif text == "bereich" then
+			GameUI.Toast("Such dir einen freien Bereich aus und beanspruche ihn am Schild.", Color3.fromRGB(255, 226, 120))
+		end
+	end)
+end
+
+-- Robux-Rolle gekauft: Animation zeigen
+local rollEvent = root:WaitForChild("RollOpened", 10)
+if rollEvent then
+	rollEvent.OnClientEvent:Connect(function(rollId, itemId)
+		GameUI.PlayRoll(rollId, itemId)
+	end)
+end

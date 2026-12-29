@@ -4,7 +4,7 @@
 // Alles ist reiner Text – keine Abhängigkeit vom Browser, damit es auch in Node prüfbar ist.
 
 import { auraDataSource, AURA_FX, AURA_SERVER, AURA_CLIENT, AURA_SHOWCASE } from './auraLuau.js';
-import { petDataSource, PET_BUILDER, HATCH_FX } from './petLuau.js';
+import { petDataSource, PET_BUILDER, PET_ANIMATE, PET_FOLLOW, HATCH_FX } from './petLuau.js';
 import { EGG_BUILDER } from './eggLuau.js';
 import { worldFxSource, WORLD_FX_CLIENT } from './worldFxLuau.js';
 import { JUICE_CLIENT } from './juiceLuau.js';
@@ -20,7 +20,7 @@ import { gardenDataSource, LOOT_BUILDER, GARDEN_BUILDER, GARDEN_SERVER, GARDEN_C
 import { adminDataSource, adminServerSource } from './adminLuau.js';
 import { ADMIN, ADMIN_IDS } from '../../spiel/js/admin.js';
 import { GALAXIES as ALL_GALAXIES, SUPERNOVA as SUPERNOVA_RULES } from '../../welten/js/worlds.js';
-import { GEMS as ALL_GEMS, GEM_FACTOR, GEM_BAGS, GEM_BAG_TIERS } from '../../edelsteine/js/gems.js';
+import { GEMS as ALL_GEMS, GEM_FACTOR, GEM_BAGS, GEM_BAG_TIERS, TIERS as GEM_TIERS } from '../../edelsteine/js/gems.js';
 
 // ── Luau-Werte ───────────────────────────────────────────────────────────────
 
@@ -908,9 +908,21 @@ export function gemDataSource({ GEMS = ALL_GEMS } = {}) {
 -- Tier: Stufe aus CoinData (gleiche Drop-Chancen). Wert in Moneten: CoinData-Stufenwert × Factor,
 -- beim Fund mal Welt, Wiedergeburt und Supernova. Am Spieler: Gem_<id> (Anzahl), GemValue_<id> (Gesamtwert).
 
+local CoinData = require(script.Parent.CoinData)
+
 local GemData = {}
 
 GemData.Factor = ${num(GEM_FACTOR)}
+
+-- Stufen beim Finden (wie CoinData, ohne Premium, eigene Chance für Normal), in Reihenfolge von Normal aufwärts
+GemData.Tiers = { ${GEM_TIERS.map((t) => `{ Id = ${str(t.id)}, Chance = ${num(t.chance)} }`).join(', ')} }
+
+-- Grundwert eines Edelsteins in Diamantstaub (unendlich zählt als 1 Mio.)
+function GemData.BaseValue(gem)
+	local base = CoinData.TierById[gem.Tier].Value
+	if base == math.huge then base = 1000000 end
+	return base * GemData.Factor
+end
 
 GemData.Gems = ${list(gems)}
 
@@ -1961,7 +1973,7 @@ export function moduleSources(data) {
     { name: 'SpawnData', source: SPAWN_DATA },
     { name: 'EggBuilder', source: EGG_BUILDER },
     ...(data.AURAS ? [{ name: 'AuraData', source: auraDataSource(data) }, { name: 'AuraFx', source: AURA_FX }] : []),
-    ...(data.PETS ? [{ name: 'PetData', source: petDataSource(data) }, { name: 'PetBuilder', source: PET_BUILDER }, { name: 'HatchFx', source: HATCH_FX }] : []),
+    ...(data.PETS ? [{ name: 'PetData', source: petDataSource(data) }, { name: 'PetBuilder', source: PET_BUILDER }, { name: 'PetAnimate', source: PET_ANIMATE }, { name: 'PetFollow', source: PET_FOLLOW }, { name: 'HatchFx', source: HATCH_FX }] : []),
     ...(data.TREES ? [{ name: 'GardenData', source: gardenDataSource(data) }, { name: 'LootBuilder', source: LOOT_BUILDER }, { name: 'GardenBuilder', source: GARDEN_BUILDER }] : []),
     ...(data.ROLLS && data.TREES ? [{ name: 'RollData', source: rollDataSource(data) }, { name: 'RollBuilder', source: ROLL_BUILDER }, { name: 'RollFx', source: ROLL_FX }] : []),
     ...(data.BOOSTS && data.AURAS && data.SKILLS
@@ -2006,8 +2018,10 @@ export function installerSource(data) {
 --     Admins: Besitzer des Spiels, ADMIN_IDS oben im Skript, IntValues in ServerStorage > CoinmasterAdmins
 --   ServerScriptService > CoinmasterData      lädt und speichert den Spielstand (Modul CoinmasterServer > PlayerData)
 --     Zum Speichern in Studio: Game Settings > Security > „Enable Studio Access to API Services“${data.AURAS ? `
---   Haustiere: PetData mit allen Pets; bis Modelle im Ordner „Haustiere“ liegen, zeigen PetBuilder und
---   HatchFx (Schlüpf-Animation) eine leuchtende Kugel in der Farbe der Seltenheit.
+--   Haustiere: PetData mit allen Pets. PetBuilder nimmt Modelle aus ReplicatedStorage > Pets > <Ei>Egg (Blender-Pets,
+--   eingerichtet mit Blender/Roblox/PetImport.lua) oder aus dem Ordner „Haustiere“; fehlt ein Modell, zeigen PetBuilder
+--   und HatchFx (Schlüpf-Animation) eine leuchtende Kugel in der Farbe der Seltenheit. PetAnimate und PetFollow sind
+--   bereit (Leerlauf-Animation, Folgen), aber noch nicht angeschlossen: Es gibt noch kein Ausrüsten von Pets.
 --   Workspace > CoinmasterAuraShowcase        alle ${data.AURAS.length} Auras an Figuren
 --   ServerScriptService > CoinmasterAuras     Auras kaufen und anlegen (RemoteFunction AuraRemote)
 --   StarterPlayerScripts > CoinmasterAuraClient   zeichnet die Aura jedes Spielers
